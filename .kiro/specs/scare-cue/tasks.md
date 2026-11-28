@@ -27,7 +27,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests with literal sentences on real recordings: S2 at bell 2 names the jump-scare, line 1 and its text; S1 at bell 5 names the exit light; a fix inserted under an always-true line gives the shadowed sentence with `(your rule)`; numbers re-derived from the recording.
   - _Requirements: C3.4, C3.5_
 
-- [ ] 2.3 Report text
+- [x] 2.3 Report text
   - `report.ts`: `reportText`.
   - Tests: the exact text of a safe report (numbers from the run), of an unsafe report, added rules marked and numbered per prop, no markup characters, stable on a second call.
   - _Requirements: C4.1, C4.2_
