@@ -37,8 +37,12 @@ const ACTIONS = ['command', 'agent'];
 describe('hook files', () => {
   const files = readdirSync(HOOKS).filter((f) => f.endsWith('.json'));
 
+  it('H1.1: the folder holds engine-tests, engine-tests-on-save and verify-and-repair', () => {
+    expect(files.sort()).toEqual(['engine-tests-on-save.json', 'engine-tests.json', 'verify-and-repair.json']);
+  });
+
   it('H1.1: every hook file is valid JSON with version v1 and a list of exactly one hook', () => {
-    expect(files.length).toBeGreaterThanOrEqual(2);
+    expect(files.length).toBe(3);
     for (const file of files) {
       const parsed = load(file);
       expect(parsed.version, file).toBe('v1');
@@ -112,5 +116,121 @@ describe('the test hooks', () => {
     expect(kit.name).toBe('haunt-kit');
     expect(kit.scripts.test).toBeTruthy();
     expect(readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8')).toContain('packages/*');
+  });
+});
+
+describe('the verify-and-repair hook', () => {
+  const hook = hookOf('verify-and-repair.json');
+  const prompt = hook.action.prompt ?? '';
+  const matcher = new RegExp(hook.matcher!);
+
+  it('H3.1: it runs after a file is saved, with the matcher of the project, and its action is an agent with a prompt', () => {
+    expect(hook.trigger).toBe('PostFileSave');
+    expect(hook.matcher).toBe('apps/.*/(levels|specs)/.*');
+    expect(hook.action.type).toBe('agent');
+    expect(prompt.length).toBeGreaterThan(500);
+    expect(Object.keys(hook.action).sort()).toEqual(['prompt', 'type']);
+  });
+
+  it('H3.2: the matcher matches every character and prop spec of both apps', () => {
+    const specs = rel(walk(join(root, 'apps'))).filter((f) => /^apps\/[^/]+\/specs\//.test(f));
+    expect(specs).toEqual(expect.arrayContaining(['apps/midnight-ward/specs/night-1.md', 'apps/scare-cue/specs/props.md', 'apps/scare-cue/specs/safety.md']));
+    expect(specs.length).toBeGreaterThanOrEqual(5);
+    for (const file of specs) expect(matcher.test(file), file).toBe(true);
+  });
+
+  it('H3.2: the matcher does not match a file of packages/', () => {
+    const files = rel(walk(join(root, 'packages')));
+    expect(files.length).toBeGreaterThan(50);
+    for (const file of files) expect(matcher.test(file), file).toBe(false);
+  });
+
+  it('H3.2: the layout files named in the prompt are files, not folders, so saving them does not trigger the hook again', () => {
+    for (const file of ['apps/midnight-ward/src/levels.ts', 'apps/scare-cue/src/level.ts']) {
+      expect(matcher.test(file), file).toBe(false);
+      expect(existsSync(join(root, file)), file).toBe(true);
+    }
+  });
+
+  it('H3.3: the prompt tells the agent to find the app and level of the file and call the haunt-kit MCP tool solve_level', () => {
+    expect(prompt).toMatch(/Find the app and the level of the saved file/);
+    expect(prompt).toContain('haunt-kit MCP tool `solve_level`');
+    for (const level of ['prologue', 'night1', 'night4', 'garage']) expect(prompt).toContain(`\`${level}\``);
+    expect(prompt.indexOf('solve_level')).toBeLessThan(prompt.indexOf('explain_failure'));
+  });
+
+  it('H3.4: the prompt says that when the solve rate or the safety result changed it calls explain_failure and repairs only walls, start positions and item counts, and names the files', () => {
+    expect(prompt).toContain('If the solve rate or the safety result changed');
+    expect(prompt).toContain('`explain_failure`');
+    expect(prompt).toContain('Repair ONLY the level layout: walls, start positions and item counts.');
+    expect(prompt).toContain('apps/midnight-ward/src/levels.ts');
+    expect(prompt).toContain('apps/scare-cue/src/level.ts');
+    expect(prompt).toMatch(/`rows` and `items`/);
+    expect(prompt).toContain('`ROWS`');
+  });
+
+  it('H3.5: the prompt forbids changing targetSolveRate, rules, safety rules, cards and the spec files, and says to stop when no layout change helps', () => {
+    expect(prompt).toMatch(/NEVER change `targetSolveRate`, a character's rules, a prop's rules, a safety rule, a card, or any file under specs\//);
+    expect(prompt).toContain('If no change of layout restores the result, undo your layout change, stop, and tell the user which rule edit caused it');
+  });
+
+  it('H3.6: the prompt says to call solve_level again to confirm, and to report before and after', () => {
+    expect(prompt).toMatch(/Call `solve_level` again to confirm the repair/);
+    expect(prompt).toMatch(/Report the result before and after the repair/);
+  });
+
+  it('H3.7: the prompt says where the expected results are: the oracle file, and unsafe by default and safe with both fixes at line 1', () => {
+    expect(prompt).toContain('apps/midnight-ward/test/fixtures/oracle.json');
+    expect(existsSync(join(root, 'apps/midnight-ward/test/fixtures/oracle.json'))).toBe(true);
+    expect(prompt).toMatch(/default rules the verdict is unsafe, and with both fixes at line 1 it is safe/);
+    expect(prompt).toContain('IF the fog is on, THEN THE exit light SHALL stay on.');
+    expect(prompt).toContain('IF a visitor is adjacent, THEN THE jump-scare SHALL stay still.');
+  });
+
+  it('H3.7: the Scare Cue fixes named in the prompt are the presets of the app', () => {
+    const level = readFileSync(join(root, 'apps/scare-cue/src/level.ts'), 'utf8');
+    for (const sentence of ['IF the fog is on, THEN THE exit light SHALL stay on.', 'IF a visitor is adjacent, THEN THE jump-scare SHALL stay still.']) {
+      expect(prompt).toContain(sentence);
+      expect(level).toContain(sentence);
+    }
+  });
+
+  it('H3.8: the tool names in the prompt are the ones the server registers, and the server is registered as haunt-kit', () => {
+    const server = readFileSync(join(root, 'packages/haunt-kit-mcp/src/server.ts'), 'utf8');
+    const registered = [...server.matchAll(/registerTool\(\s*'([^']+)'/g)].map((m) => m[1]!);
+    expect(registered).toEqual(['solve_level', 'explain_failure']);
+    const named = [...prompt.matchAll(/`((?:solve_level|explain_failure)[^`]*)`/g)].map((m) => m[1]!);
+    expect(named.length).toBeGreaterThanOrEqual(3);
+    for (const name of named) expect(registered).toContain(name);
+    const config = JSON.parse(readFileSync(join(root, '.kiro/settings/mcp.json'), 'utf8'));
+    expect(Object.keys(config.mcpServers)).toEqual(['haunt-kit']);
+    expect(prompt).toContain('haunt-kit MCP tool');
+  });
+
+  it('H3.5: the repair stays inside the layout: the files the prompt names hold rows, items and ROWS', () => {
+    expect(readFileSync(join(root, 'apps/midnight-ward/src/levels.ts'), 'utf8')).toMatch(/rows: \[/);
+    expect(readFileSync(join(root, 'apps/midnight-ward/src/levels.ts'), 'utf8')).toMatch(/items: \[/);
+    expect(readFileSync(join(root, 'apps/scare-cue/src/level.ts'), 'utf8')).toMatch(/export const ROWS/);
+  });
+});
+
+describe('hooks spec coverage', () => {
+  const SPEC = '.kiro/specs/hooks';
+  const required = [...readFileSync(join(root, SPEC, 'requirements.md'), 'utf8').matchAll(/\*\*(H\d+\.\d+)\*\*/g)].map((m) => m[1]!);
+  const here = readFileSync(import.meta.filename, 'utf8');
+  const found = new Set([...here.matchAll(/\b(?:it|test)\(\s*'(H\d+\.\d+):/g)].map((m) => m[1]!));
+
+  it('H1.3: every requirement id in the hooks requirements.md has at least one test whose name starts with it', () => {
+    expect(required.length).toBeGreaterThanOrEqual(15);
+    expect(required.filter((id) => !found.has(id)), 'requirements without a test').toEqual([]);
+  });
+
+  it('H1.3: every H id used in a test name exists in requirements.md, and every id is covered by a task', () => {
+    expect([...found].filter((id) => !required.includes(id))).toEqual([]);
+    expect(new Set(required).size).toBe(required.length);
+    const tasks = readFileSync(join(root, SPEC, 'tasks.md'), 'utf8');
+    const referenced = new Set([...tasks.matchAll(/_Requirements: ([^_]+)_/g)].flatMap((m) => m[1]!.split(',').map((s) => s.trim())));
+    expect(required.filter((id) => !referenced.has(id))).toEqual([]);
+    expect([...referenced].filter((id) => !required.includes(id))).toEqual([]);
   });
 });
