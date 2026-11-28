@@ -17,7 +17,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: options come from the registry, `always` makes a ubiquitous rule, preview text, line choices `1..n+1`, insert shifts lines down, remove keeps the others, cap of 8, presets fill the state and print as in the card text, a decoy preset says nothing about being a decoy. Property tests: any insert and remove sequence keeps the lists valid and `toInserts` rebuilds the same lists; any composer state gives a rule that passes `validateRule`.
   - _Requirements: C2.1, C2.2, C2.3, C2.4, C2.5, C2.6, C2.7, C2.8, C2.9_
 
-- [ ] 2.1 The outcome of a check
+- [x] 2.1 The outcome of a check
   - `check.ts`: `runCheck`, property states, footage, coverage.
   - Tests: unsafe default rules (S2 and S1 states with bells 2 and 5, footage ends `violated` at bell 2), both fixes (safe, both `holds`, sample footage `complete`, coverage 92 from `goalPaths / paths`), the decoy alone (unsafe, S1 `violated`, S2 `violated`), every number equals the result's, adding a rule gives a new outcome and leaves the old one alone.
   - _Requirements: C3.1, C3.2, C3.3, C3.6, C3.7, C3.8_

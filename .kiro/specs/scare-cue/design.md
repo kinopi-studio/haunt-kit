@@ -120,8 +120,9 @@ interface Outcome {
   world: World;                 // start world with the rules, for the report
   properties: PropertyState[];
   footage: Footage;
+  inserts: RuleInsert[];
   coveragePct: number | null;   // safe only: Math.round(100 * goalPaths / paths)
-  explanation: Explanation | null;   // unsafe only, see wording.ts
+  moves: Pos[];                 // unsafe only: the visitor's moves of the shortest failing walk
 }
 function runCheck(rules: Rules): Outcome
 ```
@@ -130,7 +131,7 @@ function runCheck(rules: Rules): Outcome
 
 ## Wording (C3.4, C5.7)
 
-`explanation(outcome)` calls the kit's `explain(recording, registry, { actorName, tickWord: 'bell', originNote: { card: 'your rule' } })` and builds:
+`explainOutcome(outcome)` (in `wording.ts`, separate from the outcome so that `check.ts` stays free of words) calls the kit's `explain(recording, registry, { actorName, tickWord: 'bell', originNote: { card: 'your rule' } })` and builds:
 
 1. A headline: `S2 broke at bell 2.`
 2. The violation sentence, from the `violation` finding: `Bell 2: the jump-scare ran line 1 of its spec, “WHEN a visitor is near, THE jump-scare SHALL trigger.” That broke S2: THE jump-scare SHALL NOT trigger WHILE a visitor is adjacent.` The prop is `finding.turnActor`, the line `finding.line` (its 1-based number is `index + 1`).
