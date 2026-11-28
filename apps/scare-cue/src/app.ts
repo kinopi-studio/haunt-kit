@@ -1,16 +1,26 @@
-import { SpecBook } from 'haunt-kit';
+import { SpecBook, bookState, recordMoves } from 'haunt-kit';
+import type { Recording, ReplayAction, ReplayState } from 'haunt-kit';
+import { runCheck } from './check';
+import type { Outcome } from './check';
 import { clampLine, composeRule, initialComposer, presetState } from './composer';
 import type { ComposerState } from './composer';
 import { el } from './dom';
 import { PROPS, buildWithRules, registry } from './level';
+import { monitorFrame } from './monitor/frame';
+import type { MonitorMode } from './monitor/frame';
+import { reducedMotion } from './motion';
 import { clearRules, freshRules, insertRule, keyAt, removeRule, toInserts } from './rules';
 import type { Rules } from './rules';
-import { reducedMotion } from './motion';
 import { Progress, safeStorage } from './storage';
 import type { StorageLike } from './storage';
 import { propsBookView } from './view/book';
 import { ComposerView } from './view/composer';
+import { MonitorView } from './view/monitor';
 import { SafetyPanel } from './view/safety';
+import { ReportView, VerdictView } from './view/verdict';
+import { VISITOR } from './vocab';
+import { explainOutcome, statusLine } from './wording';
+import type { FailureText } from './wording';
 
 /** What the app needs from the browser. The real ones are made by `createServices`; tests pass fakes. */
 export interface Services {
@@ -27,6 +37,9 @@ export interface Services {
 /** How long the monitor shows the search before the result, in ms. A beat for the eye; the check itself has already run. */
 export const CHECK_BEAT_MS = 700;
 
+/** What the monitor and the book are showing. */
+type Phase = 'standby' | 'searching' | 'footage';
+
 /** The page. It owns the state, runs the views and keeps them in step. */
 export class ScareCueApp {
   readonly element: HTMLElement;
@@ -35,9 +48,19 @@ export class ScareCueApp {
   private readonly book: SpecBook;
   private readonly safety: SafetyPanel;
   private readonly composerView: ComposerView;
+  private readonly monitor: MonitorView;
+  private readonly verdict: VerdictView;
+  private readonly report: ReportView;
+  private readonly checkButton: HTMLButtonElement;
   private readonly clearButton: HTMLButtonElement;
+
   private rules: Rules = freshRules();
   private composer: ComposerState = initialComposer(registry);
+  private outcome: Outcome | null = null;
+  private failure: FailureText | null = null;
+  private phase: Phase = 'standby';
+  private cursor = 0;
+  private cancelBeat: (() => void) | null = null;
 
   constructor(
     private readonly root: HTMLElement,
@@ -63,11 +86,18 @@ export class ScareCueApp {
     const stage = el(this.doc, 'div', 'sc-stage');
     const left = el(this.doc, 'div', 'sc-left');
     const right = el(this.doc, 'div', 'sc-right');
+
+    const monitorRoot = el(this.doc, 'section');
     const controls = el(this.doc, 'div', 'sc-controls');
+    this.checkButton = el(this.doc, 'button', 'sc-btn primary sc-check', 'Check all visitor paths');
+    this.checkButton.type = 'button';
     this.clearButton = el(this.doc, 'button', 'sc-btn sc-clear', 'Remove all rules');
     this.clearButton.type = 'button';
-    controls.append(this.clearButton);
-    left.append(controls);
+    controls.append(this.checkButton, this.clearButton);
+    const verdictRoot = el(this.doc, 'section');
+    const reportRoot = el(this.doc, 'section');
+    left.append(monitorRoot, controls, verdictRoot, reportRoot);
+
     const composerRoot = el(this.doc, 'form', '');
     const bookRoot = el(this.doc, 'section', 'sc-book');
     bookRoot.setAttribute('aria-label', 'Prop specs');
@@ -78,6 +108,9 @@ export class ScareCueApp {
     this.element.append(top, lede, stage);
     root.replaceChildren(this.element);
 
+    this.monitor = new MonitorView(monitorRoot, services, { onReplay: (state, action) => this.onReplay(state, action) });
+    this.verdict = new VerdictView(verdictRoot);
+    this.report = new ReportView(reportRoot, services);
     this.composerView = new ComposerView(composerRoot, registry, {
       onChange: (state) => {
         this.composer = clampLine(state, this.rules);
@@ -91,13 +124,20 @@ export class ScareCueApp {
     });
     this.book = new SpecBook(bookRoot, { onRemove: (lineId) => this.removeLine(lineId) });
     this.safety = new SafetyPanel(safetyRoot);
+    this.checkButton.addEventListener('click', () => this.check());
     this.clearButton.addEventListener('click', () => this.changeRules(clearRules(this.rules)));
     this.render();
   }
 
-  /** The world the book shows: the props with the rules as they stand. */
+  /** The house with the rules as they stand, before any bell. */
   private world() {
     return buildWithRules(toInserts(this.rules));
+  }
+
+  /** What the monitor and the book read: the footage of the last check, or the house on standby. */
+  private recording(): Recording {
+    if (this.outcome && this.phase === 'footage') return this.outcome.footage.recording;
+    return recordMoves(this.world(), registry, VISITOR, []);
   }
 
   /** Puts the rule the composer describes into the chosen prop at the chosen line. */
@@ -108,7 +148,7 @@ export class ScareCueApp {
 
   /** The user took an added rule out by its line in the book. */
   private removeLine(lineId: number): void {
-    const world = this.world();
+    const world = this.recording().frames[this.cursor]!;
     for (const prop of PROPS) {
       const index = world.actors.find((a) => a.id === prop.id)?.lines.findIndex((l) => l.id === lineId) ?? -1;
       const key = index >= 0 ? keyAt(this.rules, prop.id, index) : null;
@@ -119,21 +159,82 @@ export class ScareCueApp {
     }
   }
 
-  /** Any change of the rules: the composer keeps its choices, and every view is drawn again. */
+  /** Any change of the rules: the old result no longer describes them, so it goes. The composer keeps its choices. */
   private changeRules(rules: Rules): void {
     this.rules = rules;
     this.composer = clampLine(this.composer, rules);
+    this.discard();
+    this.render();
+  }
+
+  private discard(): void {
+    this.cancelBeat?.();
+    this.cancelBeat = null;
+    this.outcome = null;
+    this.failure = null;
+    this.phase = 'standby';
+    this.cursor = 0;
+    this.monitor.replay.reset(0);
+  }
+
+  /** Runs the check. The search is done at once; the monitor shows it for a beat before the result appears. */
+  private check(): void {
+    if (this.phase === 'searching') return;
+    const outcome = runCheck(this.rules);
+    this.discard();
+    this.phase = 'searching';
+    this.render();
+    this.cancelBeat = this.services.schedule(
+      () => {
+        this.cancelBeat = null;
+        this.outcome = outcome;
+        this.failure = explainOutcome(outcome);
+        this.phase = 'footage';
+        const length = outcome.footage.recording.traces.length;
+        this.monitor.replay.reset(length);
+        // With reduced motion the footage does not play by itself: it stops on the last bell, and the user steps back.
+        this.monitor.replay.dispatch({ type: this.services.reducedMotion() ? 'end' : 'play' });
+        if (outcome.verdict === 'safe') this.progress.markCoachDone();
+        this.render();
+      },
+      this.services.reducedMotion() ? 0 : CHECK_BEAT_MS,
+    );
+  }
+
+  private onReplay(state: ReplayState, _action: ReplayAction): void {
+    this.cursor = state.cursor;
     this.render();
   }
 
   private render(): void {
-    this.book.update(propsBookView(this.world(), registry, { animate: !this.services.reducedMotion() }));
-    this.safety.update(null);
+    const recording = this.recording();
+    const cursor = Math.min(this.cursor, recording.frames.length - 1);
+    const footage = this.phase === 'footage' && this.outcome !== null;
+
+    const struck = footage && this.failure?.blamed && cursor === recording.traces.length ? [this.failure.blamed.lineId] : [];
+    const state = footage ? bookState(recording, cursor, { struck }) : null;
+    this.book.update(
+      propsBookView(recording.frames[cursor]!, registry, { marks: state?.marks, tally: state?.tally, animate: !this.services.reducedMotion() }),
+    );
+
+    this.safety.update(footage ? this.outcome!.properties : null);
+    this.verdict.update(footage ? this.outcome : null, this.failure);
+    this.report.update(footage ? this.outcome : null);
     this.composerView.update(this.composer, this.rules);
-    this.clearButton.disabled = toInserts(this.rules).length === 0;
+
+    const mode: MonitorMode = this.phase === 'searching' ? 'searching' : footage ? (this.outcome!.footage.kind === 'sample' ? 'clear' : 'footage') : 'standby';
+    const frame = monitorFrame(recording, cursor, mode);
+    this.monitor.show(frame);
+    this.monitor.setStatus(statusLine(frame));
+
+    this.checkButton.disabled = this.phase === 'searching';
+    this.checkButton.setAttribute('aria-busy', String(this.phase === 'searching'));
+    this.clearButton.disabled = toInserts(this.rules).length === 0 || this.phase === 'searching';
   }
 
   destroy(): void {
+    this.cancelBeat?.();
+    this.monitor.destroy();
     this.book.destroy();
     this.root.replaceChildren();
   }

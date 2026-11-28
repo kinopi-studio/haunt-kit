@@ -32,6 +32,12 @@ export function fakeCtx(): FakeCtx {
           return gradient;
         };
       }
+      if (name === 'createImageData') {
+        return (w: number, h: number) => {
+          calls.push([name, w, h]);
+          return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h };
+        };
+      }
       return (...args: unknown[]) => void calls.push([name, ...args]);
     },
     set(_, name: string, value) {

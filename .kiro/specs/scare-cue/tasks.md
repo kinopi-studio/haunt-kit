@@ -57,7 +57,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests in `happy-dom`: options, `always` disables the keyword, the line dropdown follows the prop and the inserts, Insert shifts lines and shows the rule as added, remove and Remove all rules, presets fill and do not insert, the cap disables Insert.
   - _Requirements: C2.1, C2.2, C2.3, C2.4, C2.5, C2.6, C2.7, C2.8_
 
-- [ ] 4.3 Check flow
+- [x] 4.3 Check flow
   - `view/monitor.ts`, `view/verdict.ts`, `app.ts`: the check button and its beat, the footage with the kit's replay bar, marks and tallies from `bookState`, the struck line, the safety panel states, the verdict and explanation, the report and Copy, the status line, discarding the result on any change.
   - Tests in `happy-dom` with fake timers: the default rules start footage of S2 and end struck, both fixes give the green verdict with paths and percentage read from the result, the decoy stays unsafe, a change clears everything, Copy writes exactly the report, the fallback message, no marks without footage.
   - _Requirements: C3.1, C3.2, C3.3, C3.5, C3.6, C3.7, C4.1, C4.3, C6.2_

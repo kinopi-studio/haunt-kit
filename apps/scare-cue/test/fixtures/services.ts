@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import type { Services } from '../../src/app';
 import type { StorageLike } from '../../src/storage';
 
@@ -16,30 +17,27 @@ export interface TestServices {
   storage: MemoryStorage;
   /** Texts given to the clipboard. */
   copied: string[];
-  /** Runs every scheduled function that is due after `ms` more milliseconds. */
+  /** Moves the fake clock forward: runs the scheduled checks and the replay timer that are due. Needs `vi.useFakeTimers()`. */
   advance(ms: number): void;
   /** Runs the pending animation frames with the given time. */
   paint(now?: number): void;
-  readonly scheduled: number;
   setReduced(value: boolean): void;
 }
 
 export function testServices(options: { storage?: StorageLike; reduced?: boolean; clipboard?: 'ok' | 'fail' | 'none' } = {}): TestServices {
   const storage = new MemoryStorage();
   let reduced = options.reduced ?? false;
-  let clock = 0;
-  const timers = new Map<number, { at: number; fn: () => void }>();
   const frames = new Map<number, (now: number) => void>();
   let next = 1;
+  let clock = 0;
   const copied: string[] = [];
   const mode = options.clipboard ?? 'ok';
   const services: Services = {
     storage: options.storage ?? storage,
     reducedMotion: () => reduced,
     schedule: (fn, ms) => {
-      const id = next++;
-      timers.set(id, { at: clock + ms, fn });
-      return () => void timers.delete(id);
+      const id = setTimeout(fn, ms);
+      return () => clearTimeout(id);
     },
     clipboard:
       mode === 'none'
@@ -63,20 +61,12 @@ export function testServices(options: { storage?: StorageLike; reduced?: boolean
     copied,
     advance(ms) {
       clock += ms;
-      for (;;) {
-        const due = [...timers.entries()].filter(([, t]) => t.at <= clock).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0];
-        if (!due) break;
-        timers.delete(due[0]);
-        due[1].fn();
-      }
+      vi.advanceTimersByTime(ms);
     },
     paint(now = clock) {
       const run = [...frames.values()];
       frames.clear();
       for (const fn of run) fn(now);
-    },
-    get scheduled() {
-      return timers.size;
     },
     setReduced(value) {
       reduced = value;

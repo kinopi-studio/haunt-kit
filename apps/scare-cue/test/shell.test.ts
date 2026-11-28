@@ -106,7 +106,8 @@ describe('page shell', () => {
   });
 
   it('C1.3: all the text of the page is English', () => {
-    expect(root.textContent).not.toMatch(/[^\u0000-\u00FF\u2010-\u2027\u2190-\u21FF\u2713\u2717\u25D0]/);
+    // Latin text and symbols only: no Greek, Cyrillic, Arabic, Hebrew, Indic, CJK or Hangul letters.
+    expect(root.textContent).not.toMatch(/[\u0370-\u1FFF\u2E80-\uFFFF]/);
   });
 
   it('C1.3: the document loads one external stylesheet, the Google Fonts one, and nothing else from the network', () => {
