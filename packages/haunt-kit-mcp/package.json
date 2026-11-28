@@ -3,11 +3,16 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "MCP server for Haunt Kit (placeholder; tools arrive with the mcp-server spec).",
+  "description": "MCP server for Haunt Kit: solve_level and explain_failure, over stdio.",
   "scripts": {
-    "build": "tsc --noEmit"
+    "build": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
-    "haunt-kit": "workspace:*"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "haunt-kit": "workspace:*",
+    "midnight-ward": "workspace:*",
+    "scare-cue": "workspace:*",
+    "zod": "^3.25.0"
   }
 }

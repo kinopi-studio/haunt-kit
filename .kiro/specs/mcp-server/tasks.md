@@ -2,7 +2,7 @@
 
 Run the tests and the build after each task, fix failures, tick the box, and commit with `spec(task N.N): <short description>`. Do not push. The `scare-cue` spec comes first, because this server calls its level, check and wording. The tools call the kit and never reimplement engine logic. Do not change a level's rules or the solve counts.
 
-- [ ] 1.1 Package, build and inserts
+- [x] 1.1 Package, build and inserts
   - Add `zod`, `vitest` scripts, `vite.config.ts` and the workspace dependencies on both apps to `packages/haunt-kit-mcp`. `src/schemas.ts`, `src/inserts.ts` (`resolveInserts`).
   - Tests: every error of T2.4 and T2.5 with its message, the 1-based line numbering with earlier inserts counted, a valid list resolves, a property test that any list of valid inserts resolves to lines inside range.
   - _Requirements: T2.2, T2.4, T2.5_
