@@ -67,7 +67,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests in `happy-dom`: first visit shows it, the highlight moves with the steps, `Got it` and a safe result store the flag, a second mount stays hidden, a failing storage does not break it, no animation class under reduced motion.
   - _Requirements: C7.1, C7.2, C7.3, C7.4_
 
-- [ ] 5.1 Small screens, touch and motion
+- [x] 5.1 Small screens, touch and motion
   - Layout at 375 px, order of sections, tap targets, focus outlines, reduced-motion block, live regions, palette use of blood red.
   - Tests: scans of the CSS for the media blocks, the minimum heights and the places blood red is used, the order of the sections, accessible names of every control, live regions present.
   - _Requirements: C8.1, C8.2, C8.3, C8.4, C8.5_
