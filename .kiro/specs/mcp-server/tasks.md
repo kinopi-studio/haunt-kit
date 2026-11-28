@@ -17,7 +17,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: default rules unsafe (S2 bell 2, S1 bell 5), both fixes safe (4,008,562 paths, 92%), the decoy alone unsafe, the explanation names the line, an insert at the wrong line gives the shadowed sentence, items refused.
   - _Requirements: T3.2, T3.3, T3.4, T3.5, T4.1, T4.3, T4.4, T4.5, T4.6_
 
-- [ ] 2.1 Handlers
+- [x] 2.1 Handlers
   - `src/handlers.ts`: `solveLevelHandler`, `explainFailureHandler`, `ToolResult`, errors for unknown app and level, no throw for any input.
   - Tests: every error of T2.3 and T2.7 (including a property test with arbitrary arguments that never throws), the payload starts with `summary`, results are equal on a second call.
   - _Requirements: T2.1, T2.3, T2.7, T5.1, T5.3_
