@@ -37,7 +37,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the step for each state of the table, the shadow step with its remove target, the mapping of S1 and S2 to presets, a storage that works, throws and is missing, the flag stays after a failed write in memory.
   - _Requirements: C1.4, C7.1, C7.2, C7.3_
 
-- [ ] 3.1 Monitor frame
+- [x] 3.1 Monitor frame
   - `monitor/frame.ts`: `monitorFrame`, `timecode`; `statusLine` in `wording.ts`.
   - Tests: timecode `20:00:00` plus 5 s per bell, bell counter, visitor and trail follow the recording, fog and light follow the items, `trigger` and `scared` on the right bells, `violation` on the last bell of a counterexample, a cursor outside the range throws `RangeError`. Property test: a frame is a pure function of the recording and the cursor. Literal status lines (`Bell 2 of 12. The jump-scare triggered with the visitor one step away.`).
   - _Requirements: C5.1, C5.2, C5.4, C5.7_

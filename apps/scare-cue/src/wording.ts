@@ -3,6 +3,7 @@ import type { Finding } from 'haunt-kit';
 import { propertyText } from './check';
 import type { Outcome } from './check';
 import { PROPS, registry } from './level';
+import type { MonitorFrame } from './monitor/frame';
 
 /** What the page says about a failed check. */
 export interface FailureText {
@@ -66,4 +67,23 @@ export function explainOutcome(outcome: Outcome): FailureText | null {
     blamed: violation.line ? { actor: violation.turnActor, lineId: violation.line.id, index: violation.line.index } : null,
     shadowed,
   };
+}
+
+const steps = (n: number): string => (n === 1 ? 'one step away' : `${n} steps away`);
+
+/**
+ * The sentence under the monitor for one bell, so that the footage is also words. Every part is read from the
+ * frame: the bell, the distance, the state of the props.
+ */
+export function statusLine(frame: MonitorFrame): string {
+  if (frame.mode === 'standby') return 'Standby. Press Check all visitor paths to watch the walks.';
+  if (frame.mode === 'searching') return 'Checking every walk a visitor could take through the house.';
+  const parts = [`Bell ${frame.bell} of ${frame.horizon}.`];
+  if (frame.bell === 0) parts.push('The visitor stands at the entrance.');
+  if (frame.trigger) parts.push(`The jump-scare triggered with the visitor ${steps(frame.jumpDistance)}.`);
+  if (frame.fogOn) parts.push('The fog is on.');
+  if (!frame.lightOn) parts.push('The exit light is off.');
+  if (frame.violation) parts.push(`${frame.violation.property} is broken: ${frame.violation.short}.`);
+  if (frame.mode === 'clear' && frame.bell === frame.horizon) parts.push('All paths clear. This was one of the walks that were checked.');
+  return parts.join(' ');
 }
