@@ -7,7 +7,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the traces equal a counterexample's `trace` and end with its violation, the given world is untouched, the moves can be used up before the world ends, a world that is not running, no shared state between frames, the new code has no `Math.random`, `Date` or DOM and no app words.
   - _Requirements: C10.1, C10.2, C10.3_
 
-- [ ] 1.2 Level glue
+- [x] 1.2 Level glue
   - `level.ts`: `RuleInsert`, `buildWithRules`, `checkRules`, `PRESETS`, `PROPS`, `SAMPLE_WALK`; `buildScareCue` and `checkScareCue` call them.
   - Tests: defaults are unsafe (S2 at bell 2, S1 at bell 5), both fixes at line 1 are safe with 4,008,562 paths and 92%, the decoy alone is unsafe, each preset inserted at each line of its prop gives the solver's verdict, props and presets load, print and validate, the line order of each prop is that of `props.md`, every step of `SAMPLE_WALK` is a legal move.
   - _Requirements: C3.9, C9.2, C9.3_
