@@ -12,7 +12,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: defaults are unsafe (S2 at bell 2, S1 at bell 5), both fixes at line 1 are safe with 4,008,562 paths and 92%, the decoy alone is unsafe, each preset inserted at each line of its prop gives the solver's verdict, props and presets load, print and validate, the line order of each prop is that of `props.md`, every step of `SAMPLE_WALK` is a legal move.
   - _Requirements: C3.9, C9.2, C9.3_
 
-- [ ] 1.3 Rules and composer model
+- [x] 1.3 Rules and composer model
   - `rules.ts` and `composer.ts`.
   - Tests: options come from the registry, `always` makes a ubiquitous rule, preview text, line choices `1..n+1`, insert shifts lines down, remove keeps the others, cap of 8, presets fill the state and print as in the card text, a decoy preset says nothing about being a decoy. Property tests: any insert and remove sequence keeps the lists valid and `toInserts` rebuilds the same lists; any composer state gives a rule that passes `validateRule`.
   - _Requirements: C2.1, C2.2, C2.3, C2.4, C2.5, C2.6, C2.7, C2.8, C2.9_
