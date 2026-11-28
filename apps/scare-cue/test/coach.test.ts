@@ -95,3 +95,11 @@ describe('coach', () => {
     expect(coachStep({ ...base(), phase: 'unsafe', lastFailed: 'S1', composer }).target).toEqual({ kind: 'preset', id: 'exit-light-fix' });
   });
 });
+
+describe('coach while the check runs', () => {
+  it('C7.1: while the monitor searches the coach waits and points at nothing', () => {
+    const step = coachStep({ ...base(), phase: 'searching' });
+    expect(step.id).toBe('wait');
+    expect(step.target).toBeNull();
+  });
+});

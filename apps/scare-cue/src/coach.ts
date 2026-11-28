@@ -22,8 +22,8 @@ export interface CoachStep {
 }
 
 export interface CoachInput {
-  /** `start`: no check yet. `unsafe` and `safe`: the result on the page. `stale`: the rules changed since the last result. */
-  phase: 'start' | 'unsafe' | 'safe' | 'stale';
+  /** `start`: no check yet. `searching`: the check is on the monitor. `unsafe` and `safe`: the result on the page. `stale`: the rules changed since the last result. */
+  phase: 'start' | 'searching' | 'unsafe' | 'safe' | 'stale';
   /** The property that failed first in the most recent unsafe result, kept when the result is discarded. */
   lastFailed: string | null;
   rules: Rules;
@@ -57,6 +57,7 @@ function inPlace(rules: Rules, preset: CardDef): boolean {
 export function coachStep(input: CoachInput): CoachStep {
   const { phase, lastFailed, rules, composer } = input;
 
+  if (phase === 'searching') return step('wait', 'Checking every walk a guest could take. The footage starts in a moment.', null);
   if (phase === 'safe') {
     return step('safe', 'Safe to open. Both rules hold on every path. Copy the report below for your crew.', { kind: 'copy' }, 'Done');
   }

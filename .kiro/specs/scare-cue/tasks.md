@@ -62,7 +62,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests in `happy-dom` with fake timers: the default rules start footage of S2 and end struck, both fixes give the green verdict with paths and percentage read from the result, the decoy stays unsafe, a change clears everything, Copy writes exactly the report, the fallback message, no marks without footage.
   - _Requirements: C3.1, C3.2, C3.3, C3.5, C3.6, C3.7, C4.1, C4.3, C6.2_
 
-- [ ] 4.4 Coach view
+- [x] 4.4 Coach view
   - `view/coach.ts`: the pointer, the highlight class, `Got it`, remembered once.
   - Tests in `happy-dom`: first visit shows it, the highlight moves with the steps, `Got it` and a safe result store the flag, a second mount stays hidden, a failing storage does not break it, no animation class under reduced motion.
   - _Requirements: C7.1, C7.2, C7.3, C7.4_

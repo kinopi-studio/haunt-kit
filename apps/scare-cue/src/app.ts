@@ -1,5 +1,7 @@
 import { SpecBook, bookState, recordMoves } from 'haunt-kit';
 import type { Recording, ReplayAction, ReplayState } from 'haunt-kit';
+import { coachStep } from './coach';
+import type { CoachInput, CoachTarget } from './coach';
 import { runCheck } from './check';
 import type { Outcome } from './check';
 import { clampLine, composeRule, initialComposer, presetState } from './composer';
@@ -14,6 +16,7 @@ import type { Rules } from './rules';
 import { Progress, safeStorage } from './storage';
 import type { StorageLike } from './storage';
 import { propsBookView } from './view/book';
+import { CoachView } from './view/coach';
 import { ComposerView } from './view/composer';
 import { MonitorView } from './view/monitor';
 import { SafetyPanel } from './view/safety';
@@ -51,6 +54,7 @@ export class ScareCueApp {
   private readonly monitor: MonitorView;
   private readonly verdict: VerdictView;
   private readonly report: ReportView;
+  private readonly coach: CoachView;
   private readonly checkButton: HTMLButtonElement;
   private readonly clearButton: HTMLButtonElement;
 
@@ -61,6 +65,11 @@ export class ScareCueApp {
   private phase: Phase = 'standby';
   private cursor = 0;
   private cancelBeat: (() => void) | null = null;
+  /** The coach is shown until the user hides it or reaches a safe result; once, ever. */
+  private coachShown: boolean;
+  private everChecked = false;
+  /** The property that failed first in the last unsafe result. Kept when the result is discarded. */
+  private lastFailed: string | null = null;
 
   constructor(
     private readonly root: HTMLElement,
@@ -68,6 +77,7 @@ export class ScareCueApp {
   ) {
     this.doc = root.ownerDocument;
     this.progress = new Progress(services.storage);
+    this.coachShown = !this.progress.coachDone();
     this.element = el(this.doc, 'div', 'sc-app');
 
     const top = el(this.doc, 'header', 'sc-top');
@@ -83,6 +93,7 @@ export class ScareCueApp {
       'Guests arrive at eight. The checker tries every walk a visitor can take through the garage. Two safety rules must hold on all of them.',
     );
 
+    const coachRoot = el(this.doc, 'section');
     const stage = el(this.doc, 'div', 'sc-stage');
     const left = el(this.doc, 'div', 'sc-left');
     const right = el(this.doc, 'div', 'sc-right');
@@ -105,10 +116,17 @@ export class ScareCueApp {
     right.append(composerRoot, bookRoot, safetyRoot);
     stage.append(left, right);
 
-    this.element.append(top, lede, stage);
+    this.element.append(top, lede, coachRoot, stage);
     root.replaceChildren(this.element);
 
     this.monitor = new MonitorView(monitorRoot, services, { onReplay: (state, action) => this.onReplay(state, action) });
+    this.coach = new CoachView(coachRoot, {
+      onHide: () => {
+        this.progress.markCoachDone();
+        this.coachShown = false;
+        this.render();
+      },
+    });
     this.verdict = new VerdictView(verdictRoot);
     this.report = new ReportView(reportRoot, services);
     this.composerView = new ComposerView(composerRoot, registry, {
@@ -189,6 +207,8 @@ export class ScareCueApp {
         this.cancelBeat = null;
         this.outcome = outcome;
         this.failure = explainOutcome(outcome);
+        this.everChecked = true;
+        this.lastFailed = this.failure?.property ?? null;
         this.phase = 'footage';
         const length = outcome.footage.recording.traces.length;
         this.monitor.replay.reset(length);
@@ -227,12 +247,58 @@ export class ScareCueApp {
     this.monitor.show(frame);
     this.monitor.setStatus(statusLine(frame));
 
+    this.renderCoach(recording, cursor);
+
     this.checkButton.disabled = this.phase === 'searching';
     this.checkButton.setAttribute('aria-busy', String(this.phase === 'searching'));
     this.clearButton.disabled = toInserts(this.rules).length === 0 || this.phase === 'searching';
   }
 
+  /** What the coach says now, and the control it points at. */
+  private renderCoach(recording: Recording, cursor: number): void {
+    if (!this.coachShown) {
+      this.coach.show(null, null, false);
+      return;
+    }
+    const failure = this.phase === 'footage' ? this.failure : null;
+    const shadowed = failure?.shadowed[0];
+    const input: CoachInput = {
+      phase: this.phase === 'searching' ? 'searching' : this.phase === 'footage' ? (this.outcome!.verdict === 'safe' ? 'safe' : 'unsafe') : this.everChecked ? 'stale' : 'start',
+      lastFailed: this.lastFailed,
+      rules: this.rules,
+      composer: this.composer,
+      shadowedKey: shadowed ? keyAt(this.rules, shadowed.actor, shadowed.index) : null,
+    };
+    const step = coachStep(input);
+    this.coach.show(step, this.targetOf(step.target, recording, cursor), this.services.reducedMotion());
+  }
+
+  private targetOf(target: CoachTarget | null, recording: Recording, cursor: number): HTMLElement | null {
+    switch (target?.kind) {
+      case 'check':
+        return this.checkButton;
+      case 'preset':
+        return this.composerView.presetButton(target.id) ?? null;
+      case 'insert':
+        return this.composerView.insertButton();
+      case 'copy':
+        return this.report.copyButton();
+      case 'remove': {
+        const world = recording.frames[cursor]!;
+        for (const prop of PROPS) {
+          const index = (this.rules.lists[prop.id] ?? []).findIndex((e) => e.t === 'rule' && e.key === target.key);
+          const line = index >= 0 ? world.actors.find((a) => a.id === prop.id)?.lines[index] : undefined;
+          if (line) return this.book.lineElement(line.id)?.querySelector<HTMLElement>('.hk-rm') ?? null;
+        }
+        return null;
+      }
+      default:
+        return null;
+    }
+  }
+
   destroy(): void {
+    this.coach.show(null, null, false);
     this.cancelBeat?.();
     this.monitor.destroy();
     this.book.destroy();
