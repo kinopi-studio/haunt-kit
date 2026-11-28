@@ -47,7 +47,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests with a recording 2D context: phosphor colour in use, scanlines, noise drawn, HUD text (label, timecode, `BELL n/12`), REC dot blinks with time and is steady under reduced motion, the failure layer and banner only with a violation, exit light dark when off, fog puffs when on, no glide under reduced motion, layout fits 375 px and caps the pixel ratio at 2.
   - _Requirements: C5.1, C5.2, C5.3, C5.5, C5.6_
 
-- [ ] 4.1 App shell, book and safety panel
+- [x] 4.1 App shell, book and safety panel
   - `index.html`, `styles.css`, `main.ts`, `app.ts` (skeleton), `view/book.ts`, `view/safety.ts`: the page, the three props in the kit's book, the safety panel with its states, relative base.
   - Tests in `happy-dom`: the three props with their lines and badges, notes about reach, S1 and S2 sentences from the registry, glyph and word for each state, the book and panel sentences equal the printed spec.
   - _Requirements: C1.1, C1.3, C6.1, C6.3, C6.4_

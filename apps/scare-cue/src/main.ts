@@ -1,8 +1,5 @@
-import { createRegistry } from './vocab';
+import './styles.css';
+import { createServices, mountApp } from './app';
 
-createRegistry();
-
-const app = document.getElementById('app');
-if (app) {
-  app.innerHTML = '<h1>Scare Cue</h1><p>A safety check for home haunters.</p>';
-}
+const root = document.getElementById('app');
+if (root) mountApp(root, createServices());
