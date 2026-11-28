@@ -52,7 +52,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests in `happy-dom`: the three props with their lines and badges, notes about reach, S1 and S2 sentences from the registry, glyph and word for each state, the book and panel sentences equal the printed spec.
   - _Requirements: C1.1, C1.3, C6.1, C6.3, C6.4_
 
-- [ ] 4.2 Composer view
+- [x] 4.2 Composer view
   - `view/composer.ts`: dropdowns, preview, presets, Insert, the cap message, removal through the book.
   - Tests in `happy-dom`: options, `always` disables the keyword, the line dropdown follows the prop and the inserts, Insert shifts lines and shows the rule as added, remove and Remove all rules, presets fill and do not insert, the cap disables Insert.
   - _Requirements: C2.1, C2.2, C2.3, C2.4, C2.5, C2.6, C2.7, C2.8_
