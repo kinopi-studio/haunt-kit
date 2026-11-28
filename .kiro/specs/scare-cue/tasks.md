@@ -72,7 +72,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: scans of the CSS for the media blocks, the minimum heights and the places blood red is used, the order of the sections, accessible names of every control, live regions present.
   - _Requirements: C8.1, C8.2, C8.3, C8.4, C8.5_
 
-- [ ] 5.2 Build, boundary scans, spec coverage and browser check
+- [x] 5.2 Build, boundary scans, spec coverage and browser check
   - Scans for C1.2 to C1.4 and C9.1, a coverage test for the `C` ids, `pnpm build`, `pnpm test`, `pnpm verify`.
   - Open the built site in a browser at desktop and 375 px width, run the default rules, take both fixes, and note what was seen in the commit message.
   - _Requirements: C1.1, C1.2, C1.3, C1.5, C9.1_
