@@ -12,7 +12,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: counts equal `oracle.json`, empty-board explanation with literal sentence, shadowed insert, a winning setup gives no failure, item errors, inserts refused by `solve_level`.
   - _Requirements: T2.6, T3.1, T3.4, T3.5, T4.2, T4.3, T4.4, T4.5, T4.6_
 
-- [ ] 1.3 Scare Cue: solve and explain
+- [x] 1.3 Scare Cue: solve and explain
   - Scare Cue adapter in `src/apps.ts`.
   - Tests: default rules unsafe (S2 bell 2, S1 bell 5), both fixes safe (4,008,562 paths, 92%), the decoy alone unsafe, the explanation names the line, an insert at the wrong line gives the shadowed sentence, items refused.
   - _Requirements: T3.2, T3.3, T3.4, T3.5, T4.1, T4.3, T4.4, T4.5, T4.6_

@@ -7,7 +7,11 @@ import { emptyBoard, solveLevel } from 'midnight-ward/src/solve';
 import { createRegistry as createNightRegistry } from 'midnight-ward/src/vocab';
 import type { PlacedItem } from 'midnight-ward/src/vocab';
 import { lossSentences } from 'midnight-ward/src/wording';
+import { checkInserts } from 'scare-cue/src/check';
+import { buildWithRules, checkRules, registry as scareRegistry } from 'scare-cue/src/level';
+import { explainOutcome } from 'scare-cue/src/wording';
 import { resolveInserts } from './inserts';
+import type { RuleInsert } from 'scare-cue/src/level';
 import type { RawInsert, RawItem } from './schemas';
 
 /** What a tool says when it works: a `summary` sentence first, then the facts. */
@@ -119,3 +123,84 @@ export const midnightWard: AppAdapter = {
     };
   },
 };
+
+// Scare Cue ---------------------------------------------------------------------------------------------
+
+/** The only level of the house. */
+export const GARAGE = 'garage';
+
+const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
+
+/** The inserts as the app's level takes them, or the message that says what is wrong with them. */
+function ruleInserts(inserts: readonly RawInsert[]): { inserts: RuleInsert[] } | Failure {
+  const resolved = resolveInserts(buildWithRules(), scareRegistry, inserts);
+  return resolved.ok ? { inserts: resolved.inserts } : { error: resolved.error };
+}
+
+export const scareCue: AppAdapter = {
+  id: 'scare-cue',
+  levels: [GARAGE],
+
+  solve(_level, args) {
+    if (args.items && args.items.length > 0) return { error: 'scare-cue takes no items: its props are fixed, and the rules are what you change.' };
+    const resolved = ruleInserts(args.inserts);
+    if ('error' in resolved) return resolved;
+    const result = checkRules(resolved.inserts);
+    const base = { app: 'scare-cue', level: GARAGE, kind: 'check', inserts: args.inserts.length };
+    if (result.verdict === 'safe') {
+      const scarePercent = Math.round((100 * result.goalPaths) / result.paths);
+      return {
+        summary: `Safe: ${fmt(result.paths)} paths checked, and ${scarePercent}% of them still get a scare.`,
+        ...base,
+        verdict: 'safe',
+        paths: result.paths,
+        goalPaths: result.goalPaths,
+        scarePercent,
+        states: result.states,
+      };
+    }
+    const failed = result.counterexamples.map((c) => ({ property: c.property, bell: c.tick }));
+    const bells = result.shortest.tick;
+    return {
+      summary: `Unsafe: ${failed.map((f) => `${f.property} fails at bell ${f.bell}`).join(', ')}. The shortest failing walk takes ${bells} ${plural(bells, 'bell', 'bells')}.`,
+      ...base,
+      verdict: 'unsafe',
+      failed,
+      shortest: { property: result.shortest.property, bell: bells, moves: result.shortest.moves.map((m) => ({ x: m.x, y: m.y })) },
+      states: result.states,
+    };
+  },
+
+  explain(_level, args) {
+    if (args.items.length > 0) return { error: 'scare-cue takes no items: its props are fixed, and the rules are what you change.' };
+    const resolved = ruleInserts(args.inserts);
+    if ('error' in resolved) return resolved;
+    const outcome = checkInserts(resolved.inserts);
+    const failure = explainOutcome(outcome);
+    const base = { app: 'scare-cue', level: GARAGE, inserts: args.inserts.length };
+    if (!failure || outcome.verdict === 'safe') {
+      return {
+        summary: 'Safe: no walk breaks a safety rule with these rules, so there is no failing trace.',
+        ...base,
+        outcome: 'no failure',
+        verdict: 'safe',
+      };
+    }
+    return {
+      summary: `${failure.headline} ${failure.sentences[0]}`,
+      ...base,
+      outcome: 'failed',
+      verdict: 'unsafe',
+      property: failure.property,
+      bell: failure.bell,
+      moves: outcome.moves,
+      headline: failure.headline,
+      sentences: failure.sentences,
+      findings: failure.findings,
+      failed: outcome.properties.filter((p) => p.state === 'violated').map((p) => ({ property: p.id, bell: p.bell })),
+    };
+  },
+};
+
+/** Every app the server knows. */
+export const APPS: readonly AppAdapter[] = [midnightWard, scareCue];

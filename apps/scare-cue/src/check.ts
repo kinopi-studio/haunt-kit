@@ -53,7 +53,11 @@ export function propertyText(id: string): string {
 
 /** Checks every visitor path with the rules as they stand. */
 export function runCheck(rules: Rules): Outcome {
-  const inserts = toInserts(rules);
+  return checkInserts(toInserts(rules));
+}
+
+/** The same check for a list of inserts, applied one after another. Other tools than the page use it. */
+export function checkInserts(inserts: RuleInsert[]): Outcome {
   const world = buildWithRules(inserts);
   const result = checkRules(inserts);
 

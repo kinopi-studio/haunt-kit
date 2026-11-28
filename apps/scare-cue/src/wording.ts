@@ -18,6 +18,8 @@ export interface FailureText {
   blamed: { actor: string; lineId: number; index: number } | null;
   /** Added rules the kit found shadowed: true at some bell, but a line above ran first. */
   shadowed: { actor: string; lineId: number; index: number; by: number }[];
+  /** The kit's structured findings behind the sentences. */
+  findings: Finding[];
 }
 
 const plural = (n: number, one: string, many: string): string => (n === 1 ? one : many);
@@ -66,6 +68,7 @@ export function explainOutcome(outcome: Outcome): FailureText | null {
     bell: violation.tick,
     blamed: violation.line ? { actor: violation.turnActor, lineId: violation.line.id, index: violation.line.index } : null,
     shadowed,
+    findings: explanation.findings,
   };
 }
 
