@@ -22,10 +22,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: unsafe default rules (S2 and S1 states with bells 2 and 5, footage ends `violated` at bell 2), both fixes (safe, both `holds`, sample footage `complete`, coverage 92 from `goalPaths / paths`), the decoy alone (unsafe, S1 `violated`, S2 `violated`), every number equals the result's, adding a rule gives a new outcome and leaves the old one alone.
   - _Requirements: C3.1, C3.2, C3.3, C3.6, C3.7, C3.8_
 
-- [ ] 2.2 Explanation wording
-  - `wording.ts`: the headline, the violation sentence, the walk sentence, the kit's sentences for the user's rules, the teaching sentence, `statusLine`.
-  - Tests with literal sentences on real recordings: S2 at bell 2 names the jump-scare, line 1 and its text; S1 at bell 5 names the exit light; a fix inserted under an always-true line gives the shadowed sentence with `(your rule)`; numbers re-derived from the recording; status lines.
-  - _Requirements: C3.4, C3.5, C5.7_
+- [x] 2.2 Explanation wording
+  - `wording.ts`: the headline, the violation sentence, the walk sentence, the kit's sentences for the user's rules (a never-true rule is reported only on the prop that broke), the teaching sentence, the blamed line.
+  - Tests with literal sentences on real recordings: S2 at bell 2 names the jump-scare, line 1 and its text; S1 at bell 5 names the exit light; a fix inserted under an always-true line gives the shadowed sentence with `(your rule)`; numbers re-derived from the recording.
+  - _Requirements: C3.4, C3.5_
 
 - [ ] 2.3 Report text
   - `report.ts`: `reportText`.
@@ -38,9 +38,9 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - _Requirements: C1.4, C7.1, C7.2, C7.3_
 
 - [ ] 3.1 Monitor frame
-  - `monitor/frame.ts`: `monitorFrame`, `timecode`.
-  - Tests: timecode `20:00:00` plus 5 s per bell, bell counter, visitor and trail follow the recording, fog and light follow the items, `trigger` and `scared` on the right bells, `violation` on the last bell of a counterexample, a cursor outside the range throws `RangeError`. Property test: a frame is a pure function of the recording and the cursor.
-  - _Requirements: C5.1, C5.2, C5.4_
+  - `monitor/frame.ts`: `monitorFrame`, `timecode`; `statusLine` in `wording.ts`.
+  - Tests: timecode `20:00:00` plus 5 s per bell, bell counter, visitor and trail follow the recording, fog and light follow the items, `trigger` and `scared` on the right bells, `violation` on the last bell of a counterexample, a cursor outside the range throws `RangeError`. Property test: a frame is a pure function of the recording and the cursor. Literal status lines (`Bell 2 of 12. The jump-scare triggered with the visitor one step away.`).
+  - _Requirements: C5.1, C5.2, C5.4, C5.7_
 
 - [ ] 3.2 Monitor drawing
   - `monitor/draw.ts`, `monitor/noise.ts`: `layoutFor`, `drawMonitor`, the seeded noise tile.
