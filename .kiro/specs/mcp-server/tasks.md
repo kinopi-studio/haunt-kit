@@ -7,7 +7,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: every error of T2.4 and T2.5 with its message, the 1-based line numbering with earlier inserts counted, a valid list resolves, a property test that any list of valid inserts resolves to lines inside range.
   - _Requirements: T2.2, T2.4, T2.5_
 
-- [ ] 1.2 Midnight Ward: solve and explain
+- [x] 1.2 Midnight Ward: solve and explain
   - `src/apps.ts` (Midnight Ward adapter), `lossSentences` extracted in `apps/midnight-ward/src/wording.ts`.
   - Tests: counts equal `oracle.json`, empty-board explanation with literal sentence, shadowed insert, a winning setup gives no failure, item errors, inserts refused by `solve_level`.
   - _Requirements: T2.6, T3.1, T3.4, T3.5, T4.2, T4.3, T4.4, T4.5, T4.6_

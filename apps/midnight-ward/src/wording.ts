@@ -1,5 +1,5 @@
 import { explain } from 'haunt-kit';
-import type { Finding } from 'haunt-kit';
+import type { Finding, Recording, Registry } from 'haunt-kit';
 import { makeNames } from './content';
 import type { LevelDef } from './levels';
 import type { NightRun } from './night';
@@ -27,12 +27,11 @@ function readingOrder(findings: Finding[]): LineFinding[] {
 }
 
 /**
- * The plain-English reason a night was lost. The first sentence names the bell, the ghost and the line that
- * ran. The others are the kit's sentences about lines that never fired and about rewrites. Every number is read
- * from the recording by `explain`.
+ * The sentences that say why a night was lost, from the recording alone. The first names the bell, the ghost and the
+ * line that ran. The others are the kit's sentences about lines that never fired and about rewrites. Every number is
+ * read from the recording by `explain`.
  */
-export function lossText(night: NightRun): LossText {
-  const { recording, registry, level, plan } = night;
+export function lossSentences(recording: Recording, registry: Registry): string[] {
   const names = makeNames(recording.frames[0]!.actors);
   const explanation = explain(recording, registry, {
     actorName: names.name,
@@ -58,10 +57,18 @@ export function lossText(night: NightRun): LossText {
   const ordered = readingOrder(explanation.findings);
   sentences.push(...ordered.slice(0, MAX_DETAILS).map((f) => sentenceOf.get(f)!));
   if (ordered.length > MAX_DETAILS) sentences.push(`And ${ordered.length - MAX_DETAILS} more.`);
+  return sentences;
+}
 
+/**
+ * The plain-English reason a night was lost: the sentences of `lossSentences`, then a note about the cards still
+ * in the player's hand.
+ */
+export function lossText(night: NightRun): LossText {
+  const { recording, registry, level, plan } = night;
+  const sentences = lossSentences(recording, registry);
   const inHand = level.cards.length - usedCards(plan).size;
   if (inHand > 0) sentences.push(`${plural(inHand, 'A card is', `${inHand} cards are`)} still in your hand.`);
-
   return { headline: 'She is gone.', sentences };
 }
 
