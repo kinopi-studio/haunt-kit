@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "engine-tests-on-save",
+      "description": "Run the kit's tests when a TypeScript file under packages/haunt-kit/src is saved.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/haunt-kit/src/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "pnpm --filter haunt-kit test"
+      },
+      "enabled": true
+    }
+  ]
+}

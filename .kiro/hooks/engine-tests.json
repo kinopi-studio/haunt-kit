@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "engine-tests",
+      "description": "Run every test of the workspace after a spec task has been executed.",
+      "trigger": "PostTaskExecution",
+      "action": {
+        "type": "command",
+        "command": "pnpm test"
+      },
+      "enabled": true
+    }
+  ]
+}

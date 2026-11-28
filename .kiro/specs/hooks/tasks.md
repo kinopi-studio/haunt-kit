@@ -2,7 +2,7 @@
 
 Run the tests and the build after each task, fix failures, tick the box, and commit with `spec(task N.N): <short description>`. Do not push. The `mcp-server` spec comes first, because the repair hook calls its tools.
 
-- [ ] 1.1 The test hooks
+- [x] 1.1 The test hooks
   - `.kiro/hooks/engine-tests.json` and `.kiro/hooks/engine-tests-on-save.json`, and the hook schema checks in `packages/haunt-kit/test/hooks.test.ts`.
   - Tests: valid JSON and schema, exact triggers, matcher and commands, the matcher against every file under `packages/haunt-kit/src` and against paths that must not match, the commands exist in the workspace.
   - _Requirements: H1.1, H1.2, H2.1, H2.2, H2.3, H2.4_
