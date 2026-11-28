@@ -42,7 +42,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: timecode `20:00:00` plus 5 s per bell, bell counter, visitor and trail follow the recording, fog and light follow the items, `trigger` and `scared` on the right bells, `violation` on the last bell of a counterexample, a cursor outside the range throws `RangeError`. Property test: a frame is a pure function of the recording and the cursor. Literal status lines (`Bell 2 of 12. The jump-scare triggered with the visitor one step away.`).
   - _Requirements: C5.1, C5.2, C5.4, C5.7_
 
-- [ ] 3.2 Monitor drawing
+- [x] 3.2 Monitor drawing
   - `monitor/draw.ts`, `monitor/noise.ts`: `layoutFor`, `drawMonitor`, the seeded noise tile.
   - Tests with a recording 2D context: phosphor colour in use, scanlines, noise drawn, HUD text (label, timecode, `BELL n/12`), REC dot blinks with time and is steady under reduced motion, the failure layer and banner only with a violation, exit light dark when off, fog puffs when on, no glide under reduced motion, layout fits 375 px and caps the pixel ratio at 2.
   - _Requirements: C5.1, C5.2, C5.3, C5.5, C5.6_
