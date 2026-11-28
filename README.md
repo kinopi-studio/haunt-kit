@@ -2,40 +2,97 @@
 
 **A ghost that obeys its spec. Write it wrong, it catches her.**
 
-Haunt Kit is a skeleton for EARS-driven characters and props, entered in the **Skeleton Crew** category of Kiroween 2026. The rule engine, the exhaustive solver, the tests and the spec linter all read the same spec files. Two apps are built on it:
+Haunt Kit is a skeleton for characters and props that are driven by EARS rules, entered in the **Skeleton Crew** category of Kiroween 2026. The rule engine, the exhaustive solver, the tests and the spec book all read the same spec files. Two apps are built on it.
 
-- `apps/midnight-ward`: a horror puzzle game that teaches you to spot shadowed and contradicting rules.
-- `apps/scare-cue`: a safety checker for home haunters that replays the first unsafe visitor path as CCTV footage.
+| | Live | Source |
+|---|---|---|
+| **Midnight Ward**, a horror puzzle game | https://kinopi-studio.github.io/haunt-kit/midnight-ward/ | `apps/midnight-ward` |
+| **Scare Cue**, a safety checker for home haunters | https://kinopi-studio.github.io/haunt-kit/scare-cue/ | `apps/scare-cue` |
 
-> Work in progress. Built with Kiro: see `.kiro/` for steering, specs and hooks.
+Demo video: TODO (link to the video once it is uploaded).
 
-## Quick start
+## What it is
+
+A spec is a list of one-sentence rules per actor:
+
+```
+WHEN the bell is near, THE wisp SHALL stay still.
+THE wisp SHALL move toward the girl.
+```
+
+Each bell, an actor reads its rules from the top and runs only the **first true one**. Order is meaning. A rule below a rule that is always true can never fire: it is shadowed. People who start writing Kiro specs find it hard to see this kind of fault, or two requirements that contradict each other, in a long `requirements.md`. Haunt Kit makes the fault visible: the game teaches it, the kit flags lines that never fire, and the tool checks every path against safety rules.
+
+## The two apps
+
+**Midnight Ward** is a puzzle game with a prologue, Night I (rule order and shadowing) and Night IV (contradiction, and a ghost that rewrites its own spec). You place items on a 2.5D board and insert rule cards into the ghosts' specs. Twelve bells ring. The lit line is the one that ran, shadowed lines turn mouldy green, a rewrite bleeds red ink through the page, and at dawn the lines that never fired burn to ash. The dawn text says how many setups of the level survive, a number the solver found by trying all of them.
+
+**Scare Cue** is a tool, not a game. A home haunter has three props (a jump-scare, a fog machine, an exit light) with rules, and two safety rules that must always hold. The composer builds a rule from dropdowns and inserts it at a chosen line of a prop's spec. One button checks **every walk a visitor can take**, which is over four million of them, in a few milliseconds. If a safety rule can break, the shortest failing walk is replayed bell by bell as CCTV footage, the broken rule turns red, and a plain-English explanation names the line that caused it. If everything holds, the verdict says how many paths were checked and how many still get a scare. A plain-text safety report can be copied.
+
+All numbers on the screens come from real runs of the solver. `pnpm verify` prints them:
+
+```
+midnight-ward  Prologue              solutions       4 of 29      empty board: violated
+midnight-ward  Night I               solutions       12 of 2,145  empty board: violated
+midnight-ward  Night IV              solutions       7 of 329     empty board: violated
+scare-cue      Default rules         counterexample  unsafe       S2 at bell 2, S1 at bell 5
+scare-cue      Both fixes at line 1  counterexample  safe         4,008,562 paths, 92% still scared, 163 states
+```
+
+## How the kit is shared
+
+`packages/haunt-kit` knows nothing about ghosts, girls or fog. An app gives it words through a registry, and the kit does the rest: parsing and printing sentences, the engine, the recording of a run, the solver, the plain-English explanation, the spec book and the replay bar.
+
+Take the two vocabulary files side by side. `apps/midnight-ward/src/vocab.ts` (176 lines) registers conditions such as `the girl is near`, `the bell is near`, `a lit candle is near`, `it is dark`, `salt is adjacent` and `the clock strikes {n}`, actions such as `move toward the girl`, `stay still`, `snuff the candle` and `walk back to bed`, and one property: no ghost on the girl's tile. `apps/scare-cue/src/vocab.ts` (79 lines) registers `a visitor is near`, `a visitor is adjacent`, `the fog is on` and `the exit light is off`, the actions `trigger`, `stay still`, `spray fog`, `stop the fog`, `turn off` and `stay on`, and two prohibitions, `trigger` and `be on`, which `specs/safety.md` turns into the safety rules S1 and S2. Everything else that Scare Cue shows (the spec book, the replay bar, the recording, the explanation) is the same code Midnight Ward runs. Scare Cue adds a level (a 9 by 7 house), a composer, CCTV drawing and the wording of a report. It contains no rule evaluation and no search, and a test scans the source to keep it that way.
+
+The solver is where this pays off. Midnight Ward asks it "which setups survive?" by trying every setup. Scare Cue asks it "can any visitor path break a safety rule?" over 4,008,562 paths. It does not walk the paths one by one: paths that reach the same state at the same bell are merged and counted, so the work depends on the number of states.
+
+## Run it
+
 Needs Node 20.11 or newer and pnpm 12.
 
 ```
 pnpm install
-pnpm build     # type-checks every package and builds both apps
+pnpm build     # type-checks every package and builds both apps and the MCP server
 pnpm test      # Vitest and fast-check, all packages
-pnpm verify    # runs the solver on every level of both apps and prints a table (under a second)
+pnpm verify    # runs the solver on every level of both apps and prints a table
 ```
 
-## Play Midnight Ward
 ```
-pnpm --filter midnight-ward dev        # local dev server
-pnpm --filter midnight-ward build      # static site in apps/midnight-ward/dist, relative paths, host it under any URL
-pnpm --filter midnight-ward preview    # serve the built site
+pnpm --filter midnight-ward dev      # the game on a local dev server
+pnpm --filter scare-cue dev          # the tool on a local dev server
+pnpm --filter scare-cue preview      # serve a built app (build it first)
 ```
-Mouse, touch and keyboard work, down to a 375 px phone. `prefers-reduced-motion` turns off threads, ash and gliding. The sound toggle is on the title and play screens.
+
+Both apps build to a static site with relative URLs, so they work under any path, such as `/haunt-kit/scare-cue/`. Mouse, touch and keyboard work down to a 375 px phone, and `prefers-reduced-motion` turns off every animation.
 
 ## Layout
-- `packages/haunt-kit`: the skeleton (grammar, registry, world, engine, trace, solver) and the shared UI in `src/ui`: a spec book that shows each actor's rules as numbered EARS lines (lit, shadowed, gold, ash), a replay bar, and the recording, line statistics and plain-English failure explanation behind them. It knows no game words.
-- `packages/haunt-kit-mcp`: placeholder for the MCP server.
-- `apps/midnight-ward`: the game. Its vocabulary, levels and character specs (`specs/`), and a title screen, level select and play screen (plan, twelve bells with a replay bar, dawn or capture) on a 2.5D canvas, with sound made by Web Audio.
-- `apps/scare-cue`: the tool. It adds only its own vocabulary (`src/vocab.ts`), its level and cards (`src/level.ts`) and its prop and safety specs (`specs/`).
-- `.kiro/specs/rule-engine`, `.kiro/specs/solver`, `.kiro/specs/spec-book-ui`, `.kiro/specs/midnight-ward`: the specs this code was built from (requirements, design, tasks).
+
+```
+packages/haunt-kit/       the skeleton: grammar, registry, world, engine, trace, solver, spec book and replay bar (src/ui)
+packages/haunt-kit-mcp/   MCP server: solve_level and explain_failure, over stdio
+apps/midnight-ward/       the game; character specs in specs/
+apps/scare-cue/           the tool; prop and safety specs in specs/
+scripts/                  pnpm verify, and the script that assembles the Pages site
+.kiro/                    steering, specs, hooks and the MCP registration
+reference/prototype/      a design reference written before the build; nothing imports it
+```
+
+## Deploy
+
+`.github/workflows/pages.yml` runs on every push to `main`: `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm verify`, `pnpm build`, then it assembles one site (`/midnight-ward/`, `/scare-cue/` and an index page) and publishes it with GitHub Pages. The repository needs Settings, Pages, Source: GitHub Actions.
+
+## How we used Kiro
+
+- **Specs.** Every part was written as a spec first: `.kiro/specs/` holds `rule-engine`, `solver`, `spec-book-ui`, `midnight-ward`, `scare-cue`, `mcp-server`, `hooks` and `deploy`. Each has EARS requirements with ids, a design and a task list. Each task is one commit named `spec(task N.N): ...`, made after the tests and the build passed. Work done by chatting is committed as `vibe: ...`. You can count both: `git log --oneline | grep -c 'spec(task'` and `git log --oneline | grep -c 'vibe:'`.
+- **Steering.** `.kiro/steering/` holds the product, the tech choices, the repository structure, the look of the game and the grammar of the character specs. They keep the engine pure and deterministic, keep game words out of the kit, and say that a repair may change a level's layout but never its rules.
+- **Property tests.** Vitest with fast-check. Each requirement id is the start of at least one test name (`C3.9: ...`), and a coverage test per spec fails when an id has no test or no task. Property tests check that printing and parsing a rule round-trip, that the solver's counts equal a brute-force enumeration, that any sequence of replay actions keeps the cursor in range, and that no arguments make an MCP tool throw.
+- **MCP.** `packages/haunt-kit-mcp` is a stdio server with two tools. `solve_level` runs the solver on a level (how many setups survive, or whether a house is safe). `explain_failure` replays the shortest failing trace, optionally with rules inserted, and explains it in plain English with line numbers. Both call the kit and the apps; none reimplements engine logic. `.kiro/settings/mcp.json` registers it as `haunt-kit` (run `pnpm build` first).
+- **Hooks.** `.kiro/hooks/` has three. `engine-tests` runs `pnpm test` after a task, and `engine-tests-on-save` runs the kit's tests when a kit file is saved. `verify-and-repair` is the loop: when a level or prop spec is saved, an agent calls `solve_level`, and if the solve count or the safety result changed it calls `explain_failure`, repairs only the level layout (walls, start positions, item counts), and calls `solve_level` again to confirm.
 
 ## Design reference
-`reference/prototype/` holds a playable prototype made at the start of the submission period to settle the rules, levels and look. The build does not import it. Kiro implements the packages and apps from the specs in `.kiro/specs/`.
+
+`reference/prototype/` holds a playable prototype made at the start of the submission period to settle the rules, levels and look. The build does not import it. Kiro implemented the packages and apps from the specs in `.kiro/specs/`.
 
 ## License
+
 MIT
