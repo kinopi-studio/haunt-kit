@@ -2,7 +2,7 @@
 
 Run the tests and the build after each task, fix failures, tick the box, and commit with `spec(task N.N): <short description>`. Do not push. The apps and the MCP server come first, because the workflow builds all of them.
 
-- [ ] 1.1 Assemble script
+- [x] 1.1 Assemble script
   - `scripts/assemble-site.mjs`, `_site` in `.gitignore`.
   - Tests with fake `dist` folders: the layout, the copy is exact, `.nojekyll`, the index links, a missing folder message, a second run replaces the first.
   - _Requirements: D2.1, D2.2, D2.3, D2.4_
