@@ -22,7 +22,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: every error of T2.3 and T2.7 (including a property test with arbitrary arguments that never throws), the payload starts with `summary`, results are equal on a second call.
   - _Requirements: T2.1, T2.3, T2.7, T5.1, T5.3_
 
-- [ ] 2.2 Server and registration
+- [x] 2.2 Server and registration
   - `src/server.ts`, `src/main.ts`, `.kiro/settings/mcp.json`, build to `dist/server.js`.
   - Tests with the SDK client and in-memory transport: exactly two tools with descriptions and schemas, both called, an error result comes back as `isError`. Start the built file once as a child process and list the tools over stdio.
   - _Requirements: T1.1, T1.2, T1.3, T1.5, T5.2_

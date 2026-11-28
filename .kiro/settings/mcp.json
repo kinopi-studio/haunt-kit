@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "haunt-kit": {
+      "command": "node",
+      "args": ["packages/haunt-kit-mcp/dist/server.js"],
+      "disabled": false,
+      "autoApprove": ["solve_level", "explain_failure"]
+    }
+  }
+}

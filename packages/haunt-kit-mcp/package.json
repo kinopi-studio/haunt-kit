@@ -5,7 +5,7 @@
   "type": "module",
   "description": "MCP server for Haunt Kit: solve_level and explain_failure, over stdio.",
   "scripts": {
-    "build": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
     "test": "vitest run"
   },
   "dependencies": {
