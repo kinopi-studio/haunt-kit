@@ -32,7 +32,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the exact text of a safe report (numbers from the run), of an unsafe report, added rules marked and numbered per prop, no markup characters, stable on a second call.
   - _Requirements: C4.1, C4.2_
 
-- [ ] 2.4 Coach logic and storage
+- [x] 2.4 Coach logic and storage
   - `coach.ts`, `storage.ts`, `motion.ts`.
   - Tests: the step for each state of the table, the shadow step with its remove target, the mapping of S1 and S2 to presets, a storage that works, throws and is missing, the flag stays after a failed write in memory.
   - _Requirements: C1.4, C7.1, C7.2, C7.3_
