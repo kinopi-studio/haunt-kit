@@ -49,7 +49,7 @@ async function rects(page, selector) {
 /** Fails unless at least `min` elements match and every one lies fully inside the viewport. */
 async function mustBeVisible(page, label, selector, view, min = 1) {
   const found = await rects(page, selector);
-  if (found.length < min) fail(`${view}: ${label} (${selector}) not found`);
+  if (found.length < min) fail(`${view.name}: ${label} (${selector}) not found`);
   for (const r of found) {
     const outside = r.x < -0.5 || r.y < -0.5 || r.x + r.w > view.width + 0.5 || r.y + r.h > view.height + 0.5;
     if (outside) fail(`${view.name}: ${label} "${r.text}" is cut off: x ${r.x | 0}..${(r.x + r.w) | 0}, y ${r.y | 0}..${(r.y + r.h) | 0} in ${view.width}x${view.height}`);
@@ -338,7 +338,7 @@ async function night2Setup(page) {
   await page.click('.hk-spec[data-actor="girl"] .hk-slot[data-at="0"]');
 }
 
-/** A Night III setup that wins with a piece too many: the candle at the keyboard cursor's first tile, the card above the snuffer's first line, and a card in the girl's spec that never fires. */
+/** A Night III setup that wins with a piece too many: the candle at the keyboard cursor's first tile, the card above the snuffer's first line, and the wrong card under it (the same condition, so it never fires). */
 async function night3WastefulSetup(page) {
   await page.click('[data-tool="candle"]');
   await page.focus('canvas#room');
@@ -346,7 +346,7 @@ async function night3WastefulSetup(page) {
   await page.click('[data-card="0"]');
   await page.click('.hk-spec[data-actor="snuffer"] .hk-slot[data-at="0"]');
   await page.click('[data-card="1"]');
-  await page.click('.hk-spec[data-actor="girl"] .hk-slot[data-at="0"]');
+  await page.click('.hk-spec[data-actor="snuffer"] .hk-slot[data-at="1"]');
 }
 
 /** The screens of the full game: the dawn with its seals, the hint, the diary page, the ending and the level select with progress. */
