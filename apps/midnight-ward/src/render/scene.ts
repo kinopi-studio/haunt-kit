@@ -8,6 +8,7 @@ import { FloorLayer, drawFloorStrips } from './floor';
 import type { RangeMark } from './floor';
 import { drawDust } from './ambient';
 import { PostLayer } from './post';
+import { afterimage, clamp01, ease } from './trail';
 import { LightLayer, candleLight, lightList } from './light';
 import type { Light } from './light';
 import { BED_SCALE, drawBedBack, drawBedFront, drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, silhouetteOf, upright } from './sprites';
@@ -71,8 +72,6 @@ interface ActorView {
   y: number;
 }
 
-const ease = (t: number): number => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 
 /** What the screens use of a scene. Tests give screens a stub with this shape. */
 export type SceneApi = Pick<Scene, 'resize' | 'setWorld' | 'setChips' | 'setNumerals' | 'setGirlLabel' | 'setMarks' | 'setPhase' | 'start' | 'stop' | 'hit' | 'actorPoint' | 'size' | 'camera' | 'currentPhase'>;
@@ -482,6 +481,16 @@ export class Scene {
         const ctx = this.ctx;
         const light = this.lightOn(a.x, a.y);
         const inBed = !ghost && !!this.map.bed && Math.round(a.x) === this.map.bed.x && Math.round(a.y) === this.map.bed.y;
+        const look = ghost ? { time, phase, highlight: false, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id) } : null;
+        // The places it was a moment ago, fading behind a ghost that moves.
+        if (look) {
+          for (const copy of afterimage(a, this.lastNow, this.tickMs, this.env.reduced()).reverse()) {
+            upright(ctx, this.cam, copy.x, copy.y, { shadow: 0, shadowAlpha: 0, lift: 0.18 + bob }, () => {
+              ctx.globalAlpha = copy.alpha;
+              drawWisp(ctx, look);
+            });
+          }
+        }
         const shadow = inBed ? { shadow: 0, shadowAlpha: 0 } : { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4 };
         upright(ctx, this.cam, a.x, a.y, { ...shadow, lift: ghost ? 0.18 + bob : 0, light }, () => {
           if (ghost) drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id), light });

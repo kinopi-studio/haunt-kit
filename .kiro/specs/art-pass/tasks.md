@@ -57,7 +57,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: dust stays inside the shaft and drifts, curtains shift with time, everything is constant under reduced motion.
   - _Requirements: A1.3, A4.5_
 
-- [ ] 5.2 Easing and afterimage
+- [x] 5.2 Easing and afterimage
   - Ghosts ease between tiles and leave up to three fading copies; none under reduced motion.
   - Tests: at most three copies with falling alpha, gone shortly after the move, none under reduced motion or on a jump.
   - _Requirements: A5.1, A5.4, A5.5_
