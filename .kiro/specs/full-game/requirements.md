@@ -158,7 +158,7 @@ Requirement ids (`G1.1`, `G1.2`, ...) are used as test-name prefixes, for exampl
 
 **User Story:** As the maintainer who runs the level-designer agent, I want its shell to run what it is meant to run and its MCP server to see the source, so that the agent can design a night with the solver's real numbers.
 
-The first real run (`docs/kiro-notes-run1.log`) found two faults. Its shell calls failed with `Blocked by a permission rule (deny shell matching "*")`: the first call was a compound command, and the agent took the message for a block on the whole shell. And `solve_level` kept returning the old count after the agent edited `levels.ts`, because the server ran the built `dist/server.js`, which has the levels compiled in.
+The first real run (its transcript was not kept in the repository; `docs/kiro-notes.md` summarises it) found two faults. Its shell calls failed with `Blocked by a permission rule (deny shell matching "*")`: the first call was a compound command, and the agent took the message for a block on the whole shell. And `solve_level` kept returning the old count after the agent edited `levels.ts`, because the server ran the built `dist/server.js`, which has the levels compiled in.
 
 #### Acceptance Criteria
 
