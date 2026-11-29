@@ -674,16 +674,34 @@ export function drawCandle(ctx: CanvasRenderingContext2D, lit: boolean, time: nu
     ctx.ellipse(0, -0.56 + flick, 0.018, 0.045, 0, 0, Math.PI * 2);
     ctx.fill();
   } else {
-    ctx.strokeStyle = 'rgba(200, 200, 200, .35)';
-    ctx.lineWidth = 0.02;
+    // Snuffed: a charred wick with a last red point, and smoke. The smoke is a thread that sways and puffs that rise and
+    // thin out; they are a function of `time`, so at time 0 (reduced motion) the same curl stands still.
+    ctx.fillStyle = '#1a140e';
+    ctx.fillRect(-0.008, -0.52, 0.016, 0.06);
+    ctx.fillStyle = 'rgba(190, 70, 30, .55)';
     ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const px = Math.sin(time / 400 + i) * 0.04;
-      const py = -0.52 - i * 0.06;
+    ctx.arc(0, -0.525, 0.012, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(214, 214, 220, .5)';
+    ctx.lineWidth = 0.022;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const px = Math.sin(time / 380 + i * 0.9) * (0.012 + i * 0.008);
+      const py = -0.54 - i * 0.075;
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
     ctx.stroke();
+    ctx.lineCap = 'butt';
+    for (let i = 0; i < 3; i++) {
+      const rise = (time / 1400 + i / 3) % 1;
+      const k = time === 0 ? (i + 0.5) / 3 : rise;
+      ctx.fillStyle = `rgba(206, 206, 214, ${0.26 * (1 - k)})`;
+      ctx.beginPath();
+      ctx.arc(Math.sin(k * 5 + i) * 0.05, -0.56 - k * 0.55, 0.035 + k * 0.05, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 }
 

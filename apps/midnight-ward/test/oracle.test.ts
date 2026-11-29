@@ -14,8 +14,18 @@ import oracle from './fixtures/oracle.json';
 // The fixture was recorded from the prototype engine (see oracle.json "source"). These tests never import the prototype.
 
 const registry = createRegistry();
-const LEVELS: Record<string, LevelDef> = { prologue: PROLOGUE, night1: NIGHT_1, night2: NIGHT_2, night3: NIGHT_3, night4: NIGHT_4 };
+// The prototype recorded Night II with the bed, the shade and the window on other tiles (same walls). The shipped Night II
+// moves them so that the shade guards the window under the window of the back wall (G2.2). The oracle runs the prototype's map.
+const PROTOTYPE_NIGHT_2_ROWS = ['#########', '#.......#', '#.B.....#', '#.......#', '#....s..#', '#.......#', '#......W#', '#########'];
+const LEVELS: Record<string, LevelDef> = {
+  prologue: PROLOGUE,
+  night1: NIGHT_1,
+  night2: { ...NIGHT_2, rows: PROTOTYPE_NIGHT_2_ROWS },
+  night3: NIGHT_3,
+  night4: NIGHT_4,
+};
 const IDS = Object.keys(LEVELS);
+const SHIPPED: Record<string, LevelDef> = { prologue: PROLOGUE, night1: NIGHT_1, night2: NIGHT_2, night3: NIGHT_3, night4: NIGHT_4 };
 
 interface OracleLevel {
   rows: string[];
@@ -60,6 +70,10 @@ describe('oracle: the data matches the prototype', () => {
       const o = data[id]!;
       const level = LEVELS[id]!;
       expect(level.rows).toEqual(o.rows);
+      // The shipped maps are the prototype's, except that Night II moved its bed, shade and window: the walls are the same.
+      const walls = (rows: string[]): string[] => rows.map((r) => r.replace(/[^#]/g, '.'));
+      expect(walls(SHIPPED[id]!.rows), `${id} walls`).toEqual(walls(o.rows));
+      if (id !== 'night2') expect(SHIPPED[id]!.rows).toEqual(o.rows);
       const world = buildWorld(level);
       expect(world.actors.map((a) => a.kind)).toEqual(o.actors.map((a) => a.kind));
       world.actors.forEach((a, i) => expect(a.lines.map((l) => l.rule), `${id} actor ${a.id}`).toEqual(o.actors[i]!.rules));
@@ -141,11 +155,11 @@ describe('oracle: the empty board', () => {
 describe('oracle: Night II and Night III as shipped', () => {
   // The prototype recorded these two maps with other items and no cards (see above). The shipped nights have cards, so
   // their counts come from this repository's solver, and are checked against a search written with plain loops.
-  const shipped: Record<string, [number, number]> = { night2: [107, 1599], night3: [237, 4251] };
+  const shipped: Record<string, [number, number]> = { night2: [111, 1599], night3: [237, 4251] };
 
   for (const id of ['night2', 'night3']) {
     it(`G2.7: ${id}: the plain-loop search and the solver agree with the counts the solver returned when the level was tuned`, () => {
-      const level = LEVELS[id]!;
+      const level = SHIPPED[id]!;
       const brute = bruteForce(level);
       const solved = solveLevel(level);
       expect([brute.wins, brute.total]).toEqual([solved.solutions, solved.total]);
@@ -153,7 +167,7 @@ describe('oracle: Night II and Night III as shipped', () => {
     });
 
     it(`G2.7: ${id}: every sampled winning setup of the solver wins when it is built from the plan and run, and the empty board is violated`, () => {
-      const level = LEVELS[id]!;
+      const level = SHIPPED[id]!;
       const { setups } = levelSetups(level);
       for (const setup of setups.filter((_, i) => i % 25 === 0)) {
         const night = runNight(level, planOfSetup(level, setup), registry);

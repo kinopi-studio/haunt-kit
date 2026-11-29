@@ -30,8 +30,10 @@ describe('Midnight Ward solved by search', () => {
     expect(LEVELS.map((l) => l.id)).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4']);
   });
 
-  it('S7.3: with the prototype items and no cards, Night II has 4 solutions out of 741 and Night III 15 out of 1482 (the prototype\u2019s numbers)', () => {
-    const night2 = solveLevel({ ...NIGHT_2, items: ['salt', 'salt'], cards: [] });
+  it('S7.3: with the prototype map, items and no cards, Night II has 4 solutions out of 741 and Night III 15 out of 1482 (the prototype\u2019s numbers)', () => {
+    // The prototype's map for Night II had the bed at (2, 2), the shade at (5, 4) and the window at (7, 6); the shipped night moved them.
+    const prototypeRows = ['#########', '#.......#', '#.B.....#', '#.......#', '#....s..#', '#.......#', '#......W#', '#########'];
+    const night2 = solveLevel({ ...NIGHT_2, rows: prototypeRows, items: ['salt', 'salt'], cards: [] });
     const night3 = solveLevel({ ...NIGHT_3, items: ['candle', 'salt'], cards: [] });
     expect([night2.solutions, night2.total]).toEqual([4, 741]);
     expect([night3.solutions, night3.total]).toEqual([15, 1482]);
@@ -40,7 +42,7 @@ describe('Midnight Ward solved by search', () => {
   it('G2.6: Night II and Night III as shipped: counts the solver returned in the run that tuned them', () => {
     const night2 = solveLevel(NIGHT_2);
     const night3 = solveLevel(NIGHT_3);
-    expect([night2.solutions, night2.total]).toEqual([107, 1599]);
+    expect([night2.solutions, night2.total]).toEqual([111, 1599]);
     expect([night3.solutions, night3.total]).toEqual([237, 4251]);
   });
 });

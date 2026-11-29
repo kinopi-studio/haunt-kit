@@ -14,7 +14,9 @@ import { PostLayer } from './post';
 import { afterimage, clamp01, ease } from './trail';
 import { LightLayer, candleLight, lightList, shaftFar } from './light';
 import type { Light } from './light';
-import { BED_SCALE, FOOT_OFFSET, chipSize, drawBedBack, drawBedFront, drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, silhouetteOf, upright } from './sprites';
+import { BED_SCALE, FOOT_OFFSET, chipSize, drawBedBack, drawBedFront, drawBell, drawCandle, drawChip, drawGirl, drawSalt, silhouetteOf, upright } from './sprites';
+import { drawGhost, ghostBox } from './ghosts';
+import { drawClock } from './props';
 import type { Lit } from './sprites';
 import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
@@ -79,9 +81,21 @@ interface ActorView {
 /** What the screens use of a scene. Tests give screens a stub with this shape. */
 export type SceneApi = Pick<Scene, 'resize' | 'setWorld' | 'setChips' | 'setNumerals' | 'setGirlLabel' | 'setMarks' | 'setPhase' | 'start' | 'stop' | 'hit' | 'actorPoint' | 'size' | 'camera' | 'currentPhase'>;
 
-/** What the scene needs to know about a world's map: its size, walls and the bed. */
+/** True when a spec reads the clock (`the clock has struck n`, `the clock strikes n`) or the level has a scheduled write. */
+export function usesClock(world: World): boolean {
+  return world.events.length > 0 || world.actors.some((a) => a.lines.some((l) => l.rule.cond === 'tick_after' || l.rule.cond === 'tick_is'));
+}
+
+/** What the scene needs to know about a world's map: its size, walls, the bed, the window target and whether a clock hangs there. */
 export function mapInfo(world: World): MapInfo {
-  return { w: world.map.w, h: world.map.h, walls: world.map.walls, bed: world.markers.bed?.[0] ?? null };
+  return {
+    w: world.map.w,
+    h: world.map.h,
+    walls: world.map.walls,
+    bed: world.markers.bed?.[0] ?? null,
+    window: world.markers.window?.[0] ?? null,
+    clock: usesClock(world),
+  };
 }
 
 /** The environment of a page. */
@@ -284,7 +298,7 @@ export class Scene {
       }
     });
     for (const a of this.actors) {
-      if (inside(a.x, a.y, a.kind === 'girl' ? 0 : 0.18, a.kind === 'girl' ? 1.1 : 0.6, a.kind === 'girl' ? 1.3 : 1.0)) {
+      if (inside(a.x, a.y, a.kind === 'girl' ? 0 : 0.18, a.kind === 'girl' ? 1.1 : 0.6, a.kind === 'girl' ? 1.3 : ghostBox(a.kind).reach)) {
         candidates.push({ key: a.y, item: null, actor: a.id, tile: { x: Math.round(a.x), y: Math.round(a.y) } });
       }
     }
@@ -388,6 +402,7 @@ export class Scene {
       time,
     );
     if (hasWindow) drawCurtains(ctx, cam, column, this.materials, reduced ? 0 : Math.sin(time / 1700) * 0.012);
+    if (map.clock) drawClock(ctx, cam, world.tick, reduced ? 0 : Math.sin(time / 760));
     const drawables: Drawable[] = this.blocks.map((block) => ({ kind: 'wall', key: block.key, block }) as Drawable);
     world.items.forEach((item, index) => drawables.push(this.itemDrawable(item, index, time)));
     for (const a of this.actors) drawables.push(this.actorDrawable(a, time, breath));
@@ -524,7 +539,7 @@ export class Scene {
           for (const copy of afterimage(a, this.lastNow, this.tickMs, this.env.reduced()).reverse()) {
             upright(ctx, this.cam, copy.x, copy.y, { shadow: 0, shadowAlpha: 0, lift: 0.18 + bob }, () => {
               ctx.globalAlpha = copy.alpha;
-              drawWisp(ctx, look);
+              drawGhost(ctx, a.kind, look);
             });
           }
         }
@@ -532,7 +547,7 @@ export class Scene {
         upright(ctx, this.cam, a.x, y, { ...shadow, lift: ghost ? 0.18 + bob : 0, light }, () => {
           if (ghost) {
             if (lunge > 0) ctx.scale(1 + 0.45 * lunge, 1 + 0.45 * lunge);
-            drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id), light, open: lunge, fade });
+            drawGhost(ctx, a.kind, { time, phase, highlight: this.marks.focus === a.id, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id), light, open: lunge, fade });
           }
           else {
             if (inBed) ctx.scale(BED_SCALE, BED_SCALE);
@@ -557,7 +572,7 @@ export class Scene {
       const inBed = !ghost && !!this.map.bed && Math.round(a.x) === this.map.bed.x && Math.round(a.y) === this.map.bed.y;
       const feet = project(this.cam, a.x + 0.5, a.y + FOOT_OFFSET, ghost ? 0.18 : 0);
       const s = feet.scale * (inBed ? BED_SCALE : 1);
-      const [top, bottom, half] = ghost ? [-0.8, -0.34, 0.22] : [-1.34, -0.93, 0.22];
+      const [top, bottom, half] = ghost ? ghostBox(a.kind).face : [-1.34, -0.93, 0.22];
       boxes.push({ x: feet.X - half * s, y: feet.Y + top * s, w: 2 * half * s, h: (bottom - top) * s });
     }
     return boxes;
@@ -597,7 +612,7 @@ export class Scene {
       const numeral = this.numerals[a.id];
       const merged = ghost && !!numeral && line !== undefined && this.phase !== 'plan' && crowded(a);
       if (line !== undefined && !hidden && this.phase !== 'plan') {
-        const lift = ghost ? 1.62 : 2.95; // above the head, not on the face
+        const lift = ghost ? 1.62 + Math.max(0, -ghostBox(a.kind).head - 0.88) : 2.95; // above the head, not on the face
         const head = project(this.cam, a.x + 0.5, a.y + 0.62, lift + (ghost ? 0.18 : 0));
         add(`${a.id}:line`, merged ? `${numeral} · L${line}` : `L${line}`, ghost ? 'line' : 'girl', head.X, head.Y, size, alpha);
       }

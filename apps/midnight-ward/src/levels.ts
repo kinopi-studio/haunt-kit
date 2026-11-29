@@ -45,11 +45,11 @@ export const NIGHT_1: LevelDef = {
 export const NIGHT_2: LevelDef = {
   id: 'night2',
   name: 'Night II',
-  rows: ['#########', '#.......#', '#.B.....#', '#.......#', '#....s..#', '#.......#', '#......W#', '#########'],
+  rows: ['#########', '#....W..#', '#...s...#', '#.......#', '#.......#', '#B......#', '#.......#', '#########'],
   specText: night2Spec,
   items: ['bell'],
   cards: [
-    // Holds the girl in her bed again from the sixth bell. `has struck` stays true, so it only works above her first line.
+    // Sends the girl back to her bed from the sixth bell. `has struck` stays true, so it only works above her first line.
     { kw: 'WHEN', cond: 'tick_after', act: 'toward_bed', n: 6 },
     // A bell is heard within 2 steps. The girl wakes the shade within 3.
     { kw: 'IF', cond: 'bell_near', act: 'stay' },

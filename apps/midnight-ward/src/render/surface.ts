@@ -20,6 +20,10 @@ export interface MapInfo {
   walls: ReadonlySet<number>;
   /** The bed's tile (where the girl sleeps), if the level has one. */
   bed: Tile | null;
+  /** The tile the girl walks to (the `window` marker), if the level has one. */
+  window?: Tile | null;
+  /** True when the level's specs use the clock, so that a clock hangs on the back wall. */
+  clock?: boolean;
 }
 
 export const isWall = (map: Pick<MapInfo, 'w' | 'h' | 'walls'>, x: number, y: number): boolean =>

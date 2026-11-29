@@ -13,7 +13,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 
 - [x] 3.1 Nights II and III become levels
   - `specs/night-2.md`, `specs/night-3.md`, `NIGHT_2` and `NIGHT_3` in `levels.ts` with cards, `LEVELS` in order, the fixtures file removed, the oracle tests and the MCP tests read the real levels, `scripts/verify-levels.ts` lists them. The layouts are tuned with the solver. The oracle numbers for the changed levels are the solver's, recorded in a fixture that names how it was made.
-  - Tuned counts (the solver's, from `pnpm verify`): Night II 107 of 1,599 setups survive, Night III 237 of 4,251; the fewest pieces are 2 for each. `pieces.ts` (the minimum from `listSolutions`) lands here because `pnpm verify` prints it.
+  - Tuned counts (the solver's, from `pnpm verify`): Night II 111 of 1,599 setups survive, Night III 237 of 4,251; the fewest pieces are 2 for each. `pieces.ts` (the minimum from `listSolutions`) lands here because `pnpm verify` prints it.
   - Tests: the order of `LEVELS`; fewer than 15% survive and at least 2, for both; the empty board loses; each card is used by a surviving setup and can be placed where it never fires; counts equal a plain-loop search and a second run of the solver; `pnpm verify` lists both nights and the fewest pieces of every night.
   - _Requirements: G2.1, G2.2, G2.3, G2.4, G2.5, G2.6, G2.7, G8.2_
 
@@ -22,12 +22,12 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: every level has content, a coach where the level has cards, a page drawing; the coach's setup wins; the MCP lists five levels and `solve_level` counts equal `solveLevel`.
   - _Requirements: G1.2, G2.4, G2.8_
 
-- [ ] 4.1 The shade and the snuffer
+- [x] 4.1 The shade and the snuffer
   - `drawShade`, `drawSnuffer`, their silhouettes and lights, the numerals and labels.
   - Tests: the silhouette bounds differ from every other actor's; the shade is taller than a wisp and darker; drawing is deterministic and uses no random source.
   - _Requirements: G3.1, G3.2, G3.6, G3.7_
 
-- [ ] 4.2 The window, the clock and the candle
+- [x] 4.2 The window, the clock and the candle
   - `drawWindowTarget`, `drawClock`, the snuffed candle with smoke; the tray icon.
   - Tests: the window is drawn on a `W` tile only; the clock is drawn only for a level that uses the clock and its hand angle is a function of the tick; the candle draws a flame when lit and smoke when not, no smoke under reduced motion; no `Math.random`.
   - _Requirements: G3.3, G3.4, G3.5, G3.6_

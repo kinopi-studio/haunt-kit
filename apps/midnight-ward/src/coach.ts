@@ -53,7 +53,7 @@ export const HINTS: Record<string, Hint> = {
     items: [
       {
         type: 'bell',
-        x: 5,
+        x: 4,
         y: 3,
         text: 'Put the bell right beside the shade. A bell is heard within 2 steps, and the girl wakes the shade from 3 steps away.',
       },
@@ -64,7 +64,7 @@ export const HINTS: Record<string, Hint> = {
         card: 0,
         actor: 'girl',
         at: 0,
-        text: 'She will walk into the still shade. Insert this card at line 1 of the Girl: from bell 6 she walks back to bed. Under her walking line it would never run, because \u201chas struck 3\u201d stays true.',
+        text: 'She would walk into the still shade at the window. Insert this card at line 1 of the Girl: from bell 6 she walks back to bed. Under her walking line it would never run, because \u201chas struck 3\u201d stays true.',
       },
     ],
   },
@@ -91,7 +91,7 @@ export const HINTS: Record<string, Hint> = {
 const INTRO: Record<string, string> = {
   prologue: 'The wisp has one rule: it always moves toward the girl. Salt blocks its way. Pick up the salt.',
   night1: 'Both wisps always move toward the girl. A bell can stop them, but only if a rule listens for it. Start with the bell.',
-  night2: 'The girl walks to the window from bell 3. The shade wakes when she comes within 3 steps. Pick up the bell.',
+  night2: 'The girl walks to the window from bell 3, and the shade guards it. The shade wakes when she comes within 3 steps. Pick up the bell.',
   night3: 'A lit candle holds the wisp still. But read the snuffer\u2019s spec: it walks to candles and puts them out. Pick up the candle.',
 };
 

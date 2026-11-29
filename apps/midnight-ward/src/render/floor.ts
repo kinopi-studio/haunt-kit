@@ -3,6 +3,7 @@ import type { Camera } from './camera';
 import { AMBER, ROOM, TEAL } from './theme';
 import { FLOOR_T, paintAmbientOcclusion, paintFloorBoards, paintRug, paintWornPath } from './materials';
 import { ctxOf, isWall, windowColumn } from './surface';
+import { paintWindowTarget } from './props';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
 
 /** Pixels per tile in the floor texture. */
@@ -49,6 +50,7 @@ function drawBase(ctx: CanvasRenderingContext2D, map: MapInfo): void {
   const wx = windowColumn(map);
   if (!isWall(map, wx, 1)) paintWornPath(ctx, map, wx);
   if (map.bed) paintRug(ctx, map.bed);
+  if (map.window) paintWindowTarget(ctx, map.window, T);
   paintAmbientOcclusion(ctx, map, (x, y) => isWall(map, x, y));
 }
 

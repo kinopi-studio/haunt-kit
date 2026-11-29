@@ -46,7 +46,7 @@ describe('Nights II and III are levels', () => {
     const girl = levelActors(level).find((a) => a.kind === 'girl')!;
     const fired = (at: number): number => {
       // The bell beside the shade, and its card at line 1 of the shade: the girl lives to the sixth bell.
-      let plan = placeItem(level, freshPlan(level), 'bell', 5, 3)!;
+      let plan = placeItem(level, freshPlan(level), 'bell', 4, 3)!;
       plan = insertCard(level, plan, bell, 'shade', 0)!;
       plan = insertCard(level, plan, clock, girl.id, at)!;
       const night = runNight(level, plan);
