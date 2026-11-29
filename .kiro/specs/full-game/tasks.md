@@ -124,3 +124,8 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: G12.5.
   - _Requirements: G12.5_
 
+- [x] 13.2 Screenshots retaken
+  - `pnpm screenshots` on the committed code (the manifest names commit 42ba395, `dirty: false`) with the browser checks of tasks 12.1 to 12.3 in it: 0 problems at 1920x1080, 1280x720 and 375x812. The first run of the new caption check flagged 20 captions: the folios are tilted, and the bounding boxes of a wax and its caption overlap by 1 px with a 3 px gap in the layout. The check now allows 4 px for the tilt (a `vibe:` commit); the layout was not changed for it.
+  - Looked at: the Night II dawn at 1280x720 (the fade and `MORE` over Shade line 3), Night III planning at 1920x1080 (the button, Ask the ghost at the left), the level select with progress at 1920x1080 (the captions), and, before the change, the same screens from `/tmp` shots taken from the previous code.
+  - _Requirements: G11.3_
+
