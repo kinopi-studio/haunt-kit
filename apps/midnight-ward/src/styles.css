@@ -45,7 +45,10 @@ button { font: inherit; }
 .btn.primary:hover:not(:disabled) { background: #f7b45c; color: var(--ink); }
 .btn.big { font-size: 20px; padding: 10px 28px; min-height: 48px; }
 .btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
-.btn.mute { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; }
+.btn.mute { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; min-width: 112px; }
+.btn.mute .icon { display: inline-flex; width: 18px; height: 18px; }
+.btn.mute .icon svg { width: 18px; height: 18px; }
+.btn.mute.off { color: var(--parchment-dim); }
 .btn.danger { background: var(--blood); border-color: var(--blood); color: var(--parchment); }
 .btn.small { font-size: 14px; padding: 4px 10px; }
 button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }

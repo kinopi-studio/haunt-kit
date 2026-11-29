@@ -42,11 +42,11 @@ describe('title screen', () => {
     const { services, storage, sfx } = testServices();
     mountTitle(root, services, () => {}, { screen: 'title' });
     const button = root.querySelector<HTMLButtonElement>('button.mute')!;
-    expect(button.textContent).toBe('Sound on');
+    expect(button.textContent).toBe('Sound: on');
     expect(button.getAttribute('aria-pressed')).toBe('true');
     button.click();
     expect(sfx.muted).toBe(true);
-    expect(button.textContent).toBe('Sound off');
+    expect(button.textContent).toBe('Sound: off');
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect(storage.data.get('mw.muted')).toBe('1');
     button.click();
@@ -58,7 +58,7 @@ describe('title screen', () => {
     first.services.setMuted(true);
     const { services } = testServices({ storage: first.storage });
     mountTitle(root, services, () => {}, { screen: 'title' });
-    expect(text('button.mute')).toBe('Sound off');
+    expect(text('button.mute')).toBe('Sound: off');
   });
 
   it('M8.1: the title shows the ward with a wisp that walks, by stepping the engine recording, and stops with the screen', () => {

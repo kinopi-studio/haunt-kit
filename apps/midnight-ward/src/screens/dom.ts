@@ -8,14 +8,34 @@ export function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K,
   return element;
 }
 
-/** The sound toggle. It unlocks the audio on the click, and follows the setting when another button changes it. */
+const SPEAKER = '<path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/>';
+/** The speaker with waves when the sound is on, and with a cross when it is off. */
+export const SOUND_ICON = {
+  on: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${SPEAKER}<path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  off: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${SPEAKER}<path d="M13 7.5l5 5M18 7.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+} as const;
+
+/** The words on the sound button: the state it is in now. */
+export const soundText = (muted: boolean): string => (muted ? 'Sound: off' : 'Sound: on');
+
+/**
+ * The sound toggle: an icon and `Sound: on` or `Sound: off`, with `aria-pressed` true while the sound is on. Its
+ * accessible name is its visible text. It unlocks the audio on the click, and follows the setting when another
+ * button changes it.
+ */
 export function muteButton(doc: Document, services: Services): { button: HTMLButtonElement; destroy: () => void } {
   const button = el(doc, 'button', 'btn mute');
   button.type = 'button';
-  button.setAttribute('aria-label', 'Sound');
+  const icon = el(doc, 'span', 'icon');
+  icon.setAttribute('aria-hidden', 'true');
+  const label = el(doc, 'span', 'label');
+  button.append(icon, label);
   const render = (muted: boolean): void => {
-    button.textContent = muted ? 'Sound off' : 'Sound on';
+    icon.innerHTML = muted ? SOUND_ICON.off : SOUND_ICON.on;
+    icon.dataset.state = muted ? 'off' : 'on';
+    label.textContent = soundText(muted);
     button.setAttribute('aria-pressed', String(!muted));
+    button.classList.toggle('off', muted);
   };
   render(services.sfx.muted);
   button.addEventListener('click', () => {

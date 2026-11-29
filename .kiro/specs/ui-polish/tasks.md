@@ -7,7 +7,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Run it once on the unchanged apps to record what is cut off.
   - _Requirements: P6.1_
 
-- [ ] 2.1 The sound button
+- [x] 2.1 The sound button
   - `screens/dom.ts`: icon, `Sound: on` / `Sound: off`, `aria-pressed`, no `aria-label`; styles; the older title test changed to the new text.
   - Tests: text and icon follow the setting from either button, `aria-pressed`, the setting survives a new `Progress` on the same storage, a throwing and a missing storage do not break the button.
   - _Requirements: P4.1, P4.2_
