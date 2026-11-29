@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "haunt-kit",
+  "version": "1.0.0",
+  "description": "Write EARS rules for a ghost or a haunted-house prop and have them solved and explained: every setup of a night or every visitor walk is searched, and the answer names the bell, the actor and the line, and which of your rules never fired because a rule above it was true first.",
+  "author": {
+    "name": "Kinopi Studio",
+    "url": "https://github.com/kinopi-studio"
+  },
+  "homepage": "https://kinopi-studio.github.io/haunt-kit/",
+  "repository": "https://github.com/kinopi-studio/haunt-kit",
+  "license": "MIT",
+  "keywords": [
+    "EARS",
+    "ghost",
+    "haunted house",
+    "spec order",
+    "shadowed rule",
+    "rule order",
+    "requirements",
+    "contradiction",
+    "haunt kit",
+    "midnight ward",
+    "scare cue",
+    "solver"
+  ]
+}

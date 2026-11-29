@@ -19,7 +19,8 @@ apps/midnight-ward/
   src/render/sprites.ts                      shade, snuffer, window, clock, candle smoke
   src/sound/{voices,cues}.ts, night-sound.ts snuff, clock, footsteps
 .kiro/agents/level-designer.json             G10.1, G10.2
-powers/haunt-kit/                            G10.3, G10.4
+powers/haunt-kit/                            G10.3, G10.4: plugin.json, mcp.json, skills/, server/ (one file), README.md
+scripts/build-power.mjs                      copies the built server and the steering into the power
 ```
 
 ## The two levels
