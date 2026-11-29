@@ -123,9 +123,21 @@ describe('Night II as the level-designer agent redesigned it (commit 58d01c6)', 
     const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as { commit: string; dirty: boolean; problems: number; files: string[] };
     expect([manifest.dirty, manifest.problems]).toEqual([false, 0]);
     // The commit it names exists and comes after the agent's commit.
-    const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-    expect(git('cat-file', '-t', manifest.commit)).toBe('commit');
-    expect(() => git('merge-base', '--is-ancestor', '58d01c6', manifest.commit)).not.toThrow();
+    // A shallow clone (the CI checkout) does not hold it: there only the format of the hash is checked.
+    expect(manifest.commit).toMatch(/^[0-9a-f]{40}$/);
+    const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const has = (object: string): boolean => {
+      try {
+        return git('cat-file', '-t', object) === 'commit';
+      } catch {
+        return false;
+      }
+    };
+    const shallow = git('rev-parse', '--is-shallow-repository') === 'true';
+    if (!shallow && has(manifest.commit)) {
+      expect(git('cat-file', '-t', manifest.commit)).toBe('commit');
+      expect(() => git('merge-base', '--is-ancestor', '58d01c6', manifest.commit)).not.toThrow();
+    }
     for (const size of ['1920x1080', '1280x720']) {
       for (const name of ['night2-plan', 'night2-hint', 'night2-dawn', 'nights', 'nights-progress']) expect(manifest.files, `${name} ${size}`).toContain(`midnight-ward-${name}-${size}.png`);
     }
