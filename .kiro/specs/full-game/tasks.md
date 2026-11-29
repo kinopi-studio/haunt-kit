@@ -113,3 +113,9 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `screen-fixes.test.ts` (G13.2). The A7.1 test of `buttons.test.ts` names the new class (its text changed: `btn primary ring-seal`, and the `:active` rule's selector).
   - _Requirements: G13.2_
 
+- [x] 12.3 The level select captions
+  - Found in the screenshot review: "Survive✓", "Lean–". Measured at 1280x720 and 1920x1080: the name of each seal ended at the pixel its tick began (Survive: name to x 96, tick from x 96). Chosen the second option of the request: the state shows in the seal. In a folio the wax is over the name and the tick is not drawn (`display: none`); the wax carries the state, lit and filled when earned and a dashed outline when not, which is not a difference of colour alone. The tick span stays in the page, and so do the words `earned` and `not earned` as screen-reader text. The dawn and the ending keep their own layouts.
+  - `scripts/screenshots.mjs` has `sealCaptionsClear` for the level select (both the plain and the progress screens): it fails when a caption is within 3 px of its tick, the next caption or the next seal's wax.
+  - Tests: `screen-fixes.test.ts` (G13.3). The G5.5 test of `seals.test.ts` is unchanged and passes.
+  - _Requirements: G13.3_
+

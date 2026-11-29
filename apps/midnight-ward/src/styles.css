@@ -199,6 +199,12 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .seal.missed .wax { color: currentColor; opacity: .5; border: 1.5px dashed currentColor; background: transparent; }
 .seal.missed { opacity: .8; }
 .folio .seal { color: #3d2900; }
+/* On a folio the state is in the wax (lit and filled, or a dashed outline) and the name sits under it, so no tick runs into the
+   caption (G13.3). The tick stays in the page and so do the words `earned` and `not earned`, for assistive technology. */
+.folio .seal { grid-template-columns: auto; justify-items: center; gap: 3px; }
+.folio .seal .wax { grid-row: auto; }
+.folio .seal .seal-name { align-self: auto; }
+.folio .seal .seal-mark { display: none; }
 .verdict .seal { color: var(--parchment); }
 .verdict .seals { gap: 6px 14px; }
 .verdict .seal .wax { width: 30px; height: 30px; }

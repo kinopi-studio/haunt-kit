@@ -233,6 +233,7 @@ async function midnightWard(browser, base) {
           await mustBeVisible(page, 'nights: seals', '.folio .seal', view, 15);
           await mustBeVisible(page, 'nights: fewest pieces', '.folio-pieces', view, 5);
           await levelPagesClear(page, view);
+          await sealCaptionsClear(page, view);
         }
         await noPageScroll(page, name, view);
         for (const e of errors) fail(`${view.name}: console error: ${e}`);
@@ -294,6 +295,30 @@ async function ringSameOnEveryNight(page, id, view) {
   if (!first) ringSeen.push({ view: view.name, id, ...ring });
   else if (first.w !== ring.w || first.h !== ring.h || first.font !== ring.font || first.family !== ring.family) {
     fail(`${view.name}: ${id}: Ring midnight is ${ring.w}x${ring.h} in ${ring.font} and ${first.id}'s is ${first.w}x${first.h} in ${first.font}`);
+  }
+}
+
+/** G13.3: on the level select, the caption of a seal (its name) must not touch the other parts of a seal, nor the next seal. */
+async function sealCaptionsClear(page, view) {
+  const rows = await page.$$eval('.folio .seals', (lists) =>
+    lists.map((list) =>
+      [...list.querySelectorAll('.seal')].map((li) => {
+        const box = (sel) => { const e = li.querySelector(sel); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, shown: r.width > 0 && r.height > 0 }; };
+        return { name: li.querySelector('.seal-name').textContent, parts: { wax: box('.wax'), name: box('.seal-name'), mark: box('.seal-mark') } };
+      }),
+    ),
+  );
+  const touch = (a, b) => a.x < b.x + b.w + 3 && b.x < a.x + a.w + 3 && a.y < b.y + b.h + 3 && b.y < a.y + a.h + 3;
+  for (const row of rows) {
+    row.forEach((seal, i) => {
+      const { wax, name, mark } = seal.parts;
+      // A visible mark must keep 3 px from its own name. In the folio the mark is not drawn, the state is in the wax.
+      if (mark.shown && touch(name, mark)) fail(`${view.name}: level select: the caption "${seal.name}" runs into its tick`);
+      const next = row[i + 1];
+      if (next && touch(name, next.parts.name)) fail(`${view.name}: level select: the caption "${seal.name}" runs into "${next.name}"`);
+      if (next && touch(name, next.parts.wax)) fail(`${view.name}: level select: the caption "${seal.name}" runs into the seal of "${next.name}"`);
+      if (touch(wax, name) && wax.y + wax.h > name.y + 1) fail(`${view.name}: level select: the wax of "${seal.name}" overlaps its caption`);
+    });
   }
 }
 
@@ -397,6 +422,7 @@ async function fullGame(browser, base, view) {
     await mustBeVisible(page, 'nights with progress: seals', '.folio .seal', view, 15);
     await mustBeVisible(page, 'nights with progress: hinted', '.folio-hinted', view);
     await levelPagesClear(page, view);
+    await sealCaptionsClear(page, view);
     await noPageScroll(page, 'nights with progress', view);
     const earned = await page.$$eval('.folio .seal.earned', (n) => n.length);
     if (earned !== 8) fail(`${view.name}: the level select shows ${earned} earned seals, expected 8`);
