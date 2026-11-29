@@ -76,7 +76,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `docs/kiro-notes.md`, the README section `How we used Kiro`, the new nights, seals, hint and ending.
   - _Requirements: G10.6_
 
-- [ ] 10.1 Fit checks and screenshots
+- [x] 10.1 Fit checks and screenshots
   - The harness covers Nights II and III, the dawn with seals, a hint, the journal, the ending, the level select, at 1280x720 and 1920x1080; the screenshots are retaken and each is reviewed; `manifest.json` is updated.
   - _Requirements: G11.2, G11.3_
 
