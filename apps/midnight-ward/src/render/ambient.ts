@@ -55,3 +55,43 @@ export function drawDust(ctx: CanvasRenderingContext2D, cam: Camera, windowCol: 
   }
   ctx.restore();
 }
+
+/** How much of a ghost is left at dawn progress `k` (0 to 1): all of it at first, then it thins out, and by the end it is gone. */
+export function ghostFade(k: number): number {
+  return 1 - Math.min(1, Math.max(0, (k - 0.1) / 0.7));
+}
+
+export const MOTES_PER_GHOST = 16;
+
+/** The motes a ghost turns into at dawn progress `k`: they rise from where it stood, drift and fade. Seeded by its id. */
+export function dawnMotes(seed: number, x: number, y: number, k: number): Mote[] {
+  if (k <= 0 || k >= 1) return [];
+  const motes: Mote[] = [];
+  for (let i = 0; i < MOTES_PER_GHOST; i++) {
+    const born = 0.1 + 0.55 * hash2(seed, i, 21);
+    const age = (k - born) / (1 - born);
+    if (age <= 0) continue;
+    motes.push({
+      x: x + 0.5 + (hash2(seed, i, 22) - 0.5) * 0.5 + Math.sin(age * 5 + i) * 0.04,
+      y: y + 0.62 + (hash2(seed, i, 23) - 0.5) * 0.2,
+      z: 0.2 + hash2(seed, i, 24) * 0.55 + age * (0.5 + hash2(seed, i, 25) * 0.7),
+      alpha: 0.7 * (1 - age) * Math.min(1, age * 6),
+      r: 0.012 + 0.012 * hash2(seed, i, 26),
+    });
+  }
+  return motes;
+}
+
+/** Draws the motes of one dissolving ghost, added to the light. */
+export function drawDawnMotes(ctx: CanvasRenderingContext2D, cam: Camera, motes: Mote[]): void {
+  if (motes.length === 0) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const m of motes) {
+    const p = project(cam, m.x, m.y, m.z);
+    const r = Math.max(1, p.scale * m.r);
+    ctx.fillStyle = `rgba(150, 235, 224, ${m.alpha})`;
+    ctx.fillRect(p.X - r, p.Y - r, r * 2, r * 2);
+  }
+  ctx.restore();
+}

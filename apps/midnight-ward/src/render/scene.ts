@@ -6,7 +6,8 @@ import { sortDrawables, thingKey } from './drawlist';
 import type { Drawable } from './drawlist';
 import { FloorLayer, drawFloorStrips } from './floor';
 import type { RangeMark } from './floor';
-import { drawDust } from './ambient';
+import { dawnMotes, drawDawnMotes, drawDust, ghostFade } from './ambient';
+import { seedOf } from './rng';
 import { PostLayer } from './post';
 import { afterimage, clamp01, ease } from './trail';
 import { LightLayer, candleLight, lightList } from './light';
@@ -108,6 +109,10 @@ export class Scene {
   private backdropDirty = true;
   /** The lights of the frame being drawn. Sprites are lit by the nearest candle among them. */
   private lit: Light[] = [];
+  /** How far the capture and the dawn have come in this frame (0 to 1), and which ghost lunges. */
+  private caughtK = 0;
+  private dawnK = 0;
+  private lunger: string | null = null;
   private readonly ctx: CanvasRenderingContext2D;
   private cssW = 0;
   private cssH = 0;
@@ -337,6 +342,9 @@ export class Scene {
 
     const { map, cam } = this;
     const girl = this.actors.find((a) => a.kind === 'girl');
+    this.caughtK = caught;
+    this.dawnK = dawn;
+    this.lunger = this.phase === 'caught' ? this.nearestGhost(girl) : null;
     const breath = (Math.sin(time / 900) * 0.5 + 0.5) * (reduced ? 0 : 1);
 
     // 1. The painted floor and the back wall, projected once per size and copied each frame.
@@ -369,7 +377,7 @@ export class Scene {
     this.lit = lightList(
       {
         girl: girl ? { x: girl.x, y: girl.y } : null,
-        ghosts: this.actors.filter((a) => a.kind !== 'girl').map((a) => ({ x: a.x, y: a.y })),
+        ghosts: this.actors.filter((a) => a.kind !== 'girl').map((a) => ({ x: a.x, y: a.y, fade: this.phase === 'dawn' ? ghostFade(dawn) : 1 })),
         candles: world.items.filter((i) => i.type === 'candle' && i.state.lit === true).map((i) => ({ x: i.pos.x, y: i.pos.y })),
       },
       time,
@@ -394,6 +402,8 @@ export class Scene {
       height: this.cssH,
       floorRows: map.h,
     });
+    // At dawn the ghosts come apart into motes that rise and fade.
+    if (this.phase === 'dawn') for (const a of this.actors) if (a.kind !== 'girl') drawDawnMotes(ctx, cam, dawnMotes(seedOf(a.id), a.x, a.y, dawn));
     // Dust drifts in the moonbeam, and shines where the moon catches it.
     if (hasWindow) drawDust(ctx, cam, column, Math.min(map.h - 1, 4.8), time, 1 - 0.8 * dawn);
     // The marks of the plan come after the light, so that the dark never hides them.
@@ -469,21 +479,42 @@ export class Scene {
     ];
   }
 
+  /** The ghost that is on the girl, or else the one nearest to her: it is the one that catches her. */
+  private nearestGhost(girl: ActorView | undefined): string | null {
+    if (!girl) return null;
+    let best: string | null = null;
+    let bestD = Infinity;
+    for (const a of this.actors) {
+      if (a.kind === 'girl') continue;
+      const d = Math.abs(a.x - girl.x) + Math.abs(a.y - girl.y);
+      if (d < bestD) {
+        best = a.id;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
   private actorDrawable(a: ActorView, time: number, breath: number): Drawable {
     const ghost = a.kind !== 'girl';
     const phase = (a.id.length + a.id.charCodeAt(a.id.length - 1)) * 0.9;
     const bob = ghost ? Math.sin(time / 420 + phase) * 0.04 * (this.env.reduced() ? 0 : 1) : 0;
+    // The ghost that catches her lunges: it grows, comes toward the camera and opens its mouth.
+    const lunge = ghost && this.lunger === a.id ? ease(this.caughtK) : 0;
+    const y = a.y + 0.2 * lunge;
+    const fade = ghost && this.phase === 'dawn' ? ghostFade(this.dawnK) : 1;
     return {
       kind: 'thing',
       id: a.id,
-      key: thingKey(a.y),
+      key: thingKey(y),
       draw: () => {
+        if (fade <= 0.01) return;
         const ctx = this.ctx;
-        const light = this.lightOn(a.x, a.y);
+        const light = this.lightOn(a.x, y);
         const inBed = !ghost && !!this.map.bed && Math.round(a.x) === this.map.bed.x && Math.round(a.y) === this.map.bed.y;
         const look = ghost ? { time, phase, highlight: false, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id) } : null;
         // The places it was a moment ago, fading behind a ghost that moves.
-        if (look) {
+        if (look && fade >= 1) {
           for (const copy of afterimage(a, this.lastNow, this.tickMs, this.env.reduced()).reverse()) {
             upright(ctx, this.cam, copy.x, copy.y, { shadow: 0, shadowAlpha: 0, lift: 0.18 + bob }, () => {
               ctx.globalAlpha = copy.alpha;
@@ -492,8 +523,11 @@ export class Scene {
           }
         }
         const shadow = inBed ? { shadow: 0, shadowAlpha: 0 } : { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4 };
-        upright(ctx, this.cam, a.x, a.y, { ...shadow, lift: ghost ? 0.18 + bob : 0, light }, () => {
-          if (ghost) drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id), light });
+        upright(ctx, this.cam, a.x, y, { ...shadow, lift: ghost ? 0.18 + bob : 0, light }, () => {
+          if (ghost) {
+            if (lunge > 0) ctx.scale(1 + 0.45 * lunge, 1 + 0.45 * lunge);
+            drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id), light, open: lunge, fade });
+          }
           else {
             if (inBed) ctx.scale(BED_SCALE, BED_SCALE);
             drawGirl(ctx, breath, inBed ? 'bed' : 'stand', time);

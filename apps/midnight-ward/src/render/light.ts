@@ -55,7 +55,8 @@ export interface Light {
 export interface LightSources {
   /** The girl's tile (her candle is the main light), or null. */
   girl: { x: number; y: number } | null;
-  ghosts: { x: number; y: number }[];
+  /** `fade` (0 to 1, default 1) dims a ghost's glow while it dissolves. */
+  ghosts: { x: number; y: number; fade?: number }[];
   /** Tiles of lit candle items. */
   candles: { x: number; y: number }[];
 }
@@ -72,7 +73,7 @@ export function lightList(src: LightSources, time: number): Light[] {
   };
   if (src.girl) lights.push(flame(src.girl.x + 0.5 + GIRL_FLAME_AT.dx, src.girl.y + 0.5 + GIRL_FLAME_AT.dy, GIRL_FLAME_AT.z, 3.9, 0));
   src.candles.forEach((c, i) => lights.push(flame(c.x + 0.5, c.y + 0.55, 0.5, 2.7, 1.7 + i * 2.3)));
-  for (const g of src.ghosts) lights.push({ kind: 'ghost', x: g.x + 0.5, y: g.y + 0.62, z: 0.45, radius: 1.35, strength: 0.7, seed: 0 });
+  for (const g of src.ghosts) lights.push({ kind: 'ghost', x: g.x + 0.5, y: g.y + 0.62, z: 0.45, radius: 1.35, strength: 0.7 * (g.fade ?? 1), seed: 0 });
   return lights;
 }
 
@@ -85,6 +86,9 @@ export function moonShaft(windowCol: number, far: number): { x: number; y: numbe
     { x: windowCol + WINDOW.x0 - 0.2 + 0.9, y: far },
   ];
 }
+
+/** How far the morning has reached from the window, in pixels, at progress `dawn` (0 to 1). */
+export const sweepRadius = (dawn: number, width: number, height: number): number => clamp01(dawn) * Math.hypot(width, height) * 1.15;
 
 export interface LightFrame {
   /** 0 to 1. */
@@ -153,6 +157,7 @@ export class LightLayer {
     ctx.drawImage(this.surface as unknown as CanvasImageSource, 0, 0, f.width, f.height);
     ctx.globalCompositeOperation = 'lighter';
     for (const light of f.lights) if (light.kind === 'candle') this.bloom(ctx, cam, light, f.darkness);
+    if (f.dawn > 0) this.sweep(ctx, cam, f);
     ctx.restore();
   }
 
@@ -211,6 +216,22 @@ export class LightLayer {
     w.addColorStop(1, 'rgba(100, 140, 190, 0)');
     m.fillStyle = w;
     m.fillRect(glass.X * s - r, glass.Y * s - r, r * 2, r * 2);
+  }
+
+  /**
+   * The morning: warm light that comes in at the window and spreads over the room. Its radius grows with `dawn`, so at 0 it
+   * is nothing and at 1 it has filled the whole board.
+   */
+  private sweep(ctx: CanvasRenderingContext2D, cam: Camera, f: LightFrame): void {
+    const from = f.windowCol !== null ? project(cam, f.windowCol + 0.5, 1, (WINDOW.sill + WINDOW.top) / 2) : { X: f.width / 2, Y: 0 };
+    const r = Math.max(1, sweepRadius(f.dawn, f.width, f.height));
+    const g = ctx.createRadialGradient(from.X, from.Y, 0, from.X, from.Y, r);
+    const k = 0.34 * (1 - 0.5 * f.dawn);
+    g.addColorStop(0, `rgba(255, 220, 160, ${k})`);
+    g.addColorStop(0.55, `rgba(255, 196, 130, ${k * 0.55})`);
+    g.addColorStop(1, 'rgba(255, 180, 110, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, f.width, f.height);
   }
 
   /** The glow added over the multiplied scene at a flame, so that a candle shines. */

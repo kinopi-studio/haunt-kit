@@ -62,7 +62,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: at most three copies with falling alpha, gone shortly after the move, none under reduced motion or on a jump.
   - _Requirements: A5.1, A5.4, A5.5_
 
-- [ ] 5.3 Capture and dawn
+- [x] 5.3 Capture and dawn
   - The room darkens, the red vignette pulses once, the ghost lunges with an open mouth. At dawn warm light sweeps from the window and the ghosts dissolve into motes. Final states at once under reduced motion.
   - Tests: the pulse rises and falls once, the lunge scales and moves, the sweep moves from the window across the room, motes rise and fade, reduced motion shows the end state at the first frame.
   - _Requirements: A5.2, A5.3, A5.4, A5.5_
