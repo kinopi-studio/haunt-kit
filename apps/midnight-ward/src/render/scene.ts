@@ -456,7 +456,7 @@ export class Scene {
       const line = this.chips.get(a.id);
       const hidden = !ghost && ghostTiles.has(`${Math.round(a.x)},${Math.round(a.y)}`);
       if (line !== undefined && !hidden && this.phase !== 'plan') {
-        const lift = ghost ? 1.0 : 1.12;
+        const lift = ghost ? 1.0 : 1.3;
         const head = project(this.cam, a.x + 0.5, a.y + 0.62, lift + (ghost ? 0.18 : 0));
         drawChip(ctx, { text: `L${line}`, X: head.X, Y: head.Y, size, tone: ghost ? 'line' : 'girl' });
       }

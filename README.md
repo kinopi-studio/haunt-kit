@@ -38,6 +38,18 @@ scare-cue      Default rules         counterexample  unsafe       S2 at bell 2, 
 scare-cue      Both fixes at line 1  counterexample  safe         4,008,562 paths, 92% still scared, 163 states
 ```
 
+## Screenshots
+
+Taken by `pnpm screenshots` from the built apps, at 1920x1080 (all of them), 1280x720 and 375x812 (see `docs/screenshots/`). At 1280x720 and 1920x1080 the board, the tray, the rule cards, the spec book and the buttons fit in the window without scrolling the page. The script fails when a part is cut off, and `docs/screenshots/manifest.json` names the commit it ran on.
+
+| Midnight Ward, Night I: planning | Midnight Ward, Night I: after a loss |
+|---|---|
+| ![Night I, planning](docs/screenshots/midnight-ward-night1-plan-1920x1080.png) | ![Night I, she is gone](docs/screenshots/midnight-ward-night1-loss-1920x1080.png) |
+
+| Scare Cue: standby | Scare Cue: after a failed check |
+|---|---|
+| ![Scare Cue, standby](docs/screenshots/scare-cue-standby-1920x1080.png) | ![Scare Cue, failed check](docs/screenshots/scare-cue-failed-check-1920x1080.png) |
+
 ## How the kit is shared
 
 `packages/haunt-kit` knows nothing about ghosts, girls or fog. An app gives it words through a registry, and the kit does the rest: parsing and printing sentences, the engine, the recording of a run, the solver, the plain-English explanation, the spec book and the replay bar.
@@ -55,6 +67,7 @@ pnpm install
 pnpm build     # type-checks every package and builds both apps and the MCP server
 pnpm test      # Vitest and fast-check, all packages
 pnpm verify    # runs the solver on every level of both apps and prints a table
+pnpm screenshots   # after pnpm build: Playwright screenshots and fit checks at three window sizes
 ```
 
 ```
@@ -83,7 +96,7 @@ reference/prototype/      a design reference written before the build; nothing i
 
 ## How we used Kiro
 
-- **Specs.** Every part was written as a spec first: `.kiro/specs/` holds `rule-engine`, `solver`, `spec-book-ui`, `midnight-ward`, `scare-cue`, `mcp-server`, `hooks` and `deploy`. Each has EARS requirements with ids, a design and a task list. Each task is one commit named `spec(task N.N): ...`, made after the tests and the build passed. Work done by chatting is committed as `vibe: ...`. You can count both: `git log --oneline | grep -c 'spec(task'` and `git log --oneline | grep -c 'vibe:'`.
+- **Specs.** Every part was written as a spec first: `.kiro/specs/` holds `rule-engine`, `solver`, `spec-book-ui`, `midnight-ward`, `scare-cue`, `mcp-server`, `hooks`, `deploy` and `ui-polish` (a layout pass found by playtesting the live site). Each has EARS requirements with ids, a design and a task list. Each task is one commit named `spec(task N.N): ...`, made after the tests and the build passed. Work done by chatting is committed as `vibe: ...`. You can count both: `git log --oneline | grep -c 'spec(task'` and `git log --oneline | grep -c 'vibe:'`.
 - **Steering.** `.kiro/steering/` holds the product, the tech choices, the repository structure, the look of the game and the grammar of the character specs. They keep the engine pure and deterministic, keep game words out of the kit, and say that a repair may change a level's layout but never its rules.
 - **Property tests.** Vitest with fast-check. Each requirement id is the start of at least one test name (`C3.9: ...`), and a coverage test per spec fails when an id has no test or no task. Property tests check that printing and parsing a rule round-trip, that the solver's counts equal a brute-force enumeration, that any sequence of replay actions keeps the cursor in range, and that no arguments make an MCP tool throw.
 - **MCP.** `packages/haunt-kit-mcp` is a stdio server with two tools. `solve_level` runs the solver on a level (how many setups survive, or whether a house is safe). `explain_failure` replays the shortest failing trace, optionally with rules inserted, and explains it in plain English with line numbers. Both call the kit and the apps; none reimplements engine logic. `.kiro/settings/mcp.json` registers it as `haunt-kit` (run `pnpm build` first).

@@ -6,7 +6,8 @@
 //
 // Playwright finds its own browser. To use another Chromium (for example one that is already on the machine), set
 // PLAYWRIGHT_CHROMIUM_PATH to its executable.
-import { mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { mkdirSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -191,6 +192,9 @@ async function scareCue(browser, base) {
     // Let the footage reach its last bell.
     await page.waitForFunction(() => /STRUCK|struck|S\d/.test(document.querySelector('.sc-safety')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(6500);
+    // On a phone the page has scrolled to the next step of the tutorial. Show the Check button and the verdict under it.
+    if (!view.desktop) await page.evaluate(() => document.querySelector('.sc-check')?.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(200);
     await shot(page, 'scare-cue-failed-check', view);
     if (view.desktop) {
       for (const [label, selector] of [...parts, ['verdict', '.sc-verdict.bad']]) await mustBeVisible(page, `failed check: ${label}`, selector, view);
@@ -266,6 +270,27 @@ try {
 } finally {
   await browser?.close();
   for (const server of servers) await server.close();
+}
+
+// A record of what was run, so that the screenshots can be traced to the code that made them (P6.2).
+if (!only) {
+  const git = (command) => {
+    try {
+      return execSync(command, { cwd: root, encoding: 'utf8' }).trim();
+    } catch {
+      return '';
+    }
+  };
+  const files = readdirSync(outDir).filter((f) => f.endsWith('.png')).sort();
+  const manifest = {
+    commit: git('git rev-parse HEAD'),
+    // Uncommitted changes outside the screenshots themselves.
+    dirty: git("git status --porcelain -- . ':!docs/screenshots'") !== '',
+    viewports: VIEWPORTS.map((v) => v.name),
+    problems: problems.length,
+    files,
+  };
+  writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 if (problems.length > 0) {

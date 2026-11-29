@@ -188,6 +188,11 @@ button:focus-visible, select:focus-visible, a:focus-visible, input:focus-visible
   .sc-preset { font-size: 14px; line-height: 1.25; padding: 5px 8px; min-height: 0; }
   .sc-preset .sc-preset-tag { font-size: 9.5px; margin-bottom: 1px; }
 }
+@media (min-width: 861px) and (max-width: 1499px) {
+  /* A narrow monitor keeps the replay bar on one row: the jumps to the first and last bell give way. */
+  .sc-replay .hk-start, .sc-replay .hk-end { display: none; }
+  .sc-replay .hk-scrub { flex-basis: 90px; min-width: 70px; }
+}
 @media (min-width: 1600px) {
   .sc-stage { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 }

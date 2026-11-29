@@ -47,6 +47,6 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: no `position: fixed` on the coach, the `order` values of the stacked layout, the older shell tests changed to match.
   - _Requirements: P5.4_
 
-- [ ] 6.1 Look at it, fix it, save the screenshots
+- [x] 6.1 Look at it, fix it, save the screenshots
   - `pnpm build`, `pnpm screenshots`, look at every screenshot, fix what is cut off or overlaps, run again until it exits 0. Commit the screenshots in `docs/screenshots/`, add them to the README, and add a test that the script and the files exist. A coverage test for the `P` ids. `pnpm build`, `pnpm test` and `pnpm verify` pass.
   - _Requirements: P6.1, P6.2, P6.3_
