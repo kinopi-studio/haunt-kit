@@ -6,7 +6,7 @@ import { sortDrawables, thingKey } from './drawlist';
 import type { Drawable } from './drawlist';
 import { FloorLayer, drawFloorStrips } from './floor';
 import type { RangeMark } from './floor';
-import { dawnMotes, drawDawnMotes, drawDust, ghostFade } from './ambient';
+import { dawnMotes, drawDawnMotes, drawDust, drawScorch, ghostFade, scorchAlpha } from './ambient';
 import { seedOf } from './rng';
 import { PostLayer } from './post';
 import { afterimage, clamp01, ease } from './trail';
@@ -372,6 +372,8 @@ export class Scene {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(this.backdrop as unknown as CanvasImageSource, 0, 0, this.cssW, this.cssH);
+    // Where a ghost dissolved at dawn, a faint scorch stays on the floor (A10.2).
+    if (this.phase === 'dawn') for (const a of this.actors) if (a.kind !== 'girl') drawScorch(ctx, cam, seedOf(a.id), a.toX, a.toY, scorchAlpha(dawn));
 
     // 2. Curtains, walls and things that stand up, back to front.
     this.lit = lightList(
@@ -538,10 +540,16 @@ export class Scene {
     };
   }
 
+  /** How much of a ghost's labels show: they fade with the ghost at dawn and are gone with it (A10.2). */
+  private labelAlpha(a: ActorView): number {
+    return a.kind !== 'girl' && this.phase === 'dawn' ? ghostFade(this.dawnK) : 1;
+  }
+
   private drawChips(ctx: CanvasRenderingContext2D): void {
     const ghostTiles = new Set(this.actors.filter((a) => a.kind !== 'girl').map((a) => `${Math.round(a.x)},${Math.round(a.y)}`));
     for (const a of this.actors) {
       const ghost = a.kind !== 'girl';
+      const alpha = this.labelAlpha(a);
       const p = project(this.cam, a.x + 0.5, a.y + 0.62, ghost ? 0.18 : 0);
       const size = Math.max(9, Math.min(14, p.scale * 0.2));
       const line = this.chips.get(a.id);
@@ -549,12 +557,12 @@ export class Scene {
       if (line !== undefined && !hidden && this.phase !== 'plan') {
         const lift = ghost ? 1.62 : 2.95; // above the head, not on the face
         const head = project(this.cam, a.x + 0.5, a.y + 0.62, lift + (ghost ? 0.18 : 0));
-        drawChip(ctx, { text: `L${line}`, X: head.X, Y: head.Y, size, tone: ghost ? 'line' : 'girl' });
+        drawChip(ctx, { text: `L${line}`, X: head.X, Y: head.Y, size, tone: ghost ? 'line' : 'girl', alpha });
       }
       const numeral = this.numerals[a.id];
-      if (numeral && ghost) drawChip(ctx, { text: numeral, X: p.X, Y: p.Y + size * 1.9, size: size * 0.9, tone: 'numeral' });
+      if (numeral && ghost) drawChip(ctx, { text: numeral, X: p.X, Y: p.Y + size * 1.9, size: size * 0.9, tone: 'numeral', alpha });
       // The girl's label stands where a ghost's numeral stands. A ghost on her tile has its own, so hers is left out.
-      if (!ghost && this.girlLabel && !hidden) drawChip(ctx, { text: this.girlLabel, X: p.X, Y: p.Y + size * 1.9, size: size * 0.9, tone: 'name' });
+      if (!ghost && this.girlLabel && !hidden) drawChip(ctx, { text: this.girlLabel, X: p.X, Y: p.Y + size * 1.9, size: size * 0.9, tone: 'name', alpha });
     }
   }
 }

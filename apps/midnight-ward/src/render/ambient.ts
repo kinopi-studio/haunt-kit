@@ -95,3 +95,38 @@ export function drawDawnMotes(ctx: CanvasRenderingContext2D, cam: Camera, motes:
   }
   ctx.restore();
 }
+
+/**
+ * How dark the scorch is where a ghost stood, 0 to 0.34, at dawn progress `k`. It comes as the ghost goes (the body is gone
+ * at k = 0.8, see `ghostFade`) and stays.
+ */
+export function scorchAlpha(k: number): number {
+  const t = Math.min(1, Math.max(0, (k - 0.35) / 0.5));
+  return 0.34 * t * t * (3 - 2 * t);
+}
+
+/** A faint ash mark on the floor where a ghost stood: a soft dark patch with a few specks, seeded by the ghost's id. */
+export function drawScorch(ctx: CanvasRenderingContext2D, cam: Camera, seed: number, x: number, y: number, alpha: number): void {
+  if (alpha <= 0.004) return;
+  const c = project(cam, x + 0.5, y + 0.62, 0);
+  const rx = c.scale * (0.3 + 0.05 * hash2(seed, 1, 31));
+  const ry = rx * 0.5;
+  ctx.save();
+  ctx.translate(c.X, c.Y);
+  ctx.rotate((hash2(seed, 2, 31) - 0.5) * 0.4);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, `rgba(12, 9, 7, ${alpha})`);
+  g.addColorStop(0.6, `rgba(12, 9, 7, ${alpha * 0.55})`);
+  g.addColorStop(1, 'rgba(12, 9, 7, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+  for (let i = 0; i < 5; i++) {
+    const a = hash2(seed, i, 32) * Math.PI * 2;
+    const d = 0.35 + 0.6 * hash2(seed, i, 33);
+    ctx.fillStyle = `rgba(12, 9, 7, ${alpha * 0.7})`;
+    ctx.fillRect(Math.cos(a) * rx * d, Math.sin(a) * ry * d, Math.max(1, rx * 0.04), Math.max(1, rx * 0.025));
+  }
+  ctx.restore();
+}

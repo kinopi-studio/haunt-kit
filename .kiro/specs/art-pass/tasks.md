@@ -118,7 +118,7 @@ Each task below runs the tests and the build, ticks its box and is committed as 
   - Tests: the frame is `fit-content`, the slot holds the desktop flex rules, the screen gives the scene the slot's size less the frame margin; the screenshot harness measures that the canvas fills the frame.
   - _Requirements: A10.1_
 
-- [ ] 10.2 Dissolved ghosts leave no labels
+- [x] 10.2 Dissolved ghosts leave no labels
   - Numeral and line chip fade with the ghost's dissolve; a faint scorch mark stays.
   - Tests: the label alpha is 1 before dawn, falls with the dissolve, is 0 when the ghost is gone and under reduced motion at dawn; the scorch is drawn where the ghost stood.
   - _Requirements: A10.2_

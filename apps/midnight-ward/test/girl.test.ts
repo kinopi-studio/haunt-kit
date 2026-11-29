@@ -107,7 +107,8 @@ describe('the girl on the board', () => {
     for (const phase of ['plan', 'night', 'dawn', 'caught'] as const) {
       scene.setPhase(phase, 0);
       const text = record(5000).filter((c) => c[0] === 'fillText');
-      expect(text.map((c) => c[1]).sort(), phase).toEqual(['I', 'II', 'girl']);
+      // At dawn the ghosts have dissolved, and their numerals went with them (A10.2).
+      expect(text.map((c) => c[1]).sort(), phase).toEqual(phase === 'dawn' ? ['girl'] : ['I', 'II', 'girl']);
       const girl = world.actors.find((a) => a.kind === 'girl')!;
       const feet = project(scene.camera, girl.pos.x + 0.5, girl.pos.y + 0.62, 0);
       const label = text.find((c) => c[1] === 'girl')!;

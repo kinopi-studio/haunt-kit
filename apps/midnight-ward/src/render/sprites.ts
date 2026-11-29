@@ -700,15 +700,25 @@ export interface Chip {
    * the word `girl` under the girl, on ink with an amber outline.
    */
   tone: 'line' | 'girl' | 'numeral' | 'name';
+  /** 0 to 1: how much of the chip shows. A ghost's chips fade with it at dawn (A10.2). Default 1. */
+  alpha?: number;
+}
+
+/** The width and height of a chip, in pixels. */
+export function chipSize(ctx: CanvasRenderingContext2D, text: string, size: number): { w: number; h: number } {
+  ctx.font = `500 ${size}px ${FONT_MONO}`;
+  return { w: ctx.measureText(text).width + size * 0.9, h: size * 1.45 };
 }
 
 /** A small label chip, drawn in screen space after the sprites so that nothing hides it. */
 export function drawChip(ctx: CanvasRenderingContext2D, chip: Chip): void {
-  ctx.font = `500 ${chip.size}px ${FONT_MONO}`;
-  const w = ctx.measureText(chip.text).width + chip.size * 0.9;
-  const h = chip.size * 1.45;
+  const alpha = chip.alpha ?? 1;
+  if (alpha <= 0.01) return;
+  const { w, h } = chipSize(ctx, chip.text, chip.size);
   const x = chip.X - w / 2;
   const y = chip.Y - h;
+  ctx.save();
+  if (alpha < 1) ctx.globalAlpha = alpha;
   ctx.fillStyle = chip.tone === 'line' ? 'rgba(242, 165, 65, .96)' : chip.tone === 'girl' ? 'rgba(232, 217, 181, .96)' : 'rgba(13, 11, 10, .85)';
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 3);
@@ -722,4 +732,5 @@ export function drawChip(ctx: CanvasRenderingContext2D, chip: Chip): void {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(chip.text, chip.X, y + h / 2 + 0.5);
+  ctx.restore();
 }
