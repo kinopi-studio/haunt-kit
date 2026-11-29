@@ -67,7 +67,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the pulse rises and falls once, the lunge scales and moves, the sweep moves from the window across the room, motes rise and fade, reduced motion shows the end state at the first frame.
   - _Requirements: A5.2, A5.3, A5.4, A5.5_
 
-- [ ] 6.1 Desk and diorama frame
+- [x] 6.1 Desk and diorama frame
   - Desk wood, lamp light pool, the framed box around the board (CSS, data URIs only).
   - Tests: the styles hold the desk, the pool and the frame; no `url(` to a file or to the network.
   - _Requirements: A6.1, A9.3_
