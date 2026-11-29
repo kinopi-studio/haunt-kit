@@ -77,7 +77,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the paper variables and rules exist, hover and focus lift, reduced motion turns off the transition, WCAG AA for every text colour on the lightest and the darkest paper, the kit's styles are unchanged.
   - _Requirements: A6.2, A6.3, A6.4, A6.5, A6.6, A6.7_
 
-- [ ] 7.1 Seal and brass buttons
+- [x] 7.1 Seal and brass buttons
   - `Ring midnight` as a wax seal, brass primary buttons, leather plates for the rest, consistent on title, level select and play.
   - Tests: the seal has a bell mark and a text, buttons keep their heights and focus ring, `Try again` and `Begin` use the primary look.
   - _Requirements: A7.1, A7.2, A7.4_

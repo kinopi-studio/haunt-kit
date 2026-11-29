@@ -33,7 +33,7 @@ import { createRegistry } from '../vocab';
 import { dawnText, lossText, solveCounts } from '../wording';
 import type { PlacedItem } from '../vocab';
 import { bookViewOf } from './book-view';
-import { el, muteButton } from './dom';
+import { el, muteButton, sealWax } from './dom';
 import { makeDraggable } from './drag';
 import { ICONS, ITEM_LABEL } from './icons';
 
@@ -237,8 +237,9 @@ class PlayScreen implements Screen {
     clear.type = 'button';
     clear.id = 'clear';
     this.els.clear = clear;
-    const ring = el(doc, 'button', 'btn primary', 'Ring midnight');
+    const ring = el(doc, 'button', 'btn primary seal');
     ring.type = 'button';
+    ring.append(sealWax(doc), doc.createTextNode('Ring midnight'));
     ring.id = 'ring';
     this.els.ring = ring;
     plan.append(clear, ring);

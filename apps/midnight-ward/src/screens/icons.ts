@@ -6,3 +6,7 @@ export const ICONS: Record<string, string> = {
 };
 
 export const ITEM_LABEL: Record<string, string> = { salt: 'Salt', bell: 'Bell', candle: 'Candle' };
+
+/** The mark pressed into the wax of the seal button: a bell. It carries no text, so the button's name is its words. */
+export const SEAL_MARK =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2c-3.1 0-4.8 2.4-4.8 5.6 0 3.1-.9 4.7-2.5 6.2h14.6c-1.6-1.5-2.5-3.1-2.5-6.2 0-3.2-1.7-5.6-4.8-5.6z" fill="#3c2008"/><circle cx="12" cy="18.6" r="1.8" fill="#3c2008"/><path d="M9.2 9c.1-1.4.8-2.4 1.8-2.9" fill="none" stroke="#b97c3e" stroke-width="1" stroke-linecap="round"/></svg>';

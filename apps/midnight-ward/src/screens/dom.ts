@@ -1,4 +1,5 @@
 import type { Services } from '../app';
+import { SEAL_MARK } from './icons';
 
 /** Creates an element with a class and optional text. */
 export function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
@@ -6,6 +7,14 @@ export function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K,
   if (className) element.className = className;
   if (text !== undefined) element.textContent = text;
   return element;
+}
+
+/** The wax of the seal button, with a bell pressed into it. */
+export function sealWax(doc: Document): HTMLElement {
+  const wax = el(doc, 'span', 'seal-wax');
+  wax.setAttribute('aria-hidden', 'true');
+  wax.innerHTML = SEAL_MARK;
+  return wax;
 }
 
 const SPEAKER = '<path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/>';
