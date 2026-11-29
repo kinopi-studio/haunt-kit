@@ -57,8 +57,11 @@ describe('A10.1: the frame is as big as the room', () => {
 
 // ---- A10.2 and A10.3: the labels ----
 
+import fc from 'fast-check';
 import { LEVELS, buildWorld } from '../src/levels';
 import { dawnMotes, drawScorch, ghostFade, scorchAlpha } from '../src/render/ambient';
+import { LABEL_GAP, labelBox, layoutLabels, overlaps } from '../src/render/labels';
+import type { Box, LabelRequest } from '../src/render/labels';
 import { Scene, mapInfo } from '../src/render/scene';
 import { fakeContext, fakeSurface } from './fixtures/fake-canvas';
 import type { Call } from './fixtures/fake-canvas';
@@ -168,5 +171,100 @@ describe('A10.2: a dissolved ghost takes its labels with it', () => {
     expect(ash(record(5000))).toBe(0);
     expect(ash(record(6800))).toBeGreaterThan(0);
     expect(dawnMotes(1, 1, 1, 0.5).length).toBeGreaterThan(0);
+  });
+});
+
+describe('A10.3: labels never overlap each other or a face', () => {
+  const request = fc.record({
+    X: fc.integer({ min: 60, max: 740 }),
+    Y: fc.integer({ min: 40, max: 560 }),
+    w: fc.integer({ min: 18, max: 60 }),
+    h: fc.integer({ min: 12, max: 22 }),
+  });
+  const faces = fc.array(fc.record({ x: fc.integer({ min: 0, max: 740 }), y: fc.integer({ min: 0, max: 540 }), w: fc.integer({ min: 20, max: 70 }), h: fc.integer({ min: 20, max: 60 }) }), { maxLength: 3 });
+
+  it('A10.3: for any positions of up to eight labels and three faces, no two labels overlap and none covers a face', () => {
+    fc.assert(
+      fc.property(fc.array(request, { minLength: 1, maxLength: 8 }), faces, (list, boxes: Box[]) => {
+        const requests: LabelRequest[] = list.map((r, i) => ({ key: `k${i}`, ...r }));
+        // A label that starts on a face is moved; the starting boxes are what the function must fix.
+        const placed = layoutLabels(requests, boxes, { w: 800, h: 600 });
+        expect(placed.map((p) => p.key)).toEqual(requests.map((r) => r.key));
+        const out = placed.map((p, i) => labelBox(p.X, p.Y, requests[i]!.w, requests[i]!.h));
+        out.forEach((a, i) => {
+          for (const f of boxes) expect(overlaps(a, f), `label ${i} covers a face`).toBe(false);
+          out.slice(i + 1).forEach((b, j) => expect(overlaps(a, b, LABEL_GAP), `labels ${i} and ${i + 1 + j} overlap`).toBe(false));
+          expect(a.x).toBeGreaterThanOrEqual(0);
+          expect(a.y).toBeGreaterThanOrEqual(0);
+          expect(a.x + a.w).toBeLessThanOrEqual(800);
+          expect(a.y + a.h).toBeLessThanOrEqual(600);
+        });
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it('A10.3: a label that does not collide stays where it is, the layout is deterministic, and the order of the list decides who moves', () => {
+    const a: LabelRequest = { key: 'a', X: 100, Y: 100, w: 30, h: 16 };
+    const b: LabelRequest = { key: 'b', X: 100, Y: 100, w: 30, h: 16 };
+    const far: LabelRequest = { key: 'c', X: 500, Y: 300, w: 30, h: 16 };
+    const first = layoutLabels([a, b, far], [], { w: 800, h: 600 });
+    expect(first).toEqual(layoutLabels([a, b, far], [], { w: 800, h: 600 }));
+    expect(first[0]).toMatchObject({ X: 100, Y: 100, moved: false });
+    expect(first[1]!.moved).toBe(true);
+    expect(first[2]).toMatchObject({ X: 500, Y: 300, moved: false });
+    // Fanned out above: a moved label goes up before it goes down.
+    expect(first[1]!.Y).toBeLessThan(first[0]!.Y);
+    const swapped = layoutLabels([b, a], [], { w: 800, h: 600 });
+    expect(swapped[0]!.moved).toBe(false);
+    expect(swapped[1]!.moved).toBe(true);
+  });
+
+  it('A10.3: on a capture both wisps stand on the girl and every chip and numeral on the canvas is clear of the others and of every face', () => {
+    for (const level of LEVELS.filter((l) => l.id !== 'prologue')) {
+      const { scene, world, record } = sceneOf(level, false, (w) => {
+        const bed = w.markers.bed![0]!;
+        for (const actor of w.actors) if (actor.kind !== 'girl') actor.pos = { x: bed.x, y: bed.y };
+      });
+      scene.setPhase('caught', 0);
+      const calls = record(5000);
+      // The chips: every roundRect is one chip, at its place.
+      const shown = texts(calls);
+      const chips = calls.filter((c) => c[0] === 'roundRect').slice(-shown.length).map((c) => ({ x: c[1] as number, y: c[2] as number, w: c[3] as number, h: c[4] as number }));
+      expect(chips.length, level.id).toBe(shown.length);
+      expect(shown.some((t) => t.startsWith('I · L')), level.id).toBe(true);
+      const faces = (scene as unknown as { faceBoxes(): Box[] }).faceBoxes();
+      expect(faces.length).toBe(world.actors.length);
+      chips.forEach((a, i) => {
+        for (const f of faces) expect(overlaps(a, f), `${level.id}: chip ${shown[i]} covers a face`).toBe(false);
+        chips.slice(i + 1).forEach((b, j) => expect(overlaps(a, b), `${level.id}: ${shown[i]} overlaps ${shown[i + 1 + j]}`).toBe(false));
+      });
+    }
+  });
+
+  it('A10.3: a capture still shows which ghost caught her: the lunging ghost keeps a numeral and a line chip', () => {
+    const { scene, record } = sceneOf(LEVELS[1]!, false, (w) => {
+      const bed = w.markers.bed![0]!;
+      for (const actor of w.actors) if (actor.kind !== 'girl') actor.pos = { x: bed.x, y: bed.y };
+    });
+    scene.setPhase('caught', 0);
+    const shown = texts(record(5000));
+    // Crowded on one tile, each ghost has one chip with its numeral and its line.
+    expect(shown).toEqual(expect.arrayContaining(['I · L1', 'II · L1']));
+    expect(shown).not.toContain('I');
+    expect(shown).not.toContain('II');
+  });
+
+  it('A10.3: a ghost on its own keeps the numeral under it and the line chip above it', () => {
+    const { scene, record } = sceneOf(LEVELS[1]!);
+    scene.setPhase('night', 0);
+    const shown = texts(record(5000));
+    expect(shown).toEqual(expect.arrayContaining(['I', 'II', 'L1']));
+    expect(shown.some((t) => t.includes('·'))).toBe(false);
+  });
+
+  it('A10.3: the layout module is pure: no canvas, no clock, no random number', () => {
+    const source = readFileSync(join(import.meta.dirname, '../src/render/labels.ts'), 'utf8');
+    expect(source).not.toMatch(/Math\.random|\bDate\b|document\.|getContext|performance\.now|requestAnimationFrame/);
   });
 });

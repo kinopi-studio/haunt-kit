@@ -123,8 +123,8 @@ Each task below runs the tests and the build, ticks its box and is committed as 
   - Tests: the label alpha is 1 before dawn, falls with the dissolve, is 0 when the ghost is gone and under reduced motion at dawn; the scorch is drawn where the ghost stood.
   - _Requirements: A10.2_
 
-- [ ] 10.3 Labels never overlap
-  - A pure layout function places the numerals and chips of all actors: fanned out, never over each other or over the girl's face.
+- [x] 10.3 Labels never overlap
+  - A pure layout function (`render/labels.ts`) places the numerals and chips of all actors: fanned out upward with a thin leader, never over each other or over a face. A ghost that shares or neighbours another actor's tile gets one chip with both ("II · L1").
   - Tests: property test on random positions (no two boxes overlap, none covers the face box), both wisps on the girl, the capture keeps the girl's chip and the catching ghost's numeral.
   - _Requirements: A10.3_
 

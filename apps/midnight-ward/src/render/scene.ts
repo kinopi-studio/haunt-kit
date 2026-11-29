@@ -7,16 +7,18 @@ import type { Drawable } from './drawlist';
 import { FloorLayer, drawFloorStrips } from './floor';
 import type { RangeMark } from './floor';
 import { dawnMotes, drawDawnMotes, drawDust, drawScorch, ghostFade, scorchAlpha } from './ambient';
+import { layoutLabels } from './labels';
+import type { Box, LabelRequest } from './labels';
 import { seedOf } from './rng';
 import { PostLayer } from './post';
 import { afterimage, clamp01, ease } from './trail';
 import { LightLayer, candleLight, lightList } from './light';
 import type { Light } from './light';
-import { BED_SCALE, drawBedBack, drawBedFront, drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, silhouetteOf, upright } from './sprites';
+import { BED_SCALE, FOOT_OFFSET, chipSize, drawBedBack, drawBedFront, drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, silhouetteOf, upright } from './sprites';
 import type { Lit } from './sprites';
 import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
-import { ROOM } from './theme';
+import { AMBER, ROOM, TEAL } from './theme';
 import { Materials } from './materials';
 import { drawBackWall, drawCurtains, drawWallBlock, drawWallRims, wallBlocks } from './walls';
 import type { WallBlock } from './walls';
@@ -545,24 +547,81 @@ export class Scene {
     return a.kind !== 'girl' && this.phase === 'dawn' ? ghostFade(this.dawnK) : 1;
   }
 
+  /** The heads that no label may cover: the girl's face and hair, and the hollow face of each ghost that is still there. */
+  private faceBoxes(): Box[] {
+    const boxes: Box[] = [];
+    for (const a of this.actors) {
+      const ghost = a.kind !== 'girl';
+      if (ghost && this.labelAlpha(a) <= 0.01) continue;
+      const inBed = !ghost && !!this.map.bed && Math.round(a.x) === this.map.bed.x && Math.round(a.y) === this.map.bed.y;
+      const feet = project(this.cam, a.x + 0.5, a.y + FOOT_OFFSET, ghost ? 0.18 : 0);
+      const s = feet.scale * (inBed ? BED_SCALE : 1);
+      const [top, bottom, half] = ghost ? [-0.8, -0.34, 0.22] : [-1.34, -0.93, 0.22];
+      boxes.push({ x: feet.X - half * s, y: feet.Y + top * s, w: 2 * half * s, h: (bottom - top) * s });
+    }
+    return boxes;
+  }
+
+  /**
+   * The chips and numerals of the actors. Each starts where it belongs (the line chip above a head, the numeral under the
+   * feet); `layoutLabels` moves the ones that would overlap another label or a face, and a thin leader joins a moved label
+   * to the place it belongs.
+   */
   private drawChips(ctx: CanvasRenderingContext2D): void {
     const ghostTiles = new Set(this.actors.filter((a) => a.kind !== 'girl').map((a) => `${Math.round(a.x)},${Math.round(a.y)}`));
-    for (const a of this.actors) {
+    // A ghost that shares a tile with another actor or neighbours it would have its numeral and its line chip far apart, with
+    // other labels between them: it gets one chip with both ("II · L1").
+    const crowded = (a: ActorView): boolean => this.actors.some((b) => b !== a && Math.abs(b.x - a.x) < 1.5 && Math.abs(b.y - a.y) < 1.5);
+    interface Wanted extends LabelRequest {
+      text: string;
+      tone: 'line' | 'girl' | 'numeral' | 'name';
+      size: number;
+      alpha: number;
+    }
+    const wanted: Wanted[] = [];
+    const add = (key: string, text: string, tone: Wanted['tone'], X: number, Y: number, size: number, alpha: number): void => {
+      if (alpha <= 0.01) return;
+      const { w, h } = chipSize(ctx, text, size);
+      wanted.push({ key, text, tone, X, Y, size, alpha, w, h });
+    };
+    // Ghosts first, so that the labels of the one that catches her keep their own places; the girl's after them.
+    const ordered = [...this.actors.filter((a) => a.kind !== 'girl'), ...this.actors.filter((a) => a.kind === 'girl')];
+    for (const a of ordered) {
       const ghost = a.kind !== 'girl';
       const alpha = this.labelAlpha(a);
       const p = project(this.cam, a.x + 0.5, a.y + 0.62, ghost ? 0.18 : 0);
       const size = Math.max(9, Math.min(14, p.scale * 0.2));
       const line = this.chips.get(a.id);
       const hidden = !ghost && ghostTiles.has(`${Math.round(a.x)},${Math.round(a.y)}`);
+      const numeral = this.numerals[a.id];
+      const merged = ghost && !!numeral && line !== undefined && this.phase !== 'plan' && crowded(a);
       if (line !== undefined && !hidden && this.phase !== 'plan') {
         const lift = ghost ? 1.62 : 2.95; // above the head, not on the face
         const head = project(this.cam, a.x + 0.5, a.y + 0.62, lift + (ghost ? 0.18 : 0));
-        drawChip(ctx, { text: `L${line}`, X: head.X, Y: head.Y, size, tone: ghost ? 'line' : 'girl', alpha });
+        add(`${a.id}:line`, merged ? `${numeral} · L${line}` : `L${line}`, ghost ? 'line' : 'girl', head.X, head.Y, size, alpha);
       }
-      const numeral = this.numerals[a.id];
-      if (numeral && ghost) drawChip(ctx, { text: numeral, X: p.X, Y: p.Y + size * 1.9, size: size * 0.9, tone: 'numeral', alpha });
+      if (numeral && ghost && !merged) add(`${a.id}:numeral`, numeral, 'numeral', p.X, p.Y + size * 1.9, size * 0.9, alpha);
       // The girl's label stands where a ghost's numeral stands. A ghost on her tile has its own, so hers is left out.
-      if (!ghost && this.girlLabel && !hidden) drawChip(ctx, { text: this.girlLabel, X: p.X, Y: p.Y + size * 1.9, size: size * 0.9, tone: 'name', alpha });
+      if (!ghost && this.girlLabel && !hidden) add(`${a.id}:name`, this.girlLabel, 'name', p.X, p.Y + size * 1.9, size * 0.9, alpha);
     }
+    const placed = layoutLabels(wanted, this.faceBoxes(), { w: this.cssW, h: this.cssH });
+    // The leaders first, so that every chip is drawn over them.
+    wanted.forEach((label, i) => {
+      const at = placed[i]!;
+      if (!at.moved) return;
+      ctx.save();
+      ctx.globalAlpha = 0.7 * label.alpha;
+      ctx.strokeStyle = label.tone === 'numeral' ? TEAL : AMBER;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(at.X, at.Y - label.h / 2);
+      ctx.lineTo(label.X, label.Y - label.h / 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+    wanted.forEach((label, i) => {
+      const at = placed[i]!;
+      drawChip(ctx, { text: label.text, X: at.X, Y: at.Y, size: label.size, tone: label.tone, alpha: label.alpha });
+    });
   }
 }
