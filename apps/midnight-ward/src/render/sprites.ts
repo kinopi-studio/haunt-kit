@@ -441,7 +441,7 @@ export function drawGirl(ctx: CanvasRenderingContext2D, breath: number, pose: 'b
   // The left arm rests on the blanket. The right arm is raised, bent, and holds the candle out.
   ctx.lineCap = 'round';
   ctx.strokeStyle = ROOM.gown;
-  ctx.lineWidth = 0.075;
+  ctx.lineWidth = 0.062;
   ctx.beginPath();
   ctx.moveTo(-0.12, -0.94);
   ctx.quadraticCurveTo(-0.22, -0.74, -0.19, -0.56);

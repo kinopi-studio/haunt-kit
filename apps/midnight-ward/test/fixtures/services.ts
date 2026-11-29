@@ -1,6 +1,6 @@
 import { Sfx } from '../../src/audio';
 import { createServices } from '../../src/app';
-import type { FxApi, Services } from '../../src/app';
+import type { FxApi, Services, TitleApi } from '../../src/app';
 import type { SceneApi } from '../../src/render/scene';
 import type { StorageLike } from '../../src/storage';
 
@@ -55,6 +55,39 @@ export function stubScene(): StubScene {
   return scene as unknown as StubScene;
 }
 
+export interface StubTitle extends TitleApi {
+  calls: [string, ...unknown[]][];
+  started: boolean;
+  glow: ((glow: number) => void) | null;
+}
+
+/** A title picture that records what the title screen tells it and draws nothing. */
+export function stubTitle(): StubTitle {
+  const calls: StubTitle['calls'] = [];
+  const title = {
+    calls,
+    started: false,
+    glow: null as ((glow: number) => void) | null,
+    size: { width: 0, height: 0 },
+    resize(width: number, height: number) {
+      title.size = { width, height };
+      calls.push(['resize', width, height]);
+    },
+    start() {
+      title.started = true;
+      calls.push(['start']);
+    },
+    stop() {
+      title.started = false;
+      calls.push(['stop']);
+    },
+    onGlow(listener: (glow: number) => void) {
+      title.glow = listener;
+    },
+  };
+  return title as unknown as StubTitle;
+}
+
 export interface StubFx extends FxApi {
   threads: { from: { x: number; y: number }; to: { x: number; y: number }; ms: number; color: string }[];
   ashed: { left: number; top: number; width: number; height: number }[];
@@ -84,6 +117,7 @@ export interface TestServices {
   services: Services;
   storage: MemoryStorage;
   scenes: StubScene[];
+  titles: StubTitle[];
   fx: StubFx;
   sfx: Sfx;
   reduced: { value: boolean };
@@ -92,6 +126,7 @@ export interface TestServices {
 export function testServices(options: { reduced?: boolean; storage?: MemoryStorage } = {}): TestServices {
   const storage = options.storage ?? new MemoryStorage();
   const scenes: StubScene[] = [];
+  const titles: StubTitle[] = [];
   const reduced = { value: options.reduced ?? false };
   const fx = stubFx(() => reduced.value);
   const sfx = new Sfx(() => null, storage.getItem('mw.muted') === '1');
@@ -100,11 +135,16 @@ export function testServices(options: { reduced?: boolean; storage?: MemoryStora
     sfx,
     reduced: () => reduced.value,
     makeFx: () => fx,
+    makeTitle: () => {
+      const title = stubTitle();
+      titles.push(title);
+      return title;
+    },
     makeScene: () => {
       const scene = stubScene();
       scenes.push(scene);
       return scene;
     },
   });
-  return { services, storage, scenes, fx, sfx, reduced };
+  return { services, storage, scenes, titles, fx, sfx, reduced };
 }

@@ -111,16 +111,24 @@ button { font: inherit; }
 .btn.small { font-size: 14px; padding: 4px 10px; }
 button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
-/* Title */
-.title { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; isolation: isolate; }
-.title-stage { position: absolute; left: 50%; bottom: -4%; transform: translateX(-50%); z-index: -1; opacity: .95; max-width: 100%; -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 62% 60% at 50% 55%, #000 55%, transparent 100%); }
-.title::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 55% at 50% 42%, rgba(13, 11, 10, .88), rgba(13, 11, 10, .35) 70%, transparent), linear-gradient(to bottom, var(--ink) 0, transparent 38%); }
-.title-card { text-align: center; padding: 24px 20px; display: grid; gap: 14px; justify-items: center; max-width: 640px; }
-.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--teal); }
-.title h1 { font-weight: 400; font-size: clamp(44px, 11vw, 92px); line-height: 1; letter-spacing: .01em; color: var(--parchment); text-shadow: 0 0 30px rgba(242, 165, 65, .25); text-wrap: balance; }
-.tagline { font-style: italic; font-size: clamp(20px, 4.4vw, 28px); color: var(--amber); }
-.blurb { color: var(--parchment-dim); max-width: 44ch; }
-.title-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; }
+/* Title: a picture of its own, drawn on a canvas that fills the window, with the name of the game lit by the candle. */
+.title { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; overflow: hidden; isolation: isolate; background: #060403; --glow: 1; }
+.title-stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+.title-card { align-self: center; justify-self: start; margin-left: clamp(24px, 6vw, 110px); padding: 24px 0; display: grid; gap: 14px; justify-items: start; text-align: left; max-width: min(560px, 46vw); }
+.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--teal); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+.title h1 {
+  font-weight: 400; font-size: clamp(48px, 8.2vw, 124px); line-height: .94; letter-spacing: .01em; color: #f3e6c4; text-wrap: balance;
+  /* Lit by the candle: a warm halo whose size and strength follow the flame (--glow is about 1). */
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .65), 0 0 calc(26px * var(--glow)) rgba(242, 165, 65, calc(.42 * var(--glow))), 0 0 calc(70px * var(--glow)) rgba(242, 165, 65, calc(.2 * var(--glow)));
+}
+.tagline { font-style: italic; font-size: clamp(20px, 2.6vw, 34px); color: var(--amber); text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
+.blurb { color: #cdbd98; max-width: 40ch; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+.title-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+@media (max-aspect-ratio: 21/20) {
+  .title-card { align-self: start; justify-self: center; margin: 6vh 20px 0; justify-items: center; text-align: center; max-width: 92vw; }
+  .title h1 { font-size: clamp(46px, 15vw, 96px); }
+  .title-actions { justify-content: center; }
+}
 
 /* Level select */
 .nights-screen { max-width: 980px; margin: 0 auto; padding: 18px 16px 48px; display: grid; gap: 22px; }

@@ -87,7 +87,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: twelve icons, the first `cursor` are lit, the current one has the swing class, reduced motion has no animation.
   - _Requirements: A7.3_
 
-- [ ] 8.1 Title screen
+- [x] 8.1 Title screen
   - `render/title.ts`: its own composition on a canvas with fog layers, the window and a drifting ghost, the girl in her lit bed, the light and post layers; the title lit by the candle glow.
   - Tests: the title does not build the play board's scene, fog and ghost move with time, a still frame under reduced motion, the texts of M2.1 are present.
   - _Requirements: A8.1, A8.2, A8.3, A8.5_

@@ -2,6 +2,7 @@ import { Scene, mapInfo, pageEnvironment } from './render/scene';
 import type { SceneApi } from './render/scene';
 import { Sfx } from './audio';
 import { FxLayer } from './render/fx';
+import { TitleScene } from './render/title';
 import { LEVELS } from './levels';
 import type { LevelDef } from './levels';
 import { reducedMotion } from './motion';
@@ -18,6 +19,8 @@ export interface Services {
   levels: readonly LevelDef[];
   reduced: () => boolean;
   makeScene: (canvas: HTMLCanvasElement, world: World) => SceneApi;
+  /** The picture on the title screen: its own composition, not the board. */
+  makeTitle: (canvas: HTMLCanvasElement) => TitleApi;
   /** The page-wide layer for ink threads and ash. */
   makeFx: (canvas: HTMLCanvasElement) => FxApi;
   /** Mutes or unmutes: the sound, the memory and every mute button. */
@@ -25,6 +28,9 @@ export interface Services {
   /** Calls `listener` when the mute setting changes. Returns a function that stops it. */
   onMute: (listener: (muted: boolean) => void) => () => void;
 }
+
+/** What the title screen uses of its picture. */
+export type TitleApi = Pick<TitleScene, 'resize' | 'start' | 'stop' | 'onGlow' | 'size'>;
 
 /** What the screens use of the effects layer. */
 export type FxApi = Pick<FxLayer, 'thread' | 'ash' | 'resize' | 'stop'>;
@@ -40,6 +46,7 @@ export interface ServiceOptions {
   reduced?: () => boolean;
   makeScene?: Services['makeScene'];
   makeFx?: Services['makeFx'];
+  makeTitle?: Services['makeTitle'];
 }
 
 export function createServices(options: ServiceOptions = {}): Services {
@@ -55,6 +62,9 @@ export function createServices(options: ServiceOptions = {}): Services {
     makeScene:
       options.makeScene ??
       ((canvas, world) => new Scene(canvas, mapInfo(world), () => canvas.ownerDocument.createElement('canvas'), pageEnvironment(canvas, reduced))),
+    makeTitle:
+      options.makeTitle ??
+      ((canvas) => new TitleScene(canvas, () => canvas.ownerDocument.createElement('canvas'), { reduced, dpr: () => globalThis.devicePixelRatio || 1 })),
     makeFx:
       options.makeFx ??
       ((canvas) =>

@@ -61,27 +61,42 @@ describe('title screen', () => {
     expect(text('button.mute')).toBe('Sound: off');
   });
 
-  it('M8.1: the title shows the ward with a wisp that walks, by stepping the engine recording, and stops with the screen', () => {
-    const { services, scenes } = testServices();
+  it('M8.1 / A8.1: the title is its own picture, and not the play board: it makes the title picture, and no board scene, and stops it with the screen', () => {
+    const { services, scenes, titles } = testServices();
     const screen = mountTitle(root, services, () => {}, { screen: 'title' });
-    const scene = scenes[0]!;
-    expect(scene.started).toBe(true);
-    const before = scene.calls.filter((c) => c[0] === 'setWorld').length;
-    vi.advanceTimersByTime(2000);
-    expect(scene.calls.filter((c) => c[0] === 'setWorld').length).toBeGreaterThan(before);
+    expect(scenes).toHaveLength(0);
+    expect(titles).toHaveLength(1);
+    const picture = titles[0]!;
+    expect(picture.started).toBe(true);
+    expect(picture.calls[0]).toEqual(['resize', window.innerWidth, window.innerHeight]);
+    expect(root.querySelector('canvas.title-stage')!.getAttribute('aria-hidden')).toBe('true');
+    window.dispatchEvent(new Event('resize'));
+    expect(picture.calls.filter((c) => c[0] === 'resize')).toHaveLength(2);
     screen.destroy();
-    expect(scene.started).toBe(false);
-    const after = scene.calls.length;
+    expect(picture.started).toBe(false);
+    const after = picture.calls.length;
+    window.dispatchEvent(new Event('resize'));
     vi.advanceTimersByTime(5000);
-    expect(scene.calls.length).toBe(after);
+    expect(picture.calls.length).toBe(after);
   });
 
-  it('M9.5: with reduced motion the wisp on the title stands still', () => {
-    const { services, scenes } = testServices({ reduced: true });
+  it('A8.1: the title is lit by the candle: its glow follows the flicker that the picture reports', () => {
+    const { services, titles } = testServices();
     mountTitle(root, services, () => {}, { screen: 'title' });
-    const before = scenes[0]!.calls.length;
-    vi.advanceTimersByTime(10000);
-    expect(scenes[0]!.calls.length).toBe(before);
+    const page = root.querySelector<HTMLElement>('main.title')!;
+    titles[0]!.glow!(1.04);
+    expect(page.style.getPropertyValue('--glow')).toBe('1.040');
+    titles[0]!.glow!(0.97);
+    expect(page.style.getPropertyValue('--glow')).toBe('0.970');
+  });
+
+  it('A8.2: with reduced motion the glow stays still', () => {
+    const { services, titles } = testServices({ reduced: true });
+    mountTitle(root, services, () => {}, { screen: 'title' });
+    const page = root.querySelector<HTMLElement>('main.title')!;
+    titles[0]!.glow!(1.04);
+    titles[0]!.glow!(0.9);
+    expect(page.style.getPropertyValue('--glow')).toBe('1');
   });
 });
 

@@ -105,6 +105,29 @@ export interface LightFrame {
   floorRows: number;
 }
 
+/** A light placed on the screen itself (the title screen has no floor plan): a pool, `r` pixels wide, squashed as light spreads over a floor. */
+export interface ScreenLight {
+  kind: LightKind | 'moon';
+  /** Centre, in CSS pixels. */
+  X: number;
+  Y: number;
+  /** Radius in CSS pixels. */
+  r: number;
+  /** 1 is round; a floor pool is about 0.6. */
+  squash: number;
+  strength: number;
+}
+
+export interface ScreenLightFrame {
+  darkness: number;
+  dawn: number;
+  lights: ScreenLight[];
+  /** A beam of cool light between four screen points, from the window out, with its strength. */
+  beam: { points: { X: number; Y: number }[]; strength: number } | null;
+  width: number;
+  height: number;
+}
+
 /** The light map and the passes that put it on the scene. */
 export class LightLayer {
   readonly surface: Surface;
@@ -158,6 +181,78 @@ export class LightLayer {
     ctx.globalCompositeOperation = 'lighter';
     for (const light of f.lights) if (light.kind === 'candle') this.bloom(ctx, cam, light, f.darkness);
     if (f.dawn > 0) this.sweep(ctx, cam, f);
+    ctx.restore();
+  }
+
+  /** The same light, for a picture that is not a floor plan: the lights are given in screen pixels. */
+  drawScreen(ctx: CanvasRenderingContext2D, f: ScreenLightFrame): void {
+    const s = LIGHT_SCALE;
+    const w = Math.max(1, Math.ceil(f.width * s));
+    const h = Math.max(1, Math.ceil(f.height * s));
+    if (this.surface.width !== w || this.surface.height !== h) {
+      this.surface.width = w;
+      this.surface.height = h;
+    }
+    const m = ctxOf(this.surface);
+    m.setTransform(1, 0, 0, 1, 0, 0);
+    m.globalCompositeOperation = 'source-over';
+    const a = ambientFor(f.darkness) + 0.42 * f.dawn;
+    const channel = (t: number): number => Math.round(255 * Math.min(1, Math.max(AMBIENT_MIN, a * t)));
+    m.fillStyle = `rgb(${channel(0.8)}, ${channel(0.92)}, ${channel(1.12)})`;
+    m.fillRect(0, 0, w, h);
+    m.globalCompositeOperation = 'lighter';
+    if (f.beam) {
+      const [p0, p1, p2, p3] = f.beam.points as [typeof f.beam.points[0], typeof f.beam.points[0], typeof f.beam.points[0], typeof f.beam.points[0]];
+      const g = m.createLinearGradient(((p0.X + p1.X) / 2) * s, ((p0.Y + p1.Y) / 2) * s, ((p2.X + p3.X) / 2) * s, ((p2.Y + p3.Y) / 2) * s);
+      g.addColorStop(0, `rgba(120, 165, 210, ${0.62 * f.beam.strength})`);
+      g.addColorStop(0.6, `rgba(100, 140, 190, ${0.22 * f.beam.strength})`);
+      g.addColorStop(1, 'rgba(90, 130, 180, 0)');
+      m.fillStyle = g;
+      m.beginPath();
+      m.moveTo(p0.X * s, p0.Y * s);
+      for (const p of [p1, p2, p3]) m.lineTo(p.X * s, p.Y * s);
+      m.closePath();
+      m.fill();
+    }
+    for (const light of f.lights) {
+      const r = light.r * s;
+      const k = light.strength;
+      const colours =
+        light.kind === 'candle'
+          ? ([[0, `rgba(255, 214, 150, ${k})`], [0.3, `rgba(255, 176, 100, ${0.6 * k})`], [0.7, `rgba(255, 140, 70, ${0.2 * k})`], [1, 'rgba(255, 120, 50, 0)']] as const)
+          : light.kind === 'moon'
+            ? ([[0, `rgba(130, 175, 220, ${0.7 * k})`], [1, 'rgba(100, 140, 190, 0)']] as const)
+            : ([[0, `rgba(80, 190, 180, ${0.55 * k})`], [0.5, `rgba(60, 150, 150, ${0.2 * k})`], [1, 'rgba(60, 150, 150, 0)']] as const);
+      m.save();
+      m.translate(light.X * s, light.Y * s);
+      m.scale(1, light.squash);
+      const g = m.createRadialGradient(0, 0, 0, 0, 0, r);
+      for (const [at, c] of colours) g.addColorStop(at, c);
+      m.fillStyle = g;
+      m.fillRect(-r, -r, r * 2, r * 2);
+      m.restore();
+    }
+    m.globalCompositeOperation = 'multiply';
+    const g = m.createRadialGradient(w / 2, h * 0.56, Math.min(w, h) * 0.28, w / 2, h * 0.56, Math.max(w, h) * 0.78);
+    g.addColorStop(0, 'rgb(255, 255, 255)');
+    g.addColorStop(0.55, 'rgb(214, 214, 224)');
+    g.addColorStop(1, 'rgb(92, 92, 102)');
+    m.fillStyle = g;
+    m.fillRect(0, 0, w, h);
+    m.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(this.surface as unknown as CanvasImageSource, 0, 0, f.width, f.height);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const light of f.lights) {
+      if (light.kind !== 'candle') continue;
+      const r = light.r * 0.34;
+      const b = ctx.createRadialGradient(light.X, light.Y - light.r * 0.1, 0, light.X, light.Y - light.r * 0.1, r);
+      b.addColorStop(0, `rgba(255, 190, 110, ${0.3 * light.strength})`);
+      b.addColorStop(1, 'rgba(255, 130, 50, 0)');
+      ctx.fillStyle = b;
+      ctx.fillRect(light.X - r, light.Y - light.r * 0.1 - r, r * 2, r * 2);
+    }
     ctx.restore();
   }
 

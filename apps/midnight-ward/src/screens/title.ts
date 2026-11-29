@@ -1,18 +1,14 @@
-import { buildWorld, PROLOGUE } from '../levels';
-import { recordRun } from 'haunt-kit';
-import { createRegistry } from '../vocab';
 import type { Mount } from '../app';
 import { el, muteButton } from './dom';
 
-/** How long the wisp takes for each step of its walk on the title screen, in milliseconds. */
-const STEP_MS = 900;
-
 /**
- * The title: the name, the line, and behind them the Prologue's ward, where a wisp walks toward the sleeping girl,
- * step by step, over and over. The walk is the engine's own recording of the Prologue with nothing placed.
+ * The title: its own picture (a bedroom at night, a girl with a candle, a ghost drifting past her window, fog over the floor)
+ * with the name of the game lit by the candle. It does not show the play board. The picture is drawn by the title scene; the
+ * page only gives it the window's size, and lights the title with the candle's flicker (a still glow under reduced motion).
  */
 export const mountTitle: Mount = (root, services, go) => {
   const doc = root.ownerDocument;
+  const view = doc.defaultView;
   const page = el(doc, 'main', 'title');
   const canvas = el(doc, 'canvas', 'title-stage');
   canvas.setAttribute('aria-hidden', 'true');
@@ -35,33 +31,25 @@ export const mountTitle: Mount = (root, services, go) => {
   page.append(canvas, card);
   root.append(page);
 
-  // The walk of the wisp: frames 0 to N - 2 of the empty Prologue, looped.
-  const recording = recordRun(buildWorld(PROLOGUE, [], [], createRegistry()), createRegistry());
-  const last = Math.max(1, recording.frames.length - 2);
-  const scene = services.makeScene(canvas, recording.frames[0]!);
-  scene.setPhase('night');
-  const fit = (): void => scene.resize(Math.min(doc.defaultView?.innerWidth ?? 900, 1000));
+  const picture = services.makeTitle(canvas);
+  const fit = (): void => picture.resize(view?.innerWidth ?? 1280, view?.innerHeight ?? 720);
   fit();
-  let index = services.reduced() ? Math.min(4, last) : 0;
-  scene.setWorld(recording.frames[index]!, { animate: false });
-  scene.start();
-  doc.defaultView?.addEventListener('resize', fit);
-
-  let timer: ReturnType<typeof setInterval> | null = null;
-  if (!services.reduced()) {
-    timer = setInterval(() => {
-      const wrap = index >= last;
-      index = wrap ? 0 : index + 1;
-      scene.setWorld(recording.frames[index]!, { animate: !wrap, tickMs: STEP_MS - 100 });
-    }, STEP_MS);
-  }
+  // The title is lit by the candle: its glow follows the flame, ten times a second at most.
+  let last = -1;
+  picture.onGlow((glow) => {
+    const step = services.reduced() ? 0 : Math.round(glow * 40);
+    if (step === last) return;
+    last = step;
+    page.style.setProperty('--glow', services.reduced() ? '1' : glow.toFixed(3));
+  });
+  picture.start();
+  view?.addEventListener('resize', fit);
 
   return {
     destroy() {
-      if (timer !== null) clearInterval(timer);
-      scene.stop();
+      picture.stop();
       mute.destroy();
-      doc.defaultView?.removeEventListener('resize', fit);
+      view?.removeEventListener('resize', fit);
     },
   };
 };
