@@ -140,3 +140,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: G14.4 in `night2-redesign.test.ts`.
   - _Requirements: G14.4, G12.5_
 
+- [x] 14.3 Screenshots of the new Night II
+  - `scripts/screenshots.mjs` knew the old Night II: its dawn expected two earned seals and a missed-seal line, and the level-select progress counted 8 earned seals. Now the Night II dawn expects three earned seals and no missed-seal line, the progress fixture gives Night II all three seals (9 earned), and the check of the missed-seal reasons and of the reachable spec book moved to a Night III dawn (a candle, the right card and the wrong card under it: Survive earned, Lean and Clean spec missed). The first run of the new check failed on my own setup (the card I put in the girl's spec did fire, so only Lean was missed); the setup now puts the wrong card under the right one in the snuffer's spec. The not-found message printed `[object Object]` for the view and now names it.
+  - `pnpm screenshots` on the committed code (the manifest names commit a2a6351, `dirty: false`): 0 problems at 1920x1080, 1280x720 and 375x812.
+  - Looked at: Night II planning at 1920x1080 (bed, shade and window in one column, the tutorial line says the bed is 3 steps from the shade, the two cards say bell 5 and stay still), the hint at 1920x1080 (`column 5, row 2`, counted from 1, is the tile left of the window, one of the 10 setups), the dawn at 1920x1080 and 1280x720 (10 of 1,599, fewest pieces 3, the three seals lit, `Seals earned tonight: Survive, Lean and Clean spec.`, the girl's line 1 at `has struck 5`, the shade's own two lines struck out because the player's card shadows them; at 1280x720 the book scrolls and shows `MORE`), the level select at 1920x1080 with and without progress (Night II: fewest pieces 3, three lit seals, `HINTED`). Not looked at: the 375x812 images and the ones of the other nights, which the check passed and which changed only by rendering noise.
+  - Tests: G14.5 in `night2-redesign.test.ts`.
+  - _Requirements: G14.5_
+

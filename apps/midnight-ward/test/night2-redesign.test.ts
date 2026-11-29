@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HINTS } from '../src/coach';
@@ -116,5 +116,19 @@ describe('Night II as the level-designer agent redesigned it (commit 58d01c6)', 
     // Every other place in the notes that gives the old count says that it is the level before the redesign.
     for (const line of notes.split('\n').filter((l) => l.includes('111 of 1,599'))) expect(line, line.slice(0, 80)).toMatch(/before|Before|at the time/);
     expect(readFileSync(join(root, 'README.md'), 'utf8')).toContain('`docs/kiro-notes.md`, finding 3');
+  });
+
+  it('G14.5: the screenshots of Night II (planning, hint, dawn) and of the level select were retaken on a committed tree, with no problems, after the redesign', () => {
+    const dir = join(root, 'docs/screenshots');
+    const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) as { commit: string; dirty: boolean; problems: number; files: string[] };
+    expect([manifest.dirty, manifest.problems]).toEqual([false, 0]);
+    // The commit it names exists and comes after the agent's commit.
+    const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+    expect(git('cat-file', '-t', manifest.commit)).toBe('commit');
+    expect(() => git('merge-base', '--is-ancestor', '58d01c6', manifest.commit)).not.toThrow();
+    for (const size of ['1920x1080', '1280x720']) {
+      for (const name of ['night2-plan', 'night2-hint', 'night2-dawn', 'nights', 'nights-progress']) expect(manifest.files, `${name} ${size}`).toContain(`midnight-ward-${name}-${size}.png`);
+    }
+    for (const file of manifest.files) expect(existsSync(join(dir, file)), file).toBe(true);
   });
 });

@@ -17,7 +17,10 @@ describe('the fit checks and screenshots of the full game', () => {
       'async function fullGame',
       'dawn with seals: ${label}',
       "'.verdict .seal', 3",
-      "'.verdict .seal-missed', 1",
+      // Night II can no longer miss a seal (task 14.1), so the reasons for a missed one are checked on a Night III dawn.
+      'dawn with missed seals: ${label}',
+      "'.verdict .seal-missed', 2",
+      'await night3WastefulSetup(page)',
       "'.hint:not([hidden])'",
       "'.journal-page'",
       "'.journal-turn'",
