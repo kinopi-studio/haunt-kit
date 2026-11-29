@@ -78,3 +78,68 @@ describe('ghosts', () => {
     for (const [n, id] of [['I', 'wisp'], ['II', 'wisp-2'], ['', 'shade']] as const) expect(silhouetteOf(n, id)).toBe(silhouetteOf(n, id));
   });
 });
+
+describe('the girl and her bed', () => {
+  const top = (calls: Call[]) => Math.min(...calls.filter((c) => c[0] === 'arc' || c[0] === 'ellipse').map((c) => (c[2] as number) - (c[0] === 'arc' ? (c[3] as number) : (c[4] as number))));
+
+  it('A4.3: she is at least 1.3 times as tall as the tallest ghost, and bigger again for the bed scale', async () => {
+    const { drawGirl, GHOST_TOP, BED_SCALE } = await import('../src/render/sprites');
+    const girl = fakeContext();
+    drawGirl(girl.ctx, 0);
+    const height = -top(girl.calls);
+    const tallest = -Math.min(GHOST_TOP.hood, GHOST_TOP.tatter);
+    expect(height / tallest).toBeGreaterThanOrEqual(1.3);
+    expect(BED_SCALE).toBeGreaterThan(1);
+  });
+
+  it('A4.3: the bed is iron: a headboard with two posts, a top rail and bars, a lower footboard, a pillow and a blanket', async () => {
+    const { drawBedBack, drawBedFront, BED } = await import('../src/render/sprites');
+    const back = fakeContext();
+    drawBedBack(back.ctx);
+    const front = fakeContext();
+    drawBedFront(front.ctx);
+    // Seven bars and two posts in the headboard, and a rail that curves.
+    expect(back.calls.filter((c) => c[0] === 'lineTo').length).toBeGreaterThanOrEqual(9);
+    expect(back.calls.filter((c) => c[0] === 'quadraticCurveTo').length).toBeGreaterThanOrEqual(2);
+    expect(back.calls.some((c) => c[0] === 'roundRect')).toBe(true);
+    expect(back.calls.filter((c) => c[0] === 'set:fillStyle' || c[0] === 'addColorStop').map((c) => String(c.at(-1))).some((c) => /efe6cc/.test(c))).toBe(true);
+    // The footboard is lower than the headboard, and the blanket is in front.
+    expect(Math.abs(BED.foot)).toBeLessThan(Math.abs(BED.head));
+    expect(front.calls.filter((c) => c[0] === 'lineTo').length).toBeGreaterThanOrEqual(9);
+    expect(front.calls.some((c) => c[0] === 'addColorStop' && /5f4a30/.test(String(c[2])))).toBe(true);
+  });
+
+  it('A4.3: the scene draws the headboard and pillow, then the girl, then the blanket and footboard, on every level', async () => {
+    const { LEVELS, buildWorld } = await import('../src/levels');
+    const { Scene, mapInfo } = await import('../src/render/scene');
+    const { fakeSurface } = await import('./fixtures/fake-canvas');
+    for (const level of LEVELS) {
+      const world = buildWorld(level);
+      const canvas = Object.assign(fakeSurface(), { style: { width: '', height: '' } });
+      const scene = new Scene(canvas, mapInfo(world), () => fakeSurface(), { reduced: () => false, dpr: () => 1, viewportHeight: () => 900, rect: () => ({ left: 0, top: 0, width: 600, height: 500 }) });
+      scene.resize(600);
+      scene.setWorld(world, { animate: false });
+      canvas.calls.length = 0;
+      scene.draw(100);
+      const at = (re: RegExp) => canvas.calls.findIndex((c) => (c[0] === 'addColorStop' || c[0] === 'set:fillStyle') && re.test(String(c.at(-1))));
+      const pillow = at(/efe6cc/);
+      const hair = at(/#3a2a1e/);
+      const blanket = at(/5f4a30/);
+      expect(pillow, level.id).toBeGreaterThan(-1);
+      expect(hair, level.id).toBeGreaterThan(pillow);
+      expect(blanket, level.id).toBeGreaterThan(hair);
+    }
+  });
+
+  it('A4.5: the girl\u2019s flame flickers with time, and is the same at the same time', async () => {
+    const { drawGirl, GIRL_FLAME } = await import('../src/render/sprites');
+    const flame = (time: number) => {
+      const { ctx, calls } = fakeContext();
+      drawGirl(ctx, 0, 'bed', time);
+      return calls.filter((c) => c[0] === 'ellipse' && Math.abs((c[1] as number) - GIRL_FLAME.x) < 0.02 && (c[4] as number) > 0.05).map((c) => [c[1], c[4]]);
+    };
+    expect(flame(100)).toEqual(flame(100));
+    expect(flame(100)).not.toEqual(flame(160));
+    expect(flame(0)).toEqual(flame(0));
+  });
+});

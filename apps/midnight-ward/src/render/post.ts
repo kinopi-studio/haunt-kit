@@ -81,7 +81,7 @@ export class PostLayer {
     const c = ctxOf(this.grain);
     const rand = mulberry32(seedOf('grain'));
     for (let i = 0; i < 3600; i++) {
-      c.fillStyle = rand() > 0.5 ? `rgba(255, 244, 224, ${0.04 + rand() * 0.06})` : `rgba(0, 0, 0, ${0.07 + rand() * 0.1})`;
+      c.fillStyle = rand() > 0.5 ? `rgba(255, 244, 224, ${0.025 + rand() * 0.04})` : `rgba(0, 0, 0, ${0.06 + rand() * 0.08})`;
       c.fillRect(Math.floor(rand() * GRAIN_TILE), Math.floor(rand() * GRAIN_TILE), 1, 1);
     }
     this.grainPainted = true;

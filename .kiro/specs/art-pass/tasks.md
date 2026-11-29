@@ -42,7 +42,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the two silhouettes draw different outlines, the same numeral always gives the same one, the body is translucent, the hem moves with time and not under reduced motion; P2.2 tests still pass.
   - _Requirements: A4.1, A4.2, A4.5, A4.6_
 
-- [ ] 4.2 The girl and her bed
+- [x] 4.2 The girl and her bed
   - `drawGirl` sitting up, `drawBedBack`, `drawBedFront`, the three drawables in order, candle flicker.
   - Tests: she is at least 1.3 times as tall as a ghost, bed back then girl then bed front, the label stays, she is still cream with an amber flame, P2.x tests still pass.
   - _Requirements: A4.3, A4.5, A4.6_

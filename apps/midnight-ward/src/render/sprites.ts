@@ -37,12 +37,14 @@ export function shadowFor(alpha: number, light?: Lit): { alpha: number; stretch:
  */
 export function upright(ctx: CanvasRenderingContext2D, cam: Camera, x: number, y: number, options: UprightOptions, draw: () => void): void {
   const floor = project(cam, x + 0.5, y + FOOT_OFFSET, 0);
-  const rx = floor.scale * options.shadow;
-  const shadow = shadowFor(options.shadowAlpha, options.light);
-  ctx.fillStyle = `rgba(0, 0, 0, ${shadow.alpha})`;
-  ctx.beginPath();
-  ctx.ellipse(floor.X + shadow.shift * floor.scale, floor.Y, rx * shadow.stretch, rx * Math.sin(PITCH) * 0.55, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (options.shadow > 0 && options.shadowAlpha > 0) {
+    const rx = floor.scale * options.shadow;
+    const shadow = shadowFor(options.shadowAlpha, options.light);
+    ctx.fillStyle = `rgba(0, 0, 0, ${shadow.alpha})`;
+    ctx.beginPath();
+    ctx.ellipse(floor.X + shadow.shift * floor.scale, floor.Y, rx * shadow.stretch, rx * Math.sin(PITCH) * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   const feet = project(cam, x + 0.5, y + FOOT_OFFSET, options.lift ?? 0);
   ctx.save();
   ctx.translate(feet.X, feet.Y);
@@ -229,115 +231,279 @@ export function drawWisp(ctx: CanvasRenderingContext2D, look: GhostLook): void {
   ctx.restore();
 }
 
-/** She is drawn a little larger than a tile unit, so that she is not lost beside the floating wisps. */
-export const GIRL_SCALE = 1.15;
+/** Where the girl's candle flame is, relative to her feet, in tiles. The light and the scene aim her glow and her thread here. */
+export const GIRL_FLAME = { x: 0.27, y: -0.9 } as const;
 
-/** Where the girl's candle flame is, relative to her feet, in tiles. The scene aims her glow and her thread here. */
-export const GIRL_FLAME = { x: 0.2, y: -0.66 } as const;
+/** The bed and the girl in it are drawn this much larger than a tile unit, so that she is the first thing the eye finds. */
+export const BED_SCALE = 1.22;
+
+/** How tall the iron headboard and footboard are, in tiles. */
+export const BED = { head: -1.1, foot: -0.4, half: 0.42 } as const;
+
+const IRON = 'rgb(34, 29, 27)';
+const IRON_LIT = 'rgba(255, 228, 180, .3)';
+
+/** A flame's size and lean as a function of time: a sum of sines, constant when the time is fixed. */
+function flameShape(time: number): { grow: number; lean: number } {
+  return { grow: 1 + 0.1 * Math.sin(time / 55) + 0.07 * Math.sin(time / 23 + 1.3) + 0.05 * Math.sin(time / 131), lean: 0.012 * Math.sin(time / 97) };
+}
+
+/** The headboard of the iron bed and its pillow: drawn before the girl, so that she sits in front of them. */
+export function drawBedBack(ctx: CanvasRenderingContext2D, light?: Lit): void {
+  const { head, half } = BED;
+  const base = -0.3;
+  // The headboard: two posts with finials, a curved top rail, a lower rail and bars between.
+  ctx.strokeStyle = IRON;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 0.018;
+  for (let i = -3; i <= 3; i++) {
+    const x = (i / 3) * (half - 0.03);
+    ctx.beginPath();
+    ctx.moveTo(x, base);
+    ctx.lineTo(x, head + 0.08 + Math.abs(i) * 0.012);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 0.04;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(side * half, base + 0.04);
+    ctx.lineTo(side * half, head + 0.04);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 0.03;
+  ctx.beginPath();
+  ctx.moveTo(-half, head + 0.09);
+  ctx.quadraticCurveTo(0, head - 0.05, half, head + 0.09);
+  ctx.moveTo(-half, base - 0.04);
+  ctx.lineTo(half, base - 0.04);
+  ctx.stroke();
+  ctx.fillStyle = IRON;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * half, head + 0.02, 0.034, 0.034, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.lineCap = 'butt';
+  // A lit edge on the posts, from the candle.
+  ctx.strokeStyle = IRON_LIT;
+  ctx.lineWidth = 0.008;
+  ctx.beginPath();
+  const lit = light?.side === -1 ? -1 : 1;
+  ctx.moveTo(lit * half - 0.012, head + 0.06);
+  ctx.lineTo(lit * half - 0.012, base);
+  ctx.stroke();
+  // The pillow, plump, with a crease and a shadow under it.
+  ctx.fillStyle = 'rgba(0, 0, 0, .28)';
+  ctx.beginPath();
+  ctx.ellipse(0, -0.5, 0.31, 0.07, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const pillow = ctx.createLinearGradient(0, -0.78, 0, -0.5);
+  pillow.addColorStop(0, '#efe6cc');
+  pillow.addColorStop(1, '#cfc2a0');
+  ctx.fillStyle = pillow;
+  ctx.beginPath();
+  ctx.roundRect(-0.3, -0.78, 0.6, 0.27, 0.1);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(70, 50, 30, .3)';
+  ctx.lineWidth = 0.012;
+  ctx.beginPath();
+  ctx.moveTo(-0.2, -0.64);
+  ctx.quadraticCurveTo(0, -0.6, 0.2, -0.64);
+  ctx.stroke();
+}
+
+/** The blanket and the footboard: drawn after the girl, so that she sits in the bed and not on it. */
+export function drawBedFront(ctx: CanvasRenderingContext2D, light?: Lit): void {
+  const { foot, half } = BED;
+  // The sheet turned down over the blanket, then the blanket in folds down to the foot.
+  const blanket = ctx.createLinearGradient(0, -0.52, 0, -0.04);
+  blanket.addColorStop(0, ROOM.blanket);
+  blanket.addColorStop(1, '#5f4a30');
+  ctx.fillStyle = blanket;
+  ctx.beginPath();
+  ctx.moveTo(-half + 0.03, -0.5);
+  ctx.quadraticCurveTo(0, -0.54, half - 0.03, -0.5);
+  ctx.lineTo(half + 0.02, -0.08);
+  ctx.quadraticCurveTo(0, -0.02, -half - 0.02, -0.08);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = ROOM.sheet;
+  ctx.beginPath();
+  ctx.moveTo(-half + 0.03, -0.5);
+  ctx.quadraticCurveTo(0, -0.54, half - 0.03, -0.5);
+  ctx.lineTo(half - 0.025, -0.4);
+  ctx.quadraticCurveTo(0, -0.44, -half + 0.025, -0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(30, 20, 10, .3)';
+  ctx.lineWidth = 0.012;
+  ctx.beginPath();
+  for (const x of [-0.26, -0.12, 0.05, 0.22]) {
+    ctx.moveTo(x, -0.38);
+    ctx.quadraticCurveTo(x + 0.03, -0.24, x - 0.01, -0.08);
+  }
+  ctx.stroke();
+  rim(ctx, light, { x0: -half, x1: half, y0: -0.54, y1: -0.02 }, () => ctx.rect(-half, -0.54, half * 2, 0.52));
+  // The footboard: two short posts and a rail with bars.
+  ctx.strokeStyle = IRON;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 0.04;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(side * half, 0.01);
+    ctx.lineTo(side * half, foot);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 0.03;
+  ctx.beginPath();
+  ctx.moveTo(-half, foot + 0.04);
+  ctx.lineTo(half, foot + 0.04);
+  ctx.moveTo(-half, -0.07);
+  ctx.lineTo(half, -0.07);
+  ctx.stroke();
+  ctx.lineWidth = 0.018;
+  for (let i = -3; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo((i / 3.4) * half, -0.07);
+    ctx.lineTo((i / 3.4) * half, foot + 0.04);
+    ctx.stroke();
+  }
+  ctx.fillStyle = IRON;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(side * half, foot - 0.01, 0.03, 0.03, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.lineCap = 'butt';
+}
 
 /**
- * The girl: an upright child in a long cream nightgown, with long dark hair and a face, holding a candle in front of
- * her. A warm amber glow surrounds her. She is taller than a wisp, has arms and a head, and is the only thing on the
- * board with a flame in her hand, so that she reads at a glance as the person the ghosts are after. `breath` (0 to 1)
- * makes her candle flicker and her gown rise a little.
+ * The girl: a child in a long cream nightgown with long dark hair, sitting up in her iron bed (`pose` 'bed') with a candle
+ * in her raised hand, or standing (`pose` 'stand'). She is the tallest thing on the board: her head is well above a ghost's
+ * crown. A warm glow surrounds the flame; the flame itself flickers with `time`. `breath` (0 to 1) lifts her shoulders a little.
  */
-export function drawGirl(ctx: CanvasRenderingContext2D, breath: number): void {
-  ctx.save();
-  ctx.scale(GIRL_SCALE, GIRL_SCALE);
+export function drawGirl(ctx: CanvasRenderingContext2D, breath: number, pose: 'bed' | 'stand' = 'bed', time = 0): void {
   const rise = breath * 0.012;
-  // The candle glow: a warm halo around the whole figure.
-  const glow = ctx.createRadialGradient(0.1, -0.5, 0, 0.1, -0.5, 0.85);
-  glow.addColorStop(0, 'rgba(242, 165, 65, .42)');
-  glow.addColorStop(0.55, 'rgba(242, 165, 65, .14)');
+  const flame = flameShape(time);
+  // The glow of the candle around her, warm and soft.
+  const glow = ctx.createRadialGradient(GIRL_FLAME.x, GIRL_FLAME.y, 0, GIRL_FLAME.x, GIRL_FLAME.y, 0.75);
+  glow.addColorStop(0, `rgba(242, 165, 65, ${0.4 * flame.grow})`);
+  glow.addColorStop(0.5, 'rgba(242, 165, 65, .12)');
   glow.addColorStop(1, 'rgba(242, 165, 65, 0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(-0.85, -1.4, 1.9, 1.9);
+  ctx.fillRect(-0.6, -1.7, 1.5, 1.6);
 
-  // Hair at the back: long, past the shoulders.
+  // Hair at the back: long, past the shoulders, parted in the middle.
   ctx.fillStyle = ROOM.hair;
   ctx.beginPath();
-  ctx.moveTo(-0.15, -0.8);
-  ctx.quadraticCurveTo(-0.22, -0.55, -0.17, -0.34);
-  ctx.lineTo(0.17, -0.34);
-  ctx.quadraticCurveTo(0.22, -0.55, 0.15, -0.8);
+  ctx.moveTo(-0.16, -1.2);
+  ctx.quadraticCurveTo(-0.27, -0.9, -0.22, -0.56);
+  ctx.lineTo(0.22, -0.56);
+  ctx.quadraticCurveTo(0.27, -0.9, 0.16, -1.2);
   ctx.closePath();
   ctx.fill();
 
-  // The gown: narrow shoulders, a long bell of cloth to the floor, a hem with a few folds.
-  ctx.fillStyle = ROOM.gown;
+  // The gown: narrow shoulders, a bodice, long sleeves. In bed it ends under the blanket; standing it falls to the floor.
+  const gown = ctx.createLinearGradient(-0.2, 0, 0.2, 0);
+  gown.addColorStop(0, '#d2c8ac');
+  gown.addColorStop(0.55, ROOM.gown);
+  gown.addColorStop(1, '#ede4cc');
+  ctx.fillStyle = gown;
   ctx.beginPath();
-  ctx.moveTo(-0.1, -0.62 - rise);
-  ctx.quadraticCurveTo(0, -0.67 - rise, 0.1, -0.62 - rise);
-  ctx.lineTo(0.14, -0.4);
-  ctx.lineTo(0.26, -0.03);
-  ctx.quadraticCurveTo(0.13, 0.03, 0, -0.01);
-  ctx.quadraticCurveTo(-0.13, 0.03, -0.26, -0.03);
-  ctx.lineTo(-0.14, -0.4);
+  ctx.moveTo(-0.12, -0.99 - rise);
+  ctx.quadraticCurveTo(0, -1.04 - rise, 0.12, -0.99 - rise);
+  ctx.lineTo(0.17, pose === 'bed' ? -0.46 : -0.5);
+  if (pose === 'stand') {
+    ctx.lineTo(0.27, -0.03);
+    ctx.quadraticCurveTo(0.13, 0.03, 0, -0.01);
+    ctx.quadraticCurveTo(-0.13, 0.03, -0.27, -0.03);
+    ctx.lineTo(-0.17, -0.5);
+  } else {
+    ctx.lineTo(-0.17, -0.46);
+  }
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(60, 40, 20, .55)';
+  ctx.strokeStyle = 'rgba(60, 40, 20, .5)';
   ctx.lineWidth = 0.018;
   ctx.stroke();
-  // Folds and a sash.
+  // Folds and a collar.
   ctx.strokeStyle = 'rgba(60, 40, 20, .22)';
-  ctx.lineWidth = 0.014;
+  ctx.lineWidth = 0.012;
   ctx.beginPath();
-  ctx.moveTo(-0.05, -0.34);
-  ctx.lineTo(-0.1, -0.03);
-  ctx.moveTo(0.05, -0.34);
-  ctx.lineTo(0.1, -0.03);
+  ctx.moveTo(-0.05, -0.9);
+  ctx.lineTo(-0.08, -0.5);
+  ctx.moveTo(0.05, -0.9);
+  ctx.lineTo(0.09, -0.5);
+  ctx.moveTo(-0.07, -0.98);
+  ctx.quadraticCurveTo(0, -0.92, 0.07, -0.98);
   ctx.stroke();
-  ctx.fillStyle = 'rgba(140, 90, 40, .55)';
-  ctx.fillRect(-0.13, -0.42, 0.26, 0.035);
 
-  // Her left arm hangs by her side. The right arm is bent and holds the candle out in front of her.
-  ctx.strokeStyle = ROOM.skin;
+  // The left arm rests on the blanket. The right arm is raised, bent, and holds the candle out.
   ctx.lineCap = 'round';
-  ctx.lineWidth = 0.05;
+  ctx.strokeStyle = ROOM.gown;
+  ctx.lineWidth = 0.075;
   ctx.beginPath();
-  ctx.moveTo(-0.1, -0.58);
-  ctx.lineTo(-0.16, -0.34);
-  ctx.moveTo(0.1, -0.58);
-  ctx.lineTo(0.17, -0.44);
-  ctx.lineTo(0.2, -0.46);
+  ctx.moveTo(-0.12, -0.94);
+  ctx.quadraticCurveTo(-0.22, -0.74, -0.19, -0.56);
+  ctx.moveTo(0.12, -0.94);
+  ctx.quadraticCurveTo(0.24, -0.86, GIRL_FLAME.x - 0.02, -0.74);
+  ctx.stroke();
+  ctx.strokeStyle = ROOM.skin;
+  ctx.lineWidth = 0.055;
+  ctx.beginPath();
+  ctx.moveTo(-0.19, -0.58);
+  ctx.lineTo(-0.185, -0.55);
+  ctx.moveTo(GIRL_FLAME.x - 0.03, -0.77);
+  ctx.lineTo(GIRL_FLAME.x - 0.01, -0.72);
   ctx.stroke();
   ctx.lineCap = 'butt';
 
-  // The candle: a short holder, a wax stub and a flame.
+  // The candle: a holder with a ring, a wax stub with a drip, and a flame with a core.
   ctx.fillStyle = '#5a4630';
-  ctx.fillRect(0.145, -0.43, 0.11, 0.025);
+  ctx.fillRect(GIRL_FLAME.x - 0.065, -0.73, 0.13, 0.022);
   ctx.fillStyle = ROOM.wax;
-  ctx.fillRect(0.175, -0.58, 0.05, 0.15);
-  const flick = Math.sin(breath * Math.PI * 2) * 0.01;
+  ctx.fillRect(GIRL_FLAME.x - 0.025, -0.86, 0.05, 0.13);
+  ctx.fillStyle = 'rgba(0, 0, 0, .15)';
+  ctx.fillRect(GIRL_FLAME.x + 0.008, -0.86, 0.017, 0.13);
   ctx.fillStyle = AMBER;
   ctx.beginPath();
-  ctx.ellipse(GIRL_FLAME.x, GIRL_FLAME.y + 0.04 + flick, 0.035, 0.07, 0, 0, Math.PI * 2);
+  ctx.ellipse(GIRL_FLAME.x + flame.lean, GIRL_FLAME.y + 0.02, 0.034, 0.068 * flame.grow, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#fff2c8';
   ctx.beginPath();
-  ctx.ellipse(GIRL_FLAME.x, GIRL_FLAME.y + 0.055 + flick, 0.015, 0.035, 0, 0, Math.PI * 2);
+  ctx.ellipse(GIRL_FLAME.x + flame.lean, GIRL_FLAME.y + 0.035, 0.014, 0.034 * flame.grow, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 220, 140, .2)';
+  ctx.beginPath();
+  ctx.ellipse(GIRL_FLAME.x, GIRL_FLAME.y, 0.07, 0.11, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // The head: a pale face under a fringe, with two small eyes.
+  // The head: a pale face under a fringe, with two small eyes and a mouth; the hair falls to both sides.
   ctx.fillStyle = ROOM.skin;
   ctx.beginPath();
-  ctx.arc(0, -0.75, 0.115, 0, Math.PI * 2);
+  ctx.arc(0, -1.15, 0.125, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = ROOM.hair;
   ctx.beginPath();
-  ctx.arc(0, -0.78, 0.13, Math.PI * 0.97, Math.PI * 2.03);
+  ctx.arc(0, -1.19, 0.15, Math.PI * 0.96, Math.PI * 2.04);
   ctx.fill();
   ctx.fillStyle = INK;
   ctx.beginPath();
-  ctx.arc(-0.04, -0.74, 0.013, 0, Math.PI * 2);
-  ctx.arc(0.04, -0.74, 0.013, 0, Math.PI * 2);
+  ctx.arc(-0.045, -1.14, 0.014, 0, Math.PI * 2);
+  ctx.arc(0.045, -1.14, 0.014, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(80, 40, 30, .6)';
+  ctx.lineWidth = 0.012;
+  ctx.beginPath();
+  ctx.moveTo(-0.025, -1.085);
+  ctx.quadraticCurveTo(0, -1.07, 0.025, -1.085);
+  ctx.stroke();
 
-  // Bare feet below the hem.
-  ctx.fillStyle = ROOM.skin;
-  ctx.fillRect(-0.09, -0.02, 0.06, 0.04);
-  ctx.fillRect(0.03, -0.02, 0.06, 0.04);
-  ctx.restore();
+  if (pose === 'stand') {
+    ctx.fillStyle = ROOM.skin;
+    ctx.fillRect(-0.09, -0.02, 0.06, 0.04);
+    ctx.fillRect(0.03, -0.02, 0.06, 0.04);
+  }
 }
 
 /** A pile of salt: a white mound with a few grains around it. */

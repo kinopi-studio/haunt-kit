@@ -61,7 +61,7 @@ export interface LightSources {
 }
 
 /** Where on the floor the girl's flame is, relative to her tile's middle, in tiles. */
-export const GIRL_FLAME_AT = { dx: 0.24, dy: 0.1, z: 0.9 } as const;
+export const GIRL_FLAME_AT = { dx: 0.33, dy: 0.1, z: 1.1 } as const;
 
 /** The lights for what is in the room. A function of the sources and the time only. */
 export function lightList(src: LightSources, time: number): Light[] {

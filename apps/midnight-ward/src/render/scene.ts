@@ -9,7 +9,7 @@ import type { RangeMark } from './floor';
 import { PostLayer } from './post';
 import { LightLayer, candleLight, lightList } from './light';
 import type { Light } from './light';
-import { drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, silhouetteOf, upright } from './sprites';
+import { BED_SCALE, drawBedBack, drawBedFront, drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, silhouetteOf, upright } from './sprites';
 import type { Lit } from './sprites';
 import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
@@ -257,7 +257,7 @@ export class Scene {
     const a = this.actors.find((v) => v.id === id);
     if (!a) return null;
     const rect = this.env.rect();
-    const p = project(this.cam, a.toX + 0.5, a.toY + 0.62, a.kind === 'girl' ? 0.5 : 0.6);
+    const p = project(this.cam, a.toX + 0.5, a.toY + 0.62, a.kind === 'girl' ? 0.9 : 0.6);
     return { x: rect.left + (p.X * rect.width) / (this.cssW || 1), y: rect.top + (p.Y * rect.height) / (this.cssH || 1) };
   }
 
@@ -277,7 +277,7 @@ export class Scene {
       }
     });
     for (const a of this.actors) {
-      if (inside(a.x, a.y, a.kind === 'girl' ? 0 : 0.18, a.kind === 'girl' ? 0.7 : 0.6, 1.0)) {
+      if (inside(a.x, a.y, a.kind === 'girl' ? 0 : 0.18, a.kind === 'girl' ? 1.1 : 0.6, a.kind === 'girl' ? 1.3 : 1.0)) {
         candidates.push({ key: a.y, item: null, actor: a.id, tile: { x: Math.round(a.x), y: Math.round(a.y) } });
       }
     }
@@ -378,6 +378,7 @@ export class Scene {
     const drawables: Drawable[] = this.blocks.map((block) => ({ kind: 'wall', key: block.key, block }) as Drawable);
     world.items.forEach((item, index) => drawables.push(this.itemDrawable(item, index, time)));
     for (const a of this.actors) drawables.push(this.actorDrawable(a, time, breath));
+    if (map.bed) drawables.push(...this.bedDrawables(map.bed, time));
     for (const d of sortDrawables(drawables)) {
       if (d.kind === 'wall') drawWallBlock(ctx, cam, map, d.block, this.materials);
       else d.draw();
@@ -446,6 +447,26 @@ export class Scene {
     };
   }
 
+  /** The iron bed: its head and pillow behind the girl, its blanket and foot in front of her. They share her depth, a hair apart. */
+  private bedDrawables(bed: Tile, time: number): Drawable[] {
+    void time;
+    const key = thingKey(bed.y);
+    const draw = (part: 'back' | 'front'): (() => void) => () => {
+      const ctx = this.ctx;
+      const light = this.lightOn(bed.x, bed.y);
+      const options = part === 'back' ? { shadow: 0.6, shadowAlpha: 0.42, light } : { shadow: 0, shadowAlpha: 0 };
+      upright(ctx, this.cam, bed.x, bed.y, options, () => {
+        ctx.scale(BED_SCALE, BED_SCALE);
+        if (part === 'back') drawBedBack(ctx, light);
+        else drawBedFront(ctx, light);
+      });
+    };
+    return [
+      { kind: 'thing', id: 'bed-back', key: key - 0.01, draw: draw('back') },
+      { kind: 'thing', id: 'bed-front', key: key + 0.01, draw: draw('front') },
+    ];
+  }
+
   private actorDrawable(a: ActorView, time: number, breath: number): Drawable {
     const ghost = a.kind !== 'girl';
     const phase = (a.id.length + a.id.charCodeAt(a.id.length - 1)) * 0.9;
@@ -457,9 +478,14 @@ export class Scene {
       draw: () => {
         const ctx = this.ctx;
         const light = this.lightOn(a.x, a.y);
-        upright(ctx, this.cam, a.x, a.y, { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4, lift: ghost ? 0.18 + bob : 0, light }, () => {
+        const inBed = !ghost && !!this.map.bed && Math.round(a.x) === this.map.bed.x && Math.round(a.y) === this.map.bed.y;
+        const shadow = inBed ? { shadow: 0, shadowAlpha: 0 } : { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4 };
+        upright(ctx, this.cam, a.x, a.y, { ...shadow, lift: ghost ? 0.18 + bob : 0, light }, () => {
           if (ghost) drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id), light });
-          else drawGirl(ctx, breath);
+          else {
+            if (inBed) ctx.scale(BED_SCALE, BED_SCALE);
+            drawGirl(ctx, breath, inBed ? 'bed' : 'stand', time);
+          }
         });
       },
     };
