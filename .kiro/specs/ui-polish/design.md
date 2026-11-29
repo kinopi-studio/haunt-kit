@@ -49,7 +49,7 @@ The button is built by `muteButton` in `screens/dom.ts` and used by both screens
 
 The setting is `Progress.muted()` and `Progress.setMuted()`, unchanged: `localStorage` through `storage.ts`, key `mw.muted`, and `services.setMuted` still tells every button.
 
-`installGestureUnlock(doc, sfx)` in `audio.ts` adds capture listeners for `pointerdown`, `keydown` and `touchend` on the document. Each calls `sfx.unlock()`, which creates the context on the first call and resumes it when it is `suspended` on later ones. The listeners stay for the life of the page, because browsers may suspend a context again. `main.ts` installs it. Nothing runs before the first gesture.
+`installGestureUnlock(doc, sfx)` in `audio.ts` adds capture listeners for `pointerdown`, `pointerup`, `click` and `keydown` on the document (pointer events cover touch, M11.2). Each calls `sfx.unlock()`, which creates the context on the first call and resumes it when it is `suspended` on later ones. The listeners stay for the life of the page, because browsers may suspend a context again. `main.ts` installs it. Nothing runs before the first gesture.
 
 Audio graph: `voices → master (gain 0.6) → compressor → destination`. The compressor has threshold −14 dB, knee 12, ratio 6, attack 3 ms, release 250 ms. The voices' own levels are unchanged.
 

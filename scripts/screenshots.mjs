@@ -6,7 +6,8 @@
 //
 // Playwright finds its own browser. To use another Chromium (for example one that is already on the machine), set
 // PLAYWRIGHT_CHROMIUM_PATH to its executable.
-import { mkdirSync, existsSync } from 'node:fs';
+import { mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -217,6 +218,21 @@ async function coverCheck(page, label, view) {
   if (r.coach && r.check.bottom > r.coach.top && r.check.top < r.coach.bottom) fail(`${view.name}: ${label}: the tutorial bar covers the Check button`);
 }
 
+/** A headless Chromium from an older Playwright install, if the machine has one. */
+function cachedChromium() {
+  const bases = [process.env.PLAYWRIGHT_BROWSERS_PATH, join(homedir(), 'Library/Caches/ms-playwright'), join(homedir(), '.cache/ms-playwright')].filter(Boolean);
+  for (const base of bases) {
+    if (!existsSync(base)) continue;
+    for (const dir of readdirSync(base).filter((d) => d.startsWith('chromium_headless_shell-')).sort().reverse()) {
+      for (const arch of ['chrome-headless-shell-mac-arm64', 'chrome-headless-shell-mac-x64', 'chrome-headless-shell-linux64', 'chrome-headless-shell-linux']) {
+        const file = join(base, dir, arch, 'chrome-headless-shell');
+        if (existsSync(file)) return file;
+      }
+    }
+  }
+  return null;
+}
+
 const sites = [
   { id: 'midnight-ward', dir: 'apps/midnight-ward', port: 4181, run: midnightWard },
   { id: 'scare-cue', dir: 'apps/scare-cue', port: 4182, run: scareCue },
@@ -226,7 +242,15 @@ const servers = [];
 let browser;
 try {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
-  browser = await chromium.launch({ executablePath });
+  try {
+    browser = await chromium.launch({ executablePath });
+  } catch (error) {
+    // The browser Playwright wants is not installed. Any Chromium already in Playwright's cache will do for screenshots.
+    const cached = cachedChromium();
+    if (!cached) throw error;
+    console.log(`Using the Chromium in the Playwright cache: ${cached}`);
+    browser = await chromium.launch({ executablePath: cached });
+  }
   for (const site of sites) {
     if (only && only !== site.id) continue;
     if (!existsSync(join(root, site.dir, 'dist', 'index.html'))) throw new Error(`${site.dir}/dist is missing: run pnpm build first`);

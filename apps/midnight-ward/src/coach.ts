@@ -93,7 +93,7 @@ export function coachStep(level: LevelDef, input: CoachInput): CoachStep | null 
   if (input.phase === 'lost') {
     return input.shadowedCard
       ? step('lost-shadow', 'Your card never ran: a line above it was true first. Press Try again, and put the card at line 1.', { kind: 'retry' })
-      : step('lost', 'She was caught. The note under the board says which line did it. Press Try again.', { kind: 'retry' });
+      : step('lost', 'She was caught. The red note names the line that did it. Press Try again.', { kind: 'retry' });
   }
   if (input.phase === 'won') {
     return step(

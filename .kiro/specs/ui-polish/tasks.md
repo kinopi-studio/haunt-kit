@@ -27,7 +27,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: a property test for `fitBoard`, the scene sizes itself to a height, and as before without one.
   - _Requirements: P1.3_
 
-- [ ] 4.2 Play screen layout on desktop
+- [x] 4.2 Play screen layout on desktop
   - The DOM `stage > [room, side > [tray, verdict, book]]`, the desktop shell, the compact header, lesson and tutorial, the side column, the stacked order kept.
   - Tests: DOM order, style-text tests for the shell, one-line lesson, two-line tutorial, the stacked order and the dock at 860 px and narrower, no sideways scroll rule.
   - _Requirements: P1.1, P1.2, P1.4, P1.5, P1.6_
