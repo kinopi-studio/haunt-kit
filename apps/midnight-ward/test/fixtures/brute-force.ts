@@ -6,12 +6,13 @@ import { LEGEND, createRegistry, makeItem } from '../../src/vocab';
 import type { PlacedItem } from '../../src/vocab';
 
 /** Every choice of a level, listed by plain loops that do not use the kit's `boardChoices`, and run with the kit's `run`. */
-export function bruteForce(level: LevelDef): { wins: number; total: number } {
+export function bruteForce(level: LevelDef): { wins: number; total: number; minPieces: number } {
   const registry = createRegistry();
   const free = parseGrid(level.rows, LEGEND).free;
   const lines = new Map(buildWorld(level).actors.map((a) => [a.id, a.lines.length]));
   let wins = 0;
   let total = 0;
+  let minPieces = Infinity;
 
   const tryCards = (items: { type: PlacedItem; tile: number }[]): void => {
     const inserts: (CardInsert | null)[] = [];
@@ -21,7 +22,10 @@ export function bruteForce(level: LevelDef): { wins: number; total: number } {
         total++;
         const world = buildWorld(level, items.map((i) => makeItem(i.type, free[i.tile]!.x, free[i.tile]!.y)), inserts.filter((i): i is CardInsert => i !== null), registry);
         run(world, registry);
-        if (world.status === 'complete') wins++;
+        if (world.status === 'complete') {
+          wins++;
+          minPieces = Math.min(minPieces, items.length + inserts.filter((i) => i !== null).length);
+        }
         return;
       }
       inserts.push(null);
@@ -52,5 +56,5 @@ export function bruteForce(level: LevelDef): { wins: number; total: number } {
     }
   };
   place(0, []);
-  return { wins, total };
+  return { wins, total, minPieces };
 }

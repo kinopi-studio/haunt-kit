@@ -37,7 +37,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: one snuff cue when a candle goes out and none otherwise; the clock cue at the first bell of a clock line; a footstep when the girl's tile changes; nothing on a jump; the preview clips for Night II and III.
   - _Requirements: G4.1, G4.2, G4.3, G4.4_
 
-- [ ] 6.1 Pieces and the minimum
+- [x] 6.1 Pieces and the minimum
   - `pieces.ts`: pieces of a plan, `levelSolutions` and `minimumPieces` from `listSolutions` over every item count.
   - Tests: the minimum is the smallest pieces of a surviving setup found by a brute-force check of the plans of each level; it never exceeds the pieces of the first solution; it is cached.
   - _Requirements: G5.3_
