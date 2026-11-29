@@ -19,6 +19,19 @@ beforeEach(() => {
 const music = () => [...root.querySelectorAll<HTMLButtonElement>('button.music')];
 const sound = () => [...root.querySelectorAll<HTMLButtonElement>('button.mute')];
 
+describe('the Sound toggle', () => {
+  it('S5.1 - it keeps its text, its aria-pressed and its key in localStorage, and Music is a separate key', () => {
+    const { services, storage } = testServices();
+    const { button } = muteButton(document, services);
+    expect([button.textContent, button.getAttribute('aria-pressed')]).toEqual(['Sound: on', 'true']);
+    button.click();
+    expect([button.textContent, button.getAttribute('aria-pressed')]).toEqual(['Sound: off', 'false']);
+    expect(storage.data.get('mw.muted')).toBe('1');
+    expect(storage.data.has('mw.music')).toBe(false);
+    expect(testServices({ storage }).sfx.muted).toBe(true);
+  });
+});
+
 describe('the Music toggle', () => {
   it('S5.2 - it shows an icon and the words Music: on, with aria-pressed true, and Music: off with aria-pressed false and another icon', () => {
     const { services } = testServices();

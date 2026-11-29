@@ -286,8 +286,15 @@ describe('the sound sources', () => {
   const dir = join(import.meta.dirname, '../src/sound');
   const files = readdirSync(dir).filter((f) => f.endsWith('.ts'));
 
-  it('S6.5 - nothing under sound/ calls Math.random or reads the clock, and nothing loads a file', () => {
+  it('S6.5 - nothing under sound/ or render/ calls Math.random, nothing under sound/ reads the clock, and nothing loads a file', () => {
     expect(files.length).toBeGreaterThan(5);
+    const render = join(import.meta.dirname, '../src/render');
+    for (const file of readdirSync(render).filter((f) => f.endsWith('.ts'))) {
+      expect(readFileSync(join(render, file), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''), file).not.toMatch(/Math\.random/);
+    }
+    for (const name of ['audio.ts', 'main.ts', 'app.ts']) {
+      expect(readFileSync(join(import.meta.dirname, '../src', name), 'utf8'), name).not.toMatch(/fetch\(|decodeAudioData|new Audio\(|\.(mp3|ogg|wav)['"]/);
+    }
     for (const file of files) {
       const text = readFileSync(join(dir, file), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
       expect(text, file).not.toMatch(/Math\.random|Date\.now|new Date|performance\.now/);

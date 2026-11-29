@@ -146,6 +146,33 @@ describe('Sfx', () => {
     }
   });
 
+  it('S5.4 - without Web Audio the music, the ambience, the cues and the pump do nothing and do not throw', () => {
+    for (const factory of [() => null, () => { throw new Error('NotAllowedError'); }]) {
+      const sfx = new Sfx(factory, false, { timers: null });
+      expect(() => {
+        sfx.scene('title');
+        sfx.unlock();
+        sfx.scene('planning');
+        sfx.scene('night');
+        sfx.bell(4, false);
+        sfx.bell(12, true, 3, false);
+        sfx.rewrite(0.5);
+        sfx.dawn();
+        sfx.sting();
+        sfx.play({ kind: 'ink', at: 0, page: 1, pan: 0 });
+        sfx.play({ kind: 'burn', at: 0 });
+        sfx.play({ kind: 'rewrite', at: 0, lead: 0.5 });
+        sfx.pump();
+        sfx.pump(10);
+        sfx.nightFalls();
+        sfx.dispose();
+      }).not.toThrow();
+      expect(sfx.ready).toBe(false);
+      expect(sfx.mixer).toBeNull();
+      expect(sfx.conductor).toBeNull();
+    }
+  });
+
   it('M10.3: a failed attempt is not repeated on every click', () => {
     let tries = 0;
     const sfx = new Sfx(() => {

@@ -36,13 +36,6 @@ const ONLY = argValue('--only', null);
 const OPTIONS = { musicMuted: argValue('--music', 'on') === 'off', reduced: args.includes('--reduced') };
 const DEFAULT = !OPTIONS.musicMuted && !OPTIONS.reduced;
 const OUT = join(root, argValue('--out', 'out/audio-preview'));
-const PEAK_LIMIT = -1;
-const STING_SOFTER_DB = 3;
-const TARGETS = {
-  planning: { label: 'RMS -40..-32', window: false, min: -40, max: -32 },
-  'night1-loss': { label: 'night RMS -22..-16', window: true, min: -22, max: -16 },
-  'night1-win': { label: 'night RMS -22..-16', window: true, min: -22, max: -16 },
-};
 
 /** A headless Chromium from an older Playwright install, if the machine has one. */
 function cachedChromium() {
@@ -77,7 +70,7 @@ const rows = [];
 const problems = [];
 let sting = null;
 try {
-  const { encodeWav, peakDb, rmsDb } = await server.ssrLoadModule('/apps/midnight-ward/src/sound/measure.ts');
+  const { encodeWav, judgeClip, judgeSting, peakDb, rmsDb, LEVEL_TARGETS, STING_SOFTER_DB } = await server.ssrLoadModule('/apps/midnight-ward/src/sound/measure.ts');
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
   try {
     browser = await chromium.launch({ executablePath });
@@ -106,15 +99,10 @@ try {
     const peak = peakDb(pcm);
     const rms = rmsDb(pcm, clip.rate, clip.channels);
     const windowRms = rmsDb(pcm, clip.rate, clip.channels, clip.window[0], clip.window[1]);
-    const target = DEFAULT ? TARGETS[name] : undefined;
-    const measured = target ? (target.window ? windowRms : rms) : null;
-    const peakOk = peak <= PEAK_LIMIT;
-    const rmsOk = !target || (measured >= target.min && measured <= target.max);
-    const silent = !(rms > -90);
-    if (!peakOk) problems.push(`${name}: peak ${db(peak)} dBFS is above ${PEAK_LIMIT} dBFS`);
-    if (!rmsOk) problems.push(`${name}: ${target.label} is ${db(measured)} dBFS`);
-    if (silent) problems.push(`${name}: the clip is silent`);
-    rows.push({ name, seconds: clip.seconds, peak, rms, windowRms, window: clip.window, target, status: peakOk && rmsOk && !silent ? 'ok' : 'FAIL', bells: clip.bells, outcome: clip.outcome, took: ((performance.now() - started) / 1000).toFixed(1) });
+    const target = DEFAULT ? LEVEL_TARGETS[name] : undefined;
+    const found = judgeClip(name, { peak, rms, windowRms }, DEFAULT ? LEVEL_TARGETS : {});
+    problems.push(...found);
+    rows.push({ name, seconds: clip.seconds, peak, rms, windowRms, window: clip.window, target, status: found.length === 0 ? 'ok' : 'FAIL', bells: clip.bells, outcome: clip.outcome, took: ((performance.now() - started) / 1000).toFixed(1) });
   }
   // Under reduced motion a sudden sting is at least 3 dB softer: render the capture alone, both ways, and compare.
   if (DEFAULT && !ONLY) {
@@ -125,8 +113,8 @@ try {
     };
     const normal = await render(false);
     const soft = await render(true);
-    sting = { peak: soft.peak - normal.peak, rms: soft.rms - normal.rms, normal, soft };
-    if (!(sting.peak <= -STING_SOFTER_DB) || !(sting.rms <= -STING_SOFTER_DB)) problems.push(`reduced motion: the sting is only ${db(-sting.peak)} dB (peak) and ${db(-sting.rms)} dB (RMS) softer, not ${STING_SOFTER_DB} dB`);
+    sting = { peak: soft.peak - normal.peak, rms: soft.rms - normal.rms, normal, soft, required: STING_SOFTER_DB };
+    problems.push(...judgeSting(normal, soft));
   }
   if (errors.length > 0) problems.push(`page errors: ${errors.join('; ')}`);
 } finally {
@@ -140,7 +128,7 @@ for (const r of rows) {
   const night = r.bells ? `${r.bells} bells, ${r.outcome}` : '-';
   console.log(`${pad(r.name, 15)}${pad(`${r.seconds} s`, 8)}${pad(db(r.peak), 11)}${pad(db(r.rms), 10)}${pad(r.target?.window || r.window[1] - r.window[0] < r.seconds ? `${db(r.windowRms)} (${window})` : '-', 26)}${pad(r.target?.label ?? '-', 22)}${pad(night, 16)}${r.status}`);
 }
-if (sting) console.log(`\nreduced motion, the capture alone: peak ${db(sting.normal.peak)} -> ${db(sting.soft.peak)} dBFS (${db(sting.peak)} dB), RMS ${db(sting.normal.rms)} -> ${db(sting.soft.rms)} dBFS (${db(sting.rms)} dB); required: at least ${STING_SOFTER_DB} dB softer`);
+if (sting) console.log(`\nreduced motion, the capture alone: peak ${db(sting.normal.peak)} -> ${db(sting.soft.peak)} dBFS (${db(sting.peak)} dB), RMS ${db(sting.normal.rms)} -> ${db(sting.soft.rms)} dBFS (${db(sting.rms)} dB); required: at least ${sting.required} dB softer`);
 console.log(`WAV files: ${OUT}`);
 if (problems.length > 0) {
   console.error(`\naudio-preview: FAILED\n${problems.map((p) => `  - ${p}`).join('\n')}`);

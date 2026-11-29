@@ -1,10 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { ClipName } from '../src/preview/clips';
 import { CLIP_NAMES, SAMPLE_RATE, SEED, STEP, buildClip, pickRun, runTimeline } from '../src/preview/clips';
 import { NIGHT_1 } from '../src/levels';
 import { Sfx } from '../src/audio';
 import { StepClock } from '../src/sound/clock';
-import { encodeWav, peakDb, rmsDb, toDb, toPcm16 } from '../src/sound/measure';
+import { LEVEL_TARGETS, PEAK_LIMIT_DB, STING_SOFTER_DB, encodeWav, judgeClip, judgeSting, peakDb, rmsDb, toDb, toPcm16 } from '../src/sound/measure';
 import { fakeAudio } from './fixtures/fake-audio';
 
 describe('the clips of the audio preview', () => {
@@ -154,5 +156,58 @@ describe('measuring and writing audio', () => {
     expect(view.getUint16(34, true)).toBe(16);
     expect(view.getUint32(40, true)).toBe(12);
     expect([...Array(6).keys()].map((i) => view.getInt16(44 + i * 2, true))).toEqual([...pcm]);
+  });
+});
+
+describe('what the preview requires', () => {
+  const levels = (peak: number, rms: number, windowRms = rms) => ({ peak, rms, windowRms });
+
+  it('S6.2 - a clip fails when its peak is above -1 dBFS, and passes at -1 dBFS and below', () => {
+    expect(PEAK_LIMIT_DB).toBe(-1);
+    expect(judgeClip('title', levels(-0.9, -30))).toHaveLength(1);
+    expect(judgeClip('title', levels(0, -30))).toHaveLength(1);
+    expect(judgeClip('title', levels(Number.NaN, -30))).toHaveLength(1);
+    expect(judgeClip('title', levels(-1, -30))).toEqual([]);
+    expect(judgeClip('title', levels(-6, -30))).toEqual([]);
+    expect(judgeClip('title', levels(-0.5, -30))[0]).toContain('above -1 dBFS');
+  });
+
+  it('S6.3 - the planning ambience has to be -40 to -32 dBFS RMS over the whole clip', () => {
+    expect(LEVEL_TARGETS.planning).toMatchObject({ min: -40, max: -32, window: false });
+    for (const rms of [-40, -36, -32]) expect(judgeClip('planning', levels(-20, rms, -10)), String(rms)).toEqual([]);
+    for (const rms of [-40.1, -31.9, -25, -60]) expect(judgeClip('planning', levels(-20, rms, -36)), String(rms)).toHaveLength(1);
+  });
+
+  it('S6.4 - the night of each Night I clip has to be -22 to -16 dBFS RMS over its window, and the rest of the clip does not count', () => {
+    for (const name of ['night1-loss', 'night1-win']) {
+      expect(LEVEL_TARGETS[name]).toMatchObject({ min: -22, max: -16, window: true });
+      for (const w of [-22, -19, -16]) expect(judgeClip(name, levels(-4, -40, w)), `${name} ${w}`).toEqual([]);
+      for (const w of [-22.1, -15.9, -30, -5]) expect(judgeClip(name, levels(-4, -19, w)), `${name} ${w}`).toHaveLength(1);
+    }
+    // The title, the rewrite clip and the extra clips have a peak limit only.
+    for (const name of ['title', 'night4-rewrite', 'stress', 'sting']) expect(judgeClip(name, levels(-4, -10))).toEqual([]);
+  });
+
+  it('S6.2 - a silent clip fails, whatever its peak', () => {
+    expect(judgeClip('title', levels(-96, -120))[0]).toContain('silent');
+    expect(judgeClip('title', levels(-Infinity, -Infinity))[0]).toContain('silent');
+  });
+
+  it('S4.10 - the reduced-motion sting has to be at least 3 dB softer by peak and by RMS', () => {
+    expect(STING_SOFTER_DB).toBe(3);
+    expect(judgeSting({ peak: -5, rms: -20 }, { peak: -8, rms: -23 })).toEqual([]);
+    expect(judgeSting({ peak: -5, rms: -20 }, { peak: -7.9, rms: -23 })).toHaveLength(1);
+    expect(judgeSting({ peak: -5, rms: -20 }, { peak: -8, rms: -22.9 })).toHaveLength(1);
+    expect(judgeSting({ peak: -5, rms: -20 }, { peak: -5, rms: -20 })[0]).toContain('not 3 dB');
+  });
+
+  it('S6.1 - the script uses these rules, exits with an error when one fails, writes WAV files to out/audio-preview and out/ is ignored', () => {
+    const root = join(import.meta.dirname, '../../..');
+    const script = readFileSync(join(root, 'scripts/audio-preview.mjs'), 'utf8');
+    for (const word of ['judgeClip', 'judgeSting', 'process.exit(1)', 'out/audio-preview', 'writeFileSync', 'OfflineAudioContext'.length > 0 ? 'chromium' : '']) expect(script, word).toContain(word);
+    expect(readFileSync(join(root, '.gitignore'), 'utf8').split('\n')).toContain('out/');
+    const page = readFileSync(join(root, 'scripts/audio-preview/page.ts'), 'utf8');
+    expect(page).toContain('new OfflineAudioContext');
+    expect(page).toContain('StepClock');
   });
 });

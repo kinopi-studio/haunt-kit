@@ -40,7 +40,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 - [x] 7.1 Wire the sound into the game
   - `sound/cues.ts` (pure), the play screen (scene, bells, ghost moves, fired and shadowed lines, rewrite lead, dawn burn, card pick-up, card insert, item place and pick-up), title and level select scene, Router page turn, button clicks.
   - Tests: cues for a recorded Night I and Night IV (a toll for each bell, one ghost sound per ghost, an ink tone per fired line with the page's pitch, a muffled tone for a shadowed line, the rewrite lead before bell 6 of Night IV, nothing on a jump); the play screen calls them on a forward bell and not on a scrub; the older play-night tests are changed where the scratch moved.
-  - _Requirements: S3.9, S4.1, S4.2, S4.3, S4.4, S4.5, S4.6, S4.7, S4.8, S1.3_
+  - _Requirements: S3.9, S4.1, S4.2, S4.3, S4.4, S4.5, S4.6, S4.7, S4.8, S4.9, S1.3_
 
 - [x] 8.1 Offline render and the preview script
   - `scripts/audio-preview.mjs` and `scripts/audio-preview/`; `out/` in `.gitignore`.
@@ -53,6 +53,18 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Final render (`node scripts/audio-preview.mjs`, seed 20260, 44.1 kHz): see the table in task 9.1.
   - _Requirements: S6.2, S6.3, S6.4_
 
-- [ ] 9.1 Close the spec
-  - A test that every requirement id has a test whose name starts with it; README sound line; devlog; `pnpm build`, `test`, `verify` and `node scripts/audio-preview.mjs` pass on a clean tree.
+- [x] 9.1 Close the spec
+  - A test that every requirement id has a test whose name starts with it (`sound-spec.test.ts`), that every task is ticked and names requirements that exist; the README has a sound paragraph and the command; the judging rules of the preview (`judgeClip`, `judgeSting`) are in `sound/measure.ts` and tested; `pnpm build`, `test`, `verify` and `node scripts/audio-preview.mjs` pass on a clean tree.
+  - The devlog is written by hand and is not touched.
+  - Final render of `node scripts/audio-preview.mjs` (seed 20260, 44.1 kHz, Chromium headless, an OfflineAudioContext stepped by hand), peak and RMS in dBFS:
+
+    | clip | length | peak | RMS | night RMS (window) | target | what plays |
+    |---|---|---|---|---|---|---|
+    | title | 20 s | -16.0 | -33.8 | | peak under -1 | the title scene |
+    | planning | 20 s | -22.0 | -36.5 | | RMS -40 to -32 | the planning scene |
+    | night1-loss | 25 s | -4.0 | -26.6 | -19.0 (2.0 to 6.1 s) | night RMS -22 to -16 | a Night I replay, caught at bell 6 |
+    | night1-win | 25 s | -4.4 | -23.5 | -18.8 (2.0 to 9.8 s) | night RMS -22 to -16 | a Night I replay, twelve bells, dawn |
+    | night4-rewrite | 10 s | -4.8 | -20.2 | | peak under -1 | Night IV with the rewrite at bell 6 |
+
+    The capture alone with reduced motion: peak -4.9 to -9.5 dBFS (4.6 dB softer), RMS -20.5 to -25.4 dBFS (4.9 dB softer); required: at least 3 dB. The worst case (`--stress`: the fast replay, twelve tolls, a sting, a dawn and a rewrite at once) peaks at -2.7 dBFS.
   - _Requirements: S6.5, S6.6_

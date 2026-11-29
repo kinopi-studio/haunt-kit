@@ -68,6 +68,7 @@ pnpm build     # type-checks every package and builds both apps and the MCP serv
 pnpm test      # Vitest and fast-check, all packages
 pnpm verify    # runs the solver on every level of both apps and prints a table
 pnpm screenshots   # after pnpm build: Playwright screenshots and fit checks at three window sizes
+node scripts/audio-preview.mjs   # renders the game's sound offline, writes WAV to out/audio-preview/, measures peak and RMS
 ```
 
 ```
@@ -75,6 +76,8 @@ pnpm --filter midnight-ward dev      # the game on a local dev server
 pnpm --filter scare-cue dev          # the tool on a local dev server
 pnpm --filter scare-cue preview      # serve a built app (build it first)
 ```
+
+Midnight Ward's sound is made in the browser with Web Audio and loads no audio file: a mixer with three buses and a generated reverb, quiet ambience with rare off-screen events, an original music-box motif in D minor that resolves to D major at dawn, and layered effects for the bells, cards, items, ghosts and lines. There is a Sound and a Music toggle. Nobody can listen to a pull request, so `node scripts/audio-preview.mjs` renders five clips offline in Chromium, prints the peak and RMS of each in dBFS, and fails when a peak is above -1 dBFS or a level leaves its target. The measured table is in `.kiro/specs/sound-pass/tasks.md`.
 
 Both apps build to a static site with relative URLs, so they work under any path, such as `/haunt-kit/scare-cue/`. Mouse, touch and keyboard work down to a 375 px phone, and `prefers-reduced-motion` turns off every animation.
 
@@ -96,7 +99,7 @@ reference/prototype/      a design reference written before the build; nothing i
 
 ## How we used Kiro
 
-- **Specs.** Every part was written as a spec first: `.kiro/specs/` holds `rule-engine`, `solver`, `spec-book-ui`, `midnight-ward`, `scare-cue`, `mcp-server`, `hooks`, `deploy` and `ui-polish` (a layout pass found by playtesting the live site). Each has EARS requirements with ids, a design and a task list. Each task is one commit named `spec(task N.N): ...`, made after the tests and the build passed. Work done by chatting is committed as `vibe: ...`. You can count both: `git log --oneline | grep -c 'spec(task'` and `git log --oneline | grep -c 'vibe:'`.
+- **Specs.** Every part was written as a spec first: `.kiro/specs/` holds `rule-engine`, `solver`, `spec-book-ui`, `midnight-ward`, `scare-cue`, `mcp-server`, `hooks`, `deploy`, `ui-polish` (a layout pass found by playtesting the live site) and `sound-pass` (its ids start with `S` like the solver's, so its test names read `S1.4 - ...` with no colon). Each has EARS requirements with ids, a design and a task list. Each task is one commit named `spec(task N.N): ...`, made after the tests and the build passed. Work done by chatting is committed as `vibe: ...`. You can count both: `git log --oneline | grep -c 'spec(task'` and `git log --oneline | grep -c 'vibe:'`.
 - **Steering.** `.kiro/steering/` holds the product, the tech choices, the repository structure, the look of the game and the grammar of the character specs. They keep the engine pure and deterministic, keep game words out of the kit, and say that a repair may change a level's layout but never its rules.
 - **Property tests.** Vitest with fast-check. Each requirement id is the start of at least one test name (`C3.9: ...`), and a coverage test per spec fails when an id has no test or no task. Property tests check that printing and parsing a rule round-trip, that the solver's counts equal a brute-force enumeration, that any sequence of replay actions keeps the cursor in range, and that no arguments make an MCP tool throw.
 - **MCP.** `packages/haunt-kit-mcp` is a stdio server with two tools. `solve_level` runs the solver on a level (how many setups survive, or whether a house is safe). `explain_failure` replays the shortest failing trace, optionally with rules inserted, and explains it in plain English with line numbers. Both call the kit and the apps; none reimplements engine logic. `.kiro/settings/mcp.json` registers it as `haunt-kit` (run `pnpm build` first).
