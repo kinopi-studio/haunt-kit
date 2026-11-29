@@ -1,0 +1,252 @@
+// pnpm screenshots: builds nothing, serves the two built apps with `vite preview`, drives them with Playwright at
+// 1920x1080, 1280x720 and 375x812, saves screenshots under docs/screenshots/ and checks the layout rules of the
+// ui-polish spec (what must be visible without scrolling). Run `pnpm build` first.
+//
+//   node scripts/screenshots.mjs [--out docs/screenshots] [--only midnight-ward|scare-cue]
+//
+// Playwright finds its own browser. To use another Chromium (for example one that is already on the machine), set
+// PLAYWRIGHT_CHROMIUM_PATH to its executable.
+import { mkdirSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const args = process.argv.slice(2);
+const argValue = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const outDir = resolve(root, argValue('--out', 'docs/screenshots'));
+const only = argValue('--only', '');
+mkdirSync(outDir, { recursive: true });
+
+const VIEWPORTS = [
+  { name: '1920x1080', width: 1920, height: 1080, desktop: true },
+  { name: '1280x720', width: 1280, height: 720, desktop: true },
+  { name: '375x812', width: 375, height: 812, desktop: false },
+];
+
+const problems = [];
+const fail = (message) => {
+  problems.push(message);
+  console.error(`  FAIL ${message}`);
+};
+
+/** Rectangles of every element that matches, read in the page. Elements that are not rendered are left out. */
+async function rects(page, selector) {
+  return page.$$eval(selector, (nodes) =>
+    nodes
+      .map((n) => {
+        const r = n.getBoundingClientRect();
+        const style = getComputedStyle(n);
+        return { x: r.left, y: r.top, w: r.width, h: r.height, shown: r.width > 0 && r.height > 0 && style.visibility !== 'hidden' && style.display !== 'none', text: (n.textContent ?? '').trim().slice(0, 40) };
+      })
+      .filter((r) => r.shown),
+  );
+}
+
+/** Fails unless at least `min` elements match and every one lies fully inside the viewport. */
+async function mustBeVisible(page, label, selector, view, min = 1) {
+  const found = await rects(page, selector);
+  if (found.length < min) fail(`${view}: ${label} (${selector}) not found`);
+  for (const r of found) {
+    const outside = r.x < -0.5 || r.y < -0.5 || r.x + r.w > view.width + 0.5 || r.y + r.h > view.height + 0.5;
+    if (outside) fail(`${view.name}: ${label} "${r.text}" is cut off: x ${r.x | 0}..${(r.x + r.w) | 0}, y ${r.y | 0}..${(r.y + r.h) | 0} in ${view.width}x${view.height}`);
+  }
+}
+
+async function noPageScroll(page, label, view) {
+  const size = await page.evaluate(() => ({
+    sh: document.documentElement.scrollHeight,
+    sw: document.documentElement.scrollWidth,
+    ih: innerHeight,
+    iw: innerWidth,
+  }));
+  if (size.sw > size.iw + 1) fail(`${view.name}: ${label} scrolls sideways (${size.sw} > ${size.iw})`);
+  if (view.desktop && size.sh > size.ih + 1) fail(`${view.name}: ${label} scrolls down (${size.sh} > ${size.ih})`);
+}
+
+async function open(browser, view, url) {
+  const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, deviceScaleFactor: 1, hasTouch: !view.desktop });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)|net::ERR/.test(m.text())) errors.push(m.text());
+  });
+  await page.goto(url, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts?.ready).catch(() => {});
+  return { page, context, errors };
+}
+
+async function shot(page, name, view, extra = {}) {
+  const file = join(outDir, `${name}-${view.name}.png`);
+  await page.screenshot({ path: file, ...extra });
+  console.log(`  saved ${file.replace(root, '')}`);
+}
+
+const PLAY_PARTS = [
+  ['board', 'canvas#room'],
+  ['item tray and cards', '.tray .tool, .tray .card'],
+  ['spec page', '.hk-spec'],
+  ['Clear board', '#clear'],
+  ['Ring midnight', '#ring'],
+  ['tutorial', '.coach:not([hidden])'],
+];
+
+async function midnightWard(browser, base) {
+  console.log('Midnight Ward');
+  for (const view of VIEWPORTS) {
+    // Planning: Night I with the tutorial.
+    {
+      const { page, context, errors } = await open(browser, view, `${base}/#/night/night1`);
+      await page.waitForSelector('canvas#room');
+      await page.waitForTimeout(900);
+      await shot(page, 'midnight-ward-night1-plan', view);
+      if (view.desktop) {
+        for (const [label, selector] of PLAY_PARTS) await mustBeVisible(page, `plan: ${label}`, selector, view);
+        await noPageScroll(page, 'plan', view);
+        const hidden = await page.locator('.hk-spec').count();
+        if (hidden < 2) fail(`${view.name}: plan shows fewer than 2 spec pages`);
+      } else await noPageScroll(page, 'plan', view);
+      if (!view.desktop) await shot(page, 'midnight-ward-night1-plan-full', view, { fullPage: true });
+
+      // The sound toggle.
+      const sound = await page.locator('.btn.mute').first().textContent();
+      if (!/^\s*\S*\s*Sound: (on|off)\s*$/.test(sound ?? '')) fail(`${view.name}: sound button reads "${sound}"`);
+
+      // Mid-replay: the board and the book stay together.
+      await page.click('#ring');
+      await page.waitForFunction(() => /Bell [4-9] of 12/.test(document.querySelector('.clock-state')?.textContent ?? ''), null, { timeout: 15000 });
+      await page.waitForTimeout(250);
+      await shot(page, 'midnight-ward-night1-replay', view);
+      if (view.desktop) {
+        for (const [label, selector] of [['board', 'canvas#room'], ['spec page', '.hk-spec'], ['replay bar', '.hk-replay']]) {
+          await mustBeVisible(page, `replay: ${label}`, selector, view);
+        }
+        await noPageScroll(page, 'replay', view);
+      }
+
+      // After the loss.
+      await page.waitForSelector('#retry', { timeout: 20000 });
+      await page.waitForTimeout(900);
+      await shot(page, 'midnight-ward-night1-loss', view);
+      if (view.desktop) {
+        for (const [label, selector] of [['board', 'canvas#room'], ['spec page', '.hk-spec'], ['loss headline', '.verdict .head'], ['loss explanation', '.verdict p'], ['Try again', '#retry'], ['replay bar', '.hk-replay']]) {
+          await mustBeVisible(page, `loss: ${label}`, selector, view);
+        }
+        await noPageScroll(page, 'loss', view);
+      } else await shot(page, 'midnight-ward-night1-loss-full', view, { fullPage: true });
+      for (const e of errors) fail(`${view.name}: console error: ${e}`);
+      await context.close();
+    }
+    // The other levels: the girl must read in every one.
+    for (const id of ['prologue', 'night4']) {
+      const { page, context, errors } = await open(browser, view, `${base}/#/night/${id}`);
+      await page.waitForSelector('canvas#room');
+      await page.waitForTimeout(700);
+      if (view.name !== '375x812') {
+        await shot(page, `midnight-ward-${id}-plan`, view);
+        if (view.desktop) {
+          for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial')) await mustBeVisible(page, `${id}: ${label}`, selector, view);
+          await noPageScroll(page, id, view);
+        }
+      }
+      for (const e of errors) fail(`${view.name}: console error: ${e}`);
+      await context.close();
+    }
+  }
+  // The title screen, once, for the sound toggle.
+  {
+    const view = VIEWPORTS[1];
+    const { page, context } = await open(browser, view, `${base}/#/`);
+    await page.waitForTimeout(500);
+    await shot(page, 'midnight-ward-title', view);
+    await context.close();
+  }
+}
+
+async function scareCue(browser, base) {
+  console.log('Scare Cue');
+  for (const view of VIEWPORTS) {
+    const { page, context, errors } = await open(browser, view, `${base}/`);
+    await page.waitForSelector('.sc-monitor canvas');
+    await page.waitForTimeout(600);
+    await shot(page, 'scare-cue-standby', view);
+    const parts = [
+      ['monitor', '.sc-monitor'],
+      ['Check button', '.sc-check'],
+      ['rule composer', '.sc-composer'],
+    ];
+    if (view.desktop) {
+      for (const [label, selector] of parts) await mustBeVisible(page, `standby: ${label}`, selector, view);
+      await noPageScroll(page, 'standby', view);
+    } else {
+      // The tutorial bar must not cover the Check button.
+      await coverCheck(page, 'standby', view);
+    }
+    await page.click('.sc-check');
+    await page.waitForSelector('.sc-verdict.bad', { timeout: 15000 });
+    await page.waitForTimeout(500);
+    // Let the footage reach its last bell.
+    await page.waitForFunction(() => /STRUCK|struck|S\d/.test(document.querySelector('.sc-safety')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(6500);
+    await shot(page, 'scare-cue-failed-check', view);
+    if (view.desktop) {
+      for (const [label, selector] of [...parts, ['verdict', '.sc-verdict.bad']]) await mustBeVisible(page, `failed check: ${label}`, selector, view);
+      await mustBeVisible(page, 'failed check: safety panel', '.sc-safety', view);
+    } else {
+      await coverCheck(page, 'failed check', view);
+      await shot(page, 'scare-cue-failed-check-full', view, { fullPage: true });
+    }
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+}
+
+/** On a phone the tutorial bar is fixed to the bottom. The Check button, scrolled to, must not lie under it. */
+async function coverCheck(page, label, view) {
+  await page.locator('.sc-check').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(150);
+  const r = await page.evaluate(() => {
+    const check = document.querySelector('.sc-check').getBoundingClientRect();
+    const coach = document.querySelector('.sc-coach:not([hidden])');
+    const c = coach && getComputedStyle(coach).position === 'fixed' ? coach.getBoundingClientRect() : null;
+    return { check: { top: check.top, bottom: check.bottom }, coach: c ? { top: c.top, bottom: c.bottom } : null, ih: innerHeight };
+  });
+  if (r.check.bottom > r.ih || r.check.top < 0) fail(`${view.name}: ${label}: Check button is not in the viewport`);
+  if (r.coach && r.check.bottom > r.coach.top && r.check.top < r.coach.bottom) fail(`${view.name}: ${label}: the tutorial bar covers the Check button`);
+}
+
+const sites = [
+  { id: 'midnight-ward', dir: 'apps/midnight-ward', port: 4181, run: midnightWard },
+  { id: 'scare-cue', dir: 'apps/scare-cue', port: 4182, run: scareCue },
+];
+
+const servers = [];
+let browser;
+try {
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
+  browser = await chromium.launch({ executablePath });
+  for (const site of sites) {
+    if (only && only !== site.id) continue;
+    if (!existsSync(join(root, site.dir, 'dist', 'index.html'))) throw new Error(`${site.dir}/dist is missing: run pnpm build first`);
+    const server = await preview({
+      root: join(root, site.dir),
+      configFile: false,
+      logLevel: 'silent',
+      base: './',
+      preview: { port: site.port, strictPort: true, host: '127.0.0.1' },
+    });
+    servers.push(server);
+    await site.run(browser, `http://127.0.0.1:${site.port}`);
+  }
+} finally {
+  await browser?.close();
+  for (const server of servers) await server.close();
+}
+
+if (problems.length > 0) {
+  console.error(`\nscreenshots: ${problems.length} problem(s)`);
+  process.exit(1);
+}
+console.log('\nscreenshots: ok');
