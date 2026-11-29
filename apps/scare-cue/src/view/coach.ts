@@ -52,11 +52,11 @@ export class CoachView {
     if (this.tag.textContent !== step.tag) this.tag.textContent = step.tag;
     if (this.text.textContent !== step.text) this.text.textContent = step.text;
     this.mark(target, reduced);
-    // A new step that points at something out of sight brings it into view.
+    // A new step that points at something out of sight brings it into view. The bar is in the page, so it covers nothing.
     if (target && step.id !== this.lastStep && typeof target.scrollIntoView === 'function') {
       const rect = target.getBoundingClientRect();
       const height = this.doc.defaultView?.innerHeight ?? 0;
-      if (height > 0 && (rect.top < 0 || rect.bottom > height - this.element.offsetHeight)) target.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      if (height > 0 && (rect.top < 0 || rect.bottom > height)) target.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
     }
     this.lastStep = step.id;
   }

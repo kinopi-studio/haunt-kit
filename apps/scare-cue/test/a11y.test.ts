@@ -47,7 +47,8 @@ describe('small screens, touch and motion', () => {
     expect(rule('.sc-stage', narrow)!.body).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/);
     expect(rule('.sc-left, .sc-right', narrow)!.body).toContain('display: contents');
     const order = (selector: string) => Number(/order:\s*(\d+)/.exec(rule(selector, narrow)!.body)![1]);
-    expect(['.sc-monitor', '.sc-controls', '.sc-verdict', '.sc-composer', '.sc-book', '.sc-safety', '.sc-report'].map(order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    // The tutorial bar stands between the monitor and the Check button (ui-polish P5.4).
+    expect(['.sc-monitor', '.sc-coach', '.sc-controls', '.sc-verdict', '.sc-composer', '.sc-book', '.sc-safety', '.sc-report'].map(order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
   it('C8.1: nothing can push the page sideways: grid children may shrink, the canvas is capped, and the body clips overflow', () => {

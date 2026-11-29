@@ -42,7 +42,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: a property test for `layoutFor` with a height, the order of the right column, style-text tests for the shell and the compact presets.
   - _Requirements: P5.1, P5.2, P5.3, P5.5_
 
-- [ ] 5.2 Scare Cue on a phone
+- [x] 5.2 Scare Cue on a phone
   - The coach as a normal block between the monitor and the Check button, no fixed bar.
   - Tests: no `position: fixed` on the coach, the `order` values of the stacked layout, the older shell tests changed to match.
   - _Requirements: P5.4_
