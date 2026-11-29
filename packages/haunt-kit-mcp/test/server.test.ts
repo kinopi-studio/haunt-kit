@@ -86,11 +86,11 @@ describe('the built server', () => {
     await client.close();
   }, 30_000);
 
-  it('T1.5: the workspace registers the server as haunt-kit, with node and the path of the built file', () => {
+  it('T1.5: the workspace registers the server as haunt-kit, with node and the path of the live launcher (G12.3 replaces the built file, which answers from the levels it was built with)', () => {
     const config = JSON.parse(readFileSync(join(root, '.kiro/settings/mcp.json'), 'utf8'));
     const entry = config.mcpServers['haunt-kit'];
     expect(entry.command).toBe('node');
-    expect(entry.args).toEqual(['packages/haunt-kit-mcp/dist/server.js']);
+    expect(entry.args).toEqual(['scripts/mcp-live.mjs']);
     expect(Object.keys(config.mcpServers)).toEqual(['haunt-kit']);
   });
 

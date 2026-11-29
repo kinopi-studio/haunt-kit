@@ -91,3 +91,11 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `level-designer-agent.test.ts` models the split of compound commands and runs the real rules through it (G12.1, G12.2). The old shell test of G10.2 is replaced by them.
   - _Requirements: G12.1, G12.2_
 
+- [x] 11.2 The MCP server reads the source
+  - Found in the same run: the agent moved the shade in `levels.ts` and `solve_level` still returned 111 of 1,599, because `dist/server.js` has the levels bundled in.
+  - Options tried or weighed. `node --experimental-strip-types` cannot start this code (`node packages/haunt-kit-mcp/src/main.ts` fails on the extensionless `./server` import, and the specs are Vite `?raw` imports). `tsx` has the same two limits and would be a new dependency. A fast rebuild after every edit would put `pnpm build` in the agent's shell, which is also a way to write anywhere in `packages/`. Chosen: a launcher, `scripts/mcp-live.mjs`, that loads `packages/haunt-kit-mcp/src` through Vite (the loader of `pnpm verify` and of the tests) and loads it again on every call; `createServer` takes its handlers as an optional argument, and `src/live.ts` passes the reloading ones. No dependency is added, nothing is built, and a spec edit is followed too.
+  - The agent's `mcpServers` and `.kiro/settings/mcp.json` start the launcher. `dist/server.js` and the power's copy of it are unchanged in behaviour (the power's copy is refreshed because `server.ts` changed).
+  - Proved in a clone of the repository, in one server process: Night II 111 of 1,599, the shade moved from row 2 to row 4: 119 of 1,599 (the number `pnpm verify` prints for the same edit), reverted: 111. The built server in the same sequence stayed at 111. A change to the girl's line in `night-2.md` moved the loss from bell 6 to bell 9. Each call takes about 80 ms and the start about 340 ms.
+  - Tests: `live-server.test.ts` does the same edit in a scratch copy of the workspace and compares with the solver's own count (G12.3), and checks the power's server (G12.4). The test T1.5 of `server.test.ts` and the MCP test of G10.2 name the launcher instead of the built file.
+  - _Requirements: G12.3, G12.4_
+

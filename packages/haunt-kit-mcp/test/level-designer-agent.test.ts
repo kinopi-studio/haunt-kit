@@ -176,13 +176,13 @@ describe('the level-designer custom agent', () => {
     expect(agent.prompt).not.toContain('exec vitest run');
   });
 
-  it('G10.2: it may call solve_level and explain_failure of the haunt-kit server without asking, and the server is the one of this workspace', () => {
+  it('G10.2: it may call solve_level and explain_failure of the haunt-kit server without asking, and the server is the one of this workspace (the live one of G12.3)', () => {
     expect(decide('mcp', 'haunt-kit/solve_level')).toBe('allow');
     expect(decide('mcp', 'haunt-kit/explain_failure')).toBe('allow');
     expect(decide('mcp', 'other/tool')).toBe('ask');
     const server = agent.mcpServers['haunt-kit']!;
     expect(server.command).toBe('node');
-    expect(existsSync(join(root, server.args[0]!)) || server.args[0] === 'packages/haunt-kit-mcp/dist/server.js').toBe(true);
+    expect(existsSync(join(root, server.args[0]!)), server.args[0]).toBe(true);
     const workspace = JSON.parse(readFileSync(join(root, '.kiro/settings/mcp.json'), 'utf8')) as { mcpServers: Record<string, { command: string; args: string[] }> };
     expect(server.args).toEqual(workspace.mcpServers['haunt-kit']!.args);
   });

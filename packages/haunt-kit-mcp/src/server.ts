@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { explainFailureHandler, solveLevelHandler } from './handlers';
+import type { ToolResult } from './handlers';
 import { explainShape, solveShape } from './schemas';
 
 export const SERVER_NAME = 'haunt-kit';
@@ -19,19 +20,27 @@ export const EXPLAIN_DESCRIPTION =
   '`inserts` are EARS rules put into an actor\'s spec at a 1-based line, applied in order. ' +
   'It says "no failure" when nothing fails.';
 
+/** What runs when a tool is called. The built server uses the handlers it was built with; the live server (`live.ts`) loads them again from the source on every call. */
+export interface ToolHandlers {
+  solve(args: unknown): ToolResult | Promise<ToolResult>;
+  explain(args: unknown): ToolResult | Promise<ToolResult>;
+}
+
+const builtIn: ToolHandlers = { solve: solveLevelHandler, explain: explainFailureHandler };
+
 /** The server with its two tools. Nothing is connected yet. */
-export function createServer(): McpServer {
+export function createServer(handlers: ToolHandlers = builtIn): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: '0.0.0' });
   const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
   server.registerTool(
     'solve_level',
     { title: 'Solve a level', description: SOLVE_DESCRIPTION, inputSchema: solveShape, annotations: readOnly },
-    async (args) => solveLevelHandler(args),
+    async (args) => handlers.solve(args),
   );
   server.registerTool(
     'explain_failure',
     { title: 'Explain a failure', description: EXPLAIN_DESCRIPTION, inputSchema: explainShape, annotations: readOnly },
-    async (args) => explainFailureHandler(args),
+    async (args) => handlers.explain(args),
   );
   return server;
 }
