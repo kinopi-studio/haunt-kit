@@ -75,6 +75,29 @@ export function nightCues(run: NightRun, cursor: number, step: number): SoundCue
   return cues.sort((a, b) => a.at - b.at);
 }
 
+/** A line burns this many milliseconds after the dawn begins, and each one 120 ms after the one before. */
+export const BURN_DELAY_MS = 450;
+export const BURN_STAGGER_MS = 120;
+
+/** The lines that burn to ash at dawn, in the order they burn, and when (milliseconds after the dawn begins). */
+export function burnPlan(frame: World, marks: ReadonlyMap<number, string>): { actor: string; lineId: number; delayMs: number }[] {
+  const plan: { actor: string; lineId: number; delayMs: number }[] = [];
+  let order = 0;
+  for (const actor of frame.actors) {
+    for (const line of actor.lines) {
+      const delayMs = BURN_STAGGER_MS * order++ + BURN_DELAY_MS;
+      if (marks.get(line.id) === 'ash') plan.push({ actor: actor.id, lineId: line.id, delayMs });
+    }
+  }
+  return plan;
+}
+
+/** The lines that burn at the dawn of a won night, with when each burns. */
+export function dawnBurns(run: NightRun): { actor: string; lineId: number; delayMs: number }[] {
+  if (run.outcome !== 'won') return [];
+  return burnPlan(run.recording.frames[run.bells]!, bookState(run.recording, run.bells, { final: true }).marks);
+}
+
 /** One burning line at dawn: a crackle at the pan of its actor. */
 export function burnCue(frame: World, actorId: string, at: number): SoundCue {
   const actor = frame.actors.find((a) => a.id === actorId);

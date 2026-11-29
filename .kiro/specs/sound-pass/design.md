@@ -31,8 +31,10 @@ apps/midnight-ward/src/
     conductor.ts     schedules `compose` on the clock, scene buses, hard stop, bend
     cues.ts          pure: what to play for a bell of a recorded night (sounds, pans, pages)
     clock.ts         Clock, StepClock
+apps/midnight-ward/src/preview/clips.ts   the five clips as timelines of cues, and `runTimeline` that steps a clock (an app module, so that the same code is tested)
+apps/midnight-ward/src/sound/measure.ts   16-bit PCM, WAV, peak and RMS in dBFS
 scripts/audio-preview.mjs        offline render of the five clips, WAV, peak and RMS
-scripts/audio-preview/           page + entry that the script serves with Vite
+scripts/audio-preview/           the page that the script serves with Vite and opens in Chromium
 ```
 
 `apps/midnight-ward/src/sound/` has no DOM. It depends on an injected `BaseAudioContext`, an injected `Random` and an injected `Clock`.

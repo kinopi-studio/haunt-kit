@@ -42,7 +42,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: cues for a recorded Night I and Night IV (a toll for each bell, one ghost sound per ghost, an ink tone per fired line with the page's pitch, a muffled tone for a shadowed line, the rewrite lead before bell 6 of Night IV, nothing on a jump); the play screen calls them on a forward bell and not on a scrub; the older play-night tests are changed where the scratch moved.
   - _Requirements: S3.9, S4.1, S4.2, S4.3, S4.4, S4.5, S4.6, S4.7, S4.8, S1.3_
 
-- [ ] 8.1 Offline render and the preview script
+- [x] 8.1 Offline render and the preview script
   - `scripts/audio-preview.mjs` and `scripts/audio-preview/`; `out/` in `.gitignore`.
   - Tests: the clip scenarios are built from the real levels (a unit test that the loss clip loses and the win clip wins); the WAV writer writes a valid 16-bit header; the peak and RMS helpers on known signals.
   - _Requirements: S6.1, S1.6_

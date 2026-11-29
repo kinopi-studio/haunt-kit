@@ -1,0 +1,128 @@
+// node scripts/audio-preview.mjs: renders the sound of Midnight Ward offline and measures it.
+//
+// A person cannot listen for the author, so this script does. It serves scripts/audio-preview/ with Vite, opens it in
+// Chromium (Playwright), and renders five clips with an OfflineAudioContext from the same code the game uses, with a
+// clock that it steps by hand:
+//
+//   title          20 s   the title and the level select
+//   planning       20 s   the planning ambience
+//   night1-loss    25 s   a Night I replay to a loss
+//   night1-win     25 s   a Night I win, through dawn
+//   night4-rewrite 10 s   the Night IV rewrite at bell 6
+//
+// It writes each as 16-bit WAV to out/audio-preview/, prints the peak and the RMS in dBFS, and exits with an error when
+// a peak is above -1 dBFS or a level is outside its target:
+//   planning RMS            -40 to -32 dBFS
+//   night RMS (Night I)     -22 to -16 dBFS, from Ring midnight to a second after the last bell
+//
+//   node scripts/audio-preview.mjs [--only night1-win] [--out out/audio-preview]
+//
+// Playwright finds its own browser. To use another Chromium, set PLAYWRIGHT_CHROMIUM_PATH to its executable.
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const args = process.argv.slice(2);
+const argValue = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const ONLY = argValue('--only', null);
+const OUT = join(root, argValue('--out', 'out/audio-preview'));
+const PEAK_LIMIT = -1;
+const TARGETS = {
+  planning: { label: 'RMS -40..-32', window: false, min: -40, max: -32 },
+  'night1-loss': { label: 'night RMS -22..-16', window: true, min: -22, max: -16 },
+  'night1-win': { label: 'night RMS -22..-16', window: true, min: -22, max: -16 },
+};
+
+/** A headless Chromium from an older Playwright install, if the machine has one. */
+function cachedChromium() {
+  const bases = [process.env.PLAYWRIGHT_BROWSERS_PATH, join(homedir(), 'Library/Caches/ms-playwright'), join(homedir(), '.cache/ms-playwright')].filter(Boolean);
+  for (const base of bases) {
+    if (!existsSync(base)) continue;
+    for (const dir of readdirSync(base).filter((d) => d.startsWith('chromium_headless_shell-')).sort().reverse()) {
+      for (const arch of ['chrome-headless-shell-mac-arm64', 'chrome-headless-shell-mac-x64', 'chrome-headless-shell-linux64', 'chrome-headless-shell-linux']) {
+        const file = join(base, dir, arch, 'chrome-headless-shell');
+        if (existsSync(file)) return file;
+      }
+    }
+  }
+  return null;
+}
+
+const db = (x) => (Number.isFinite(x) ? x.toFixed(1) : '-inf');
+const pad = (s, n) => String(s).padEnd(n);
+
+const server = await createServer({
+  root,
+  configFile: false,
+  logLevel: 'silent',
+  server: { port: 4184, strictPort: true, host: '127.0.0.1', hmr: false, watch: null },
+  // The page imports the app's sources, which import the kit by name.
+  resolve: { alias: { 'haunt-kit': join(root, 'packages/haunt-kit/src/index.ts') } },
+  optimizeDeps: { noDiscovery: true, include: [] },
+});
+await server.listen();
+let browser;
+const rows = [];
+const problems = [];
+try {
+  const { encodeWav, peakDb, rmsDb } = await server.ssrLoadModule('/apps/midnight-ward/src/sound/measure.ts');
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
+  try {
+    browser = await chromium.launch({ executablePath });
+  } catch (error) {
+    const cached = cachedChromium();
+    if (!cached) throw error;
+    console.log(`Using the Chromium in the Playwright cache: ${cached}`);
+    browser = await chromium.launch({ executablePath: cached });
+  }
+  const page = await (await browser.newContext()).newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto('http://127.0.0.1:4184/scripts/audio-preview/index.html', { waitUntil: 'load' });
+  await page.waitForFunction(() => window.ready === true, null, { timeout: 30000 }).catch(() => {
+    throw new Error(`the preview page did not load${errors.length > 0 ? `: ${errors.join('; ')}` : ''}`);
+  });
+  mkdirSync(OUT, { recursive: true });
+  const names = ['title', 'planning', 'night1-loss', 'night1-win', 'night4-rewrite'].filter((n) => !ONLY || n === ONLY);
+  for (const name of names) {
+    const started = performance.now();
+    const clip = await page.evaluate((n) => window.renderClip(n), name);
+    const pcm = new Int16Array(Buffer.from(clip.pcm, 'base64').buffer.slice(0));
+    const file = join(OUT, `${name}.wav`);
+    writeFileSync(file, encodeWav(pcm, clip.rate, clip.channels));
+    const peak = peakDb(pcm);
+    const rms = rmsDb(pcm, clip.rate, clip.channels);
+    const windowRms = rmsDb(pcm, clip.rate, clip.channels, clip.window[0], clip.window[1]);
+    const target = TARGETS[name];
+    const measured = target ? (target.window ? windowRms : rms) : null;
+    const peakOk = peak <= PEAK_LIMIT;
+    const rmsOk = !target || (measured >= target.min && measured <= target.max);
+    const silent = !(rms > -90);
+    if (!peakOk) problems.push(`${name}: peak ${db(peak)} dBFS is above ${PEAK_LIMIT} dBFS`);
+    if (!rmsOk) problems.push(`${name}: ${target.label} is ${db(measured)} dBFS`);
+    if (silent) problems.push(`${name}: the clip is silent`);
+    rows.push({ name, seconds: clip.seconds, peak, rms, windowRms, window: clip.window, target, status: peakOk && rmsOk && !silent ? 'ok' : 'FAIL', bells: clip.bells, outcome: clip.outcome, took: ((performance.now() - started) / 1000).toFixed(1) });
+  }
+  if (errors.length > 0) problems.push(`page errors: ${errors.join('; ')}`);
+} finally {
+  await browser?.close();
+  await server.close();
+}
+
+console.log(`${pad('clip', 15)}${pad('length', 8)}${pad('peak dBFS', 11)}${pad('RMS dBFS', 10)}${pad('night RMS dBFS', 26)}${pad('target', 22)}${pad('night', 16)}status`);
+for (const r of rows) {
+  const window = `${r.window[0].toFixed(1)}-${r.window[1].toFixed(1)} s`;
+  const night = r.bells ? `${r.bells} bells, ${r.outcome}` : '-';
+  console.log(`${pad(r.name, 15)}${pad(`${r.seconds} s`, 8)}${pad(db(r.peak), 11)}${pad(db(r.rms), 10)}${pad(r.target?.window || r.window[1] - r.window[0] < r.seconds ? `${db(r.windowRms)} (${window})` : '-', 26)}${pad(r.target?.label ?? '-', 22)}${pad(night, 16)}${r.status}`);
+}
+console.log(`WAV files: ${OUT}`);
+if (problems.length > 0) {
+  console.error(`\naudio-preview: FAILED\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+  process.exit(1);
+}
+console.log('audio-preview: ok');

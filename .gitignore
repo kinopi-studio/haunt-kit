@@ -8,3 +8,6 @@ coverage/
 .env.*
 _site/
 # never ignore .kiro: the hackathon rules require it in the repo
+
+# renders of scripts/audio-preview.mjs
+out/

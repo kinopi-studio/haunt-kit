@@ -29,7 +29,7 @@ import {
 import type { Plan, Selection } from '../plan';
 import type { Hit, SceneApi } from '../render/scene';
 import type { Tile } from '../render/surface';
-import { burnCue, nightCues, stepSeconds } from '../night-sound';
+import { burnCue, burnPlan, nightCues, stepSeconds } from '../night-sound';
 import { panOf } from '../sound/mixer';
 import { createRegistry } from '../vocab';
 import { dawnText, lossText, solveCounts } from '../wording';
@@ -816,20 +816,15 @@ class PlayScreen implements Screen {
     this.els.dawn.style.animation = 'none';
     void this.els.dawn.offsetWidth;
     this.els.dawn.style.animation = '';
-    let order = 0;
-    for (const actor of this.preview.actors) {
-      for (const line of actor.lines) {
-        const delay = 120 * order++;
-        if (marks.get(line.id) !== 'ash') continue;
-        this.timers.push(
-          setTimeout(() => {
-            const element = this.book.lineElement(line.id);
-            if (!element) return;
-            this.fx.ash(element.getBoundingClientRect());
-            this.services.sfx.play(burnCue(this.preview, actor.id, 0));
-          }, delay + 450),
-        );
-      }
+    for (const burning of burnPlan(this.preview, marks)) {
+      this.timers.push(
+        setTimeout(() => {
+          const element = this.book.lineElement(burning.lineId);
+          if (!element) return;
+          this.fx.ash(element.getBoundingClientRect());
+          this.services.sfx.play(burnCue(this.preview, burning.actor, 0));
+        }, burning.delayMs),
+      );
     }
   }
 
