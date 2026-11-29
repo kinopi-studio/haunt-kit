@@ -22,7 +22,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the beds exist, their parameters move; a property test that gaps are 10 to 25 s, kinds do not repeat and pans are within 0.8; the same seed gives the same events and another seed does not; the scheduler is driven by an injected random source; no `Math.random` or `Date` under `sound/`.
   - _Requirements: S2.1, S2.2, S2.3, S2.4, S2.5_
 
-- [ ] 5.1 The sequencer
+- [x] 5.1 The sequencer
   - `sound/music.ts`: scales, the motif, `compose`, `phraseLength`. Pure.
   - Tests: the same arguments give the same notes; no use of the clock or `Math.random`; pitches are in D minor (D major at dawn); the title has long silences and a detuned box; planning is a pad and at most three motif notes, quieter; the night's pulse, strings from bell 4, heartbeat from bell 8, a property test that the number of notes does not fall with the bell; thinning when safe; the loss has a minor second.
   - _Requirements: S3.1, S3.2, S3.3, S3.4, S3.5, S3.7, S3.8_
