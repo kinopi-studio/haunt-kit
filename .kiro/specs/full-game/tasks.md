@@ -72,7 +72,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the manifest and `mcp.json` against the schemas, keywords, the server answers over stdio and its counts equal the solver's, the skill equals the steering, every word of the vocabulary it lists is registered.
   - _Requirements: G10.3, G10.4, G10.5_
 
-- [ ] 9.3 Notes and README
+- [x] 9.3 Notes and README
   - `docs/kiro-notes.md`, the README section `How we used Kiro`, the new nights, seals, hint and ending.
   - _Requirements: G10.6_
 
