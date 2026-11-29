@@ -1,0 +1,84 @@
+# Implementation Plan: full-game
+
+Run the tests and the build after each task, fix failures, tick the box, and commit with `spec(task N.N): <short description>`. Do not push. Do not change the rule engine's semantics. `pnpm verify` must print the same lines and counts as before for every level that exists today. Where a requirement replaces older test text, change the old test to match and say so in the commit body.
+
+- [x] 1.1 Steering and spec
+  - `.kiro/steering/product.md` says Nights II and III are in scope, five nights, seals, a hint and an ending. `.kiro/specs/full-game/{requirements,design,tasks}.md`.
+  - _Requirements: G1.1_
+
+- [ ] 2.1 The kit lists surviving setups
+  - `listSolutions` in `packages/haunt-kit/src/solver`, exported from the kit, with a requirement and tests in the solver spec.
+  - Tests: equals `findSolutions` in `solutions`, `total` and `firstSolution`; `all.length` equals `solutions`; every item of `all` ends `complete`; the order is the generator's; the kit has no Midnight Ward word.
+  - _Requirements: G9.1, G9.2_
+
+- [ ] 3.1 Nights II and III become levels
+  - `specs/night-2.md`, `specs/night-3.md`, `NIGHT_2` and `NIGHT_3` in `levels.ts` with cards, `LEVELS` in order, the fixtures file removed, the oracle tests and the MCP tests read the real levels, `scripts/verify-levels.ts` lists them. The layouts are tuned with the solver. The oracle numbers for the changed levels are the solver's, recorded in a fixture that names how it was made.
+  - Tests: the order of `LEVELS`; fewer than 15% survive and at least 2, for both; the empty board loses; each card is used by a surviving setup and is shadowed in another; counts equal a second run of the solver.
+  - _Requirements: G2.1, G2.2, G2.3, G2.4, G2.5, G2.6, G2.7, G8.2_
+
+- [ ] 3.2 Content, coach, pages and tools
+  - `content.ts` theme lines and lessons, the coach for both nights, the ink drawing of each page, the hook and the MCP descriptions know the new levels, `ghost-grammar.md` and `structure.md` updated.
+  - Tests: every level has content, a coach where the level has cards, a page drawing; the coach's setup wins; the MCP lists five levels and `solve_level` counts equal `solveLevel`.
+  - _Requirements: G1.2, G2.4, G2.8_
+
+- [ ] 4.1 The shade and the snuffer
+  - `drawShade`, `drawSnuffer`, their silhouettes and lights, the numerals and labels.
+  - Tests: the silhouette bounds differ from every other actor's; the shade is taller than a wisp and darker; drawing is deterministic and uses no random source.
+  - _Requirements: G3.1, G3.2, G3.6, G3.7_
+
+- [ ] 4.2 The window, the clock and the candle
+  - `drawWindowTarget`, `drawClock`, the snuffed candle with smoke; the tray icon.
+  - Tests: the window is drawn on a `W` tile only; the clock is drawn only for a level that uses the clock and its hand angle is a function of the tick; the candle draws a flame when lit and smoke when not, no smoke under reduced motion; no `Math.random`.
+  - _Requirements: G3.3, G3.4, G3.5, G3.6_
+
+- [ ] 5.1 Sounds for the snuff, the clock and her steps
+  - Voices, cues, night cues from the recording, the previews.
+  - Tests: one snuff cue when a candle goes out and none otherwise; the clock cue at the first bell of a clock line; a footstep when the girl's tile changes; nothing on a jump; the preview clips for Night II and III.
+  - _Requirements: G4.1, G4.2, G4.3, G4.4_
+
+- [ ] 6.1 Pieces and the minimum
+  - `pieces.ts`: pieces of a plan, `levelSolutions` and `minimumPieces` from `listSolutions` over every item count.
+  - Tests: the minimum is the smallest pieces of a surviving setup found by a brute-force check of the plans of each level; it never exceeds the pieces of the first solution; it is cached.
+  - _Requirements: G5.3_
+
+- [ ] 6.2 Seals
+  - `seals.ts`, the storage of seals and `hinted`, the dawn screen and the level select with wax seals and `fewest pieces: N`.
+  - Tests: each seal earned and missed on real runs of each level, with the reason line; seals persist, a seal is never lost; a throwing storage; the dawn lists the earned seals; the level select shows labels as text.
+  - _Requirements: G5.1, G5.2, G5.4, G5.5, G5.6, G5.7_
+
+- [ ] 7.1 The hint
+  - `hint.ts` and the `Ask the ghost` button, the board mark and the slot pulse, `hinted` on the level select.
+  - Tests: step 1 names the bell of the violation; step 2 names the ghost, line and text that `explain` gives; step 3 names a piece that completes a surviving setup, so that putting it in brings the plan one piece closer; a winning plan says so; no per-level text; the same board gives the same hint; the plan changing restarts it; a hint does not remove a seal.
+  - _Requirements: G6.1, G6.2, G6.3, G6.4, G6.5, G6.6, G6.7_
+
+- [ ] 8.1 The journal
+  - Pages in `content.ts`, the overlay, remembered in storage.
+  - Tests: Nights I to IV have two or three lines and the Prologue none; shown once; Escape, Enter, Space and a click dismiss it; a failing storage shows it again but does not break; the Prologue is reached in two clicks.
+  - _Requirements: G7.1, G7.2, G8.1_
+
+- [ ] 8.2 The ending and Continue
+  - `#/ending` screen, `Read the last page` on the Night IV dawn, `Continue` on the title.
+  - Tests: the five ideas in order with their seals; the two links; Continue goes to the first night not cleared; the ending route parses.
+  - _Requirements: G7.3, G7.4, G7.5_
+
+- [ ] 9.1 The level-designer agent
+  - `.kiro/agents/level-designer.json`, validated with the CLI.
+  - Tests: the file parses; its tools and `toolsSettings` allow what G10.2 lists and nothing under `packages/`; its resources exist.
+  - _Requirements: G10.1, G10.2_
+
+- [ ] 9.2 The power
+  - `powers/haunt-kit/` with `POWER.md`, `mcp.json`, `steering/`, a README, and the MCP server it names.
+  - Tests: front matter, keywords, the server's file exists, the steering equals the project's ghost grammar, every example rule in the steering parses.
+  - _Requirements: G10.3, G10.4, G10.5_
+
+- [ ] 9.3 Notes and README
+  - `docs/kiro-notes.md`, the README section `How we used Kiro`, the new nights, seals, hint and ending.
+  - _Requirements: G10.6_
+
+- [ ] 10.1 Fit checks and screenshots
+  - The harness covers Nights II and III, the dawn with seals, a hint, the journal, the ending, the level select, at 1280x720 and 1920x1080; the screenshots are retaken and each is reviewed; `manifest.json` is updated.
+  - _Requirements: G11.2, G11.3_
+
+- [ ] 10.2 Audio preview and close
+  - `node scripts/audio-preview.mjs` passes with the new clips; the spec test that every id has a test; all five commands pass on a clean tree.
+  - _Requirements: G4.5, G11.1, G11.4, G11.5_
