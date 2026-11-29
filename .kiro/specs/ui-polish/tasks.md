@@ -32,7 +32,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: DOM order, style-text tests for the shell, one-line lesson, two-line tutorial, the stacked order and the dock at 860 px and narrower, no sideways scroll rule.
   - _Requirements: P1.1, P1.2, P1.4, P1.5, P1.6_
 
-- [ ] 4.3 Night and outcome beside the book
+- [x] 4.3 Night and outcome beside the book
   - The tray hidden while a night is shown on desktop, the outcome in the side column with its own scroll, no page scroll to the outcome when it fits.
   - Tests: the verdict is a child of the side column, style rules for the hidden tray and the scrolling outcome, the tray is back with the same plan after `Back to planning`, `scrollIntoView` is not called on desktop.
   - _Requirements: P3.1, P3.2, P3.3, P3.4_
