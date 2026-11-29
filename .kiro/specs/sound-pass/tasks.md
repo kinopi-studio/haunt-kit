@@ -7,7 +7,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Test: the steering file has a Sound section that names the five principles; every requirement id of this spec has a test (checked at the last task).
   - _Requirements: S6.6_
 
-- [ ] 2.1 The mixer
+- [x] 2.1 The mixer
   - `sound/random.ts`, `sound/noise.ts`, `sound/clock.ts`, `sound/mixer.ts`; a shared fake `AudioContext` in `test/fixtures/fake-audio.ts` that records nodes, links and parameter automation.
   - Tests: three buses, master, compressor, safety, destination and nothing else reaches the destination; the reverb is a convolver with a generated 2.5 s impulse that is the same for the same seed and darker at its end; pan by board x; a duck of 6 dB for 1.5 s that does not stack; Sound off and Music off.
   - _Requirements: S1.1, S1.2, S1.3, S1.4, S1.5, S1.6_
