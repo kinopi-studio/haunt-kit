@@ -35,7 +35,7 @@ import type { PlacedItem } from '../vocab';
 import { bookViewOf } from './book-view';
 import { el, muteButton, sealWax } from './dom';
 import { makeDraggable } from './drag';
-import { ICONS, ITEM_LABEL } from './icons';
+import { BELL_PIP, ICONS, ITEM_LABEL } from './icons';
 
 const BELLS = 12;
 
@@ -189,6 +189,7 @@ class PlayScreen implements Screen {
     pips.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < BELLS; i++) {
       const pip = el(doc, 'span', 'pip');
+      pip.innerHTML = BELL_PIP;
       this.els.pips.push(pip);
       pips.append(pip);
     }
@@ -369,7 +370,11 @@ class PlayScreen implements Screen {
   private renderClock(): void {
     const run = this.run;
     const lit = this.phase === 'night' ? this.cursor : 0;
-    this.els.pips.forEach((pip, i) => pip.classList.toggle('on', i < lit));
+    this.els.pips.forEach((pip, i) => {
+      pip.classList.toggle('on', i < lit);
+      // The bell that has just rung swings once.
+      pip.classList.toggle('now', this.phase === 'night' && i === lit - 1);
+    });
     const atEnd = !!run && this.cursor === run.bells;
     this.els.clockState.textContent =
       this.phase === 'plan' || !run ? 'Planning' : atEnd ? (run.outcome === 'won' ? 'Dawn' : `Caught at bell ${run.bells}`) : `Bell ${this.cursor} of ${BELLS}`;

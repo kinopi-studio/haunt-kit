@@ -82,7 +82,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the seal has a bell mark and a text, buttons keep their heights and focus ring, `Try again` and `Begin` use the primary look.
   - _Requirements: A7.1, A7.2, A7.4_
 
-- [ ] 7.2 Bell track
+- [x] 7.2 Bell track
   - Twelve bell icons in place of the dots: lit, current (swings once) and dark; hidden from screen readers; the label stays.
   - Tests: twelve icons, the first `cursor` are lit, the current one has the swing class, reduced motion has no animation.
   - _Requirements: A7.3_
