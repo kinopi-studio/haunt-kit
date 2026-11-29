@@ -12,7 +12,7 @@ import type { Box, LabelRequest } from './labels';
 import { seedOf } from './rng';
 import { PostLayer } from './post';
 import { afterimage, clamp01, ease } from './trail';
-import { LightLayer, candleLight, lightList } from './light';
+import { LightLayer, candleLight, lightList, shaftFar } from './light';
 import type { Light } from './light';
 import { BED_SCALE, FOOT_OFFSET, chipSize, drawBedBack, drawBedFront, drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, silhouetteOf, upright } from './sprites';
 import type { Lit } from './sprites';
@@ -383,6 +383,7 @@ export class Scene {
         girl: girl ? { x: girl.x, y: girl.y } : null,
         ghosts: this.actors.filter((a) => a.kind !== 'girl').map((a) => ({ x: a.x, y: a.y, fade: this.phase === 'dawn' ? ghostFade(dawn) : 1 })),
         candles: world.items.filter((i) => i.type === 'candle' && i.state.lit === true).map((i) => ({ x: i.pos.x, y: i.pos.y })),
+        moon: hasWindow ? { col: column, far: shaftFar(map.h), fade: 1 - 0.7 * dawn } : null,
       },
       time,
     );
@@ -410,7 +411,7 @@ export class Scene {
     // At dawn the ghosts come apart into motes that rise and fade.
     if (this.phase === 'dawn') for (const a of this.actors) if (a.kind !== 'girl') drawDawnMotes(ctx, cam, dawnMotes(seedOf(a.id), a.x, a.y, dawn));
     // Dust drifts in the moonbeam, and shines where the moon catches it.
-    if (hasWindow) drawDust(ctx, cam, column, Math.min(map.h - 1, 4.8), time, 1 - 0.8 * dawn);
+    if (hasWindow) drawDust(ctx, cam, column, shaftFar(map.h), time, 1 - 0.8 * dawn);
     // The marks of the plan come after the light, so that the dark never hides them.
     if (this.floor.hasMarks) drawFloorStrips(ctx, cam, this.floor.marks, map);
 

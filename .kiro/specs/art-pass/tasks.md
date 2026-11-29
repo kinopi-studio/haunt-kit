@@ -138,8 +138,8 @@ Each task below runs the tests and the build, ticks its box and is committed as 
   - Tests: the page text and the drawing are in separate grid areas; the folios are centred.
   - _Requirements: A10.5_
 
-- [ ] 10.6 Night IV light
-  - A stronger moon shaft and a faint second light the world allows.
+- [x] 10.6 Night IV light
+  - A stronger moon shaft, a longer shaft in deeper rooms (`shaftFar`), a faint cool moon spill on the floor where the shaft ends (a second light the window already allows) and a wider candle pool (4.4 tiles).
   - Tests: the list of lights of Night IV has the extra light, and every light is a function of the world and time; the lower half of the room is not under the ambient floor.
   - _Requirements: A10.6_
 

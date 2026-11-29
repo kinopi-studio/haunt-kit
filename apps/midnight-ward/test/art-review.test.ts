@@ -324,3 +324,94 @@ describe('A10.5: the level select keeps each drawing in its own area and the gro
     expect(script).toContain('await levelPagesClear(page, view)');
   });
 });
+
+// ---- A10.6: Night IV's light ----
+
+import { NIGHT_1, NIGHT_4 } from '../src/levels';
+import { makeCamera, project } from '../src/render/camera';
+import { LightLayer, MOON_SPILL, lightList, shaftFar } from '../src/render/light';
+import { windowColumn } from '../src/render/surface';
+
+describe('A10.6: the lower half of Night IV reads as a room', () => {
+  const night4 = mapInfo(buildWorld(NIGHT_4));
+  const sources = (moon: { col: number; far: number; fade?: number } | null) => ({ girl: { x: 4, y: 1 }, ghosts: [{ x: 4, y: 4 }], candles: [], moon });
+
+  it('A10.6: a room of eight rows or fewer keeps the shaft it had (4.8 tiles); a deeper one has a longer shaft that stays inside the floor', () => {
+    for (const rows of [5, 6, 7, 8]) expect(shaftFar(rows), String(rows)).toBe(Math.min(rows - 1, 4.8));
+    expect(shaftFar(9)).toBeGreaterThan(shaftFar(8));
+    expect(shaftFar(9)).toBeLessThan(9 - 1);
+    expect(night4.h).toBe(9);
+    let last = 0;
+    for (let rows = 5; rows <= 14; rows++) {
+      expect(shaftFar(rows)).toBeGreaterThanOrEqual(last);
+      expect(shaftFar(rows)).toBeLessThanOrEqual(rows - 1);
+      last = shaftFar(rows);
+    }
+  });
+
+  it('A10.6: the window gives a second, faint, cool light on the floor where the shaft ends, and none without a window', () => {
+    const without = lightList(sources(null), 0);
+    expect(without.some((l) => l.kind === 'moon')).toBe(false);
+    const col = windowColumn(night4);
+    const lights = lightList(sources({ col, far: shaftFar(night4.h) }), 0);
+    const moon = lights.filter((l) => l.kind === 'moon');
+    expect(moon).toHaveLength(1);
+    expect(lights.length).toBe(without.length + 1);
+    expect(moon[0]!.strength).toBe(MOON_SPILL);
+    expect(MOON_SPILL).toBeLessThan(0.6);
+    // It lies in the lower half of the floor, below the middle row of the room, beyond the shaft's end.
+    expect(moon[0]!.y).toBeGreaterThan(night4.h / 2);
+    expect(moon[0]!.y).toBeGreaterThan(shaftFar(night4.h));
+    expect(moon[0]!.z).toBe(0);
+    // It fades with the morning.
+    expect(lightList(sources({ col, far: 6, fade: 0.3 }), 0).find((l) => l.kind === 'moon')!.strength).toBeCloseTo(MOON_SPILL * 0.3, 6);
+  });
+
+  it('A10.6: every light is a function of the world and the time: the moon does not flicker, the same inputs give the same lights', () => {
+    const col = windowColumn(night4);
+    const at = (t: number) => lightList(sources({ col, far: shaftFar(night4.h) }), t);
+    expect(at(1234)).toEqual(at(1234));
+    expect(at(0).find((l) => l.kind === 'moon')).toEqual(at(98765).find((l) => l.kind === 'moon'));
+    const source = readFileSync(join(import.meta.dirname, '../src/render/light.ts'), 'utf8');
+    expect(source).not.toMatch(/Math\.random|\bDate\b|performance\.now/);
+  });
+
+  it('A10.6: the candle pool is wider, the shaft is a little stronger, and the moon spill is drawn into the light map as a cool pool', () => {
+    const girl = lightList(sources(null), 0).find((l) => l.kind === 'candle')!;
+    expect(girl.radius).toBeGreaterThanOrEqual(4.2);
+    const col = windowColumn(night4);
+    const layer = new LightLayer(() => fakeSurface());
+    const cam = makeCamera(night4, 800, 800);
+    const main = fakeContext();
+    layer.draw(main.ctx, cam, { darkness: 0.22, dawn: 0, lights: lightList(sources({ col, far: shaftFar(night4.h) }), 0), windowCol: col, width: 800, height: 800, floorRows: night4.h });
+    const stops = (c: Call[]) => c.filter((x) => x[0] === 'addColorStop').map((x) => String(x[2]));
+    const calls = ((layer.surface as unknown as { calls: Call[] }).calls);
+    expect(stops(calls).some((s) => s.startsWith('rgba(120, 165, 215'))).toBe(true);
+    // The shaft itself starts stronger than before (0.62 at the same strength factor: 0.75 + 0.25 * (1 - darkness)).
+    const factor = 0.75 + 0.25 * (1 - 0.22);
+    const start = stops(calls).filter((s) => s.startsWith('rgba(120, 165, 210,')).map((s) => Number(/, ([\d.]+)\)$/.exec(s)![1]));
+    expect(start.length).toBeGreaterThan(0);
+    expect(Math.max(...start)).toBeCloseTo(0.7 * factor, 6);
+    expect(Math.max(...start)).toBeGreaterThan(0.62 * factor);
+    // The spill lands in the lower half of the board on the screen.
+    const moon = lightList(sources({ col, far: shaftFar(night4.h) }), 0).find((l) => l.kind === 'moon')!;
+    expect(project(cam, moon.x, moon.y, 0).Y).toBeGreaterThan(800 / 2);
+  });
+
+  it('A10.6: the scene lights Night IV with the moon spill, the same on Night I, and sprites are still lit only by candles', () => {
+    for (const level of [NIGHT_1, NIGHT_4]) {
+      const world = buildWorld(level);
+      const canvas = Object.assign(fakeSurface(), { style: { width: '', height: '' } });
+      const scene = new Scene(canvas, mapInfo(world), () => fakeSurface(), { reduced: () => false, dpr: () => 1, viewportHeight: () => 900, rect: () => ({ left: 0, top: 0, width: 600, height: 500 }) });
+      scene.resize(600);
+      scene.setWorld(world, { animate: false });
+      canvas.calls.length = 0;
+      scene.draw(100);
+      // The scene's list of lights holds the moon spill, and the candles that light the sprites are still there. `lightOn` reads
+      // candles only, so the cool pool never lights a sprite.
+      const lit = (scene as unknown as { lit: { kind: string }[] }).lit;
+      expect(lit.some((l) => l.kind === 'moon'), level.id).toBe(true);
+      expect(lit.filter((l) => l.kind === 'candle').length, level.id).toBeGreaterThanOrEqual(1);
+    }
+  });
+});

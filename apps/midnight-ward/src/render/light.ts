@@ -36,7 +36,7 @@ export function candleLight(distance: number, reach = CANDLE_REACH): number {
   return Math.pow(clamp01(1 - distance / reach), 1.4);
 }
 
-export type LightKind = 'candle' | 'ghost';
+export type LightKind = 'candle' | 'ghost' | 'moon';
 
 /** A light on the floor. `x` and `y` are in tiles (a tile's middle is x + 0.5), `z` is the height of the flame or the ghost. */
 export interface Light {
@@ -59,7 +59,23 @@ export interface LightSources {
   ghosts: { x: number; y: number; fade?: number }[];
   /** Tiles of lit candle items. */
   candles: { x: number; y: number }[];
+  /**
+   * The window's moon: where its shaft lands on the floor gives a second, faint, cool light that spills over the floor
+   * beyond the end of the shaft (A10.6). `fade` (0 to 1, default 1) dims it as the morning comes. Absent in a room without a window.
+   */
+  moon?: { col: number; far: number; fade?: number } | null;
 }
+
+/**
+ * How many tiles deep the shaft of the window reaches in a room with `rows` rows. A room of eight rows or fewer has the
+ * shaft it always had (4.8 tiles); a deeper room has a longer one, so that its far end is not left in the dark.
+ */
+export function shaftFar(rows: number): number {
+  return Math.min(rows - 1, 4.8 + Math.max(0, rows - 8) * 1.6);
+}
+
+/** Strength of the moon spill at its brightest. */
+export const MOON_SPILL = 0.5;
 
 /** Where on the floor the girl's flame is, relative to her tile's middle, in tiles. */
 export const GIRL_FLAME_AT = { dx: 0.33, dy: 0.1, z: 1.1 } as const;
@@ -71,8 +87,13 @@ export function lightList(src: LightSources, time: number): Light[] {
     const f = flicker(time, seed);
     return { kind: 'candle', x, y, z, radius: radius * (0.94 + 0.06 * f), strength: Math.min(1, 0.86 * f), seed };
   };
-  if (src.girl) lights.push(flame(src.girl.x + 0.5 + GIRL_FLAME_AT.dx, src.girl.y + 0.5 + GIRL_FLAME_AT.dy, GIRL_FLAME_AT.z, 3.9, 0));
+  if (src.girl) lights.push(flame(src.girl.x + 0.5 + GIRL_FLAME_AT.dx, src.girl.y + 0.5 + GIRL_FLAME_AT.dy, GIRL_FLAME_AT.z, 4.4, 0));
   src.candles.forEach((c, i) => lights.push(flame(c.x + 0.5, c.y + 0.55, 0.5, 2.7, 1.7 + i * 2.3)));
+  if (src.moon) {
+    // Where the shaft ends, a little beyond it and in the middle of its width.
+    const mid = src.moon.col + (WINDOW.x0 + WINDOW.x1) / 2 + 1;
+    lights.push({ kind: 'moon', x: mid, y: src.moon.far + 0.3, z: 0, radius: 3.3, strength: MOON_SPILL * (src.moon.fade ?? 1), seed: 0 });
+  }
   for (const g of src.ghosts) lights.push({ kind: 'ghost', x: g.x + 0.5, y: g.y + 0.62, z: 0.45, radius: 1.35, strength: 0.7 * (g.fade ?? 1), seed: 0 });
   return lights;
 }
@@ -265,7 +286,9 @@ export class LightLayer {
     const colours =
       light.kind === 'candle'
         ? ([[0, `rgba(255, 214, 150, ${k})`], [0.3, `rgba(255, 176, 100, ${0.6 * k})`], [0.7, `rgba(255, 140, 70, ${0.2 * k})`], [1, 'rgba(255, 120, 50, 0)']] as const)
-        : ([[0, `rgba(80, 190, 180, ${0.55 * k})`], [0.5, `rgba(60, 150, 150, ${0.2 * k})`], [1, 'rgba(60, 150, 150, 0)']] as const);
+        : light.kind === 'moon'
+          ? ([[0, `rgba(120, 165, 215, ${k})`], [0.5, `rgba(100, 140, 195, ${0.45 * k})`], [1, 'rgba(90, 130, 185, 0)']] as const)
+          : ([[0, `rgba(80, 190, 180, ${0.55 * k})`], [0.5, `rgba(60, 150, 150, ${0.2 * k})`], [1, 'rgba(60, 150, 150, 0)']] as const);
     m.save();
     m.translate(floor.X * s, floor.Y * s);
     m.scale(1, 0.66);
@@ -274,6 +297,8 @@ export class LightLayer {
     m.fillStyle = g;
     m.fillRect(-r, -r, r * 2, r * 2);
     m.restore();
+    // The moon's spill lies on the floor only. The light of a flame or a ghost also climbs what stands around it.
+    if (light.kind === 'moon') return;
     // The light also climbs the walls and the furniture around it.
     const air = project(cam, light.x, light.y, light.z);
     const rw = r * (light.kind === 'candle' ? 1.05 : 0.6);
@@ -290,12 +315,12 @@ export class LightLayer {
   private moon(m: CanvasRenderingContext2D, cam: Camera, f: LightFrame): void {
     const s = LIGHT_SCALE;
     const col = f.windowCol!;
-    const far = Math.min(f.floorRows - 1, 4.8);
+    const far = shaftFar(f.floorRows);
     const quad = moonShaft(col, far).map((p) => project(cam, p.x, p.y, 0));
     const strength = (1 - 0.7 * f.dawn) * (0.75 + 0.25 * (1 - f.darkness));
     const g = m.createLinearGradient(quad[0]!.X * s, quad[0]!.Y * s, ((quad[2]!.X + quad[3]!.X) / 2) * s, ((quad[2]!.Y + quad[3]!.Y) / 2) * s);
-    g.addColorStop(0, `rgba(120, 165, 210, ${0.62 * strength})`);
-    g.addColorStop(0.6, `rgba(100, 140, 190, ${0.22 * strength})`);
+    g.addColorStop(0, `rgba(120, 165, 210, ${0.7 * strength})`);
+    g.addColorStop(0.6, `rgba(100, 140, 190, ${0.3 * strength})`);
     g.addColorStop(1, 'rgba(90, 130, 180, 0)');
     m.fillStyle = g;
     m.beginPath();
@@ -331,6 +356,7 @@ export class LightLayer {
 
   /** The glow added over the multiplied scene at a flame, so that a candle shines. */
   private bloom(ctx: CanvasRenderingContext2D, cam: Camera, light: Light, darkness: number): void {
+    if (light.kind === 'moon') return;
     const air = project(cam, light.x, light.y, light.z);
     if (light.kind === 'ghost') {
       // A ghost shines a little by itself, so that it is never lost in a dark corner.
