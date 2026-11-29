@@ -84,3 +84,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `node scripts/audio-preview.mjs` passes with the new clips; the spec test that every id has a test; all five commands pass on a clean tree.
   - _Requirements: G4.5, G11.1, G11.4, G11.5_
   - Final run of the five commands on the committed code: `pnpm build`, `pnpm test` (kit 468, Scare Cue 251, Midnight Ward 760, MCP 94), `pnpm verify` (12 checks in 0.24 s: Night II 111 of 1,599, Night III 237 of 4,251, fewest pieces 1, 3, 2, 2, 2 for the Prologue and Nights I to IV), `pnpm perf` (60.3 frames per second at 1920x1080) and `node scripts/audio-preview.mjs` (every peak under -1 dBFS: the worst is -3.7; night RMS -19.0, -18.8, -19.5 and -18.8 for the clips of Nights I to III; the sting under reduced motion 4.6 dB softer).
+
+- [x] 11.1 The agent's shell rules
+  - Found in the first real run of the agent (`docs/kiro-notes-run1.log`): every shell call failed with `deny shell matching "*"`. Reproduced in a clone of the repository with the real agent: `pnpm verify` and `pnpm --filter midnight-ward test` ran when called alone, and `git status`, `git diff` and `ls` were blocked. A call that had a second part (`pnpm verify && cat file`, `pnpm verify | tail -3`) was blocked by the second part, as the docs say: compound commands are split and each part is judged alone. The agent had made such a call first and read the catch-all message as "the shell is off".
+  - `.kiro/agents/level-designer.json`: the shell allows exactly `pnpm verify`, `pnpm --filter midnight-ward test`, `git status` and `git diff` (the old `exec vitest run` entry is gone); the catch-all deny keeps an `exclude` of the same four, so no command is both allowed and denied (the docs: deny wins over allow, with no precedence between scopes). The prompt has a section `How you run commands`.
+  - Tests: `level-designer-agent.test.ts` models the split of compound commands and runs the real rules through it (G12.1, G12.2). The old shell test of G10.2 is replaced by them.
+  - _Requirements: G12.1, G12.2_
+

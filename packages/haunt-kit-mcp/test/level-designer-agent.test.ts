@@ -28,8 +28,8 @@ const rules = agent.permissions.rules;
 /** A glob as the permission rules use it: `**` crosses folders, `*` does not (in a shell command it crosses everything). */
 const globToRegex = (glob: string, shell: boolean): RegExp =>
   new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, shell ? '.*' : '[^/]*').replace(/\u0000/g, '.*')}$`);
-/** The deny-overrides algorithm of the docs: a matching deny wins, then a matching allow, else the user is asked. */
-function decide(capability: string, value: string): 'allow' | 'ask' | 'deny' {
+/** One command (no compound) against the rules: a matching deny wins, then a matching allow, else the user is asked. */
+function decideOne(capability: string, value: string): 'allow' | 'ask' | 'deny' {
   const hits = rules.filter((r) => {
     if (r.capability !== capability) return false;
     const shell = capability === 'shell';
@@ -40,6 +40,18 @@ function decide(capability: string, value: string): 'allow' | 'ask' | 'deny' {
   if (hits.some((r) => r.effect === 'deny')) return 'deny';
   if (hits.some((r) => r.effect === 'allow')) return 'allow';
   return 'ask';
+}
+/** The parts of a shell line: the docs split a compound command at `;`, `&&`, `||` and `|`, and judge each part alone. A redirect of stderr is not part of the command. */
+const shellParts = (line: string): string[] =>
+  line
+    .split(/&&|\|\||;|\|/)
+    .map((p) => p.replace(/\s+\d?>&\d\s*$/, '').trim())
+    .filter((p) => p.length > 0);
+/** The deny-overrides algorithm of the docs: the most restrictive part decides (deny, then ask, then allow). */
+function decide(capability: string, value: string): 'allow' | 'ask' | 'deny' {
+  const values = capability === 'shell' ? shellParts(value) : [value];
+  const each = values.map((v) => decideOne(capability, v));
+  return each.includes('deny') ? 'deny' : each.includes('ask') ? 'ask' : 'allow';
 }
 
 describe('the level-designer custom agent', () => {
@@ -116,11 +128,52 @@ describe('the level-designer custom agent', () => {
     expect(rules.some((r) => r.capability === 'fs_write' && r.effect === 'deny' && r.match.includes('packages/**') && !r.exclude)).toBe(true);
   });
 
-  it('G10.2: it can run `pnpm verify` and the midnight-ward tests and no other command', () => {
-    for (const command of ['pnpm verify', 'pnpm --filter midnight-ward test', 'pnpm --filter midnight-ward exec vitest run']) expect(decide('shell', command), command).toBe('allow');
-    for (const command of ['ls packages', 'rm -rf packages', 'git push', 'pnpm build', 'pnpm verify; rm -rf packages', 'curl https://example.com', 'node scripts/screenshots.mjs']) {
+  it('G12.1: the shell allows exactly pnpm verify, the midnight-ward tests, git status and git diff, and denies every other command', () => {
+    const allowed = ['pnpm verify', 'pnpm --filter midnight-ward test', 'git status', 'git diff'];
+    const shell = rules.filter((r) => r.capability === 'shell');
+    expect(shell.filter((r) => r.effect === 'allow').flatMap((r) => r.match)).toEqual(allowed);
+    // The catch-all deny names the same four commands in its `exclude`, so no command is both allowed and denied.
+    const deny = shell.filter((r) => r.effect === 'deny');
+    expect(deny.map((r) => r.match)).toEqual([['*']]);
+    expect(deny[0]!.exclude).toEqual(allowed);
+    for (const command of allowed) expect(decide('shell', command), command).toBe('allow');
+    for (const command of [
+      'ls',
+      'ls packages',
+      'cat package.json',
+      'rm -rf packages',
+      'git push',
+      'git log',
+      'git diff --output=/tmp/x',
+      'git status --short',
+      'pnpm build',
+      'pnpm test',
+      'pnpm verify --extra',
+      'pnpm --filter midnight-ward exec vitest run',
+      'curl https://example.com',
+      'node scripts/screenshots.mjs',
+      'echo hi > apps/midnight-ward/src/vocab.ts',
+    ]) {
       expect(decide('shell', command), command).toBe('deny');
     }
+  });
+
+  it('G12.1: a command line is as strict as its strictest part: a pipe, &&, || or ; with a command that is not on the list is denied', () => {
+    expect(shellParts('pnpm verify && cat package.json')).toEqual(['pnpm verify', 'cat package.json']);
+    for (const line of ['pnpm verify && cat package.json', 'pnpm verify | tail -3', 'pnpm verify; echo hi', 'pnpm verify || true', 'git status; rm -rf packages', 'git diff | head']) {
+      expect(decide('shell', line), line).toBe('deny');
+    }
+    // Run in a clone with the real agent (docs/kiro-notes.md): these were blocked by their second part, not by the first.
+    for (const line of ['pnpm verify && git status', 'git status; git diff']) expect(decide('shell', line), line).toBe('allow');
+  });
+
+  it('G12.2: the prompt says one command per call with no pipe, no && and no argument, and what a block message naming the catch-all deny means', () => {
+    expect(agent.prompt).toContain('## How you run commands');
+    for (const part of ['`pnpm verify`', '`pnpm --filter midnight-ward test`', '`git status`', '`git diff`', 'as its own call', 'no pipe, no `&&`, no `;`, no extra argument', 'deny shell matching "*"', 'It does not mean the shell is off']) {
+      expect(agent.prompt, part).toContain(part);
+    }
+    // The prompt names the four commands that the rules allow, and no other command as one to run.
+    expect(agent.prompt).not.toContain('exec vitest run');
   });
 
   it('G10.2: it may call solve_level and explain_failure of the haunt-kit server without asking, and the server is the one of this workspace', () => {

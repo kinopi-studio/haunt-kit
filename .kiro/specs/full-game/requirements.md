@@ -153,3 +153,14 @@ Requirement ids (`G1.1`, `G1.2`, ...) are used as test-name prefixes, for exampl
 - **G11.3** THE screenshots in `docs/screenshots` and `manifest.json` SHALL be retaken from the committed code and SHALL show the new nights, the dawn screen with seals, a hint, the journal, the ending and the level select.
 - **G11.4** THE workspace SHALL have at least one test whose name starts with each requirement id in this file, checked by a test.
 - **G11.5** `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/audio-preview.mjs` SHALL pass.
+
+### Requirement 12: The level-designer agent works in a real run
+
+**User Story:** As the maintainer who runs the level-designer agent, I want its shell to run what it is meant to run and its MCP server to see the source, so that the agent can design a night with the solver's real numbers.
+
+The first real run (`docs/kiro-notes-run1.log`) found two faults. Every shell call failed with `Blocked by a permission rule (deny shell matching "*")`, and `solve_level` kept returning the old count after the agent edited `levels.ts`, because the server ran the built `dist/server.js`, which has the levels compiled in.
+
+#### Acceptance Criteria
+
+- **G12.1** THE agent's shell permissions SHALL allow exactly `pnpm verify`, `pnpm --filter midnight-ward test`, `git status` and `git diff`, and deny every other command. A command line with a pipe, `&&`, `||` or `;` SHALL count as a command for each part (the docs split compound commands), so it is allowed only when every part is on the list. A test SHALL model that and run the real file's rules through it.
+- **G12.2** THE agent's prompt SHALL tell it to run each allowed command as its own call with no pipe, no `&&`, no `;` and no extra argument, and SHALL say that a block message naming `deny shell matching "*"` means the command is not on the list and does not mean the shell is off.
