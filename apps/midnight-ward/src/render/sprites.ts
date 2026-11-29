@@ -87,31 +87,115 @@ export function drawWisp(ctx: CanvasRenderingContext2D, look: GhostLook): void {
   ctx.fill();
 }
 
-/** The girl standing: a nightgown, a pale face and dark hair. While she sleeps she is part of the floor texture. */
+/** She is drawn a little larger than a tile unit, so that she is not lost beside the floating wisps. */
+export const GIRL_SCALE = 1.15;
+
+/** Where the girl's candle flame is, relative to her feet, in tiles. The scene aims her glow and her thread here. */
+export const GIRL_FLAME = { x: 0.2, y: -0.66 } as const;
+
+/**
+ * The girl: an upright child in a long cream nightgown, with long dark hair and a face, holding a candle in front of
+ * her. A warm amber glow surrounds her. She is taller than a wisp, has arms and a head, and is the only thing on the
+ * board with a flame in her hand, so that she reads at a glance as the person the ghosts are after. `breath` (0 to 1)
+ * makes her candle flicker and her gown rise a little.
+ */
 export function drawGirl(ctx: CanvasRenderingContext2D, breath: number): void {
-  ctx.fillStyle = ROOM.gown;
+  ctx.save();
+  ctx.scale(GIRL_SCALE, GIRL_SCALE);
+  const rise = breath * 0.012;
+  // The candle glow: a warm halo around the whole figure.
+  const glow = ctx.createRadialGradient(0.1, -0.5, 0, 0.1, -0.5, 0.85);
+  glow.addColorStop(0, 'rgba(242, 165, 65, .42)');
+  glow.addColorStop(0.55, 'rgba(242, 165, 65, .14)');
+  glow.addColorStop(1, 'rgba(242, 165, 65, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(-0.85, -1.4, 1.9, 1.9);
+
+  // Hair at the back: long, past the shoulders.
+  ctx.fillStyle = ROOM.hair;
   ctx.beginPath();
-  ctx.moveTo(-0.11, -0.5);
-  ctx.quadraticCurveTo(0, -0.56 - breath * 0.01, 0.11, -0.5);
-  ctx.lineTo(0.2, -0.07);
-  ctx.quadraticCurveTo(0, -0.02, -0.2, -0.07);
+  ctx.moveTo(-0.15, -0.8);
+  ctx.quadraticCurveTo(-0.22, -0.55, -0.17, -0.34);
+  ctx.lineTo(0.17, -0.34);
+  ctx.quadraticCurveTo(0.22, -0.55, 0.15, -0.8);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = 'rgba(0, 0, 0, .12)';
-  ctx.fillRect(-0.02, -0.46, 0.04, 0.38);
+
+  // The gown: narrow shoulders, a long bell of cloth to the floor, a hem with a few folds.
+  ctx.fillStyle = ROOM.gown;
+  ctx.beginPath();
+  ctx.moveTo(-0.1, -0.62 - rise);
+  ctx.quadraticCurveTo(0, -0.67 - rise, 0.1, -0.62 - rise);
+  ctx.lineTo(0.14, -0.4);
+  ctx.lineTo(0.26, -0.03);
+  ctx.quadraticCurveTo(0.13, 0.03, 0, -0.01);
+  ctx.quadraticCurveTo(-0.13, 0.03, -0.26, -0.03);
+  ctx.lineTo(-0.14, -0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(60, 40, 20, .55)';
+  ctx.lineWidth = 0.018;
+  ctx.stroke();
+  // Folds and a sash.
+  ctx.strokeStyle = 'rgba(60, 40, 20, .22)';
+  ctx.lineWidth = 0.014;
+  ctx.beginPath();
+  ctx.moveTo(-0.05, -0.34);
+  ctx.lineTo(-0.1, -0.03);
+  ctx.moveTo(0.05, -0.34);
+  ctx.lineTo(0.1, -0.03);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(140, 90, 40, .55)';
+  ctx.fillRect(-0.13, -0.42, 0.26, 0.035);
+
+  // Her left arm hangs by her side. The right arm is bent and holds the candle out in front of her.
+  ctx.strokeStyle = ROOM.skin;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 0.05;
+  ctx.beginPath();
+  ctx.moveTo(-0.1, -0.58);
+  ctx.lineTo(-0.16, -0.34);
+  ctx.moveTo(0.1, -0.58);
+  ctx.lineTo(0.17, -0.44);
+  ctx.lineTo(0.2, -0.46);
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+
+  // The candle: a short holder, a wax stub and a flame.
+  ctx.fillStyle = '#5a4630';
+  ctx.fillRect(0.145, -0.43, 0.11, 0.025);
+  ctx.fillStyle = ROOM.wax;
+  ctx.fillRect(0.175, -0.58, 0.05, 0.15);
+  const flick = Math.sin(breath * Math.PI * 2) * 0.01;
+  ctx.fillStyle = AMBER;
+  ctx.beginPath();
+  ctx.ellipse(GIRL_FLAME.x, GIRL_FLAME.y + 0.04 + flick, 0.035, 0.07, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff2c8';
+  ctx.beginPath();
+  ctx.ellipse(GIRL_FLAME.x, GIRL_FLAME.y + 0.055 + flick, 0.015, 0.035, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // The head: a pale face under a fringe, with two small eyes.
   ctx.fillStyle = ROOM.skin;
   ctx.beginPath();
-  ctx.arc(0, -0.64, 0.115, 0, Math.PI * 2);
+  ctx.arc(0, -0.75, 0.115, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = ROOM.hair;
   ctx.beginPath();
-  ctx.arc(0, -0.67, 0.13, Math.PI * 0.92, Math.PI * 2.08);
+  ctx.arc(0, -0.78, 0.13, Math.PI * 0.97, Math.PI * 2.03);
   ctx.fill();
-  ctx.fillRect(-0.14, -0.68, 0.045, 0.2);
-  ctx.fillRect(0.095, -0.68, 0.045, 0.2);
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.arc(-0.04, -0.74, 0.013, 0, Math.PI * 2);
+  ctx.arc(0.04, -0.74, 0.013, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Bare feet below the hem.
   ctx.fillStyle = ROOM.skin;
-  ctx.fillRect(-0.09, -0.05, 0.06, 0.05);
-  ctx.fillRect(0.03, -0.05, 0.06, 0.05);
+  ctx.fillRect(-0.09, -0.02, 0.06, 0.04);
+  ctx.fillRect(0.03, -0.02, 0.06, 0.04);
+  ctx.restore();
 }
 
 /** A pile of salt: a white mound with a few grains around it. */
@@ -208,8 +292,11 @@ export interface Chip {
   Y: number;
   /** Font size in pixels. */
   size: number;
-  /** `line` chips show a line number in amber, `numeral` chips the roman numeral of a ghost in teal. */
-  tone: 'line' | 'girl' | 'numeral';
+  /**
+   * `line` chips show a line number in amber, `numeral` chips the roman numeral of a ghost in teal, and `name` chips
+   * the word `girl` under the girl, on ink with an amber outline.
+   */
+  tone: 'line' | 'girl' | 'numeral' | 'name';
 }
 
 /** A small label chip, drawn in screen space after the sprites so that nothing hides it. */
@@ -223,12 +310,12 @@ export function drawChip(ctx: CanvasRenderingContext2D, chip: Chip): void {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 3);
   ctx.fill();
-  if (chip.tone === 'numeral') {
-    ctx.strokeStyle = TEAL;
+  if (chip.tone === 'numeral' || chip.tone === 'name') {
+    ctx.strokeStyle = chip.tone === 'name' ? AMBER : TEAL;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
-  ctx.fillStyle = chip.tone === 'numeral' ? PARCHMENT : INK;
+  ctx.fillStyle = chip.tone === 'numeral' || chip.tone === 'name' ? PARCHMENT : INK;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(chip.text, chip.X, y + h / 2 + 0.5);

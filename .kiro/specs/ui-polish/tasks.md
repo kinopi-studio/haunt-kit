@@ -17,7 +17,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests with a fake `AudioContext`: nothing before a gesture, a click, a key press and a touch on the document create it, a suspended context is resumed on a later gesture, the graph is gain 0.6, compressor, destination, and every voice connects to the master.
   - _Requirements: P4.3, P4.4_
 
-- [ ] 3.1 The girl
+- [x] 3.1 The girl
   - `render/sprites.ts` (`drawGirl`, the `name` chip tone), `render/scene.ts` (`setGirlLabel`, no sleeper, draw order on the bed), `screens/play.ts` calls `setGirlLabel('girl')`, the stub scene in the test fixtures.
   - Tests with a fake context: amber flame and glow, no teal, the label under the girl and not under a ghost, the bed drawn without a sleeper, the girl after the bed in the draw order, on all three levels.
   - _Requirements: P2.1, P2.2, P2.3, P2.4_

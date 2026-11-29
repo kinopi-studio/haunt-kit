@@ -69,7 +69,7 @@ const ease = (t: number): number => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t +
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 
 /** What the screens use of a scene. Tests give screens a stub with this shape. */
-export type SceneApi = Pick<Scene, 'resize' | 'setWorld' | 'setChips' | 'setNumerals' | 'setMarks' | 'setPhase' | 'start' | 'stop' | 'hit' | 'actorPoint' | 'size' | 'camera' | 'currentPhase'>;
+export type SceneApi = Pick<Scene, 'resize' | 'setWorld' | 'setChips' | 'setNumerals' | 'setGirlLabel' | 'setMarks' | 'setPhase' | 'start' | 'stop' | 'hit' | 'actorPoint' | 'size' | 'camera' | 'currentPhase'>;
 
 /** What the scene needs to know about a world's map: its size, walls and the bed. */
 export function mapInfo(world: World): MapInfo {
@@ -102,6 +102,7 @@ export class Scene {
   private actors: ActorView[] = [];
   private chips = new Map<string, number>();
   private numerals: Record<string, string> = {};
+  private girlLabel = '';
   private marks: SceneMarks = { coach: null, cursor: null, hover: null, preview: null, focus: null };
   private phase: ScenePhase = 'plan';
   private darkness = DARKNESS.plan;
@@ -186,6 +187,12 @@ export class Scene {
     this.dirty = true;
   }
 
+  /** The word under the girl (`girl`). Empty shows none. Ghosts have numerals; she has this. */
+  setGirlLabel(text: string): void {
+    this.girlLabel = text;
+    this.dirty = true;
+  }
+
   setMarks(marks: Partial<SceneMarks>): void {
     this.marks = { ...this.marks, ...marks };
     this.dirty = true;
@@ -219,7 +226,7 @@ export class Scene {
     const a = this.actors.find((v) => v.id === id);
     if (!a) return null;
     const rect = this.env.rect();
-    const p = project(this.cam, a.toX + 0.5, a.toY + 0.62, a.kind === 'girl' ? 0.45 : 0.6);
+    const p = project(this.cam, a.toX + 0.5, a.toY + 0.62, a.kind === 'girl' ? 0.5 : 0.6);
     return { x: rect.left + (p.X * rect.width) / (this.cssW || 1), y: rect.top + (p.Y * rect.height) / (this.cssH || 1) };
   }
 
@@ -239,7 +246,7 @@ export class Scene {
       }
     });
     for (const a of this.actors) {
-      if (inside(a.x, a.y, a.kind === 'girl' ? 0 : 0.18, 0.6, 0.95)) {
+      if (inside(a.x, a.y, a.kind === 'girl' ? 0 : 0.18, a.kind === 'girl' ? 0.7 : 0.6, 1.0)) {
         candidates.push({ key: a.y, item: null, actor: a.id, tile: { x: Math.round(a.x), y: Math.round(a.y) } });
       }
     }
@@ -299,7 +306,6 @@ export class Scene {
 
     const { map, cam } = this;
     const girl = this.actors.find((a) => a.kind === 'girl');
-    const inBed = !!(girl && map.bed && Math.abs(girl.x - map.bed.x) < 0.01 && Math.abs(girl.y - map.bed.y) < 0.01);
     const breath = (Math.sin(time / 900) * 0.5 + 0.5) * (reduced ? 0 : 1);
 
     // 1. The floor texture, then 2. its projection.
@@ -313,7 +319,8 @@ export class Scene {
       coach: this.marks.coach,
       cursor: this.marks.cursor,
       hover: this.marks.hover,
-      sleeper: inBed ? { breath } : null,
+      // The girl is a standing figure, in bed or not (P2.1), so nothing lies in the bed of the texture.
+      sleeper: null,
       pulse: reduced ? 1 : Math.sin(now / 240) * 0.5 + 0.5,
     });
     const ctx = this.ctx;
@@ -328,17 +335,14 @@ export class Scene {
     const light = brightness(this.darkness, dawn);
     const drawables: Drawable[] = this.blocks.map((block) => ({ kind: 'wall', key: block.key, block }) as Drawable);
     world.items.forEach((item, index) => drawables.push(this.itemDrawable(item, index, time)));
-    for (const a of this.actors) {
-      if (a.kind === 'girl' && inBed) continue;
-      drawables.push(this.actorDrawable(a, time, breath));
-    }
+    for (const a of this.actors) drawables.push(this.actorDrawable(a, time, breath));
     for (const d of sortDrawables(drawables)) {
       if (d.kind === 'wall') drawWallBlock(ctx, cam, map, d.block, light);
       else d.draw();
     }
 
     // 4. Chips above characters: the line each one ran, and the numerals that tell two ghosts apart.
-    this.drawChips(ctx, inBed);
+    this.drawChips(ctx);
 
     // 5. Light in screen space, the vignette, and the red of a capture.
     ctx.globalCompositeOperation = 'lighter';
@@ -424,7 +428,7 @@ export class Scene {
       key: thingKey(a.y),
       draw: () => {
         const ctx = this.ctx;
-        upright(ctx, this.cam, a.x, a.y, { shadow: ghost ? 0.24 : 0.24, shadowAlpha: ghost ? 0.2 : 0.35, lift: ghost ? 0.18 + bob : 0 }, () => {
+        upright(ctx, this.cam, a.x, a.y, { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4, lift: ghost ? 0.18 + bob : 0 }, () => {
           if (ghost) drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id });
           else drawGirl(ctx, breath);
         });
@@ -432,7 +436,7 @@ export class Scene {
     };
   }
 
-  private drawChips(ctx: CanvasRenderingContext2D, girlInBed: boolean): void {
+  private drawChips(ctx: CanvasRenderingContext2D): void {
     const ghostTiles = new Set(this.actors.filter((a) => a.kind !== 'girl').map((a) => `${Math.round(a.x)},${Math.round(a.y)}`));
     for (const a of this.actors) {
       const ghost = a.kind !== 'girl';
@@ -441,12 +445,14 @@ export class Scene {
       const line = this.chips.get(a.id);
       const hidden = !ghost && ghostTiles.has(`${Math.round(a.x)},${Math.round(a.y)}`);
       if (line !== undefined && !hidden && this.phase !== 'plan') {
-        const lift = girlInBed && !ghost ? 0.55 : ghost ? 1.0 : 0.85;
+        const lift = ghost ? 1.0 : 1.12;
         const head = project(this.cam, a.x + 0.5, a.y + 0.62, lift + (ghost ? 0.18 : 0));
         drawChip(ctx, { text: `L${line}`, X: head.X, Y: head.Y, size, tone: ghost ? 'line' : 'girl' });
       }
       const numeral = this.numerals[a.id];
       if (numeral && ghost) drawChip(ctx, { text: numeral, X: p.X, Y: p.Y + size * 1.9, size: size * 0.9, tone: 'numeral' });
+      // The girl's label stands where a ghost's numeral stands. A ghost on her tile has its own, so hers is left out.
+      if (!ghost && this.girlLabel && !hidden) drawChip(ctx, { text: this.girlLabel, X: p.X, Y: p.Y + size * 1.9, size: size * 0.9, tone: 'name' });
     }
   }
 }

@@ -35,6 +35,7 @@ export function stubScene(): StubScene {
     setWorld: log('setWorld'),
     setChips: log('setChips'),
     setNumerals: log('setNumerals'),
+    setGirlLabel: log('setGirlLabel'),
     setMarks: log('setMarks'),
     setPhase(phase: SceneApi['currentPhase']) {
       scene.currentPhase = phase;

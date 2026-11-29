@@ -109,6 +109,7 @@ class PlayScreen implements Screen {
       onActorFocus: (id) => this.setFocus(id),
     });
     this.scene = services.makeScene(this.els.canvas, this.preview);
+    this.scene.setGirlLabel('girl');
     this.fxCanvas = el(this.doc, 'canvas', 'fx-layer');
     this.fxCanvas.setAttribute('aria-hidden', 'true');
     this.doc.body.append(this.fxCanvas);
