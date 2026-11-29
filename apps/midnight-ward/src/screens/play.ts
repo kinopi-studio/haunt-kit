@@ -33,7 +33,7 @@ import { createRegistry } from '../vocab';
 import { dawnText, lossText, solveCounts } from '../wording';
 import type { PlacedItem } from '../vocab';
 import { bookViewOf } from './book-view';
-import { el, muteButton, sealWax } from './dom';
+import { el, sealWax, soundButtons } from './dom';
 import { makeDraggable } from './drag';
 import { BELL_PIP, ICONS, ITEM_LABEL } from './icons';
 
@@ -156,13 +156,13 @@ class PlayScreen implements Screen {
     const heading = el(doc, 'div', 'heading');
     heading.append(el(doc, 'span', 'numeral', level.id === 'prologue' ? 'Prologue' : `Night ${info.numeral}`), el(doc, 'span', 'concept', info.concept));
     const tools = el(doc, 'div', 'bar-tools');
-    const mute = muteButton(doc, this.services);
+    const mute = soundButtons(doc, this.services);
     this.cleanups.push(mute.destroy);
     const toggle = el(doc, 'button', 'btn small', 'Show tutorial');
     toggle.type = 'button';
     toggle.id = 'coach-toggle';
     this.els.coachToggle = toggle;
-    tools.append(toggle, mute.button);
+    tools.append(toggle, ...mute.buttons);
     bar.append(back, heading, tools);
 
     const lesson = el(doc, 'p', 'lesson', info.lesson);

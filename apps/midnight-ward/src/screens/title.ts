@@ -1,5 +1,5 @@
 import type { Mount } from '../app';
-import { el, muteButton } from './dom';
+import { el, soundButtons } from './dom';
 
 /**
  * The title: its own picture (a bedroom at night, a girl with a candle, a ghost drifting past her window, fog over the floor)
@@ -25,8 +25,8 @@ export const mountTitle: Mount = (root, services, go) => {
     services.sfx.toll();
     go({ screen: 'nights' });
   });
-  const mute = muteButton(doc, services);
-  actions.append(begin, mute.button);
+  const mute = soundButtons(doc, services);
+  actions.append(begin, ...mute.buttons);
   card.append(kicker, heading, tagline, blurb, actions);
   page.append(canvas, card);
   root.append(page);

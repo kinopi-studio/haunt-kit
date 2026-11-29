@@ -32,7 +32,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests with the fake context: phrases are scheduled up to the pump's horizon and not twice; a scene change fades the old bus; a loss silences the bus within 30 ms and the cluster comes after; dawn cuts the night in under 0.2 s; the pad is not stacked; the bend reaches every music oscillator; Music off schedules nothing.
   - _Requirements: S3.6, S3.7, S3.8, S3.9, S1.5_
 
-- [ ] 6.1 Music toggle and reduced motion
+- [x] 6.1 Music toggle and reduced motion
   - `Progress.musicMuted`, `createServices` (`setMusicMuted`, `onMusic`), `musicButton` next to the sound button on title, level select and play; styles; `Sfx` takes `reduced`.
   - Tests: text and `aria-pressed` follow the setting from every button, it survives a new `Progress`, it works while the sound is off, a throwing storage does not break it; under reduced motion the sting and the bend are at least 3 dB lower and sound still plays.
   - _Requirements: S5.1, S5.2, S4.10_

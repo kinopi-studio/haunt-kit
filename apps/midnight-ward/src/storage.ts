@@ -40,8 +40,9 @@ export function safeStorage(find: () => StorageLike | null | undefined = () => g
 const CLEARED = 'mw.cleared';
 const COACH = 'mw.coach';
 const MUTED = 'mw.muted';
+const MUSIC = 'mw.music';
 
-/** What the game remembers between visits: cleared levels, finished coaches and the mute setting. */
+/** What the game remembers between visits: cleared levels, finished coaches, and the Sound and Music settings. */
 export class Progress {
   constructor(private readonly storage: StorageLike) {}
 
@@ -91,5 +92,14 @@ export class Progress {
 
   setMuted(muted: boolean): void {
     this.storage.setItem(MUTED, muted ? '1' : '0');
+  }
+
+  /** True when the player turned the music off. A first visit has music (nothing stored means on). */
+  musicMuted(): boolean {
+    return this.storage.getItem(MUSIC) === '0';
+  }
+
+  setMusicMuted(muted: boolean): void {
+    this.storage.setItem(MUSIC, muted ? '0' : '1');
   }
 }

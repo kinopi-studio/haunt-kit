@@ -1,7 +1,7 @@
 import { levelInfo } from '../content';
 import { hashFor } from '../route';
 import type { Mount } from '../app';
-import { el, muteButton } from './dom';
+import { el, soundButtons } from './dom';
 import { PAGE_MARKS } from './icons';
 
 /** The level select: one folio for each night. None is locked, and a cleared night says so in words as well as in gold. */
@@ -11,8 +11,10 @@ export const mountLevels: Mount = (root, services, go) => {
   const bar = el(doc, 'header', 'screen-bar');
   const back = el(doc, 'a', 'btn', '\u2039 Title');
   back.setAttribute('href', hashFor({ screen: 'title' }));
-  const mute = muteButton(doc, services);
-  bar.append(back, mute.button);
+  const mute = soundButtons(doc, services);
+  const tools = el(doc, 'div', 'bar-tools');
+  tools.append(...mute.buttons);
+  bar.append(back, tools);
   // The heading, the line under it and the pages are one group, centred in the window (A10.5).
   const stage = el(doc, 'section', 'nights-stage');
   const title = el(doc, 'h2', '', 'Choose a night');

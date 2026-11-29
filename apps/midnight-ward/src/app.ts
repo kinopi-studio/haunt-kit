@@ -27,6 +27,10 @@ export interface Services {
   setMuted: (muted: boolean) => void;
   /** Calls `listener` when the mute setting changes. Returns a function that stops it. */
   onMute: (listener: (muted: boolean) => void) => () => void;
+  /** Turns the music off or on: the sound system, the memory and every music button. The sound setting is not touched. */
+  setMusicMuted: (muted: boolean) => void;
+  /** Calls `listener` when the music setting changes. Returns a function that stops it. */
+  onMusic: (listener: (muted: boolean) => void) => () => void;
 }
 
 /** What the title screen uses of its picture. */
@@ -51,9 +55,10 @@ export interface ServiceOptions {
 
 export function createServices(options: ServiceOptions = {}): Services {
   const progress = new Progress(options.storage ?? safeStorage());
-  const sfx = options.sfx ?? new Sfx(undefined, progress.muted());
   const reduced = options.reduced ?? reducedMotion;
+  const sfx = options.sfx ?? new Sfx(undefined, progress.muted(), { musicMuted: progress.musicMuted(), reduced });
   const listeners = new Set<(muted: boolean) => void>();
+  const musicListeners = new Set<(muted: boolean) => void>();
   return {
     sfx,
     progress,
@@ -81,6 +86,15 @@ export function createServices(options: ServiceOptions = {}): Services {
     onMute(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
+    },
+    setMusicMuted(muted) {
+      sfx.setMusicMuted(muted);
+      progress.setMusicMuted(muted);
+      for (const listener of musicListeners) listener(muted);
+    },
+    onMusic(listener) {
+      musicListeners.add(listener);
+      return () => void musicListeners.delete(listener);
     },
   };
 }

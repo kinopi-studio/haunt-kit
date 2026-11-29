@@ -306,7 +306,9 @@ describe('A10.5: the level select keeps each drawing in its own area and the gro
     mountLevels(host, services, () => {}, { screen: 'nights' });
     const screenEl = host.querySelector('.nights-screen')!;
     expect([...screenEl.children].map((c) => c.className)).toEqual(['screen-bar', 'nights-stage']);
-    expect([...host.querySelector('.screen-bar')!.children].map((c) => c.tagName)).toEqual(['A', 'BUTTON']);
+    // The Sound and Music buttons are one group on the right (sound-pass S5.2).
+    expect([...host.querySelector('.screen-bar')!.children].map((c) => c.tagName)).toEqual(['A', 'DIV']);
+    expect([...host.querySelectorAll('.screen-bar .bar-tools > button')].map((b) => b.className)).toEqual(['btn mute', 'btn music']);
     const stage = host.querySelector('.nights-stage')!;
     expect([...stage.children].map((c) => c.tagName + '.' + c.className)).toEqual(['H2.', 'P.nights-sub', 'OL.folios']);
     expect(stage.querySelector('h2')!.textContent).toBe('Choose a night');

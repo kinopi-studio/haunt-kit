@@ -136,7 +136,7 @@ describe('the title picture', () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
     const text = readFileSync(join(import.meta.dirname, '../src/screens/title.ts'), 'utf8');
-    for (const phrase of ['Midnight Ward', 'A ghost that obeys its spec.', "'Begin'", 'muteButton']) expect(text).toContain(phrase);
+    for (const phrase of ['Midnight Ward', 'A ghost that obeys its spec.', "'Begin'", 'soundButtons']) expect(text).toContain(phrase);
     // It builds no play scene and no board.
     expect(text).not.toMatch(/makeScene|recordRun|buildWorld/);
   });

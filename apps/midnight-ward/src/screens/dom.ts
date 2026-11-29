@@ -54,3 +54,53 @@ export function muteButton(doc: Document, services: Services): { button: HTMLBut
   const stop = services.onMute(render);
   return { button, destroy: stop };
 }
+
+const NOTE = '<path d="M7 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="5.2" cy="14.6" rx="2.2" ry="1.7" fill="currentColor"/><ellipse cx="13.2" cy="13.2" rx="2.2" ry="1.7" fill="currentColor"/>';
+/** A note when the music is on, and a note with a cross when it is off. */
+export const MUSIC_ICON = {
+  on: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${NOTE}</svg>`,
+  off: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${NOTE}<path d="M3 17L17 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+} as const;
+
+/** The words on the music button: the state it is in now. */
+export const musicText = (muted: boolean): string => (muted ? 'Music: off' : 'Music: on');
+
+/**
+ * The music toggle, next to the sound toggle: an icon and `Music: on` or `Music: off`, with `aria-pressed` true while the
+ * music is on. It changes and remembers its setting also while the sound is off.
+ */
+export function musicButton(doc: Document, services: Services): { button: HTMLButtonElement; destroy: () => void } {
+  const button = el(doc, 'button', 'btn music');
+  button.type = 'button';
+  const icon = el(doc, 'span', 'icon');
+  icon.setAttribute('aria-hidden', 'true');
+  const label = el(doc, 'span', 'label');
+  button.append(icon, label);
+  const render = (muted: boolean): void => {
+    icon.innerHTML = muted ? MUSIC_ICON.off : MUSIC_ICON.on;
+    icon.dataset.state = muted ? 'off' : 'on';
+    label.textContent = musicText(muted);
+    button.setAttribute('aria-pressed', String(!muted));
+    button.classList.toggle('off', muted);
+  };
+  render(services.sfx.musicMuted);
+  button.addEventListener('click', () => {
+    services.sfx.unlock();
+    services.setMusicMuted(!services.sfx.musicMuted);
+  });
+  const stop = services.onMusic(render);
+  return { button, destroy: stop };
+}
+
+/** Both sound buttons, side by side: Sound, then Music. */
+export function soundButtons(doc: Document, services: Services): { buttons: HTMLButtonElement[]; destroy: () => void } {
+  const sound = muteButton(doc, services);
+  const music = musicButton(doc, services);
+  return {
+    buttons: [sound.button, music.button],
+    destroy() {
+      sound.destroy();
+      music.destroy();
+    },
+  };
+}
