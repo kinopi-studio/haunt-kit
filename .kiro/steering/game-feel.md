@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "apps/*/src/render/**"
+fileMatchPattern: "apps/*/src/{render,sound}/**"
 ---
 # Game feel: "ink pact"
 
@@ -46,3 +46,17 @@ These come from well-reviewed indie horror and puzzle games. Use the principles 
 
 ## Accessibility
 Respect `prefers-reduced-motion`: no ash, no ink-thread animation. Every state shown by colour also has a text mark (✓ ✗ ◐).
+
+## Sound (Midnight Ward)
+Everything is procedural Web Audio: no audio file, no existing tune. These come from well-reviewed indie horror and puzzle games. Use the principles only; the music is original (a small music-box motif in D minor that belongs to the girl, resolved to D major at dawn).
+1. **Quiet, shifting ambience.** Room tone and wind are almost inaudible. Off-screen events (creak, knock, drip, curtain, settle) come at random, one every 10 to 25 seconds, and never confirm a presence.
+2. **Layer cake.** Every important sound has a transient, a body and a tail. The bell is a strike click, inharmonic partials and a long reverb tail, and each of the twelve bells differs a little.
+3. **Uncanny, not jump scares.** A detuned music box, low drones, a slow wobble. Tension builds with the bells (pulse, then strings at bell 4, then a heartbeat at bell 8) and resolves at dawn. A capture stops the music dead, then a cluster, a boom, a reversed swell, silence and a ring.
+4. **Tactile interface.** Cards rustle, the quill scratches and lands with a thud, items tap wood, pages sound like paper.
+5. **Mix for clarity.** The bell and the line that fires are always heard: music and ambience duck 6 dB for 1.5 s under a toll, a capture or dawn. Three buses (sfx, music, ambience), a reverb send, a master, a compressor and a soft-clip safety. Peaks stay under -1 dBFS.
+
+### Sound rules
+- **Buses and clock.** Voices connect to a bus, never to the destination. Every voice takes an absolute start time; only the pumps read the clock. The audio context and a random source are injected, so the same code renders offline (`node scripts/audio-preview.mjs`).
+- **Determinism.** Nothing under `sound/` calls `Math.random` or reads the clock. The sequencer `compose(scene, bell, seed)` is a pure function. Only the one place that makes the runtime seed reads the time.
+- **Levels.** Peak under -1 dBFS. Planning ambience about -40 to -32 dBFS RMS, the night with tolls about -22 to -16 dBFS RMS. Measure; do not guess.
+- **Settings.** Sound on/off and Music on/off, both persisted, both `aria-pressed`. The context is created or resumed on the first gesture. Under `prefers-reduced-motion` sound still plays, but sudden stings are at least 3 dB softer.
