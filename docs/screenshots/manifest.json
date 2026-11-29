@@ -1,0 +1,35 @@
+{
+  "commit": "26b232dfdbedd1436c2bae02ef5ce6c7ea6e8688",
+  "dirty": false,
+  "viewports": [
+    "1920x1080",
+    "1280x720",
+    "375x812"
+  ],
+  "problems": 0,
+  "files": [
+    "midnight-ward-night1-loss-1280x720.png",
+    "midnight-ward-night1-loss-1920x1080.png",
+    "midnight-ward-night1-loss-375x812.png",
+    "midnight-ward-night1-loss-full-375x812.png",
+    "midnight-ward-night1-plan-1280x720.png",
+    "midnight-ward-night1-plan-1920x1080.png",
+    "midnight-ward-night1-plan-375x812.png",
+    "midnight-ward-night1-plan-full-375x812.png",
+    "midnight-ward-night1-replay-1280x720.png",
+    "midnight-ward-night1-replay-1920x1080.png",
+    "midnight-ward-night1-replay-375x812.png",
+    "midnight-ward-night4-plan-1280x720.png",
+    "midnight-ward-night4-plan-1920x1080.png",
+    "midnight-ward-prologue-plan-1280x720.png",
+    "midnight-ward-prologue-plan-1920x1080.png",
+    "midnight-ward-title-1280x720.png",
+    "scare-cue-failed-check-1280x720.png",
+    "scare-cue-failed-check-1920x1080.png",
+    "scare-cue-failed-check-375x812.png",
+    "scare-cue-failed-check-full-375x812.png",
+    "scare-cue-standby-1280x720.png",
+    "scare-cue-standby-1920x1080.png",
+    "scare-cue-standby-375x812.png"
+  ]
+}
