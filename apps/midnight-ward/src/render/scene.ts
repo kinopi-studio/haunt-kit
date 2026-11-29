@@ -439,9 +439,9 @@ export class Scene {
         const ctx = this.ctx;
         const options = { shadow: item.type === 'salt' ? 0.34 : 0.26, shadowAlpha: item.type === 'salt' ? 0.18 : 0.3, light: this.lightOn(item.pos.x, item.pos.y) };
         upright(ctx, this.cam, item.pos.x, item.pos.y, options, () => {
-          if (item.type === 'salt') drawSalt(ctx);
-          else if (item.type === 'bell') drawBell(ctx, time);
-          else if (item.type === 'candle') drawCandle(ctx, item.state.lit === true, time);
+          if (item.type === 'salt') drawSalt(ctx, options.light);
+          else if (item.type === 'bell') drawBell(ctx, time, options.light);
+          else if (item.type === 'candle') drawCandle(ctx, item.state.lit === true, time, options.light);
         });
       },
     };

@@ -143,3 +143,73 @@ describe('the girl and her bed', () => {
     expect(flame(0)).toEqual(flame(0));
   });
 });
+
+describe('items', () => {
+  it('A4.4: the bell is a brass hand bell with a handle and a ring, and a clapper that swings the other way', async () => {
+    const { drawBell } = await import('../src/render/sprites');
+    const at = (time: number) => {
+      const { ctx, calls } = fakeContext();
+      drawBell(ctx, time);
+      return calls;
+    };
+    const calls = at(0);
+    expect(calls.some((c) => c[0] === 'roundRect')).toBe(true);
+    expect(calls.filter((c) => c[0] === 'addColorStop' && /232, 184, 90|#f6dc8e|e8b85a/i.test(String(c[2]))).length).toBeGreaterThan(0);
+    const clapper = (time: number) => at(time).filter((c) => c[0] === 'ellipse').at(-1)![1] as number;
+    expect(clapper(0)).toBe(-0);
+    expect(clapper(471)).not.toBe(clapper(0));
+    const rot = (time: number) => at(time).find((c) => c[0] === 'rotate')![1] as number;
+    expect(rot(471)).not.toBe(rot(0));
+    // The clapper moves against the bell: when the bell swings one way it goes the other.
+    expect(Math.sign(clapper(471))).toBe(-Math.sign(rot(471)));
+  });
+
+  it('A4.4: the salt is a mound on a dish with grains around it', async () => {
+    const { drawSalt } = await import('../src/render/sprites');
+    const { ctx, calls } = fakeContext();
+    drawSalt(ctx);
+    expect(calls.filter((c) => c[0] === 'ellipse')).toHaveLength(2);
+    expect(calls.filter((c) => c[0] === 'fillRect').length).toBeGreaterThanOrEqual(6);
+    expect(calls.some((c) => c[0] === 'addColorStop' && c[2] === '#f4f0e6')).toBe(true);
+  });
+
+  it('A4.4: the candle is a wax stub with drips in a brass holder with a ring, lit with a core, or out with smoke', async () => {
+    const { drawCandle } = await import('../src/render/sprites');
+    const lit = fakeContext();
+    drawCandle(lit.ctx, true, 0);
+    const out = fakeContext();
+    drawCandle(out.ctx, false, 0);
+    const colours = (calls: Call[]) => calls.filter((c) => c[0] === 'set:fillStyle').map((c) => String(c[1]));
+    expect(colours(lit.calls)).toContain('#f2a541');
+    expect(colours(lit.calls)).toContain('#fff2c8');
+    expect(colours(out.calls)).not.toContain('#f2a541');
+    // The ring handle is a stroked ellipse, and the holder is brass.
+    expect(lit.calls.filter((c) => c[0] === 'stroke').length).toBeGreaterThanOrEqual(2);
+    expect(colours(lit.calls)).toContain('#e8b85a');
+    expect(lit.calls.filter((c) => c[0] === 'ellipse').length).toBeGreaterThan(out.calls.filter((c) => c[0] === 'ellipse').length);
+  });
+
+  it('A4.4: the lit side of a prop gets a warm rim when a candle reaches it, and none when it does not', async () => {
+    const { drawBell, drawSalt, drawCandle } = await import('../src/render/sprites');
+    const rims = (draw: (ctx: CanvasRenderingContext2D, light?: { lit: number; side: 1 | -1 }) => void, lit: number) => {
+      const { ctx, calls } = fakeContext();
+      draw(ctx, { lit, side: 1 });
+      return calls.filter((c) => c[0] === 'addColorStop' && /255, 196, 120/.test(String(c[2]))).length;
+    };
+    for (const draw of [(c: CanvasRenderingContext2D, l?: { lit: number; side: 1 | -1 }) => drawBell(c, 0, l), drawSalt, (c: CanvasRenderingContext2D, l?: { lit: number; side: 1 | -1 }) => drawCandle(c, true, 0, l)]) {
+      expect(rims(draw, 0.8)).toBeGreaterThan(0);
+      expect(rims(draw, 0)).toBe(0);
+    }
+  });
+
+  it('A4.4: the tools in the tray show the same props as small drawings: a bell with a handle, salt on a dish, a candle in a holder', async () => {
+    const { ICONS } = await import('../src/screens/icons');
+    expect(Object.keys(ICONS).sort()).toEqual(['bell', 'candle', 'salt']);
+    for (const svg of Object.values(ICONS)) expect(svg).toContain('viewBox="0 0 24 24"');
+    expect(ICONS.bell).toContain('#e8b85a');
+    expect(ICONS.bell).toContain('rx="1.6"');
+    expect(ICONS.salt).toContain('#6e6252');
+    expect(ICONS.candle).toContain('#f2a541');
+    expect(ICONS.candle).toContain('#9c7024');
+  });
+});

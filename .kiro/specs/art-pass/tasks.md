@@ -47,7 +47,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: she is at least 1.3 times as tall as a ghost, bed back then girl then bed front, the label stays, she is still cream with an amber flame, P2.x tests still pass.
   - _Requirements: A4.3, A4.5, A4.6_
 
-- [ ] 4.3 Items
+- [x] 4.3 Items
   - Bell, salt and candle as small detailed props with contact shadows that follow the light.
   - Tests: each draws a shadow and detail, the bell has a handle and a clapper that swings with time and not under reduced motion, tools in the tray use matching icons.
   - _Requirements: A4.4, A4.5, A7.5_

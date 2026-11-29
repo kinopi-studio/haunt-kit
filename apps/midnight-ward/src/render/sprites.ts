@@ -506,77 +506,172 @@ export function drawGirl(ctx: CanvasRenderingContext2D, breath: number, pose: 'b
   }
 }
 
-/** A pile of salt: a white mound with a few grains around it. */
-export function drawSalt(ctx: CanvasRenderingContext2D): void {
-  ctx.fillStyle = ROOM.salt;
+/** A mound of salt on a small dish, with grains spilled around it. It is white, with a shaded side, and a few grains catch the light. */
+export function drawSalt(ctx: CanvasRenderingContext2D, light?: Lit): void {
+  // The dish: a shallow ellipse with a rim.
+  ctx.fillStyle = '#6e6252';
   ctx.beginPath();
-  ctx.moveTo(-0.3, 0);
-  ctx.quadraticCurveTo(-0.16, -0.06, -0.1, -0.2);
-  ctx.quadraticCurveTo(0, -0.34, 0.1, -0.2);
-  ctx.quadraticCurveTo(0.16, -0.06, 0.3, 0);
-  ctx.quadraticCurveTo(0, 0.05, -0.3, 0);
+  ctx.ellipse(0, 0, 0.36, 0.1, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(0, 0, 0, .12)';
+  ctx.fillStyle = '#9a8c76';
+  ctx.beginPath();
+  ctx.ellipse(0, -0.012, 0.33, 0.085, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const mound = (): void => {
+    ctx.moveTo(-0.28, -0.01);
+    ctx.quadraticCurveTo(-0.16, -0.05, -0.1, -0.19);
+    ctx.quadraticCurveTo(0, -0.34, 0.1, -0.19);
+    ctx.quadraticCurveTo(0.16, -0.05, 0.28, -0.01);
+    ctx.quadraticCurveTo(0, 0.05, -0.28, -0.01);
+  };
+  const body = ctx.createLinearGradient(-0.28, 0, 0.28, 0);
+  body.addColorStop(0, '#f4f0e6');
+  body.addColorStop(1, '#bdb6a4');
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  mound();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(40, 30, 20, .14)';
   ctx.beginPath();
   ctx.moveTo(0.02, -0.3);
-  ctx.quadraticCurveTo(0.14, -0.08, 0.3, 0);
+  ctx.quadraticCurveTo(0.14, -0.08, 0.28, -0.01);
   ctx.quadraticCurveTo(0.12, 0.02, 0.02, -0.02);
   ctx.fill();
+  rim(ctx, light, { x0: -0.3, x1: 0.3, y0: -0.34, y1: 0.05 }, mound);
   ctx.fillStyle = ROOM.salt;
-  for (const [x, y] of [[-0.36, 0.02], [0.37, 0.03], [-0.2, 0.06], [0.22, 0.07], [0.0, 0.08]] as const) ctx.fillRect(x, y, 0.025, 0.025);
+  for (const [x, y] of [[-0.34, 0.04], [0.35, 0.05], [-0.2, 0.09], [0.22, 0.1], [0.0, 0.11], [0.12, 0.08]] as const) ctx.fillRect(x, y, 0.022, 0.022);
+  ctx.fillStyle = 'rgba(255, 255, 255, .8)';
+  ctx.fillRect(-0.06, -0.24, 0.016, 0.016);
+  ctx.fillRect(0.04, -0.15, 0.012, 0.012);
 }
 
-/** A hand bell on a short stand. It swings a little. */
-export function drawBell(ctx: CanvasRenderingContext2D, time: number): void {
+/**
+ * A brass hand bell hung in a small wooden stand: a turned wooden handle with a ring at the top, a flared brass body with
+ * a lip, a shine, and a clapper that swings the other way. The bell swings a little with time.
+ */
+export function drawBell(ctx: CanvasRenderingContext2D, time: number, light?: Lit): void {
   const swing = Math.sin(time / 300) * 0.06;
+  // The stand: two turned posts with feet, a crossbar.
   ctx.strokeStyle = ROOM.wood;
-  ctx.lineWidth = 0.035;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 0.04;
   ctx.beginPath();
-  ctx.moveTo(-0.17, 0);
-  ctx.lineTo(-0.17, -0.55);
-  ctx.lineTo(0.17, -0.55);
-  ctx.lineTo(0.17, 0);
+  ctx.moveTo(-0.2, 0);
+  ctx.lineTo(-0.2, -0.58);
+  ctx.moveTo(0.2, 0);
+  ctx.lineTo(0.2, -0.58);
   ctx.stroke();
+  ctx.lineWidth = 0.032;
+  ctx.beginPath();
+  ctx.moveTo(-0.22, -0.58);
+  ctx.lineTo(0.22, -0.58);
+  ctx.stroke();
+  ctx.fillStyle = ROOM.wood;
+  for (const x of [-0.2, 0.2]) {
+    ctx.beginPath();
+    ctx.ellipse(x, -0.01, 0.055, 0.022, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, -0.59, 0.026, 0.026, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.lineCap = 'butt';
   ctx.save();
-  ctx.translate(0, -0.55);
+  ctx.translate(0, -0.58);
   ctx.rotate(swing);
+  // The handle: a wooden grip with a ring.
   ctx.strokeStyle = ROOM.brassDark;
-  ctx.lineWidth = 0.02;
+  ctx.lineWidth = 0.018;
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(0, 0.07);
+  ctx.ellipse(0, 0.02, 0.025, 0.035, 0, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.fillStyle = ROOM.brass;
+  ctx.fillStyle = ROOM.wood;
   ctx.beginPath();
-  ctx.moveTo(0, 0.06);
-  ctx.bezierCurveTo(0.13, 0.06, 0.13, 0.22, 0.17, 0.3);
-  ctx.lineTo(-0.17, 0.3);
-  ctx.bezierCurveTo(-0.13, 0.22, -0.13, 0.06, 0, 0.06);
+  ctx.roundRect(-0.022, 0.05, 0.044, 0.1, 0.02);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255, 245, 210, .35)';
-  ctx.fillRect(-0.07, 0.1, 0.025, 0.14);
+  const bellBody = (): void => {
+    ctx.moveTo(-0.045, 0.15);
+    ctx.bezierCurveTo(-0.14, 0.17, -0.12, 0.3, -0.19, 0.4);
+    ctx.quadraticCurveTo(0, 0.44, 0.19, 0.4);
+    ctx.bezierCurveTo(0.12, 0.3, 0.14, 0.17, 0.045, 0.15);
+    ctx.closePath();
+  };
+  const brass = ctx.createLinearGradient(-0.19, 0, 0.19, 0);
+  brass.addColorStop(0, ROOM.brassDark);
+  brass.addColorStop(0.35, ROOM.brass);
+  brass.addColorStop(0.55, '#f6dc8e');
+  brass.addColorStop(1, ROOM.brassDark);
+  ctx.fillStyle = brass;
+  ctx.beginPath();
+  bellBody();
+  ctx.fill();
+  rim(ctx, light, { x0: -0.2, x1: 0.2, y0: 0.15, y1: 0.44 }, bellBody);
+  ctx.strokeStyle = 'rgba(90, 60, 10, .5)';
+  ctx.lineWidth = 0.012;
+  ctx.beginPath();
+  ctx.moveTo(-0.15, 0.36);
+  ctx.quadraticCurveTo(0, 0.4, 0.15, 0.36);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 250, 220, .4)';
+  ctx.fillRect(-0.075, 0.2, 0.022, 0.12);
+  // The clapper hangs below the lip and swings against the bell.
   ctx.fillStyle = ROOM.brassDark;
   ctx.beginPath();
-  ctx.arc(0, 0.33, 0.035, 0, Math.PI * 2);
+  ctx.ellipse(-swing * 1.6, 0.46, 0.032, 0.032, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
 
-/** A candle, lit or snuffed. */
-export function drawCandle(ctx: CanvasRenderingContext2D, lit: boolean, time: number): void {
-  ctx.fillStyle = '#5a4630';
-  ctx.fillRect(-0.14, -0.04, 0.28, 0.05);
+/** A candle in a brass holder with a ring handle: a wax stub with drips, a flame with a core, or a thread of smoke when it is out. */
+export function drawCandle(ctx: CanvasRenderingContext2D, lit: boolean, time: number, light?: Lit): void {
+  // The saucer and the ring handle.
+  ctx.fillStyle = ROOM.brassDark;
+  ctx.beginPath();
+  ctx.ellipse(0, -0.01, 0.2, 0.06, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = ROOM.brass;
+  ctx.beginPath();
+  ctx.ellipse(0, -0.03, 0.17, 0.045, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = ROOM.brassDark;
+  ctx.lineWidth = 0.018;
+  ctx.beginPath();
+  ctx.ellipse(0.22, -0.04, 0.05, 0.045, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  const wax = ctx.createLinearGradient(-0.07, 0, 0.07, 0);
+  wax.addColorStop(0, '#d8cba6');
+  wax.addColorStop(0.5, ROOM.wax);
+  wax.addColorStop(1, '#c4b78f');
+  ctx.fillStyle = wax;
+  ctx.fillRect(-0.07, -0.46, 0.14, 0.42);
+  rim(ctx, light, { x0: -0.07, x1: 0.07, y0: -0.46, y1: -0.04 }, () => ctx.rect(-0.07, -0.46, 0.14, 0.42));
   ctx.fillStyle = ROOM.wax;
-  ctx.fillRect(-0.07, -0.44, 0.14, 0.4);
+  ctx.beginPath();
+  ctx.ellipse(0, -0.46, 0.07, 0.022, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Drips.
+  ctx.fillStyle = '#e9dfc0';
+  ctx.beginPath();
+  ctx.ellipse(-0.05, -0.36, 0.014, 0.05, 0, 0, Math.PI * 2);
+  ctx.ellipse(0.04, -0.3, 0.012, 0.035, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#2a2018';
+  ctx.lineWidth = 0.012;
+  ctx.beginPath();
+  ctx.moveTo(0, -0.47);
+  ctx.lineTo(0, -0.51);
+  ctx.stroke();
   if (lit) {
     const flick = Math.sin(time / 90) * 0.02;
+    ctx.fillStyle = 'rgba(255, 210, 120, .22)';
+    ctx.beginPath();
+    ctx.ellipse(0, -0.58, 0.09, 0.13, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = AMBER;
     ctx.beginPath();
-    ctx.ellipse(0, -0.54 + flick, 0.04, 0.09, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -0.58 + flick, 0.04, 0.09, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#fff2c8';
     ctx.beginPath();
-    ctx.ellipse(0, -0.52 + flick, 0.018, 0.045, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -0.56 + flick, 0.018, 0.045, 0, 0, Math.PI * 2);
     ctx.fill();
   } else {
     ctx.strokeStyle = 'rgba(200, 200, 200, .35)';
@@ -584,7 +679,7 @@ export function drawCandle(ctx: CanvasRenderingContext2D, lit: boolean, time: nu
     ctx.beginPath();
     for (let i = 0; i < 6; i++) {
       const px = Math.sin(time / 400 + i) * 0.04;
-      const py = -0.46 - i * 0.06;
+      const py = -0.52 - i * 0.06;
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
