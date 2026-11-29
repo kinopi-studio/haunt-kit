@@ -95,6 +95,20 @@ const PLAY_PARTS = [
   ['tutorial', '.coach:not([hidden])'],
 ];
 
+/** Puts the winning setup of Night I on the board (the coach's own): the bell above the girl, a card at line 1 of each wisp. */
+async function winningSetup(page) {
+  await page.click('[data-tool="bell"]');
+  await page.focus('canvas#room');
+  // The keyboard cursor starts at the free tile nearest the middle (5, 4). The bell goes at (4, 3).
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await page.click('[data-card="0"]');
+  await page.click('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]');
+  await page.click('[data-card="1"]');
+  await page.click('.hk-spec[data-actor="wisp-2"] .hk-slot[data-at="0"]');
+}
+
 async function midnightWard(browser, base) {
   console.log('Midnight Ward');
   for (const view of VIEWPORTS) {
@@ -118,8 +132,8 @@ async function midnightWard(browser, base) {
 
       // Mid-replay: the board and the book stay together.
       await page.click('#ring');
-      await page.waitForFunction(() => /Bell [4-9] of 12/.test(document.querySelector('.clock-state')?.textContent ?? ''), null, { timeout: 15000 });
-      await page.waitForTimeout(250);
+      await page.waitForFunction(() => /Bell 4 of 12/.test(document.querySelector('.clock-state')?.textContent ?? ''), null, { timeout: 15000 });
+      await page.waitForTimeout(120);
       await shot(page, 'midnight-ward-night1-replay', view);
       if (view.desktop) {
         for (const [label, selector] of [['board', 'canvas#room'], ['spec page', '.hk-spec'], ['replay bar', '.hk-replay']]) {
@@ -141,6 +155,37 @@ async function midnightWard(browser, base) {
       for (const e of errors) fail(`${view.name}: console error: ${e}`);
       await context.close();
     }
+    // The win at dawn: the whole setup, twelve bells, then the morning has swept in.
+    if (view.desktop) {
+      const { page, context, errors } = await open(browser, view, `${base}/#/night/night1`);
+      await page.waitForSelector('canvas#room');
+      await page.waitForTimeout(500);
+      await winningSetup(page);
+      await page.click('#ring');
+      await page.waitForSelector('#next', { timeout: 30000 });
+      await page.waitForTimeout(2300);
+      await shot(page, 'midnight-ward-night1-win', view);
+      for (const [label, selector] of [['board', 'canvas#room'], ['spec page', '.hk-spec'], ['win headline', '.verdict .head'], ['next night', '#next'], ['replay bar', '.hk-replay']]) {
+        await mustBeVisible(page, `win: ${label}`, selector, view);
+      }
+      await noPageScroll(page, 'win', view);
+      for (const e of errors) fail(`${view.name}: console error: ${e}`);
+      await context.close();
+    }
+    // The title and the level select.
+    if (view.desktop) {
+      for (const [name, hash, wait] of [['title', '#/', 1500], ['nights', '#/nights', 700]]) {
+        const { page, context, errors } = await open(browser, view, `${base}/${hash}`);
+        await page.waitForTimeout(wait);
+        await shot(page, `midnight-ward-${name}`, view);
+        await mustBeVisible(page, `${name}: sound button`, '.btn.mute', view);
+        if (name === 'title') await mustBeVisible(page, 'title: Begin', 'button.primary', view);
+        else await mustBeVisible(page, 'nights: pages', 'a.folio', view, 3);
+        await noPageScroll(page, name, view);
+        for (const e of errors) fail(`${view.name}: console error: ${e}`);
+        await context.close();
+      }
+    }
     // The other levels: the girl must read in every one.
     for (const id of ['prologue', 'night4']) {
       const { page, context, errors } = await open(browser, view, `${base}/#/night/${id}`);
@@ -156,14 +201,6 @@ async function midnightWard(browser, base) {
       for (const e of errors) fail(`${view.name}: console error: ${e}`);
       await context.close();
     }
-  }
-  // The title screen, once, for the sound toggle.
-  {
-    const view = VIEWPORTS[1];
-    const { page, context } = await open(browser, view, `${base}/#/`);
-    await page.waitForTimeout(500);
-    await shot(page, 'midnight-ward-title', view);
-    await context.close();
   }
 }
 

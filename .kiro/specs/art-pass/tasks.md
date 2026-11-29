@@ -97,7 +97,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: one page per level, a cleared page has the stamp and ✓, none is locked, the styles lift.
   - _Requirements: A8.4, A8.5_
 
-- [ ] 9.1 Frame rate and the screenshot harness
+- [x] 9.1 Frame rate and the screenshot harness
   - `scripts/perf.mjs` (Playwright, 1920x1080, 3 seconds of replay); `scripts/screenshots.mjs` takes the title, level select, Night I planning, replay at bell 4, loss, win at dawn, Night IV planning (1920x1080 and 1280x720) and Night I planning at 375x812.
   - Tests: the scripts contain what they must; the number is read from a real run.
   - _Requirements: A9.4, A9.7_

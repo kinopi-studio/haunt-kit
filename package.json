@@ -10,7 +10,8 @@
     "test": "pnpm -r --if-present test",
     "build": "pnpm -r --if-present build",
     "verify": "node scripts/verify.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "perf": "node scripts/perf.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
