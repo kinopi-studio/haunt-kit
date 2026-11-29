@@ -11,9 +11,12 @@ export const mountLevels: Mount = (root, services, go) => {
   const bar = el(doc, 'header', 'screen-bar');
   const back = el(doc, 'a', 'btn', '\u2039 Title');
   back.setAttribute('href', hashFor({ screen: 'title' }));
-  const title = el(doc, 'h2', '', 'Choose a night');
   const mute = muteButton(doc, services);
-  bar.append(back, title, mute.button);
+  bar.append(back, mute.button);
+  // The heading, the line under it and the pages are one group, centred in the window (A10.5).
+  const stage = el(doc, 'section', 'nights-stage');
+  const title = el(doc, 'h2', '', 'Choose a night');
+  const sub = el(doc, 'p', 'nights-sub', 'Each night shows one way a spec goes wrong. None is locked.');
 
   const list = el(doc, 'ol', 'folios');
   for (const level of services.levels) {
@@ -40,7 +43,8 @@ export const mountLevels: Mount = (root, services, go) => {
     item.append(folio);
     list.append(item);
   }
-  page.append(bar, list);
+  stage.append(title, sub, list);
+  page.append(bar, stage);
   root.append(page);
   void go;
   return { destroy: () => mute.destroy() };

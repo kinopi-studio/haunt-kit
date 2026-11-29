@@ -268,3 +268,59 @@ describe('A10.3: labels never overlap each other or a face', () => {
     expect(source).not.toMatch(/Math\.random|\bDate\b|document\.|getContext|performance\.now|requestAnimationFrame/);
   });
 });
+
+// ---- A10.5: the level select ----
+
+import { mountLevels } from '../src/screens/levels';
+
+describe('A10.5: the level select keeps each drawing in its own area and the group centred', () => {
+  const rows = (rule: string): string => rule.slice(rule.indexOf('grid-template-rows'), rule.indexOf(';', rule.indexOf('grid-template-rows')));
+
+  it('A10.5: the page is a grid whose drawing has a row of its own, between the lesson and the state, at least 88 px tall', () => {
+    const folio = ruleOf('.folio');
+    expect(folio).toMatch(/display: grid/);
+    expect(rows(folio)).toBe('grid-template-rows: auto auto auto auto minmax(88px, 1fr) auto');
+    const mark = ruleOf('.folio-mark');
+    expect(mark).toMatch(/grid-row: 5/);
+    expect(mark).not.toMatch(/position: absolute/);
+    expect(ruleOf('.folio-state')).toMatch(/grid-row: 6/);
+    // The drawing is no bigger than its row's minimum, so the row never has to be crossed by text.
+    expect(mark).toMatch(/width: 88px; height: 88px/);
+  });
+
+  it('A10.5: the text boxes of a page come in the rows above the drawing, in this order', () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const host = document.getElementById('app')!;
+    const { services } = testServices();
+    mountLevels(host, services, () => {}, { screen: 'nights' });
+    for (const page of host.querySelectorAll('a.folio')) {
+      const order = [...page.children].map((c) => c.className).filter((c) => c !== 'folio-stamp');
+      expect(order.slice(-6), page.getAttribute('href')!).toEqual(['folio-mark', 'folio-label', 'folio-numeral', 'folio-concept', 'folio-lesson', 'folio-state']);
+    }
+  });
+
+  it('A10.5: the heading, a line under it and the pages are one group, centred in the space under the back and sound buttons', () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const host = document.getElementById('app')!;
+    const { services } = testServices();
+    mountLevels(host, services, () => {}, { screen: 'nights' });
+    const screenEl = host.querySelector('.nights-screen')!;
+    expect([...screenEl.children].map((c) => c.className)).toEqual(['screen-bar', 'nights-stage']);
+    expect([...host.querySelector('.screen-bar')!.children].map((c) => c.tagName)).toEqual(['A', 'BUTTON']);
+    const stage = host.querySelector('.nights-stage')!;
+    expect([...stage.children].map((c) => c.tagName + '.' + c.className)).toEqual(['H2.', 'P.nights-sub', 'OL.folios']);
+    expect(stage.querySelector('h2')!.textContent).toBe('Choose a night');
+    expect(stage.querySelector('.nights-sub')!.textContent!.length).toBeGreaterThan(20);
+    expect(ruleOf('.nights-stage')).toMatch(/align-self: center/);
+    // The bottom padding is as tall as the bar (22 px of padding plus a 36 px button), so the group is centred in the window.
+    expect(ruleOf('.nights-screen')).toMatch(/padding: 22px 20px 58px/);
+    expect(ruleOf('.nights-screen')).toMatch(/grid-template-rows: auto 1fr/);
+  });
+
+  it('A10.5: the screenshot harness checks that no drawing meets its text and that the group is centred, at both desktop sizes', () => {
+    expect(script).toContain('async function levelPagesClear');
+    expect(script).toContain('the drawing on a page meets its text');
+    expect(script).toContain('off the middle of the window');
+    expect(script).toContain('await levelPagesClear(page, view)');
+  });
+});

@@ -133,7 +133,7 @@ Each task below runs the tests and the build, ticks its box and is committed as 
   - Tests: the desk drawing has planks, knots and no `baseFrequency` stretched to a streak, the colours stay dark.
   - _Requirements: A10.4_
 
-- [ ] 10.5 Level select
+- [x] 10.5 Level select
   - The drawings get their own area on each page; the composition is centred vertically.
   - Tests: the page text and the drawing are in separate grid areas; the folios are centred.
   - _Requirements: A10.5_

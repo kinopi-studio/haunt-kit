@@ -65,6 +65,37 @@ async function frameHugsCanvas(page, label, view) {
   if (gap > 1.5) fail(`${view.name}: ${label}: the frame (${frame.w | 0}x${frame.h | 0}) is not the size of the canvas (${canvas.w | 0}x${canvas.h | 0})`);
 }
 
+/** A10.5: on each page the drawing has an area of its own (no text box meets it), and the group of heading and pages is centred in the window. */
+async function levelPagesClear(page, view) {
+  const overlap = (a, b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+  const pages = await page.$$('a.folio');
+  for (const folio of pages) {
+    const found = await folio.evaluate((node) => {
+      const box = (n) => {
+        const r = n.getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height };
+      };
+      const mark = node.querySelector('.folio-mark');
+      const texts = ['.folio-label', '.folio-numeral', '.folio-concept', '.folio-lesson', '.folio-state'].map((s) => {
+        const n = node.querySelector(s);
+        if (!n) return null;
+        // The text itself, not the grid cell: a range over its contents.
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        const r = range.getBoundingClientRect();
+        return { name: s, x: r.left, y: r.top, w: r.width, h: r.height };
+      });
+      return { mark: mark ? box(mark) : null, texts: texts.filter(Boolean), page: box(node) };
+    });
+    if (!found.mark) continue;
+    for (const t of found.texts) if (overlap(found.mark, t)) fail(`${view.name}: the drawing on a page meets its text (${t.name})`);
+  }
+  const stage = (await rects(page, '.nights-stage'))[0];
+  if (!stage) return fail(`${view.name}: nights: stage not found`);
+  const off = Math.abs(stage.y + stage.h / 2 - view.height / 2);
+  if (off > view.height * 0.06) fail(`${view.name}: nights: the group is ${off | 0}px off the middle of the window`);
+}
+
 async function noPageScroll(page, label, view) {
   const size = await page.evaluate(() => ({
     sh: document.documentElement.scrollHeight,
@@ -192,7 +223,10 @@ async function midnightWard(browser, base) {
         await shot(page, `midnight-ward-${name}`, view);
         await mustBeVisible(page, `${name}: sound button`, '.btn.mute', view);
         if (name === 'title') await mustBeVisible(page, 'title: Begin', 'button.primary', view);
-        else await mustBeVisible(page, 'nights: pages', 'a.folio', view, 3);
+        else {
+          await mustBeVisible(page, 'nights: pages', 'a.folio', view, 3);
+          await levelPagesClear(page, view);
+        }
         await noPageScroll(page, name, view);
         for (const e of errors) fail(`${view.name}: console error: ${e}`);
         await context.close();

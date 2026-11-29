@@ -130,30 +130,35 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 }
 
 /* Level select: three pages of paper on the desk, each a little crooked, each lifting toward you when you reach for it. */
-.nights-screen { max-width: 1100px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 22px 20px 56px; display: grid; grid-template-rows: auto 1fr; align-content: start; gap: 30px; }
-.nights-screen .folios { align-self: center; }
-.screen-bar { display: flex; align-items: center; gap: 12px; }
-.screen-bar h2 { font-weight: 400; font-size: clamp(28px, 5vw, 44px); flex: 1; color: #f3e6c4; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 28px rgba(242, 165, 65, .22); }
-.folios { list-style: none; margin: 0; padding: 14px 6px 20px; display: grid; gap: 34px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .6)); }
+.nights-screen { max-width: 1100px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 22px 20px 58px; display: grid; grid-template-rows: auto 1fr; align-content: start; gap: 18px; }
+/* The back and sound buttons sit at the top. The heading, its line and the pages are one group, centred in the space under them,
+   and the bottom padding is as tall as the bar, so the group is centred in the window. */
+.screen-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nights-stage { align-self: center; display: grid; gap: 10px; }
+.nights-stage h2 { font-weight: 400; text-align: center; font-size: clamp(34px, 5vw, 58px); line-height: 1.05; color: #f3e6c4; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 28px rgba(242, 165, 65, .22); }
+.nights-sub { text-align: center; font-style: italic; font-size: clamp(16px, 1.6vw, 20px); color: var(--parchment); opacity: .86; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.folios { list-style: none; margin: 8px 0 0; padding: 14px 6px 20px; display: grid; gap: 34px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .6)); }
 .folios li { display: block; }
 .folios li:nth-child(1) .folio { --tilt: -1.8deg; }
 .folios li:nth-child(2) .folio { --tilt: 1.1deg; }
 .folios li:nth-child(3) .folio { --tilt: -0.7deg; }
 .folio {
-  position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: clamp(320px, 46vh, 440px); padding: 26px 26px 22px;
+  /* Six rows: the label, the numeral, the idea, the lesson, a drawing area of its own (at least 88 px tall), and the state. The drawing
+     is in its row, so that it can never lie over the text. */
+  position: relative; display: grid; grid-template-rows: auto auto auto auto minmax(88px, 1fr) auto; align-content: start; gap: 10px; height: 100%; min-height: clamp(320px, 46vh, 440px); padding: 26px 26px 22px;
   color: var(--ink-paper); text-decoration: none; border-radius: 2px;
   background: var(--paper-surface); clip-path: var(--deckle);
   transform: rotate(var(--tilt, 0deg)); transition: transform .2s ease-out, filter .2s ease-out;
 }
 .folio:hover, .folio:focus-visible { transform: translateY(-8px) rotate(0deg) scale(1.03); filter: brightness(1.06); }
 .folio:focus-visible { box-shadow: inset 0 0 0 3px var(--amber); }
-.folio-mark { position: absolute; right: 18px; bottom: 44px; width: 96px; height: 96px; opacity: .3; mix-blend-mode: multiply; pointer-events: none; }
-.folio-mark svg { width: 100%; height: 100%; }
+.folio-mark { grid-row: 5; justify-self: end; align-self: end; width: 88px; height: 88px; opacity: .3; mix-blend-mode: multiply; pointer-events: none; }
+.folio-mark svg { width: 100%; height: 100%; display: block; }
 .folio-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-label); }
 .folio-numeral { font-size: clamp(44px, 6vw, 62px); line-height: 1; }
 .folio-concept { font-style: italic; font-size: 20px; color: #4a2e0f; }
 .folio-lesson { font-size: 16px; color: var(--ink-paper); }
-.folio-state { margin-top: auto; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-label); }
+.folio-state { grid-row: 6; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-label); }
 .folio.cleared .folio-state { color: #3d2900; }
 .folio.cleared::after { content: ""; position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 2px rgba(184, 130, 40, .75); pointer-events: none; }
 /* A cleared night is stamped: a lump of gold-brown wax with a tick pressed into it. Its tick is also written in the line at the foot of the page. */
