@@ -1,11 +1,12 @@
 import { project } from './camera';
 import type { Camera } from './camera';
 import { AMBER, ROOM, TEAL } from './theme';
+import { FLOOR_T, paintAmbientOcclusion, paintFloorBoards, paintRug, paintWornPath } from './materials';
 import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
 
 /** Pixels per tile in the floor texture. */
-export const TEXTURE_TILE = 96;
+export const TEXTURE_TILE = FLOOR_T;
 /** How many horizontal strips each tile row is cut into when the floor is projected. */
 export const STRIPS_PER_ROW = 16;
 
@@ -56,60 +57,20 @@ const RANGE_TONE: Record<RangeMark['tone'], { fill: string; line: string }> = {
   ghost: { fill: 'rgba(127, 209, 199, .08)', line: 'rgba(127, 209, 199, .6)' },
 };
 
-/** A small deterministic scatter in 0..1 for grain and knots, so that the floor looks the same every time. */
-const hash = (x: number, y: number, k: number): number => {
-  const n = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453;
-  return n - Math.floor(n);
-};
-
+/**
+ * The painted floor, once: boards with grain and gaps, wall tiles left dark, the worn path from the window toward the
+ * bed, the rug under the bed, and ambient occlusion along every wall and in every corner. The moonlight itself is
+ * light, not paint: it belongs to the light layer.
+ */
 function drawBase(ctx: CanvasRenderingContext2D, map: MapInfo): void {
   const T = TEXTURE_TILE;
+  paintFloorBoards(ctx, map);
   ctx.fillStyle = ROOM.void;
-  ctx.fillRect(0, 0, map.w * T, map.h * T);
-  for (let y = 0; y < map.h; y++) {
-    for (let x = 0; x < map.w; x++) {
-      if (isWall(map, x, y)) continue;
-      const px = x * T;
-      const py = y * T;
-      ctx.fillStyle = (x + y) & 1 ? ROOM.floorA : ROOM.floorB;
-      ctx.fillRect(px, py, T, T);
-      // Planks run east to west, three to a tile, with a slightly different tone each.
-      for (let i = 0; i < 3; i++) {
-        const top = py + (i * T) / 3;
-        ctx.fillStyle = `rgba(${hash(x, y, i) > 0.5 ? '255, 235, 200' : '0, 0, 0'}, ${0.015 + hash(x, y, i + 9) * 0.035})`;
-        ctx.fillRect(px, top, T, T / 3);
-        ctx.fillStyle = ROOM.plankLine;
-        ctx.fillRect(px, top, T, 1.5);
-        // The joint between two boards.
-        const joint = px + hash(x, y, i + 3) * T;
-        ctx.fillRect(joint, top, 1.5, T / 3);
-      }
-      ctx.strokeStyle = 'rgba(0, 0, 0, .22)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1);
-      if (hash(x, y, 20) > 0.8) {
-        ctx.fillStyle = 'rgba(0, 0, 0, .25)';
-        ctx.beginPath();
-        ctx.ellipse(px + hash(x, y, 21) * T, py + hash(x, y, 22) * T, 4, 2.4, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  }
-  // Moonlight from the window in the back wall, falling on the floor in front of it.
+  for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) if (isWall(map, x, y)) ctx.fillRect(x * T, y * T, T, T);
   const wx = windowColumn(map);
-  if (!isWall(map, wx, 1)) {
-    const g = ctx.createLinearGradient(0, T, 0, T * Math.min(map.h - 1, 4.5));
-    g.addColorStop(0, 'rgba(127, 209, 199, .13)');
-    g.addColorStop(1, 'rgba(127, 209, 199, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo((wx + 0.15) * T, T);
-    ctx.lineTo((wx + 0.85) * T, T);
-    ctx.lineTo((wx + 1.6) * T, T * Math.min(map.h - 1, 4.5));
-    ctx.lineTo((wx - 0.6) * T, T * Math.min(map.h - 1, 4.5));
-    ctx.closePath();
-    ctx.fill();
-  }
+  if (!isWall(map, wx, 1)) paintWornPath(ctx, map, wx);
+  if (map.bed) paintRug(ctx, map.bed);
+  paintAmbientOcclusion(ctx, map, (x, y) => isWall(map, x, y));
 }
 
 /** The bed seen from above: frame, sheet, pillow. The sleeper is drawn on it while the girl lies there. */

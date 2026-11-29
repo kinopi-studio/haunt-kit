@@ -575,7 +575,7 @@ export function paintRug(ctx: CanvasRenderingContext2D, bed: { x: number; y: num
 
 /**
  * Ambient occlusion: a soft dark gradient on every floor tile along each wall edge, and a darker, round one in each
- * inner corner (a floor tile whose two walls meet).
+ * inner corner (a floor tile with a wall on two sides).
  */
 export function paintAmbientOcclusion(ctx: CanvasRenderingContext2D, map: MapInfo, isWallAt: (x: number, y: number) => boolean): void {
   const T = FLOOR_T;
@@ -600,7 +600,7 @@ export function paintAmbientOcclusion(ctx: CanvasRenderingContext2D, map: MapInf
       edge(isWallAt(x - 1, y), px, py, px + depth, py, px, py, depth, T);
       edge(isWallAt(x + 1, y), px + T, py, px + T - depth, py, px + T - depth, py, depth, T);
       for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
-        if (!isWallAt(x + dx, y + dy) || isWallAt(x + dx, y) || isWallAt(x, y + dy)) continue;
+        if (!isWallAt(x + dx, y) || !isWallAt(x, y + dy)) continue;
         const cx = px + (dx < 0 ? 0 : T);
         const cy = py + (dy < 0 ? 0 : T);
         const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, depth * 1.4);

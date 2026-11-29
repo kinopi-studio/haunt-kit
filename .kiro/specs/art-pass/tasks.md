@@ -17,7 +17,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: strips are as wide as the wall at their height, the window is drawn once at its column, side faces draw plaster and cracks from the tile, the ledge has a lit edge and a core.
   - _Requirements: A1.1, A1.2, A1.3, A1.5_
 
-- [ ] 2.3 Floor: boards, worn path, rug, ambient occlusion
+- [x] 2.3 Floor: boards, worn path, rug, ambient occlusion
   - `render/floor.ts`: a cached base with boards (grain, gaps, staggered ends), the worn path, the rug under the bed, AO along walls and in corners. 128 px per tile.
   - Tests: gaps and grain exist, ends are staggered, the rug is only where there is a bed, AO is drawn along every wall edge and each inner corner, the base is painted once.
   - _Requirements: A1.4, A1.6, A1.7_
