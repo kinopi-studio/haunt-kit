@@ -236,6 +236,25 @@ describe('the seals on the screens', () => {
     expect(buildWorld(NIGHT_1).status).toBe('running');
   });
 
+  it('G5.7: no night is locked: on a fresh game every night opens, and a night that was won can be played again from planning', () => {
+    for (const level of LEVELS) {
+      const rig = testServices();
+      screen = mountPlay(root, rig.services, () => {}, { screen: 'night', id: level.id });
+      expect(root.querySelector<HTMLButtonElement>('#ring')!.disabled, level.id).toBe(false);
+      screen.destroy();
+      root.replaceChildren();
+    }
+    const small = levelSetups(NIGHT_2).setups.find((s) => s.pieces === minimumPieces(NIGHT_2))!;
+    const { rig } = play({}, 'night2', planOfSetup(NIGHT_2, small));
+    expect(root.querySelector('.verdict.won')).not.toBeNull();
+    root.querySelector<HTMLElement>('#back-to-plan')!.click();
+    expect(root.querySelector<HTMLButtonElement>('#ring')!.disabled).toBe(false);
+    root.querySelector<HTMLElement>('#ring')!.click();
+    vi.advanceTimersByTime(20000);
+    expect(root.querySelector('.verdict.won')).not.toBeNull();
+    expect(rig.services.progress.sealsFor('night2')).toEqual(['survive', 'lean', 'clean']);
+  });
+
   it('G6.6: a night that was hinted says so on the level select', () => {
     const rig = testServices();
     rig.services.progress.markHinted('night3');

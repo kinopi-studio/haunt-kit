@@ -128,6 +128,20 @@ describe('findSolutions', () => {
     expect(listSolutions(blockGenerator([null, 5, 2, 3]), registry, 'no_contact').all).toEqual([5, 2, 3]);
   });
 
+  it('G9.1: listSolutions returns what findSolutions returns, and every surviving choice in generator order', () => {
+    const choices = [null, 6, 2, 5, 4, 3];
+    const counted = findSolutions(blockGenerator(choices), registry, 'no_contact');
+    const listed = listSolutions(blockGenerator(choices), registry, 'no_contact');
+    expect([listed.solutions, listed.total, listed.firstSolution]).toEqual([counted.solutions, counted.total, counted.firstSolution]);
+    expect(listed.all).toHaveLength(listed.solutions);
+    expect(listed.all).toEqual(choices.filter((c) => findSolutions(blockGenerator([c]), registry, 'no_contact').solutions === 1));
+  });
+
+  it('G9.2: the kit has no Midnight Ward word in its source, and findSolutions still returns exactly its three fields', () => {
+    for (const { file, text } of sources()) expect(/\b(?:wisps?|shades?|snuffers?|candles?|girls?)\b/i.exec(text)?.[0], file).toBeUndefined();
+    expect(Object.keys(findSolutions(blockGenerator([2, 3]), registry, 'no_contact')).sort()).toEqual(['firstSolution', 'solutions', 'total']);
+  });
+
   it('S2.5: every choice listSolutions keeps ends complete, and it throws the same SolverError for an unknown property', () => {
     const gen = blockGenerator([null, 5, 2]);
     for (const choice of listSolutions(gen, registry, 'no_contact').all) {

@@ -80,6 +80,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - The harness covers Nights II and III, the dawn with seals, a hint, the journal, the ending, the level select, at 1280x720 and 1920x1080; the screenshots are retaken and each is reviewed; `manifest.json` is updated.
   - _Requirements: G11.2, G11.3_
 
-- [ ] 10.2 Audio preview and close
+- [x] 10.2 Audio preview and close
   - `node scripts/audio-preview.mjs` passes with the new clips; the spec test that every id has a test; all five commands pass on a clean tree.
   - _Requirements: G4.5, G11.1, G11.4, G11.5_
+  - Final run of the five commands on the committed code: `pnpm build`, `pnpm test` (kit 468, Scare Cue 251, Midnight Ward 760, MCP 94), `pnpm verify` (12 checks in 0.24 s: Night II 111 of 1,599, Night III 237 of 4,251, fewest pieces 1, 3, 2, 2, 2 for the Prologue and Nights I to IV), `pnpm perf` (60.3 frames per second at 1920x1080) and `node scripts/audio-preview.mjs` (every peak under -1 dBFS: the worst is -3.7; night RMS -19.0, -18.8, -19.5 and -18.8 for the clips of Nights I to III; the sting under reduced motion 4.6 dB softer).
