@@ -87,6 +87,19 @@ export function dollhouseAspect(map: MapSize): number {
   return (w1 - w0) / (u1 - u0);
 }
 
+/** The narrowest a board canvas is made, in CSS pixels. */
+export const MIN_BOARD_WIDTH = 160;
+
+/**
+ * The largest canvas with the dollhouse's aspect (height over width, from `dollhouseAspect`) that fits a box:
+ * no wider than the box, no taller than the box, and never under `MIN_BOARD_WIDTH` wide.
+ */
+export function fitBoard(boxWidth: number, boxHeight: number, aspect: number): { width: number; height: number } {
+  const byHeight = aspect > 0 ? boxHeight / aspect : boxWidth;
+  const width = Math.max(MIN_BOARD_WIDTH, Math.floor(Math.min(boxWidth, byHeight)));
+  return { width, height: Math.round(width * aspect) };
+}
+
 /** The camera for a map and a canvas size in CSS pixels. The whole dollhouse fits, centred. */
 export function makeCamera(map: MapSize, canvasW: number, canvasH: number): Camera {
   const { cam, u0, u1, w0, w1 } = extent(map);

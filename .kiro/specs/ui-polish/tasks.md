@@ -22,7 +22,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests with a fake context: amber flame and glow, no teal, the label under the girl and not under a ghost, the bed drawn without a sleeper, the girl after the bed in the draw order, on all three levels.
   - _Requirements: P2.1, P2.2, P2.3, P2.4_
 
-- [ ] 4.1 Fit the board to its box
+- [x] 4.1 Fit the board to its box
   - `render/camera.ts` (`fitBoard`), `Scene.resize(width, maxHeight?)`, the play screen measures its box.
   - Tests: a property test for `fitBoard`, the scene sizes itself to a height, and as before without one.
   - _Requirements: P1.3_

@@ -39,6 +39,9 @@ import { ICONS, ITEM_LABEL } from './icons';
 
 const BELLS = 12;
 
+/** The window width from which the play screen is one page that fills the window (P1.1). Below it, the screen is stacked. */
+export const DESKTOP_QUERY = '(min-width: 861px)';
+
 /** The play screen of one level. */
 class PlayScreen implements Screen {
   private readonly doc: Document;
@@ -161,6 +164,7 @@ class PlayScreen implements Screen {
     bar.append(back, heading, tools);
 
     const lesson = el(doc, 'p', 'lesson', info.lesson);
+    lesson.title = info.lesson;
 
     const coach = el(doc, 'section', 'coach');
     coach.setAttribute('role', 'status');
@@ -217,11 +221,14 @@ class PlayScreen implements Screen {
     const verdict = el(doc, 'div', 'verdict');
     verdict.setAttribute('aria-live', 'polite');
     this.els.verdict = verdict;
-    room.append(clock, box, tray, verdict);
+    room.append(clock, box);
 
+    // The side column: the tray, then the outcome of a night, then the spec pages (P1.5, P3.2).
+    const side = el(doc, 'div', 'side');
     const book = el(doc, 'section', 'book');
     book.setAttribute('aria-label', 'Spec book');
-    stage.append(room, book);
+    side.append(tray, verdict, book);
+    stage.append(room, side);
 
     const dock = el(doc, 'div', 'dock');
     dock.dataset.phase = 'plan';
@@ -325,9 +332,18 @@ class PlayScreen implements Screen {
     if (view) on(view, 'resize', () => this.fit());
   }
 
+  /**
+   * Sizes the board to its box. On desktop the box takes the height the other parts leave, so the board gets that
+   * height too (P1.3). When the screen is stacked the box grows with the board, and only the width is given.
+   */
   private fit(): void {
-    const width = this.els.box.clientWidth;
-    if (width > 0) this.scene.resize(width);
+    const { box } = this.els;
+    const width = box.clientWidth;
+    if (width <= 0) return;
+    const desktop = this.doc.defaultView?.matchMedia?.(DESKTOP_QUERY).matches ?? false;
+    const height = desktop ? box.clientHeight : 0;
+    if (height > 0) this.scene.resize(width, height);
+    else this.scene.resize(width);
   }
 
   // ---- state to screen ----
@@ -838,7 +854,10 @@ class PlayScreen implements Screen {
     if (forward) {
       this.announce(lost ? 'She is gone.' : 'Dawn. She is still asleep.');
       primary.focus({ preventScroll: true });
-      box.scrollIntoView?.({ block: 'nearest', behavior: this.services.reduced() ? 'auto' : 'smooth' });
+      // Only when it is out of sight (a phone): on desktop the outcome stands in the side column and the page stays.
+      const rect = box.getBoundingClientRect();
+      const height = this.doc.defaultView?.innerHeight ?? 0;
+      if (height > 0 && (rect.top < 0 || rect.bottom > height)) box.scrollIntoView?.({ block: 'nearest', behavior: this.services.reduced() ? 'auto' : 'smooth' });
     }
   }
 

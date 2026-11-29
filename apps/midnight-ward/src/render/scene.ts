@@ -1,6 +1,6 @@
 import type { Item, World } from 'haunt-kit';
 import { NEAR } from '../vocab';
-import { dollhouseAspect, makeCamera, project, tileAt } from './camera';
+import { dollhouseAspect, fitBoard, makeCamera, project, tileAt } from './camera';
 import type { Camera } from './camera';
 import { sortDrawables, thingKey } from './drawlist';
 import type { Drawable } from './drawlist';
@@ -139,10 +139,21 @@ export class Scene {
     return { width: this.cssW, height: this.cssH };
   }
 
-  /** Sizes the canvas for a container width: the dollhouse fits, and the canvas is at most 78% of the window tall. */
-  resize(width: number): void {
-    const w = Math.max(160, Math.floor(width));
-    const h = Math.round(Math.min(w * dollhouseAspect(this.map), Math.max(240, this.env.viewportHeight() * 0.78)));
+  /**
+   * Sizes the canvas and fits the dollhouse. Given a box height too (`maxHeight`), the canvas is the largest one with
+   * the dollhouse's aspect that fits the box (`fitBoard`). Without it, the canvas is as wide as the container and at
+   * most 78% of the window tall.
+   */
+  resize(width: number, maxHeight?: number): void {
+    const aspect = dollhouseAspect(this.map);
+    let w: number;
+    let h: number;
+    if (maxHeight !== undefined && maxHeight > 0) {
+      ({ width: w, height: h } = fitBoard(Math.floor(width), maxHeight, aspect));
+    } else {
+      w = Math.max(160, Math.floor(width));
+      h = Math.round(Math.min(w * aspect, Math.max(240, this.env.viewportHeight() * 0.78)));
+    }
     const dpr = this.pixelRatio();
     this.cssW = w;
     this.cssH = h;

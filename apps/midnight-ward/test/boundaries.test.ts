@@ -66,9 +66,10 @@ describe('build and boundaries', () => {
     }
     const users = render.filter(([, text]) => /from '\.\/camera'/.test(text)).map(([f]) => f);
     expect(users).toEqual(expect.arrayContaining(['src/render/scene.ts', 'src/render/floor.ts', 'src/render/walls.ts', 'src/render/sprites.ts']));
-    // The scene needs only these four functions to put anything on the screen, so a flat camera could replace them.
+    // The scene needs only these five functions to put anything on the screen, so a flat camera could replace them
+    // (`fitBoard` sizes the canvas from the dollhouse's aspect: ui-polish P1.3).
     const scene = bare(readFileSync(join(app, 'src/render/scene.ts'), 'utf8'));
-    expect(scene).toMatch(/import \{ dollhouseAspect, makeCamera, project, tileAt \} from '\.\/camera'/);
+    expect(scene).toMatch(/import \{ dollhouseAspect, fitBoard, makeCamera, project, tileAt \} from '\.\/camera'/);
   });
 
   it('M1.3: no audio or image files, no network calls, and the only address in the page is Google Fonts', () => {
