@@ -87,7 +87,7 @@ describe('the play screen on a desktop window', () => {
   });
 
   it('P1.3: the screen gives the scene the height of its box on desktop, and only the width when stacked', () => {
-    const box = () => q('.canvas-box');
+    const box = () => q('.board-slot');
     const size = (w: number, h: number) => {
       Object.defineProperty(box(), 'clientWidth', { configurable: true, value: w });
       Object.defineProperty(box(), 'clientHeight', { configurable: true, value: h });
@@ -101,7 +101,7 @@ describe('the play screen on a desktop window', () => {
     }) as typeof window.matchMedia;
     let wide = true;
     open();
-    size(700, 480);
+    size(700, 494);
     expect(resizes().at(-1)).toEqual([700, 480]);
     expect(asked.at(-1)).toBe(DESKTOP_QUERY);
     wide = false;
@@ -133,7 +133,7 @@ describe('the play screen on a desktop window', () => {
     expect([...side.children].map((c) => c.className.split(' ')[0])).toEqual(['tray', 'verdict', 'book']);
     expect([...q('.stage').children].map((c) => c.className)).toEqual(['room', 'side']);
     // The board's column holds the clock and the board, and nothing else.
-    expect([...q('.room').children].map((c) => c.className)).toEqual(['clock', 'canvas-box']);
+    expect([...q('.room').children].map((c) => c.className)).toEqual(['clock', 'board-slot']);
     expect(q('.side .book .hk-spec')).not.toBeNull();
   });
 

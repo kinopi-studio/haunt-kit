@@ -196,7 +196,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .pip.now svg { animation: bell-swing .8s ease-out 1; }
 @keyframes bell-swing { 0% { transform: rotate(0); } 18% { transform: rotate(-24deg); } 42% { transform: rotate(17deg); } 66% { transform: rotate(-9deg); } 100% { transform: rotate(0); } }
 .clock-state { margin-left: auto; }
-.canvas-box { position: relative; width: 100%; margin: 7px 0; border: 0; border-radius: 3px; background: #050403; display: grid; place-items: center; overflow: hidden;
+/* The slot is the space the layout gives the board. The frame inside it is exactly as big as the room drawn in it. */
+.board-slot { width: 100%; display: grid; place-items: center; min-width: 0; }
+.canvas-box { position: relative; width: fit-content; max-width: 100%; margin: 7px 0; border: 0; border-radius: 3px; background: #050403; display: grid; place-items: center; overflow: hidden;
   /* A framed diorama box: a dark wood frame, a lit edge on its top, and a deep shadow on the desk. The glass is dark inside. */
   box-shadow: 0 0 0 2px #090604, 0 0 0 8px #2b1d12, 0 0 0 9px #5a4028, 0 0 0 10px #0a0705, 0 22px 38px 6px rgba(0, 0, 0, .7), inset 0 0 70px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 226, 170, .22); }
 .canvas-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 3px;
@@ -285,7 +287,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .stage { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 520px); grid-template-rows: minmax(0, 1fr); gap: 16px; align-items: stretch; }
   .room { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
   .room > * { flex: none; }
-  .room .canvas-box { flex: 1 1 0; min-height: 0; }
+  .room .board-slot { flex: 1 1 0; min-height: 0; }
   .side { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
   .side > * { flex: none; }
   .side .book { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 6px 8px 2px; gap: 8px; align-content: start; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }

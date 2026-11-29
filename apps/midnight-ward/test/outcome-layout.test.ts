@@ -129,7 +129,7 @@ describe('the night and its outcome beside the book', () => {
     expect(verdict).toMatch(/min-height: 0/);
     // The pages, the board and the tray never grow because of it: they are flex items that keep their own size.
     expect(rule(desktop, '.side > *')).toMatch(/flex: none/);
-    expect(rule(desktop, '.room .canvas-box')).toMatch(/flex: 1 1 0/);
-    expect(rule(desktop, '.room .canvas-box')).toMatch(/min-height: 0/);
+    expect(rule(desktop, '.room .board-slot')).toMatch(/flex: 1 1 0/);
+    expect(rule(desktop, '.room .board-slot')).toMatch(/min-height: 0/);
   });
 });

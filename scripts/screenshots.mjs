@@ -56,6 +56,15 @@ async function mustBeVisible(page, label, selector, view, min = 1) {
   }
 }
 
+/** A10.1: the diorama frame is exactly as big as the canvas in it, so no bar of empty glass is left inside it. */
+async function frameHugsCanvas(page, label, view) {
+  const frame = (await rects(page, '.canvas-box'))[0];
+  const canvas = (await rects(page, 'canvas#room'))[0];
+  if (!frame || !canvas) return fail(`${view.name}: ${label}: frame or canvas not found`);
+  const gap = Math.max(Math.abs(frame.x - canvas.x), Math.abs(frame.y - canvas.y), Math.abs(frame.w - canvas.w), Math.abs(frame.h - canvas.h));
+  if (gap > 1.5) fail(`${view.name}: ${label}: the frame (${frame.w | 0}x${frame.h | 0}) is not the size of the canvas (${canvas.w | 0}x${canvas.h | 0})`);
+}
+
 async function noPageScroll(page, label, view) {
   const size = await page.evaluate(() => ({
     sh: document.documentElement.scrollHeight,
@@ -121,6 +130,7 @@ async function midnightWard(browser, base) {
       if (view.desktop) {
         for (const [label, selector] of PLAY_PARTS) await mustBeVisible(page, `plan: ${label}`, selector, view);
         await noPageScroll(page, 'plan', view);
+        await frameHugsCanvas(page, 'plan', view);
         const hidden = await page.locator('.hk-spec').count();
         if (hidden < 2) fail(`${view.name}: plan shows fewer than 2 spec pages`);
       } else await noPageScroll(page, 'plan', view);
@@ -151,6 +161,7 @@ async function midnightWard(browser, base) {
           await mustBeVisible(page, `loss: ${label}`, selector, view);
         }
         await noPageScroll(page, 'loss', view);
+        await frameHugsCanvas(page, 'loss', view);
       } else await shot(page, 'midnight-ward-night1-loss-full', view, { fullPage: true });
       for (const e of errors) fail(`${view.name}: console error: ${e}`);
       await context.close();
@@ -169,6 +180,7 @@ async function midnightWard(browser, base) {
         await mustBeVisible(page, `win: ${label}`, selector, view);
       }
       await noPageScroll(page, 'win', view);
+      await frameHugsCanvas(page, 'win', view);
       for (const e of errors) fail(`${view.name}: console error: ${e}`);
       await context.close();
     }
@@ -196,6 +208,7 @@ async function midnightWard(browser, base) {
         if (view.desktop) {
           for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial')) await mustBeVisible(page, `${id}: ${label}`, selector, view);
           await noPageScroll(page, id, view);
+          await frameHugsCanvas(page, id, view);
         }
       }
       for (const e of errors) fail(`${view.name}: console error: ${e}`);

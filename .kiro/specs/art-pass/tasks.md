@@ -108,3 +108,41 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Closing note, from real runs on this laptop (`pnpm perf`, Night I replay at 1920x1080, 3 s): 60.3 fps (182 frames, worst frame 16.8 ms). With the 60 Hz limit lifted: 109.0 fps (95th percentile 10.0 ms). With the CPU slowed 4x: 25.0 fps, which is under 50 and is shown only as a measure of the headroom.
   - `pnpm verify` prints the same five lines as before the pass (Prologue 4 of 29, Night I 12 of 2,145, Night IV 7 of 329, both Scare Cue checks); `git diff` shows no change under `packages/`, `apps/scare-cue` or the levels.
   - _Requirements: A9.1, A9.4, A9.6, A9.7, A9.8_
+
+## Section 10: the art director's review
+
+Each task below runs the tests and the build, ticks its box and is committed as `spec(task 10.N): ...`. Do not push.
+
+- [x] 10.1 The frame is as big as the room
+  - The board slot gets the space the layout gives; the diorama frame is shrink-wrapped to the canvas and centred, so no black bar is left inside it.
+  - Tests: the frame is `fit-content`, the slot holds the desktop flex rules, the screen gives the scene the slot's size less the frame margin; the screenshot harness measures that the canvas fills the frame.
+  - _Requirements: A10.1_
+
+- [ ] 10.2 Dissolved ghosts leave no labels
+  - Numeral and line chip fade with the ghost's dissolve; a faint scorch mark stays.
+  - Tests: the label alpha is 1 before dawn, falls with the dissolve, is 0 when the ghost is gone and under reduced motion at dawn; the scorch is drawn where the ghost stood.
+  - _Requirements: A10.2_
+
+- [ ] 10.3 Labels never overlap
+  - A pure layout function places the numerals and chips of all actors: fanned out, never over each other or over the girl's face.
+  - Tests: property test on random positions (no two boxes overlap, none covers the face box), both wisps on the girl, the capture keeps the girl's chip and the catching ghost's numeral.
+  - _Requirements: A10.3_
+
+- [ ] 10.4 The desk is wood
+  - Planks, soft grain, knots, colour variation and lamp falloff replace the streaky noise.
+  - Tests: the desk drawing has planks, knots and no `baseFrequency` stretched to a streak, the colours stay dark.
+  - _Requirements: A10.4_
+
+- [ ] 10.5 Level select
+  - The drawings get their own area on each page; the composition is centred vertically.
+  - Tests: the page text and the drawing are in separate grid areas; the folios are centred.
+  - _Requirements: A10.5_
+
+- [ ] 10.6 Night IV light
+  - A stronger moon shaft and a faint second light the world allows.
+  - Tests: the list of lights of Night IV has the extra light, and every light is a function of the world and time; the lower half of the room is not under the ambient floor.
+  - _Requirements: A10.6_
+
+- [ ] 10.7 Look at it again, fix it, save the screenshots
+  - Build, `pnpm screenshots`, look at every Midnight Ward screenshot, fix what is still wrong, take them again, update `docs/screenshots/` and the manifest. `pnpm build`, `test`, `verify` and `perf` pass.
+  - _Requirements: A10.7, A9.6, A9.7_

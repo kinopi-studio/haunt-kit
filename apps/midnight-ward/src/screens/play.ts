@@ -41,6 +41,8 @@ const BELLS = 12;
 
 /** The window width from which the play screen is one page that fills the window (P1.1). Below it, the screen is stacked. */
 export const DESKTOP_QUERY = '(min-width: 861px)';
+/** The space, in CSS pixels, above and below the diorama frame (the `.canvas-box` margin in the stylesheet). */
+export const FRAME_MARGIN = 7;
 
 /** The play screen of one level. */
 class PlayScreen implements Screen {
@@ -211,8 +213,12 @@ class PlayScreen implements Screen {
     dawn.hidden = true;
     dawn.setAttribute('aria-hidden', 'true');
     box.append(canvas, dawn);
+    // The slot is what the layout gives the board; the frame (`canvas-box`) is as big as the canvas drawn in it, so
+    // that no bar of empty glass is left at the sides (A10.1).
+    const slot = el(doc, 'div', 'board-slot');
+    slot.append(box);
     this.els.dawn = dawn;
-    this.els.box = box;
+    this.els.box = slot;
     this.els.canvas = canvas;
 
     const tray = el(doc, 'div', 'tray');
@@ -222,7 +228,7 @@ class PlayScreen implements Screen {
     const verdict = el(doc, 'div', 'verdict');
     verdict.setAttribute('aria-live', 'polite');
     this.els.verdict = verdict;
-    room.append(clock, box);
+    room.append(clock, slot);
 
     // The side column: the tray, then the outcome of a night, then the spec pages (P1.5, P3.2).
     const side = el(doc, 'div', 'side');
@@ -343,7 +349,8 @@ class PlayScreen implements Screen {
     const width = box.clientWidth;
     if (width <= 0) return;
     const desktop = this.doc.defaultView?.matchMedia?.(DESKTOP_QUERY).matches ?? false;
-    const height = desktop ? box.clientHeight : 0;
+    // The frame has a margin above and below it (FRAME_MARGIN), which the slot must hold as well.
+    const height = desktop ? box.clientHeight - 2 * FRAME_MARGIN : 0;
     if (height > 0) this.scene.resize(width, height);
     else this.scene.resize(width);
   }

@@ -146,3 +146,17 @@ Requirement ids (`A1.1`, `A1.2`, ...) are used as test-name prefixes, for exampl
 - **A9.6** `pnpm build`, `pnpm test` and `pnpm verify` SHALL pass.
 - **A9.7** THE committed screenshots in `docs/screenshots/` SHALL be the output of the last `pnpm screenshots` run on the committed code, and SHALL include the title, the level select, Night I (planning, replay at bell 4, loss, win at dawn) and Night IV planning at 1920x1080 and 1280x720, and Night I planning at 375x812. THE manifest SHALL list them.
 - **A9.8** THE workspace SHALL have at least one test whose name starts with each requirement id in this file.
+
+### Requirement 10: Art director's review of the screenshots
+
+**User Story:** As a judge watching the video, I want no frame, label or drawing that looks broken, so that the game looks finished.
+
+#### Acceptance Criteria
+
+- **A10.1** THE diorama frame SHALL be exactly as wide and as tall as the room canvas drawn in it, centred in the space the layout gives the board. AT no window size (1920x1080, 1280x720, 375x812) SHALL a flat black bar be left inside the frame at either side or above or below the room.
+- **A10.2** WHEN a ghost has dissolved at dawn, ITS numeral label and ITS line chip SHALL fade out with it (they are gone when the motes are gone), and no label or chip SHALL stay on the floor with nothing under it. A small ash mark MAY stay where it stood. UNDER reduced motion the end state (no label, no chip) SHALL show at once.
+- **A10.3** THE numerals and the line chips of the actors SHALL be laid out so that no two of them overlap and none covers the girl's face, also when two actors share a tile or stand on neighbouring tiles (both wisps on the girl at a capture). THE layout SHALL be a pure function of the screen positions of the labels. THE girl and the ghost that caught her SHALL stay readable (which ghost caught her is still shown: M9.4).
+- **A10.4** THE desk SHALL look like dark wood: a few wide planks with soft grain, knots, a little colour variation from plank to plank, and a falloff of lamp light. IT SHALL NOT show horizontal streaks of noise. IT SHALL stay dark enough for A6.1, so that the board and the paper remain the focus. THE desk SHALL be an inline drawing (A9.3).
+- **A10.5** ON the level select, each page SHALL keep its ink drawing in an area of its own that the text of the page does not enter, at every window size: no drawing overlaps the name, the idea or the status of its page. THE composition SHALL be centred vertically in the window at desktop sizes, so that no large empty band is left above the pages.
+- **A10.6** ON Night IV in planning, the lower half of the room SHALL read as a room, not as black: the moonlight shaft SHALL be stronger, and the level MAY add a second faint light that its world already allows (the moon at the window, the girl's candle). Gameplay information (the ghost, the tiles, the marks) SHALL stay visible, and no light SHALL be added that is not a function of the world and of time.
+- **A10.7** THE screenshots of Midnight Ward in `docs/screenshots/` SHALL be taken again after A10.1 to A10.6 with `pnpm screenshots`, SHALL be the output of the last run on the committed code, and the manifest SHALL list them. `pnpm build`, `pnpm test`, `pnpm verify` and `pnpm perf` SHALL pass, and `pnpm verify` SHALL print the same lines as before (A9.1).
