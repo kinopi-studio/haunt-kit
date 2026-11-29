@@ -8,6 +8,7 @@ import { el, soundButtons } from './dom';
  */
 export const mountTitle: Mount = (root, services, go) => {
   const doc = root.ownerDocument;
+  services.sfx.scene('title');
   const view = doc.defaultView;
   const page = el(doc, 'main', 'title');
   const canvas = el(doc, 'canvas', 'title-stage');

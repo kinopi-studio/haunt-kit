@@ -7,6 +7,7 @@ import { PAGE_MARKS } from './icons';
 /** The level select: one folio for each night. None is locked, and a cleared night says so in words as well as in gold. */
 export const mountLevels: Mount = (root, services, go) => {
   const doc = root.ownerDocument;
+  services.sfx.scene('title');
   const page = el(doc, 'main', 'nights-screen');
   const bar = el(doc, 'header', 'screen-bar');
   const back = el(doc, 'a', 'btn', '\u2039 Title');

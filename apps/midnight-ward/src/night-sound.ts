@@ -1,0 +1,82 @@
+// What a night sounds like, bell by bell. A pure function of the recorded night and the bell, so that the play screen and
+// the offline render (`scripts/audio-preview.mjs`) make the same cues. It reads the recording and nothing else.
+import { bookState, distance } from 'haunt-kit';
+import type { Actor, World } from 'haunt-kit';
+import type { NightRun } from './night';
+import type { SoundCue } from './sound/cues';
+import { panOf } from './sound/mixer';
+import { REWRITE_LEAD } from './sound/music';
+import { GHOST_KINDS, NEAR } from './vocab';
+
+const isGhost = (a: Actor): boolean => (GHOST_KINDS as readonly string[]).includes(a.kind);
+
+/** The girl is safe when no ghost is within her reach (the distance at which `the girl is near` is true). */
+export function girlIsSafe(frame: World): boolean {
+  const girl = frame.actors.find((a) => a.kind === 'girl');
+  if (!girl) return true;
+  return frame.actors.every((a) => !isGhost(a) || distance(a.pos, girl.pos) > NEAR.girl);
+}
+
+/** Where an actor is heard from: -0.8 at the left column to +0.8 at the right. */
+export const panOfActor = (frame: World, actor: Actor): number => panOf(actor.pos.x, frame.map.w);
+
+/** Seconds between two bells at a replay speed (1 or 2). The play screen's bar uses the same numbers. */
+export const stepSeconds = (speed: number, reduced: boolean): number => ((speed === 2 ? 260 : 620) + (reduced ? 100 : 0)) / 1000;
+
+/** How long after the bell the dawn comes in, so that the twelfth strike is heard first. */
+export const DAWN_DELAY = 0.7;
+
+/**
+ * The cues of bell `cursor` (1 to the number of bells). Times are in seconds after the bell. `step` is the time to the next
+ * bell, used to start the rewrite's swell early enough to peak at the moment the red ink appears.
+ */
+export function nightCues(run: NightRun, cursor: number, step: number): SoundCue[] {
+  const { recording } = run;
+  if (cursor < 1 || cursor > run.bells) return [];
+  const frame = recording.frames[cursor]!;
+  const before = recording.frames[cursor - 1]!;
+  const atEnd = cursor === run.bells;
+  const lost = atEnd && run.outcome === 'lost';
+  const won = atEnd && run.outcome === 'won';
+  const state = bookState(recording, cursor);
+  const cues: SoundCue[] = [{ kind: 'bell', at: 0, bell: cursor, safe: girlIsSafe(frame), music: !lost }];
+
+  // Each ghost moves, or stays: a breath, panned to where it is.
+  let n = 0;
+  for (const actor of frame.actors) {
+    if (!isGhost(actor)) continue;
+    const was = before.actors.find((a) => a.id === actor.id);
+    const moved = !was || was.pos.x !== actor.pos.x || was.pos.y !== actor.pos.y;
+    cues.push({ kind: 'ghost', at: 0.05 + 0.03 * n++, pan: panOfActor(frame, actor), moved });
+  }
+
+  // Each line that ran rings once, at the pitch of its page. A line that was true but shadowed is muffled.
+  const page = (id: string): number => frame.actors.findIndex((a) => a.id === id);
+  let slot = 0;
+  for (const fired of state.fired) {
+    const actor = frame.actors.find((a) => a.id === fired.actor)!;
+    cues.push({ kind: 'ink', at: 0.12 + 0.1 * slot++, page: page(fired.actor), pan: panOfActor(frame, actor) });
+  }
+  for (const actor of frame.actors) {
+    for (const line of actor.lines) {
+      if (state.marks.get(line.id) !== 'shadowed') continue;
+      cues.push({ kind: 'shadowed', at: 0.12 + 0.1 * slot++, page: page(actor.id), pan: panOfActor(frame, actor) });
+    }
+  }
+
+  // The wisp of Night IV writes a new first line at a bell: the swell starts before it, to peak when the red ink appears.
+  if (cursor < run.bells && bookState(recording, cursor + 1).written.length > 0) {
+    const lead = Math.min(REWRITE_LEAD, step * 0.9);
+    cues.push({ kind: 'rewrite', at: Math.max(0, step - lead), lead });
+  }
+
+  if (lost) cues.push({ kind: 'sting', at: 0.05 });
+  if (won) cues.push({ kind: 'dawn', at: DAWN_DELAY });
+  return cues.sort((a, b) => a.at - b.at);
+}
+
+/** One burning line at dawn: a crackle at the pan of its actor. */
+export function burnCue(frame: World, actorId: string, at: number): SoundCue {
+  const actor = frame.actors.find((a) => a.id === actorId);
+  return { kind: 'burn', at, pan: actor ? panOfActor(frame, actor) : 0 };
+}

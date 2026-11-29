@@ -1,6 +1,6 @@
 import './styles.css';
 import { Router, createServices } from './app';
-import { installGestureUnlock } from './audio';
+import { installButtonClicks, installGestureUnlock } from './audio';
 import type { RouterHost } from './app';
 import { mountLevels } from './screens/levels';
 import { mountPlay } from './screens/play';
@@ -12,6 +12,7 @@ if (root) {
 
   // Browsers only let a page make sound after the player has used it: any click, tap or key press unlocks it.
   installGestureUnlock(document, services.sfx);
+  installButtonClicks(document, services.sfx);
 
   const host: RouterHost = {
     getHash: () => location.hash,

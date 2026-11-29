@@ -37,7 +37,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: text and `aria-pressed` follow the setting from every button, it survives a new `Progress`, it works while the sound is off, a throwing storage does not break it; under reduced motion the sting and the bend are at least 3 dB lower and sound still plays.
   - _Requirements: S5.1, S5.2, S4.10_
 
-- [ ] 7.1 Wire the sound into the game
+- [x] 7.1 Wire the sound into the game
   - `sound/cues.ts` (pure), the play screen (scene, bells, ghost moves, fired and shadowed lines, rewrite lead, dawn burn, card pick-up, card insert, item place and pick-up), title and level select scene, Router page turn, button clicks.
   - Tests: cues for a recorded Night I and Night IV (a toll for each bell, one ghost sound per ghost, an ink tone per fired line with the page's pitch, a muffled tone for a shadowed line, the rewrite lead before bell 6 of Night IV, nothing on a jump); the play screen calls them on a forward bell and not on a scrub; the older play-night tests are changed where the scratch moved.
   - _Requirements: S3.9, S4.1, S4.2, S4.3, S4.4, S4.5, S4.6, S4.7, S4.8, S1.3_

@@ -29,6 +29,8 @@ import {
 import type { Plan, Selection } from '../plan';
 import type { Hit, SceneApi } from '../render/scene';
 import type { Tile } from '../render/surface';
+import { burnCue, nightCues, stepSeconds } from '../night-sound';
+import { panOf } from '../sound/mixer';
 import { createRegistry } from '../vocab';
 import { dawnText, lossText, solveCounts } from '../wording';
 import type { PlacedItem } from '../vocab';
@@ -99,6 +101,7 @@ class PlayScreen implements Screen {
     private readonly level: LevelDef,
   ) {
     this.doc = root.ownerDocument;
+    services.sfx.scene('planning');
     this.plan = freshPlan(level);
     this.coachOn = hasCoach(level) && !services.progress.coachDone(level.id);
     this.preview = this.buildPreview();
@@ -122,7 +125,7 @@ class PlayScreen implements Screen {
     this.fx.resize();
     this.bar = new ReplayBar(this.els.bar, {
       tickWord: 'Bell',
-      intervalMs: (speed) => (speed === 2 ? 260 : 620) + (services.reduced() ? 100 : 0),
+      intervalMs: (speed) => stepSeconds(speed, services.reduced()) * 1000,
       onChange: (state, action) => this.onReplay(state, action),
     });
     this.wire();
@@ -456,6 +459,11 @@ class PlayScreen implements Screen {
     this.scene.setMarks({ focus: id });
   }
 
+  /** Where a tile is heard from: -0.8 at the left column to +0.8 at the right. */
+  private panOfTile(x: number): number {
+    return panOf(x, this.preview.map.w);
+  }
+
   private announce(text: string): void {
     this.els.live.textContent = '';
     this.els.live.textContent = text;
@@ -476,6 +484,7 @@ class PlayScreen implements Screen {
     if (this.phase !== 'plan') return;
     const same = this.selection?.kind === 'card' && this.selection.card === card;
     this.selection = same ? null : { kind: 'card', card };
+    if (!same) this.services.sfx.pickCard();
     this.refresh();
     if (!same) this.showBook();
   }
@@ -499,7 +508,7 @@ class PlayScreen implements Screen {
     }
     this.plan = next;
     if (remaining(this.level, next, sel.type) <= 0) this.selection = null;
-    this.services.sfx.click();
+    this.services.sfx.place(this.panOfTile(x), false);
     this.announce(`${ITEM_LABEL[sel.type] ?? sel.type} placed at column ${x + 1}, row ${y + 1}.`);
     this.refresh();
     return true;
@@ -510,7 +519,7 @@ class PlayScreen implements Screen {
     if (!taken) return false;
     this.plan = taken.plan;
     this.selection = { kind: 'item', type: taken.type };
-    this.services.sfx.click();
+    this.services.sfx.place(this.panOfTile(x), true);
     this.announce(`${ITEM_LABEL[taken.type] ?? taken.type} taken back from column ${x + 1}, row ${y + 1}.`);
     this.refresh();
     return true;
@@ -533,7 +542,7 @@ class PlayScreen implements Screen {
     if (!next) return;
     this.plan = next;
     this.selection = null;
-    this.services.sfx.scratch();
+    this.services.sfx.insert();
     this.announce(`Card written at line ${at + 1} of ${this.names.title(actor)}. The lines below it moved down.`);
     this.refresh();
   }
@@ -545,6 +554,7 @@ class PlayScreen implements Screen {
       const entry = this.plan.lists[actor.id]?.[index];
       if (entry?.t !== 'card') return;
       this.plan = removeCard(this.plan, entry.c);
+      this.services.sfx.pickCard();
       this.announce(`Card taken out of ${this.names.title(actor.id)}. It is back in the tray.`);
       this.refresh();
       return;
@@ -577,6 +587,7 @@ class PlayScreen implements Screen {
   }
 
   private beginCardDrag(card: number): void {
+    this.services.sfx.pickCard();
     this.selection = { kind: 'card', card };
     this.refresh();
   }
@@ -707,6 +718,7 @@ class PlayScreen implements Screen {
   private ring(): void {
     if (this.phase !== 'plan') return;
     this.services.sfx.unlock();
+    this.services.sfx.scene('night');
     this.run = runNight(this.level, this.plan, this.registry);
     this.phase = 'night';
     this.selection = null;
@@ -729,6 +741,7 @@ class PlayScreen implements Screen {
     this.els.verdict.replaceChildren();
     this.els.verdict.className = 'verdict';
     this.els.dawn.hidden = true;
+    this.services.sfx.nightFalls();
     this.refresh();
     this.announce('Back to planning. Your setup is as you left it.');
   }
@@ -781,28 +794,24 @@ class PlayScreen implements Screen {
     this.renderCoach();
 
     if (!forward) return;
-    this.services.sfx.toll(1, cursor);
-    let threads = 0;
+    // The sound of the bell: the toll and the music, the ghosts, the lines that ran, the rewrite, the sting or the dawn.
+    for (const cue of nightCues(run, cursor, stepSeconds(speed, this.services.reduced()))) this.services.sfx.play(cue);
     for (const fired of state.fired) {
       const line = this.book.lineElement(fired.lineId);
       const to = this.scene.actorPoint(fired.actor);
       if (!line || !to) continue;
       const rect = line.getBoundingClientRect();
       const girl = this.preview.actors.find((a) => a.id === fired.actor)?.kind === 'girl';
-      const drawn = this.fx.thread({ x: rect.left + 10, y: rect.top + rect.height / 2 }, to, {
+      this.fx.thread({ x: rect.left + 10, y: rect.top + rect.height / 2 }, to, {
         ms: THREAD_MS[speed],
         color: girl ? 'rgba(232, 217, 181, .9)' : 'rgba(127, 209, 199, .95)',
       });
-      if (drawn) threads++;
     }
-    if (threads > 0 || state.written.length > 0) this.services.sfx.scratch();
-    if (lost) this.services.sfx.sting();
     if (won) this.dawnSequence(state.marks);
   }
 
-  /** The dawn: the chime, and lines that never ran burn one after the other while the ones that ran turn gold. */
+  /** The dawn: lines that never ran burn one after the other (with a crackle) while the ones that ran turn gold. The dawn's sound comes with the last bell's cues. */
   private dawnSequence(marks: ReadonlyMap<number, string>): void {
-    this.services.sfx.chime();
     this.els.dawn.hidden = false;
     this.els.dawn.style.animation = 'none';
     void this.els.dawn.offsetWidth;
@@ -817,7 +826,7 @@ class PlayScreen implements Screen {
             const element = this.book.lineElement(line.id);
             if (!element) return;
             this.fx.ash(element.getBoundingClientRect());
-            this.services.sfx.click();
+            this.services.sfx.play(burnCue(this.preview, actor.id, 0));
           }, delay + 450),
         );
       }

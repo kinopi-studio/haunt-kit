@@ -121,6 +121,7 @@ export interface Screens {
  */
 export class Router {
   private current: Screen | null = null;
+  private shown = false;
   private stop: (() => void) | null = null;
 
   constructor(
@@ -152,6 +153,9 @@ export class Router {
     this.root.replaceChildren();
     const mount = route.screen === 'title' ? this.screens.title : route.screen === 'nights' ? this.screens.nights : this.screens.night;
     this.current = mount(this.root, this.services, this.go, route);
+    // Moving from one screen to another turns a page.
+    if (this.shown) this.services.sfx.page();
+    this.shown = true;
   }
 
   destroy(): void {

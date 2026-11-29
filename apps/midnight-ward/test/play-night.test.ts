@@ -355,14 +355,14 @@ describe('play screen: losing', () => {
 });
 
 describe('play screen: winning', () => {
-  it('M5.3: when the twelfth bell passes with the girl safe, the dawn shows: lines that never ran burn to ash, the others are gold, with the chime', () => {
+  it('M5.3: when the twelfth bell passes with the girl safe, the dawn shows: lines that never ran burn to ash, the others are gold, with the dawn sound', () => {
     open('night4');
-    const chime = vi.spyOn(rig.sfx, 'chime');
+    const dawn = vi.spyOn(rig.sfx, 'dawn');
     playChoice(NIGHT_4, solveLevel(NIGHT_4).firstSolution!);
     q('#ring').click();
     finish();
     expect(clock()).toBe('Dawn');
-    expect(chime).toHaveBeenCalledTimes(1);
+    expect(dawn).toHaveBeenCalledTimes(1);
     expect(scene.currentPhase).toBe('dawn');
     expect(q('.verdict .head').textContent).toBe('Dawn. She is still asleep.');
     const gold = qa('.hk-mark-gold');
@@ -429,23 +429,26 @@ describe('play screen: winning', () => {
     expect(scene.currentPhase).toBe('night');
   });
 
-  it('M4.6: when a scheduled write happens the new line appears in red ink that bleeds through, with the scratch', () => {
+  it('M4.6: when a scheduled write happens the new line appears in red ink that bleeds through, with the ink tone and the rewrite swell before it', () => {
     open('night4');
     playChoice(NIGHT_4, solveLevel(NIGHT_4).firstSolution!);
     q('#ring').click();
     q('.hk-play').click();
-    const scratch = vi.spyOn(rig.sfx, 'scratch');
+    const rewrite = vi.spyOn(rig.sfx, 'rewrite');
+    const inkTone = vi.spyOn(rig.sfx, 'ink');
     for (let i = 1; i < 5; i++) q('.hk-step').click();
+    // The swell starts at the bell before the write, so that it peaks when the red ink appears (S3.6).
+    expect(rewrite).toHaveBeenCalledTimes(1);
     expect(qa('.hk-origin-rewrite')).toHaveLength(0);
     expect(qa('.hk-note-rewrite').map((n) => n.textContent)).toEqual([expect.stringContaining('At bell 6, this spec writes itself a new line 1')]);
-    scratch.mockClear();
+    inkTone.mockClear();
     q('.hk-step').click();
     const written = qa('.hk-origin-rewrite');
     expect(written).toHaveLength(1);
     expect(written[0]!.classList.contains('hk-bleed')).toBe(true);
     expect(written[0]!.querySelector('.hk-txt')!.textContent).toBe('WHEN the girl is near, THE wisp SHALL move toward the girl.');
     expect(written[0]!.dataset.idx).toBe('0');
-    expect(scratch).toHaveBeenCalled();
+    expect(inkTone).toHaveBeenCalled();
     expect(qa('.hk-note-rewrite')).toHaveLength(0);
     q('.hk-step').click();
     expect(qa('.hk-bleed')).toHaveLength(0);

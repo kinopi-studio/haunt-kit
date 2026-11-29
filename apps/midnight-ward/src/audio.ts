@@ -278,13 +278,11 @@ export class Sfx {
   }
 
   /** A bell of the night: the toll, and the music that goes with it. `safe` is true when the girl is out of danger. */
-  bell(bell: number, safe = false, at?: number): void {
-    const rig = this.audible();
-    if (!rig || !this.conductor) return;
+  bell(bell: number, safe = false, at?: number, music = true): void {
     const t = this.start(at);
     this.wanted = 'night';
     this.toll(1, bell, t);
-    this.conductor.bell(bell, safe, t);
+    if (music && this.audible()) this.conductor?.bell(bell, safe, t);
   }
 
   /** The rewrite of Night IV: a reversed swell that peaks `lead` seconds from `at`, and a bend of the music. */
@@ -313,11 +311,11 @@ export class Sfx {
   }
 
   /** Plays a cue (`base` is the time its own `at` is counted from). */
-  play(cue: SoundCue, base = this.now()): void {
+  play(cue: SoundCue, base = this.now() + 0.01): void {
     const at = base + cue.at;
     switch (cue.kind) {
       case 'bell':
-        this.bell(cue.bell, cue.safe, at);
+        this.bell(cue.bell, cue.safe, at, cue.music !== false);
         break;
       case 'ghost':
         this.ghost(cue.pan, cue.moved, at);
@@ -358,4 +356,14 @@ export function installGestureUnlock(doc: Document, sfx: Pick<Sfx, 'unlock'>): (
   return () => {
     for (const type of UNLOCK_EVENTS) doc.removeEventListener(type, unlock, { capture: true });
   };
+}
+
+/** Makes the subtle click of a button for every press of a button on the page (`.btn`). Returns a function that stops it. */
+export function installButtonClicks(doc: Document, sfx: Pick<Sfx, 'click'>): () => void {
+  const onClick = (event: Event): void => {
+    const button = event.target instanceof Element ? event.target.closest('button.btn, a.btn') : null;
+    if (button && !(button as HTMLButtonElement).disabled) sfx.click();
+  };
+  doc.addEventListener('click', onClick, { capture: true, passive: true });
+  return () => doc.removeEventListener('click', onClick, { capture: true });
 }

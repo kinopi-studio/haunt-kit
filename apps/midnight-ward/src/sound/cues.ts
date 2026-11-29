@@ -7,7 +7,7 @@ export interface CueTime {
 }
 
 export type SoundCue =
-  | ({ kind: 'bell'; bell: number; safe: boolean } & CueTime)
+  | ({ kind: 'bell'; bell: number; safe: boolean; music?: boolean } & CueTime)
   | ({ kind: 'ghost'; pan: number; moved: boolean } & CueTime)
   | ({ kind: 'ink'; page: number; pan: number } & CueTime)
   | ({ kind: 'shadowed'; page: number; pan: number } & CueTime)
