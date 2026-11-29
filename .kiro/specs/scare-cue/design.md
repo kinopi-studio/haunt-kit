@@ -127,7 +127,7 @@ interface Outcome {
 function runCheck(rules: Rules): Outcome
 ```
 
-`runCheck` calls `checkRules(toInserts(rules))`. For `unsafe` it records the shortest counterexample with `recordMoves(world, registry, VISITOR, result.shortest.moves)` and checks that the recording ends `violated` at `shortest.tick`. For `safe` it records `SAMPLE_WALK` and checks that it ends `complete`. The two property states follow C3.3: `violated` for every counterexample (with its tick), `open` for the rest when unsafe, `holds` for all when safe. `short` is a name for the monitor banner: `S1` is `no fog in the dark`, `S2` is `no scare within reach`. These two are app words keyed by the property ids of `specs/safety.md`; the sentence of a property is read from `registry.property(id).description`.
+`runCheck` calls `checkRules(toInserts(rules))`. For `unsafe` it records the shortest counterexample with `recordMoves(world, registry, VISITOR, result.shortest.moves)` and checks that the recording ends `violated` at `shortest.tick`. For `safe` it records `SAMPLE_WALK` and checks that it ends `complete`. The two property states follow C3.3: `violated` for every counterexample (with its tick), `open` for the rest when unsafe, `holds` for all when safe. `short` is a name for the monitor banner: `S1` is `fog in the dark`, `S2` is `scare at arm's length`. Each names the fault, so "S2 is broken: scare at arm's length" reads correctly. These two are app words keyed by the property ids of `specs/safety.md`; the sentence of a property is read from `registry.property(id).description`.
 
 ## Wording (C3.4, C5.7)
 

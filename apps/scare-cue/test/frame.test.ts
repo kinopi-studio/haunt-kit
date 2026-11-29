@@ -53,7 +53,7 @@ describe('monitor frame', () => {
     const f = monitorFrame(rec, 2, 'footage');
     expect(f.trigger).toBe(true);
     expect(f.jumpDistance).toBe(1);
-    expect(f.violation).toEqual({ property: 'S2', short: 'no scare within reach' });
+    expect(f.violation).toEqual({ property: 'S2', short: "scare at arm's length" });
     expect(monitorFrame(rec, 1, 'footage').violation).toBeNull();
   });
 
@@ -100,7 +100,7 @@ describe('monitor frame', () => {
 describe('status line', () => {
   it('C5.7: bell 2 of the default rules says the jump-scare triggered with the visitor one step away and that S2 is broken', () => {
     const f = monitorFrame(unsafe(), 2, 'footage');
-    expect(statusLine(f)).toBe('Bell 2 of 12. The jump-scare triggered with the visitor one step away. S2 is broken: no scare within reach.');
+    expect(statusLine(f)).toBe('Bell 2 of 12. The jump-scare triggered with the visitor one step away. S2 is broken: scare at arm\'s length.');
   });
 
   it('C5.7: the fog and the exit light are named when they change the picture', () => {
@@ -109,7 +109,7 @@ describe('status line', () => {
     expect(text).toContain('Bell 5 of 12.');
     expect(text).toContain('The fog is on.');
     expect(text).toContain('The exit light is off.');
-    expect(text).toContain('S1 is broken: no fog in the dark.');
+    expect(text).toContain('S1 is broken: fog in the dark.');
   });
 
   it('C5.7: standby, searching and the end of a safe sample walk have their own sentences', () => {

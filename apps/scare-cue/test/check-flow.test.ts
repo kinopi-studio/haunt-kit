@@ -157,9 +157,9 @@ describe('check flow', () => {
     play();
     canvas.calls.length = 0;
     rig.paint(1000);
-    expect(canvas.of('fillText').map((c) => c[1])).toContain('S2 VIOLATED \u00B7 NO SCARE WITHIN REACH');
+    expect(canvas.of('fillText').map((c) => c[1])).toContain('S2 VIOLATED \u00B7 SCARE AT ARM\'S LENGTH');
     expect(canvas.sets('strokeStyle')).toContain('#8c1c13');
-    expect(q('.sc-status').textContent).toBe('Bell 2 of 12. The jump-scare triggered with the visitor one step away. S2 is broken: no scare within reach.');
+    expect(q('.sc-status').textContent).toBe('Bell 2 of 12. The jump-scare triggered with the visitor one step away. S2 is broken: scare at arm\'s length.');
   });
 
   it('C3.6: with both fixes at line 1 the verdict is green with the paths checked and the percentage still scared, read from the result', () => {

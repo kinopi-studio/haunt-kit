@@ -8,8 +8,8 @@ import { VISITOR } from './vocab';
 
 /** A short name for each safety rule, for the monitor's banner. The sentence of a rule comes from the registry. */
 export const SHORT_NAMES: Readonly<Record<string, string>> = {
-  S1: 'no fog in the dark',
-  S2: 'no scare within reach',
+  S1: 'fog in the dark',
+  S2: "scare at arm's length",
 };
 
 /**

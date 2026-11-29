@@ -160,7 +160,7 @@ describe('drawing the monitor', () => {
     const r = draw(unsafe, 2);
     expect(r.sets('fillStyle')).toContain('rgba(140, 28, 19, 0.38)');
     expect(r.sets('strokeStyle')).toContain(BLOOD);
-    expect(texts(r)).toContain('S2 VIOLATED \u00B7 NO SCARE WITHIN REACH');
+    expect(texts(r)).toContain('S2 VIOLATED \u00B7 SCARE AT ARM\'S LENGTH');
   });
 
   it('C5.3: the failure layer is drawn only on a bell with a violation', () => {
@@ -176,7 +176,7 @@ describe('drawing the monitor', () => {
   });
 
   it('C5.3: the S1 walk writes S1 and its short name', () => {
-    expect(texts(draw(s1, s1.frames.length - 1))).toContain('S1 VIOLATED \u00B7 NO FOG IN THE DARK');
+    expect(texts(draw(s1, s1.frames.length - 1))).toContain('S1 VIOLATED \u00B7 FOG IN THE DARK');
   });
 
   it('C5.3: blood red is used only for the REC dot and the failure layer', () => {
