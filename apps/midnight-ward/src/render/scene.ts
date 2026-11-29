@@ -5,7 +5,8 @@ import type { Camera } from './camera';
 import { sortDrawables, thingKey } from './drawlist';
 import type { Drawable } from './drawlist';
 import { FloorLayer, drawFloorStrips } from './floor';
-import type { Light, RangeMark } from './floor';
+import type { RangeMark } from './floor';
+import { LightLayer, lightList } from './light';
 import { drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, upright } from './sprites';
 import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
@@ -97,6 +98,10 @@ export class Scene {
   private readonly floor: FloorLayer;
   private readonly blocks: WallBlock[];
   private readonly materials: Materials;
+  private readonly light: LightLayer;
+  /** The floor and the back wall, projected once per size: they never change between two resizes. */
+  private readonly backdrop: Surface;
+  private backdropDirty = true;
   private readonly ctx: CanvasRenderingContext2D;
   private cssW = 0;
   private cssH = 0;
@@ -125,6 +130,8 @@ export class Scene {
     this.floor = new FloorLayer(map, make);
     this.blocks = wallBlocks(map);
     this.materials = new Materials(make);
+    this.light = new LightLayer(make);
+    this.backdrop = make();
     this.cam = makeCamera(map, 1, 1);
   }
 
@@ -167,6 +174,9 @@ export class Scene {
       this.canvas.style.height = `${h}px`;
     }
     this.cam = makeCamera(this.map, w, h);
+    this.backdrop.width = this.canvas.width;
+    this.backdrop.height = this.canvas.height;
+    this.backdropDirty = true;
     this.dirty = true;
   }
 
@@ -322,33 +332,33 @@ export class Scene {
     const girl = this.actors.find((a) => a.kind === 'girl');
     const breath = (Math.sin(time / 900) * 0.5 + 0.5) * (reduced ? 0 : 1);
 
-    // 1. The floor texture, then 2. its projection.
+    // 1. The painted floor and the back wall, projected once per size and copied each frame.
     this.floor.draw({
-      darkness: this.darkness,
-      dawn,
-      time,
-      lights: this.lights(world, girl),
-      blooms: world.items.filter((i) => i.type === 'candle' && i.state.lit === true).map((i) => ({ x: i.pos.x + 0.5, y: i.pos.y + 0.55, radius: 1.6, strength: 1 })),
       ranges: this.ranges(world),
       coach: this.marks.coach,
       cursor: this.marks.cursor,
       hover: this.marks.hover,
-      // The girl is a standing figure, in bed or not (P2.1), so nothing lies in the bed of the texture.
-      sleeper: null,
       pulse: reduced ? 1 : Math.sin(now / 240) * 0.5 + 0.5,
     });
     const ctx = this.ctx;
     const dpr = this.pixelRatio();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = ROOM.void;
-    ctx.fillRect(0, 0, this.cssW, this.cssH);
-    drawFloorStrips(ctx, cam, this.floor.surface, map);
-
-    // 3. Walls and things that stand up, back to front.
     const column = windowColumn(map);
     const hasWindow = !isWall(map, column, 1);
-    drawBackWall(ctx, cam, map, this.materials.backWall(map.w, hasWindow ? column : null) as unknown as CanvasImageSource);
+    if (this.backdropDirty) {
+      const b = ctxOf(this.backdrop);
+      b.setTransform(dpr, 0, 0, dpr, 0, 0);
+      b.globalCompositeOperation = 'source-over';
+      b.fillStyle = ROOM.void;
+      b.fillRect(0, 0, this.cssW, this.cssH);
+      drawFloorStrips(b, cam, this.floor.surface, map);
+      drawBackWall(b, cam, map, this.materials.backWall(map.w, hasWindow ? column : null) as unknown as CanvasImageSource);
+      this.backdropDirty = false;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(this.backdrop as unknown as CanvasImageSource, 0, 0, this.cssW, this.cssH);
+
+    // 2. Curtains, walls and things that stand up, back to front.
     if (hasWindow) drawCurtains(ctx, cam, column, this.materials, reduced ? 0 : Math.sin(time / 1700) * 0.012);
     const drawables: Drawable[] = this.blocks.map((block) => ({ kind: 'wall', key: block.key, block }) as Drawable);
     world.items.forEach((item, index) => drawables.push(this.itemDrawable(item, index, time)));
@@ -358,29 +368,31 @@ export class Scene {
       else d.draw();
     }
 
-    // 4. Chips above characters: the line each one ran, and the numerals that tell two ghosts apart.
-    this.drawChips(ctx);
+    // 3. The light, multiplied over everything, and the glow of the flames added to it.
+    this.light.draw(ctx, cam, {
+      darkness: this.darkness,
+      dawn,
+      lights: lightList(
+        {
+          girl: girl ? { x: girl.x, y: girl.y } : null,
+          ghosts: this.actors.filter((a) => a.kind !== 'girl').map((a) => ({ x: a.x, y: a.y })),
+          candles: world.items.filter((i) => i.type === 'candle' && i.state.lit === true).map((i) => ({ x: i.pos.x, y: i.pos.y })),
+        },
+        time,
+      ),
+      windowCol: hasWindow ? column : null,
+      width: this.cssW,
+      height: this.cssH,
+      floorRows: map.h,
+    });
+    // The marks of the plan come after the light, so that the dark never hides them.
+    if (this.floor.hasMarks) drawFloorStrips(ctx, cam, this.floor.marks, map);
 
-    // 5. Light in screen space, the vignette, and the red of a capture.
-    ctx.globalCompositeOperation = 'lighter';
-    for (const item of world.items) {
-      if (item.type !== 'candle' || item.state.lit !== true) continue;
-      const p = project(cam, item.pos.x + 0.5, item.pos.y + 0.55, 0.55);
-      const r = p.scale * 1.3;
-      const g = ctx.createRadialGradient(p.X, p.Y, 0, p.X, p.Y, r);
-      g.addColorStop(0, 'rgba(242, 165, 65, .22)');
-      g.addColorStop(1, 'rgba(242, 165, 65, 0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(p.X - r, p.Y - r, r * 2, r * 2);
-    }
-    if (dawn > 0) {
-      ctx.fillStyle = `rgba(255, 214, 150, ${0.08 * dawn})`;
-      ctx.fillRect(0, 0, this.cssW, this.cssH);
-    }
+    // 4. The vignette, the red of a capture, and the chips above characters: the line each one ran, and the numerals.
     ctx.globalCompositeOperation = 'source-over';
     const vignette = ctx.createRadialGradient(this.cssW / 2, this.cssH / 2, Math.min(this.cssW, this.cssH) * 0.35, this.cssW / 2, this.cssH / 2, Math.max(this.cssW, this.cssH) * 0.75);
     vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vignette.addColorStop(1, `rgba(0, 0, 0, ${0.55 - dawn * 0.3})`);
+    vignette.addColorStop(1, `rgba(0, 0, 0, ${0.35 - dawn * 0.2})`);
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, this.cssW, this.cssH);
     if (caught > 0) {
@@ -389,18 +401,7 @@ export class Scene {
       ctx.fillRect(0, 0, this.cssW, this.cssH);
       ctx.globalAlpha = 1;
     }
-  }
-
-  private lights(world: World, girl: ActorView | undefined): Light[] {
-    const lights: Light[] = [];
-    const { map } = this;
-    if (girl) lights.push({ x: girl.x + 0.5, y: girl.y + 0.5, radius: 1.15, strength: 0.8 });
-    for (const a of this.actors) if (a.kind !== 'girl') lights.push({ x: a.x + 0.5, y: a.y + 0.5, radius: 0.9, strength: 0.6 });
-    for (const item of world.items) {
-      if (item.type === 'candle' && item.state.lit === true) lights.push({ x: item.pos.x + 0.5, y: item.pos.y + 0.5, radius: 2.6, strength: 1 });
-    }
-    lights.push({ x: windowColumn(map) + 0.5, y: 1.6, radius: 1.6, strength: 0.4 });
-    return lights;
+    this.drawChips(ctx);
   }
 
   private ranges(world: World): RangeMark[] {

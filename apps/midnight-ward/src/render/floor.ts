@@ -10,16 +10,6 @@ export const TEXTURE_TILE = FLOOR_T;
 /** How many horizontal strips each tile row is cut into when the floor is projected. */
 export const STRIPS_PER_ROW = 16;
 
-export interface Light {
-  /** Centre in tiles, not tile indexes (a tile's middle is x + 0.5). */
-  x: number;
-  y: number;
-  /** Radius in tiles. */
-  radius: number;
-  /** 0 to 1: how much darkness the hole removes at its middle. */
-  strength: number;
-}
-
 export interface RangeMark {
   x: number;
   y: number;
@@ -29,15 +19,6 @@ export interface RangeMark {
 }
 
 export interface FloorInput {
-  /** 0 (bright) to 1 (black). */
-  darkness: number;
-  /** 0 to 1: the morning sweeping over the floor. */
-  dawn: number;
-  /** Time in milliseconds, for the flicker of lights. Fixed at 0 when motion is reduced. */
-  time: number;
-  lights: Light[];
-  /** Candle bloom, added over the dark. */
-  blooms: Light[];
   ranges: RangeMark[];
   /** The tile the coach points at. */
   coach: Tile | null;
@@ -45,8 +26,6 @@ export interface FloorInput {
   cursor: Tile | null;
   /** The tile under the pointer, and whether an item may go there. */
   hover: (Tile & { ok: boolean }) | null;
-  /** 0 to 1 while the girl lies in her bed, else `null`. */
-  sleeper: { breath: number } | null;
   /** Pulse of the coach tile, 0 to 1. */
   pulse: number;
 }
@@ -73,43 +52,6 @@ function drawBase(ctx: CanvasRenderingContext2D, map: MapInfo): void {
   paintAmbientOcclusion(ctx, map, (x, y) => isWall(map, x, y));
 }
 
-/** The bed seen from above: frame, sheet, pillow. The sleeper is drawn on it while the girl lies there. */
-function drawBed(ctx: CanvasRenderingContext2D, bed: Tile, sleeper: FloorInput['sleeper']): void {
-  const T = TEXTURE_TILE;
-  const x = bed.x * T;
-  const y = bed.y * T;
-  ctx.fillStyle = 'rgba(0, 0, 0, .35)';
-  ctx.fillRect(x + T * 0.04, y + T * 0.08, T * 0.92, T * 0.92);
-  ctx.fillStyle = ROOM.wood;
-  ctx.fillRect(x + T * 0.06, y + T * 0.04, T * 0.88, T * 0.92);
-  ctx.fillStyle = ROOM.sheet;
-  ctx.fillRect(x + T * 0.13, y + T * 0.1, T * 0.74, T * 0.8);
-  ctx.fillStyle = '#e6dbbd';
-  ctx.beginPath();
-  ctx.roundRect(x + T * 0.2, y + T * 0.13, T * 0.6, T * 0.2, T * 0.06);
-  ctx.fill();
-  if (!sleeper) return;
-  const breath = sleeper.breath;
-  ctx.fillStyle = ROOM.skin;
-  ctx.beginPath();
-  ctx.arc(x + T * 0.5, y + T * 0.25, T * 0.1, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = ROOM.hair;
-  ctx.beginPath();
-  ctx.arc(x + T * 0.5, y + T * 0.22, T * 0.115, Math.PI * 0.95, Math.PI * 2.05);
-  ctx.fill();
-  ctx.fillStyle = ROOM.blanket;
-  ctx.beginPath();
-  ctx.roundRect(x + T * 0.17, y + T * (0.36 - breath * 0.015), T * 0.66, T * (0.5 + breath * 0.03), T * 0.05);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(0, 0, 0, .25)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(x + T * 0.22, y + T * 0.5);
-  ctx.lineTo(x + T * 0.78, y + T * 0.5);
-  ctx.stroke();
-}
-
 function diamond(ctx: CanvasRenderingContext2D, map: MapInfo, mark: RangeMark): void {
   const T = TEXTURE_TILE;
   const tone = RANGE_TONE[mark.tone];
@@ -127,26 +69,19 @@ function diamond(ctx: CanvasRenderingContext2D, map: MapInfo, mark: RangeMark): 
   }
 }
 
-function hole(ctx: CanvasRenderingContext2D, light: Light): void {
-  const T = TEXTURE_TILE;
-  const g = ctx.createRadialGradient(light.x * T, light.y * T, 0, light.x * T, light.y * T, light.radius * T);
-  g.addColorStop(0, `rgba(0, 0, 0, ${light.strength})`);
-  g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(light.x * T, light.y * T, light.radius * T, 0, Math.PI * 2);
-  ctx.fill();
-}
-
 /**
- * The floor as a top-down texture: planks, the bed, range diamonds, then the darkness with holes of light,
- * candle bloom, the morning, and finally the marks that must not be dimmed (the coach tile, the cursor).
+ * The floor as two top-down textures. `surface` is the painted floor (boards, rug, ambient occlusion): it never
+ * changes, so it is copied once from the cached base and then projected under the light. `marks` is what the plan puts
+ * on the floor (range diamonds, the coach tile, the pointer and keyboard cursors): it is projected after the light, so
+ * that the dark never hides it.
  */
 export class FloorLayer {
   readonly surface: Surface;
   private readonly base: Surface;
-  private readonly mask: Surface;
+  /** The marks of the plan, transparent where there are none. */
+  readonly marks: Surface;
   private baseDrawn = false;
+  private marked = false;
 
   constructor(
     private readonly map: MapInfo,
@@ -159,60 +94,34 @@ export class FloorLayer {
     };
     this.surface = size(make());
     this.base = size(make());
-    this.mask = size(make());
+    this.marks = size(make());
+  }
+
+  /** True while the marks surface has something on it that must be projected. */
+  get hasMarks(): boolean {
+    return this.marked;
   }
 
   draw(input: FloorInput): void {
     const { map } = this;
     const T = TEXTURE_TILE;
-    const W = map.w * T;
-    const H = map.h * T;
-    const ctx = ctxOf(this.surface);
     if (!this.baseDrawn) {
       drawBase(ctxOf(this.base), map);
+      const ctx = ctxOf(this.surface);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(this.base as unknown as CanvasImageSource, 0, 0);
       this.baseDrawn = true;
     }
 
+    const any = input.ranges.length > 0 || !!input.coach || !!input.hover || !!input.cursor;
+    if (!any && !this.marked) return;
+    const ctx = ctxOf(this.marks);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.base as unknown as CanvasImageSource, 0, 0);
-    if (map.bed) drawBed(ctx, map.bed, input.sleeper);
+    ctx.clearRect(0, 0, map.w * T, map.h * T);
+    this.marked = any;
     for (const mark of input.ranges) diamond(ctx, map, mark);
-
-    // Darkness with holes in it.
-    const m = ctxOf(this.mask);
-    m.setTransform(1, 0, 0, 1, 0, 0);
-    m.globalCompositeOperation = 'source-over';
-    m.clearRect(0, 0, W, H);
-    m.fillStyle = `rgba(4, 3, 2, ${input.darkness})`;
-    m.fillRect(0, 0, W, H);
-    m.globalCompositeOperation = 'destination-out';
-    for (const light of input.lights) hole(m, light);
-    if (input.dawn > 0) {
-      m.fillStyle = `rgba(0, 0, 0, ${Math.min(1, input.dawn)})`;
-      m.fillRect(0, 0, W, H);
-    }
-    m.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.mask as unknown as CanvasImageSource, 0, 0);
-
-    ctx.globalCompositeOperation = 'lighter';
-    for (const bloom of input.blooms) {
-      const g = ctx.createRadialGradient(bloom.x * T, bloom.y * T, 0, bloom.x * T, bloom.y * T, bloom.radius * T);
-      g.addColorStop(0, `rgba(242, 165, 65, ${0.3 * bloom.strength})`);
-      g.addColorStop(1, 'rgba(242, 165, 65, 0)');
-      ctx.fillStyle = g;
-      ctx.fillRect((bloom.x - bloom.radius) * T, (bloom.y - bloom.radius) * T, bloom.radius * 2 * T, bloom.radius * 2 * T);
-    }
-    if (input.dawn > 0) {
-      const sweep = Math.min(1, input.dawn * 1.2);
-      const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(Math.max(0, sweep - 0.3), 'rgba(255, 214, 150, 0)');
-      g.addColorStop(sweep, `rgba(255, 214, 150, ${0.22 * input.dawn})`);
-      g.addColorStop(Math.min(1, sweep + 0.01), 'rgba(255, 214, 150, 0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-    }
-    ctx.globalCompositeOperation = 'source-over';
 
     if (input.coach) {
       const { x, y } = input.coach;

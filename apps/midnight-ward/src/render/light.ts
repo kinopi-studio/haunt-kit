@@ -1,0 +1,230 @@
+import { project } from './camera';
+import type { Camera } from './camera';
+import { WINDOW } from './materials';
+import { ctxOf } from './surface';
+import type { Surface, SurfaceFactory } from './surface';
+
+// The light of the ward is one layer over the whole scene. It is drawn into a small canvas (the light map): a dark,
+// cool ambient first, then light added to it (a warm pool at each candle, a cool shaft from the window, a faint teal
+// glow at each ghost), then a falloff that takes the corners to near black. The light map is multiplied over the scene.
+// A warm bloom is added over that, so that a candle glows and does not only brighten what is near it.
+//
+// Everything here is a function of the lights, the phase and the time. Nothing reads the clock or a random number.
+
+/** The light map is at most this fraction of the board in each direction. Light is soft, so a small map is enough. */
+export const LIGHT_SCALE = 0.5;
+/** The darkest ambient factor. Under it a floor tile, an item or a ghost could no longer be told from the dark. */
+export const AMBIENT_MIN = 0.12;
+/** How far a candle's light reaches, in tiles, for the lighting of sprites. */
+export const CANDLE_REACH = 4.5;
+
+const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
+
+/** The ambient factor for a darkness (0 bright to 1 black): about 0.35 while planning, 0.16 in a night. */
+export const ambientFor = (darkness: number): number => Math.max(AMBIENT_MIN, 0.44 - 0.4 * darkness);
+
+/**
+ * A soft, uneven flicker around 1: three sines of different periods. It is a function of the time and a seed, so the
+ * same moment always flickers the same way. At time 0 (reduced motion) it is a constant.
+ */
+export function flicker(time: number, seed = 0): number {
+  return 1 + 0.045 * Math.sin(time / 83 + seed) + 0.03 * Math.sin(time / 37 + 2.1 * seed) + 0.02 * Math.sin(time / 171 + 4.7 * seed);
+}
+
+/** How lit something is by a candle at `distance` tiles: 1 at the candle, 0 at its reach, falling smoothly. */
+export function candleLight(distance: number, reach = CANDLE_REACH): number {
+  return Math.pow(clamp01(1 - distance / reach), 1.4);
+}
+
+export type LightKind = 'candle' | 'ghost';
+
+/** A light on the floor. `x` and `y` are in tiles (a tile's middle is x + 0.5), `z` is the height of the flame or the ghost. */
+export interface Light {
+  kind: LightKind;
+  x: number;
+  y: number;
+  z: number;
+  /** Radius of the pool on the floor, in tiles. */
+  radius: number;
+  /** 0 to 1. */
+  strength: number;
+  /** Decides the phase of the flicker. */
+  seed: number;
+}
+
+export interface LightSources {
+  /** The girl's tile (her candle is the main light), or null. */
+  girl: { x: number; y: number } | null;
+  ghosts: { x: number; y: number }[];
+  /** Tiles of lit candle items. */
+  candles: { x: number; y: number }[];
+}
+
+/** Where on the floor the girl's flame is, relative to her tile's middle, in tiles. */
+export const GIRL_FLAME_AT = { dx: 0.24, dy: 0.1, z: 0.9 } as const;
+
+/** The lights for what is in the room. A function of the sources and the time only. */
+export function lightList(src: LightSources, time: number): Light[] {
+  const lights: Light[] = [];
+  const flame = (x: number, y: number, z: number, radius: number, seed: number): Light => {
+    const f = flicker(time, seed);
+    return { kind: 'candle', x, y, z, radius: radius * (0.94 + 0.06 * f), strength: Math.min(1, 0.86 * f), seed };
+  };
+  if (src.girl) lights.push(flame(src.girl.x + 0.5 + GIRL_FLAME_AT.dx, src.girl.y + 0.5 + GIRL_FLAME_AT.dy, GIRL_FLAME_AT.z, 3.9, 0));
+  src.candles.forEach((c, i) => lights.push(flame(c.x + 0.5, c.y + 0.55, 0.5, 2.7, 1.7 + i * 2.3)));
+  for (const g of src.ghosts) lights.push({ kind: 'ghost', x: g.x + 0.5, y: g.y + 0.62, z: 0.45, radius: 1.35, strength: 0.7, seed: 0 });
+  return lights;
+}
+
+/** Where the moonlight shaft from the window lands: four floor points, from the window out and across. */
+export function moonShaft(windowCol: number, far: number): { x: number; y: number }[] {
+  return [
+    { x: windowCol + WINDOW.x0 + 0.04, y: 1 },
+    { x: windowCol + WINDOW.x1 - 0.04, y: 1 },
+    { x: windowCol + WINDOW.x1 + 1.3, y: far },
+    { x: windowCol + WINDOW.x0 - 0.2 + 0.9, y: far },
+  ];
+}
+
+export interface LightFrame {
+  /** 0 to 1. */
+  darkness: number;
+  /** 0 to 1: how far the morning has come. */
+  dawn: number;
+  lights: Light[];
+  /** The column of the window, or null for a room without one. */
+  windowCol: number | null;
+  /** The size of the board in CSS pixels. */
+  width: number;
+  height: number;
+  /** How many rows deep the shaft reaches (the floor's depth). */
+  floorRows: number;
+}
+
+/** The light map and the passes that put it on the scene. */
+export class LightLayer {
+  readonly surface: Surface;
+
+  constructor(make: SurfaceFactory) {
+    this.surface = make();
+    this.surface.width = 1;
+    this.surface.height = 1;
+  }
+
+  /** Draws the light over what `ctx` already holds. `ctx` has the pixel ratio set; coordinates are CSS pixels. */
+  draw(ctx: CanvasRenderingContext2D, cam: Camera, f: LightFrame): void {
+    const s = LIGHT_SCALE;
+    const w = Math.max(1, Math.ceil(f.width * s));
+    const h = Math.max(1, Math.ceil(f.height * s));
+    if (this.surface.width !== w || this.surface.height !== h) {
+      this.surface.width = w;
+      this.surface.height = h;
+    }
+    const m = ctxOf(this.surface);
+    m.setTransform(1, 0, 0, 1, 0, 0);
+    m.globalCompositeOperation = 'source-over';
+    // Ambient: cool and dark at night, warm and pale at dawn.
+    const a = ambientFor(f.darkness) + 0.42 * f.dawn;
+    const tint = [0.8 + 0.3 * f.dawn, 0.92 + 0.04 * f.dawn, 1.12 - 0.3 * f.dawn];
+    const channel = (t: number): number => Math.round(255 * Math.min(1, Math.max(AMBIENT_MIN, a * t)));
+    m.fillStyle = `rgb(${channel(tint[0]!)}, ${channel(tint[1]!)}, ${channel(tint[2]!)})`;
+    m.fillRect(0, 0, w, h);
+
+    m.globalCompositeOperation = 'lighter';
+    if (f.windowCol !== null) this.moon(m, cam, f);
+    for (const light of f.lights) this.pool(m, cam, light);
+
+    // Falloff: the corners of the room go to near black, the middle stays as lit.
+    m.globalCompositeOperation = 'multiply';
+    const cx = w / 2;
+    const cy = h * 0.56;
+    const edge = 0.36 + 0.4 * f.dawn;
+    const g = m.createRadialGradient(cx, cy, Math.min(w, h) * 0.28, cx, cy, Math.max(w, h) * 0.78);
+    g.addColorStop(0, 'rgb(255, 255, 255)');
+    g.addColorStop(0.55, 'rgb(214, 214, 224)');
+    g.addColorStop(1, `rgb(${Math.round(255 * edge)}, ${Math.round(255 * edge)}, ${Math.round(255 * Math.min(1, edge + 0.04))})`);
+    m.fillStyle = g;
+    m.fillRect(0, 0, w, h);
+    m.globalCompositeOperation = 'source-over';
+
+    // Onto the scene: multiplied, then the warm glow of each flame added.
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(this.surface as unknown as CanvasImageSource, 0, 0, f.width, f.height);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const light of f.lights) if (light.kind === 'candle') this.bloom(ctx, cam, light, f.darkness);
+    ctx.restore();
+  }
+
+  /** A pool of light on the floor, and a wash of it up the nearest wall. */
+  private pool(m: CanvasRenderingContext2D, cam: Camera, light: Light): void {
+    const s = LIGHT_SCALE;
+    const floor = project(cam, light.x, light.y, 0);
+    const r = light.radius * floor.scale * s;
+    const k = light.strength;
+    const colours =
+      light.kind === 'candle'
+        ? ([[0, `rgba(255, 214, 150, ${k})`], [0.3, `rgba(255, 176, 100, ${0.6 * k})`], [0.7, `rgba(255, 140, 70, ${0.2 * k})`], [1, 'rgba(255, 120, 50, 0)']] as const)
+        : ([[0, `rgba(80, 190, 180, ${0.55 * k})`], [0.5, `rgba(60, 150, 150, ${0.2 * k})`], [1, 'rgba(60, 150, 150, 0)']] as const);
+    m.save();
+    m.translate(floor.X * s, floor.Y * s);
+    m.scale(1, 0.66);
+    const g = m.createRadialGradient(0, 0, 0, 0, 0, r);
+    for (const [at, c] of colours) g.addColorStop(at, c);
+    m.fillStyle = g;
+    m.fillRect(-r, -r, r * 2, r * 2);
+    m.restore();
+    // The light also climbs the walls and the furniture around it.
+    const air = project(cam, light.x, light.y, light.z);
+    const rw = r * (light.kind === 'candle' ? 0.8 : 0.55);
+    const w = m.createRadialGradient(air.X * s, air.Y * s, 0, air.X * s, air.Y * s, rw);
+    for (const [at, c] of colours) w.addColorStop(at, c);
+    m.save();
+    m.globalAlpha = light.kind === 'candle' ? 0.55 : 0.5;
+    m.fillStyle = w;
+    m.fillRect(air.X * s - rw, air.Y * s - rw, rw * 2, rw * 2);
+    m.restore();
+  }
+
+  /** The shaft of moonlight: a cool, long quad from the window across the floor, and a glow on the glass. */
+  private moon(m: CanvasRenderingContext2D, cam: Camera, f: LightFrame): void {
+    const s = LIGHT_SCALE;
+    const col = f.windowCol!;
+    const far = Math.min(f.floorRows - 1, 4.8);
+    const quad = moonShaft(col, far).map((p) => project(cam, p.x, p.y, 0));
+    const strength = (1 - 0.7 * f.dawn) * (0.75 + 0.25 * (1 - f.darkness));
+    const g = m.createLinearGradient(quad[0]!.X * s, quad[0]!.Y * s, ((quad[2]!.X + quad[3]!.X) / 2) * s, ((quad[2]!.Y + quad[3]!.Y) / 2) * s);
+    g.addColorStop(0, `rgba(120, 165, 210, ${0.62 * strength})`);
+    g.addColorStop(0.6, `rgba(100, 140, 190, ${0.22 * strength})`);
+    g.addColorStop(1, 'rgba(90, 130, 180, 0)');
+    m.fillStyle = g;
+    m.beginPath();
+    m.moveTo(quad[0]!.X * s, quad[0]!.Y * s);
+    for (const p of quad.slice(1)) m.lineTo(p.X * s, p.Y * s);
+    m.closePath();
+    m.fill();
+    // The pane glows and lights the wall around it.
+    const glass = project(cam, col + 0.5, 1, (WINDOW.sill + WINDOW.top) / 2);
+    const r = glass.scale * 1.15 * s;
+    const w = m.createRadialGradient(glass.X * s, glass.Y * s, 0, glass.X * s, glass.Y * s, r);
+    w.addColorStop(0, `rgba(130, 175, 220, ${0.7 * strength})`);
+    w.addColorStop(1, 'rgba(100, 140, 190, 0)');
+    m.fillStyle = w;
+    m.fillRect(glass.X * s - r, glass.Y * s - r, r * 2, r * 2);
+  }
+
+  /** The glow added over the multiplied scene at a flame, so that a candle shines. */
+  private bloom(ctx: CanvasRenderingContext2D, cam: Camera, light: Light, darkness: number): void {
+    const air = project(cam, light.x, light.y, light.z);
+    const r = air.scale * (0.9 + 0.5 * light.radius * 0.2);
+    const g = ctx.createRadialGradient(air.X, air.Y, 0, air.X, air.Y, r);
+    const k = 0.28 * light.strength * (0.75 + 0.5 * darkness);
+    g.addColorStop(0, `rgba(255, 190, 110, ${k})`);
+    g.addColorStop(0.4, `rgba(255, 150, 70, ${0.4 * k})`);
+    g.addColorStop(1, 'rgba(255, 130, 50, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(air.X - r, air.Y - r, r * 2, r * 2);
+  }
+}
+
+export { clamp01 };

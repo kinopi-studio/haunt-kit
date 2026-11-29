@@ -163,7 +163,7 @@ describe('Scene: motion', () => {
     expect(dawn).toBeLessThan(plan);
   });
 
-  it('M8.8: the girl and each ghost get a glow, and the darkness mask uses it', () => {
+  it('M8.8: the girl and each ghost get a glow, and the light map holds them', () => {
     const made: FakeSurface[] = [];
     const world = buildWorld(NIGHT_1);
     const canvas = Object.assign(fakeSurface(), { style: { width: '', height: '' } });
@@ -175,8 +175,11 @@ describe('Scene: motion', () => {
     scene.resize(600);
     scene.setWorld(world, { animate: false });
     scene.draw(100);
-    // Mask surface is the third one the floor made: one hole each for the girl, two wisps and the window.
-    expect(made[2]!.calls.filter((c) => c[0] === 'createRadialGradient')).toHaveLength(4);
+    // The light map is the surface after the floor's three: the warm pool of the girl's candle, a teal glow for each of the two wisps.
+    const stops = made[3]!.calls.filter((c) => c[0] === 'addColorStop').map((c) => String(c[2]));
+    expect(stops.some((c) => /255, 214, 150/.test(c))).toBe(true);
+    // Each ghost has a pool on the floor and a wash on the wall nearby.
+    expect(stops.filter((c) => /80, 190, 180/.test(c))).toHaveLength(4);
   });
 
   it('M9.4 / M5.1: after a capture the scene is tinted blood red, fully after the tint has settled', () => {
@@ -332,7 +335,7 @@ describe('Scene: chips and hit testing', () => {
   });
 
   it('M3.9: a bell that is placed or selected shows a range diamond while planning, and not during a night', () => {
-    // Range diamonds are drawn on the floor texture, which is a separate surface; count them through the texture's calls.
+    // Range diamonds are drawn on the marks surface of the floor, a separate surface; count them through its calls.
     const surfaces: FakeSurface[] = [];
     const world = buildWorld(NIGHT_1, [makeItem('bell', 4, 3)]);
     const canvas = Object.assign(fakeSurface(), { style: { width: '', height: '' } });
@@ -344,9 +347,9 @@ describe('Scene: chips and hit testing', () => {
     scene.resize(600);
     scene.setWorld(world, { animate: false });
     const count = () => {
-      surfaces[0]!.calls.length = 0;
+      surfaces[2]!.calls.length = 0;
       scene.draw(100);
-      return surfaces[0]!.calls.filter((c) => c[0] === 'setLineDash' && (c[1] as number[]).length > 0).length;
+      return surfaces[2]!.calls.filter((c) => c[0] === 'setLineDash' && (c[1] as number[]).length > 0).length;
     };
     expect(count()).toBe(13);
     scene.setMarks({ preview: { type: 'bell', x: 2, y: 2 } });

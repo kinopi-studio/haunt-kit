@@ -22,7 +22,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: gaps and grain exist, ends are staggered, the rug is only where there is a bed, AO is drawn along every wall edge and each inner corner, the base is painted once.
   - _Requirements: A1.4, A1.6, A1.7_
 
-- [ ] 3.1 The light map
+- [x] 3.1 The light map
   - `render/light.ts`: lights from the world and time, the half-size light map, `multiply`, additive bloom, moonlight shaft, ghost glow, corner falloff, flicker. The floor mask and the old screen bloom are removed. The marks of the plan move to an overlay drawn after the light.
   - Tests: the list of lights, the flicker is a function of time and fixed under reduced motion, the ambient floor of 0.12, blend order (multiply then lighter), the map is at most half size, marks come after the light.
   - _Requirements: A2.1, A2.2, A2.3, A2.4, A2.5, A2.7_

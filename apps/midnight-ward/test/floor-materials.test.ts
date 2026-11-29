@@ -77,7 +77,7 @@ describe('the floor boards', () => {
         made.push(s);
         return s;
       });
-      floor.draw({ darkness: 0.2, dawn: 0, time: 0, lights: [], blooms: [], ranges: [], coach: null, cursor: null, hover: null, sleeper: null, pulse: 0 });
+      floor.draw({ ranges: [], coach: null, cursor: null, hover: null, pulse: 0 });
       return made[1]!.calls.filter((c) => c[0] === 'set:strokeStyle' && c[1] === 'rgba(214, 190, 140, .6)').length;
     };
     expect(base(true)).toBeGreaterThan(0);
@@ -118,11 +118,11 @@ describe('ambient occlusion', () => {
       made.push(s);
       return s;
     });
-    const input = { darkness: 0.2, dawn: 0, time: 0, lights: [], blooms: [], ranges: [], coach: null, cursor: null, hover: null, sleeper: null, pulse: 0 };
+    const input = { ranges: [], coach: null, cursor: null, hover: null, pulse: 0 };
     floor.draw(input);
     const painted = made[1]!.calls.length;
-    floor.draw({ ...input, time: 900 });
-    floor.draw({ ...input, time: 1800 });
+    floor.draw({ ...input, pulse: 0.5 });
+    floor.draw({ ...input, pulse: 1 });
     expect(made[1]!.calls.length).toBe(painted);
     expect(made[1]!.calls.filter((c) => c[0] === 'createRadialGradient').length).toBeGreaterThan(3);
   });

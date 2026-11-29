@@ -40,7 +40,8 @@ describe('the girl on the board', () => {
         draw.mockClear();
         const calls = record();
         expect(draw).toHaveBeenCalledTimes(1);
-        expect(draw.mock.calls[0]![0].sleeper, level.id).toBeNull();
+        // Nothing lies in the bed of the floor texture: the floor has no sleeper at all.
+        expect(draw.mock.calls[0]![0], level.id).not.toHaveProperty('sleeper');
         // Her contact shadow and her sprite are drawn on the main canvas.
         expect(calls.some((c) => c[0] === 'ellipse'), level.id).toBe(true);
         expect(colours(calls), level.id).toContain(AMBER);

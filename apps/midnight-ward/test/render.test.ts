@@ -20,16 +20,10 @@ function mapOf(level: (typeof LEVELS)[number]): MapInfo {
 }
 
 const input = (overrides: Partial<FloorInput> = {}): FloorInput => ({
-  darkness: 0.5,
-  dawn: 0,
-  time: 0,
-  lights: [],
-  blooms: [],
   ranges: [],
   coach: null,
   cursor: null,
   hover: null,
-  sleeper: null,
   pulse: 0,
   ...overrides,
 });
@@ -46,10 +40,10 @@ describe('floor texture', () => {
     expect(made).toHaveLength(3);
     for (const s of made) expect([s.width, s.height]).toEqual([map.w * TEXTURE_TILE, map.h * TEXTURE_TILE]);
     floor.draw(input());
-    expect(names(floor.surface === made[0] ? made[0]!.calls : [])).toContain('drawImage');
+    expect(names(made[0]!.calls)).toContain('drawImage');
   });
 
-  it('M8.2: the planks are painted once; later frames copy them and paint only what changes', () => {
+  it('M8.2: the planks are painted once; later frames copy nothing again and paint only the marks', () => {
     const map = mapOf(PROLOGUE);
     const made: FakeSurface[] = [];
     const floor = new FloorLayer(map, () => {
@@ -61,12 +55,17 @@ describe('floor texture', () => {
     const base = made[1]!;
     const painted = base.calls.length;
     expect(painted).toBeGreaterThan(map.w * map.h);
-    floor.draw(input({ time: 500 }));
-    floor.draw(input({ time: 1000 }));
+    const composed = made[0]!.calls.length;
+    floor.draw(input({ pulse: 0.5 }));
+    floor.draw(input({ pulse: 1 }));
     expect(base.calls.length).toBe(painted);
+    expect(made[0]!.calls.length).toBe(composed);
+    // With no marks there is nothing to project after the light.
+    expect(floor.hasMarks).toBe(false);
+    expect(made[2]!.calls).toHaveLength(0);
   });
 
-  it('M8.2: the darkness is a mask with a hole of light for each light, and the level of darkness is its opacity', () => {
+  it('A2.5: the marks of the plan are on a surface of their own, cleared when they go, so that they can be drawn after the light', () => {
     const map = mapOf(NIGHT_1);
     const made: FakeSurface[] = [];
     const floor = new FloorLayer(map, () => {
@@ -74,17 +73,18 @@ describe('floor texture', () => {
       made.push(s);
       return s;
     });
-    floor.draw(input({ darkness: 0.72, lights: [{ x: 4.5, y: 4.5, radius: 1.2, strength: 0.8 }, { x: 1.5, y: 1.5, radius: 0.9, strength: 0.6 }] }));
-    const mask = made[2]!.calls;
-    expect(mask.find((c) => c[0] === 'set:fillStyle' && String(c[1]).includes('4, 3, 2'))![1]).toBe('rgba(4, 3, 2, 0.72)');
-    const ops = mask.filter((c) => c[0] === 'set:globalCompositeOperation').map((c) => c[1]);
-    expect(ops).toEqual(['source-over', 'destination-out', 'source-over']);
-    expect(mask.filter((c) => c[0] === 'createRadialGradient')).toHaveLength(2);
-    // The texture receives the finished mask.
-    expect(names(made[0]!.calls).filter((n) => n === 'drawImage').length).toBeGreaterThanOrEqual(2);
+    floor.draw(input({ ranges: [{ x: 4, y: 3, r: 2, tone: 'bell' }] }));
+    expect(floor.hasMarks).toBe(true);
+    expect(floor.marks).toBe(made[2]);
+    floor.draw(input());
+    expect(floor.hasMarks).toBe(false);
+    expect(made[2]!.calls.filter((c) => c[0] === 'clearRect')).toHaveLength(2);
+    // Nothing of the darkness is painted on the floor: it has no mask and no hole of light.
+    expect(made[0]!.calls.some((c) => c[0] === 'createRadialGradient')).toBe(false);
+    expect(made[2]!.calls.some((c) => c[0] === 'set:globalCompositeOperation' && c[1] === 'destination-out')).toBe(false);
   });
 
-  it('M8.2: range diamonds cover the tiles within the radius and skip walls; marks are drawn after the darkness', () => {
+  it('M8.2: range diamonds cover the tiles within the radius and skip walls', () => {
     const map = mapOf(NIGHT_1);
     const made: FakeSurface[] = [];
     const floor = new FloorLayer(map, () => {
@@ -93,13 +93,12 @@ describe('floor texture', () => {
       return s;
     });
     floor.draw(input({ ranges: [{ x: 4, y: 3, r: 2, tone: 'bell' }], coach: { x: 4, y: 3 }, cursor: { x: 2, y: 2 }, hover: { x: 3, y: 3, ok: true } }));
-    const calls = made[0]!.calls;
-    // 13 tiles lie within 2 steps of (4, 3) on an open floor.
+    const calls = made[2]!.calls;
+    // 13 tiles lie within 2 steps of (4, 3) on an open floor, and the hover mark is dashed too.
     const dashed = calls.filter((c) => c[0] === 'setLineDash' && (c[1] as number[]).length > 0).length;
     expect(dashed).toBe(13 + 1);
-    const lastMaskDraw = calls.map((c, i) => (c[0] === 'drawImage' ? i : -1)).filter((i) => i >= 0).at(-1)!;
     const coachFill = calls.findIndex((c) => c[0] === 'set:fillStyle' && String(c[1]).startsWith('rgba(242, 165, 65, 0.'));
-    expect(coachFill).toBeGreaterThan(lastMaskDraw);
+    expect(coachFill).toBeGreaterThan(-1);
   });
 
   it('M8.2: the texture is drawn on the canvas in horizontal strips, each wider and lower than the one above', () => {
