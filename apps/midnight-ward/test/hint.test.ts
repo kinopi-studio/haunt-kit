@@ -9,7 +9,7 @@ import type { Hint } from '../src/hint';
 import { LEVELS, NIGHT_1, NIGHT_2, NIGHT_3, PROLOGUE } from '../src/levels';
 import type { LevelDef } from '../src/levels';
 import { runNight } from '../src/night';
-import { levelSetups, planOfSetup } from '../src/pieces';
+import { levelSetups, minimumPieces, planOfSetup } from '../src/pieces';
 import { freshPlan, insertCard, levelActors, placeItem, removeCard, takeItem } from '../src/plan';
 import type { Plan } from '../src/plan';
 import { mountPlay } from '../src/screens/play';
@@ -72,13 +72,14 @@ describe('the hint, as a function of the level and the plan', () => {
   });
 
   it('G6.3: a card of the player that runs the fatal line is named by its line number in its spec, from the recording', () => {
-    // Night II: the girl\u2019s card at line 1 walks her back; here the bell card in the shade sends the shade to the girl.
-    const level = NIGHT_2;
-    const plan = must(insertCard(level, freshPlan(level), 0, 'shade', 0));
+    // Night III: the wrong card (a lit candle near sends the wisp to the girl) at line 1 of the wisp, and a candle that the snuffer
+    // never reaches before the wisp does. (Night II had this with the clock card in the shade; now the shade wakes at the first bell.)
+    const level = NIGHT_3;
+    const plan = must(insertCard(level, must(placeItem(level, freshPlan(level), 'candle', 5, 6)), 1, 'wisp', 0));
     const run = runNight(level, plan);
     expect(run.outcome).toBe('lost');
     const hint = hintFor(level, plan, 2);
-    expect(hint.text).toMatch(/line 1: \u201cWHEN the clock has struck 6/);
+    expect(hint.text).toMatch(/line 1: \u201cIF a lit candle is near, THEN THE wisp SHALL move toward the girl/);
   });
 
   it('G6.4: the third hint names a piece of a surviving setup that is not on the board, and doing what it says brings the board closer, until it survives', () => {
@@ -226,14 +227,14 @@ describe('the hint on the play screen', () => {
 
   it('G6.6: asking marks the night hinted for good, and a win after a hint still earns every seal it earns without one', () => {
     const storage = new MemoryStorage();
-    const { scene } = open('night2', storage);
-    expect(new Progress(storage).hinted('night2')).toBe(false);
+    const { scene } = open('night3', storage);
+    expect(new Progress(storage).hinted('night3')).toBe(false);
     q('#ask').click();
-    expect(new Progress(storage).hinted('night2')).toBe(true);
+    expect(new Progress(storage).hinted('night3')).toBe(true);
     expect(new Progress(storage).hinted('night1')).toBe(false);
     // Play the smallest surviving setup and ring.
-    const small = levelSetups(NIGHT_2).setups.find((s) => s.pieces === 2)!;
-    const plan = planOfSetup(NIGHT_2, small);
+    const small = levelSetups(NIGHT_3).setups.find((s) => s.pieces === minimumPieces(NIGHT_3))!;
+    const plan = planOfSetup(NIGHT_3, small);
     for (const piece of plan.items) {
       q(`[data-tool="${piece.type}"]`).click();
       scene.hitResult = { tile: { x: piece.x, y: piece.y }, item: null, actor: null };
@@ -249,7 +250,7 @@ describe('the hint on the play screen', () => {
     q('#ring').click();
     vi.advanceTimersByTime(20000);
     expect(q('.verdict').classList.contains('won')).toBe(true);
-    expect(new Progress(storage).sealsFor('night2')).toEqual(['survive', 'lean', 'clean']);
+    expect(new Progress(storage).sealsFor('night3')).toEqual(['survive', 'lean', 'clean']);
     expect(q('.hint').hidden).toBe(true);
   });
 });

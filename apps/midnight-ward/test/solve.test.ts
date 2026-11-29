@@ -42,7 +42,7 @@ describe('Midnight Ward solved by search', () => {
   it('G2.6: Night II and Night III as shipped: counts the solver returned in the run that tuned them', () => {
     const night2 = solveLevel(NIGHT_2);
     const night3 = solveLevel(NIGHT_3);
-    expect([night2.solutions, night2.total]).toEqual([111, 1599]);
+    expect([night2.solutions, night2.total]).toEqual([10, 1599]);
     expect([night3.solutions, night3.total]).toEqual([237, 4251]);
   });
 });

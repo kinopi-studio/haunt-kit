@@ -39,13 +39,13 @@ describe('Nights II and III are levels', () => {
     expect(NIGHT_2.cards.map((c) => c.cond).sort()).toEqual(['bell_near', 'tick_after']);
   });
 
-  it('G2.2: the clock card works only above the girl\u2019s walking line: below it, "has struck 6" never runs, because "has struck 3" stays true', () => {
+  it('G2.2: the clock card works only above the girl\u2019s walking line: below it, "has struck 5" never runs, because "has struck 3" stays true', () => {
     const level = NIGHT_2;
     const clock = level.cards.findIndex((c) => c.cond === 'tick_after');
     const bell = level.cards.findIndex((c) => c.cond === 'bell_near');
     const girl = levelActors(level).find((a) => a.kind === 'girl')!;
     const fired = (at: number): number => {
-      // The bell beside the shade, and its card at line 1 of the shade: the girl lives to the sixth bell.
+      // The bell beside the shade, and its card at line 1 of the shade: the girl lives to the fifth bell.
       let plan = placeItem(level, freshPlan(level), 'bell', 4, 3)!;
       plan = insertCard(level, plan, bell, 'shade', 0)!;
       plan = insertCard(level, plan, clock, girl.id, at)!;

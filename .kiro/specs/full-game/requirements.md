@@ -177,3 +177,15 @@ The first real run (`docs/kiro-notes-run1.log`) found two faults. Its shell call
 - **G13.1** ON the dawn of Night II at 1280x720, THE last line of every spec page SHALL be reachable: the page may scroll inside its column and, when it scrolls, SHALL show a fade at the cut edge and a small `more` mark that goes away at the end; or the dawn block SHALL be compact enough that the page does not scroll.
 - **G13.2** THE wax-seal button (`Ring midnight`) SHALL have the same box and the same font on every night, and a font no smaller than the other buttons'. It SHALL NOT share a class with the seals of a seal row, whose rules (11 px mono, a grid) are for those. `Ask the ghost` SHALL sit at the left of the bar.
 - **G13.3** ON the level select, a seal caption SHALL not touch the mark of its state. THE state SHALL show in the seal, and the text mark (earned or not) SHALL stay in the page for assistive technology.
+
+### Requirement 14: Night II as the level-designer agent redesigned it
+
+**User Story:** As a player of Night II, I want no setup that wins by keeping the girl in her bed, so that every winning setup uses both cards and the clock.
+
+The second real run of the level-designer agent (`kiro-cli --agent-engine v3 --agent level-designer`, committed as 58d01c6) removed a shortcut. In the hand-tuned Night II, 14 of the 111 surviving setups were two pieces: the bell near the bed and the bell card at line 1 of the girl, so that she never left her bed and the shade never woke. The agent moved the bed, the shade and the window into one column, so the bed is 3 steps from the shade and the girl wakes it at the first bell, and it changed the return card to `has struck 5`. No character rule changed. Ten of 1,599 setups survive and the fewest pieces are 3.
+
+#### Acceptance Criteria
+
+- **G14.1** NIGHT II SHALL be the agent's: the bed, the shade and the window in column 5, the return card `WHEN the clock has struck 5, THE girl SHALL walk back to bed`, the solver's count 10 of 1,599, the fewest pieces 3, and every surviving setup SHALL use both cards (the clock card at line 1 of the girl and the bell card at line 1 of the shade). Every text of the game that names the bell of the return card (the coach, the preview) SHALL say 5.
+- **G14.2** EVERY test and document that states Night II's counts or its clock cues SHALL state the solver's numbers of G14.1 (the clock cues are at bells 3 and 5). WHERE a test needed a night with a minimum of 2 pieces or a winning setup in which a card never fires, THE test SHALL read a night that has that property, found with the solver (Night III: fewest pieces 2, 3-piece wins, wins with a dead card), and SHALL keep its intent and its assertions. THE README verify table SHALL equal the lines `pnpm verify` prints.
+- **G14.3** ON Night II, every win SHALL earn all three seals, because every surviving setup has 3 pieces, the fewest, and both cards fire. THE notes and the README SHALL name this as the price of the redesign: Lean and Clean spec no longer separate a good Night II from a lucky one.

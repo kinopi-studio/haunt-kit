@@ -9,7 +9,7 @@
 //   night1-loss    25 s   a Night I replay to a loss
 //   night1-win     25 s   a Night I win, through dawn
 //   night4-rewrite 10 s   the Night IV rewrite at bell 6
-//   night2-clock   15 s   a Night II win: her steps, and the clock's tick and chime at the third and sixth bells
+//   night2-clock   15 s   a Night II win: her steps, and the clock's tick and chime at the third and fifth bells
 //   night3-snuff   15 s   a Night III loss: the snuffer puts the candle out
 //
 // It writes each as 16-bit WAV to out/audio-preview/, prints the peak and the RMS in dBFS, and exits with an error when

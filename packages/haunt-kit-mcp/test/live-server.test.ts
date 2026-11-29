@@ -45,12 +45,13 @@ describe('the live source server', () => {
   it('G12.3: after a level is edited, the next solve_level answers for the edited level, with no rebuild and no restart', async () => {
     const file = join(scratch, 'apps/midnight-ward/src/levels.ts');
     const original = readFileSync(file, 'utf8');
-    // The shade moves from row 2 to row 4. The counts the server must give are the solver's, run here on the same layout.
-    const from = "'#...s...#', '#.......#', '#.......#', '#B......#'";
-    const to = "'#.......#', '#.......#', '#...s...#', '#B......#'";
+    // The shade moves one column to the left (Night II as the level-designer agent left it has the bed, the shade and the window in
+    // column 5). The counts the server must give are the solver's, run here on the same layout.
+    const from = "'#....s..#', '#.......#', '#.......#', '#....B..#'";
+    const to = "'#...s...#', '#.......#', '#.......#', '#....B..#'";
     expect(original, 'the edit this test makes applies to levels.ts').toContain(from);
     const rows = NIGHT_2.rows.map((r) => r.replace(/s/, '.'));
-    rows[4] = rows[4]!.replace(/^(#...)\./, '$1s');
+    rows[2] = rows[2]!.replace(/^(#...)\./, '$1s');
     const expectedBefore = solveLevel(NIGHT_2);
     const expectedAfter = solveLevel({ ...NIGHT_2, rows });
     expect(expectedAfter.solutions, 'the edit changes the solver\'s count, so that the test can see it').not.toBe(expectedBefore.solutions);
@@ -75,10 +76,12 @@ describe('the live source server', () => {
     const { client, close } = await connect(scratch, 'scripts/mcp-live.mjs');
     try {
       const before = await bell(client);
-      expect(original).toContain('WHEN the clock has struck 3,');
-      writeFileSync(file, original.replace('WHEN the clock has struck 3,', 'WHEN the clock has struck 6,'));
+      // Without its line that wakes it, the shade stands still at the window until she walks into it: the loss comes later.
+      const wakes = 'WHEN the girl is near, THE shade SHALL move toward the girl.\n';
+      expect(original).toContain(wakes);
+      writeFileSync(file, original.replace(wakes, ''));
       const after = await bell(client);
-      expect(after, 'the girl waits three bells longer, so the loss comes later').toBeGreaterThan(before);
+      expect(after, 'the shade no longer comes to the bed, so the loss comes later').toBeGreaterThan(before);
       writeFileSync(file, original);
       expect(await bell(client)).toBe(before);
     } finally {

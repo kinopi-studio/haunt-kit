@@ -128,7 +128,7 @@ export function buildClip(name: ClipName): Clip {
       return { name, seconds: 25, events: [{ t: 0, scene: 'planning' }, ...events], window: [ring, lastBell + 1], run };
     }
     case 'night2-clock': {
-      // The win in which the girl walks out and comes back: her steps, and the clock card's line running at the sixth bell.
+      // The win in which the girl walks out and comes back: her steps, and the clock card's line running at the fifth bell.
       const run = pickRun(NIGHT_2, 'won');
       const ring = 1;
       const { events, lastBell } = nightEvents(run, ring);

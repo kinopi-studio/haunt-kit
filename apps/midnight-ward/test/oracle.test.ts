@@ -155,7 +155,7 @@ describe('oracle: the empty board', () => {
 describe('oracle: Night II and Night III as shipped', () => {
   // The prototype recorded these two maps with other items and no cards (see above). The shipped nights have cards, so
   // their counts come from this repository's solver, and are checked against a search written with plain loops.
-  const shipped: Record<string, [number, number]> = { night2: [111, 1599], night3: [237, 4251] };
+  const shipped: Record<string, [number, number]> = { night2: [10, 1599], night3: [237, 4251] };
 
   for (const id of ['night2', 'night3']) {
     it(`G2.7: ${id}: the plain-loop search and the solver agree with the counts the solver returned when the level was tuned`, () => {

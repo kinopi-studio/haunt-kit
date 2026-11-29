@@ -72,9 +72,9 @@ describe('the snuff', () => {
 });
 
 describe('the clock', () => {
-  it('G4.2: a clock cue at the first bell each clock line runs: the girl\u2019s line at bell 3 and her card\u2019s line at bell 6', () => {
+  it('G4.2: a clock cue at the first bell each clock line runs: the girl\u2019s line at bell 3 and her card\u2019s line at bell 5', () => {
     const clock = ofKind(cuesOf(night2()), 'clock');
-    expect(clock.map((c) => c.bell)).toEqual([3, 6]);
+    expect(clock.map((c) => c.bell)).toEqual([3, 5]);
   });
 
   it('G4.2: a level without a clock line has no clock cue, and Night IV\u2019s rewrite is not a clock line', () => {
