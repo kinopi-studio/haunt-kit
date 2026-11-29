@@ -6,10 +6,10 @@ import type { Drawable } from '../src/render/drawlist';
 import { FloorLayer, STRIPS_PER_ROW, TEXTURE_TILE, drawFloorStrips } from '../src/render/floor';
 import type { FloorInput } from '../src/render/floor';
 import { WALL_BACK, WALL_FRONT, WALL_SIDE } from '../src/render/geometry';
-import { windowColumn } from '../src/render/surface';
 import type { MapInfo } from '../src/render/surface';
 import { drawBell, drawChip, drawGirl, drawSalt, drawWisp, upright } from '../src/render/sprites';
-import { brightness, drawWallBlock, wallBlocks } from '../src/render/walls';
+import { Materials } from '../src/render/materials';
+import { drawWallBlock, wallBlocks } from '../src/render/walls';
 import { fakeContext, fakeSurface, names } from './fixtures/fake-canvas';
 import type { FakeSurface } from './fixtures/fake-canvas';
 
@@ -152,41 +152,38 @@ describe('walls', () => {
   it('M8.5: a block draws its faces first and its top last, and only the side that turns toward the camera', () => {
     const map = mapOf(NIGHT_1);
     const cam = makeCamera(map, 800, 700);
+    const materials = new Materials(() => fakeSurface());
     const sideLeft = wallBlocks(map).find((b) => b.x === 0 && b.y === 3)!;
     const sideRight = wallBlocks(map).find((b) => b.x === map.w - 1 && b.y === 3)!;
-    const count = (block: typeof sideLeft) => {
+    const faces = (block: typeof sideLeft) => {
       const { ctx, calls } = fakeContext();
-      drawWallBlock(ctx, cam, map, block, 1);
-      return calls.filter((c) => c[0] === 'fill').length;
+      drawWallBlock(ctx, cam, map, block, materials);
+      return calls;
     };
     // The south face is hidden by the wall below, so the left wall shows its east face and its top, the right wall its west face and its top.
-    expect(count(sideLeft)).toBe(2);
-    expect(count(sideRight)).toBe(2);
-    const { ctx, calls } = fakeContext();
-    drawWallBlock(ctx, cam, map, wallBlocks(map).find((b) => b.x === 2 && b.y === map.h - 1)!, 1);
-    const fills = calls.filter((c) => c[0] === 'set:fillStyle').map((c) => String(c[1]));
-    expect(fills).toHaveLength(2);
-    expect(fills[0]).not.toBe(fills[1]);
-    expect(names(calls).filter((n) => n === 'fill')).toHaveLength(2);
+    // A face is a flat base, the plaster picture and a shade; the top is one flat fill, and it is the last fill.
+    for (const block of [sideLeft, sideRight]) {
+      const calls = faces(block);
+      expect(calls.filter((c) => c[0] === 'drawImage')).toHaveLength(1);
+      expect(calls.filter((c) => c[0] === 'fill')).toHaveLength(3);
+      expect(names(calls).lastIndexOf('fill')).toBeGreaterThan(names(calls).indexOf('drawImage'));
+    }
+    const ledge = faces(wallBlocks(map).find((b) => b.x === 2 && b.y === map.h - 1)!);
+    const fills = ledge.filter((c) => c[0] === 'set:fillStyle').map((c) => String(c[1]));
+    expect(new Set(fills).size).toBeGreaterThan(1);
+    expect(names(ledge).filter((n) => n === 'fill')).toHaveLength(3);
   });
 
-  it('M8.3: the back wall has the window in one block only, and it glows', () => {
+  it('M8.3: the back wall has its window in one picture, drawn once, and no block of it draws a window', () => {
     const map = mapOf(NIGHT_1);
     const cam = makeCamera(map, 800, 700);
-    const windows = wallBlocks(map)
-      .filter((b) => b.y === 0)
-      .filter((b) => {
-        const { ctx, calls } = fakeContext();
-        drawWallBlock(ctx, cam, map, b, 1);
-        return calls.some((c) => c[0] === 'createRadialGradient');
-      });
-    expect(windows.map((b) => b.x)).toEqual([windowColumn(map)]);
-  });
-
-  it('M8.8: surfaces are dimmer while it is dark and lifted at dawn', () => {
-    expect(brightness(0.22, 0)).toBeGreaterThan(brightness(0.72, 0));
-    expect(brightness(0.72, 1)).toBeGreaterThan(brightness(0.72, 0));
-    expect(brightness(1, 0)).toBeGreaterThanOrEqual(0.35);
+    const materials = new Materials(() => fakeSurface());
+    for (const b of wallBlocks(map).filter((b) => b.y === 0)) {
+      const { ctx, calls } = fakeContext();
+      drawWallBlock(ctx, cam, map, b, materials);
+      expect(calls.some((c) => c[0] === 'createRadialGradient')).toBe(false);
+      expect(calls.filter((c) => c[0] === 'fill')).toHaveLength(1);
+    }
   });
 });
 

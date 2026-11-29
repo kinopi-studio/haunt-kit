@@ -12,7 +12,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the same seed gives the same calls, a second request does not paint again, no `Math.random` or `Date` in `render/`, cracks depend only on the tile.
   - _Requirements: A1.1, A1.2, A1.7_
 
-- [ ] 2.2 Walls: back wall, window, side walls, front ledge
+- [x] 2.2 Walls: back wall, window, side walls, front ledge
   - `render/walls.ts`: the back wall elevation in strips, window with frame and curtains, plaster side walls, the dark cutaway ledge with a lit top edge. Old wall tests changed where the window moved into the elevation.
   - Tests: strips are as wide as the wall at their height, the window is drawn once at its column, side faces draw plaster and cracks from the tile, the ledge has a lit edge and a core.
   - _Requirements: A1.1, A1.2, A1.3, A1.5_

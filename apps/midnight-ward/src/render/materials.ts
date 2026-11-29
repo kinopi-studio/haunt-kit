@@ -156,9 +156,9 @@ export interface BackWallPlan {
 }
 
 /** The z of the window sill and of its top, in tiles. */
-export const WINDOW = { x0: 0.12, x1: 0.88, sill: 0.34, top: 1.1, rod: 1.19 } as const;
+export const WINDOW = { x0: 0.12, x1: 0.88, sill: 0.72, top: 1.44, rod: 1.55 } as const;
 /** Heights of the skirting board, the top of the wainscot and the dado rail, in tiles. */
-export const BACK = { skirting: 0.14, wainscot: 0.5, dado: 0.57 } as const;
+export const BACK = { skirting: 0.16, wainscot: 0.56, dado: 0.64 } as const;
 
 /**
  * The south face of the back wall as a flat picture `w * ET` wide and `WALL_BACK * ET` tall: skirting, panelled
@@ -231,10 +231,10 @@ export function paintBackWall(ctx: CanvasRenderingContext2D, plan: BackWallPlan)
   ctx.fillRect(0, py(0) - 3, W, 3);
 
   // Stains and cracks. Their places are fixed by the seed.
-  paintStain(ctx, rand, W * 0.2, py(1.05), 34, true);
-  paintStain(ctx, rand, W * 0.82, py(0.8), 26, true);
-  paintStain(ctx, rand, W * 0.55, py(0.66), 22, false);
-  for (const [fx, fz, dx, dy] of [[0.12, 1.22, 12, 70], [0.7, 1.22, -14, 60], [0.42, 0.55, 8, 34]] as const) {
+  paintStain(ctx, rand, W * 0.16, py(1.42), 34, true);
+  paintStain(ctx, rand, W * 0.84, py(1.1), 28, true);
+  paintStain(ctx, rand, W * 0.55, py(0.9), 22, false);
+  for (const [fx, fz, dx, dy] of [[0.12, 1.68, 12, 90], [0.7, 1.68, -14, 80], [0.42, 0.62, 8, 34]] as const) {
     paintCrack(ctx, rand, crackPoints(rand, W * fx, py(fz), dx, dy, 7), 1.4);
   }
 
@@ -321,7 +321,7 @@ function paintWindow(ctx: CanvasRenderingContext2D, col: number): void {
 }
 
 /** Width and height of a curtain picture, in pixels. */
-export const CURTAIN = { w: Math.round(0.42 * ET), h: Math.round((WINDOW.rod - 0.3) * ET) } as const;
+export const CURTAIN = { w: Math.round(0.42 * ET), h: Math.round((WINDOW.rod - 0.6) * ET) } as const;
 
 /** A curtain of velvet in vertical folds, gathered at the top and ending in a wavy hem. `side` is -1 for the left one, 1 for the right. */
 export function paintCurtain(ctx: CanvasRenderingContext2D, side: -1 | 1): void {

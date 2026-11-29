@@ -58,7 +58,7 @@ describe('Scene: size and camera', () => {
     expect(phone.scene.size.height).toBeGreaterThan(200);
     expect(parseInt(phone.canvas.style.height, 10)).toBe(phone.scene.size.height);
     const cam = phone.scene.camera;
-    const corner = project(cam, 0, cam.h, 0);
+    const corner = project(cam, 0.7, cam.h - 0.7, 0);
     expect(corner.X).toBeGreaterThan(0);
     expect(corner.Y).toBeLessThan(phone.scene.size.height);
   });

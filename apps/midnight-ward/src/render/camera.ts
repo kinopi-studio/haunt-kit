@@ -1,4 +1,4 @@
-import { WALL_BACK, WALL_FRONT } from './geometry';
+import { WALL_BACK, WALL_FRONT, WALL_SIDE, WALL_THICKNESS } from './geometry';
 
 // One pinhole camera with one fixed pitch (π/2 is straight down). Nothing in the game moves it, zooms it or
 // shakes it. It is set once per map and canvas size.
@@ -51,17 +51,24 @@ function raw(cam: Pick<Camera, 'cx' | 'cy' | 'dist'>, x: number, y: number, z: n
   return { u: (x - cam.cx) / depth, w: (z * COS - v * SIN) / depth, depth };
 }
 
-/** The corners that must be on the canvas: the floor, the top of the back wall and of the front wall. */
+/**
+ * The corners that must be on the canvas: the floor, the top of the back wall, of the side walls and of the front wall.
+ * The outer walls are thin slabs against the floor (`WALL_THICKNESS`), so the box that matters is the floor plus them.
+ */
 function hull(map: MapSize): [number, number, number][] {
+  const t = 1 - WALL_THICKNESS;
+  const [x0, x1, y0, y1] = [t, map.w - t, t, map.h - t];
   return [
-    [0, 0, 0],
-    [map.w, 0, 0],
-    [0, map.h, 0],
-    [map.w, map.h, 0],
-    [0, 0, WALL_BACK],
-    [map.w, 0, WALL_BACK],
-    [0, map.h, WALL_FRONT],
-    [map.w, map.h, WALL_FRONT],
+    [x0, y0, 0],
+    [x1, y0, 0],
+    [x0, y1, 0],
+    [x1, y1, 0],
+    [x0, y0, WALL_BACK],
+    [x1, y0, WALL_BACK],
+    [x0, y1, WALL_FRONT],
+    [x1, y1, WALL_FRONT],
+    [x0, y0 + 1, WALL_SIDE],
+    [x1, y0 + 1, WALL_SIDE],
   ];
 }
 

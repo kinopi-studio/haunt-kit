@@ -131,7 +131,8 @@ describe('the girl on the board', () => {
       const girl = world.actors.find((a) => a.kind === 'girl')!;
       expect(girl.pos, level.id).toEqual(bed);
       const calls = record();
-      const lastStrip = calls.map((c) => c[0]).lastIndexOf('drawImage');
+      // A strip of the floor or of the back wall is a drawImage with a source and a destination rectangle (ten values).
+      const lastStrip = calls.map((c) => (c[0] === 'drawImage' && c.length === 10 ? 1 : 0)).lastIndexOf(1);
       const flame = calls.findIndex((c, i) => c[0] === 'set:fillStyle' && c[1] === AMBER && i > lastStrip);
       expect(lastStrip, level.id).toBeGreaterThan(0);
       expect(flame, level.id).toBeGreaterThan(lastStrip);

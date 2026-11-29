@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import * as cameraModule from '../src/render/camera';
 import { DISTANCE, FILL, PITCH, dollhouseAspect, makeCamera, project, tileAt, tileQuad, unprojectFloor } from '../src/render/camera';
-import { WALL_BACK, WALL_FRONT, WALL_SIDE, wallHeight } from '../src/render/geometry';
+import { WALL_BACK, WALL_FRONT, WALL_SIDE, WALL_THICKNESS, wallHeight } from '../src/render/geometry';
 import { LEVELS, buildWorld } from '../src/levels';
 
 const SIZES = [
@@ -100,7 +100,9 @@ describe('camera', () => {
       for (const cw of [320, 375, 480, 768, 1024, 1600]) {
         const ch = Math.round(cw * dollhouseAspect(map));
         const cam = makeCamera(map, cw, ch);
-        const points: [number, number, number][] = [[0, 0, 0], [map.w, 0, 0], [0, map.h, 0], [map.w, map.h, 0], [0, 0, WALL_BACK], [map.w, 0, WALL_BACK], [0, map.h, WALL_FRONT], [map.w, map.h, WALL_FRONT]];
+        // The outer walls are thin slabs against the floor, so the corners that must fit are those of the slabs.
+        const [a, bx, by] = [1 - WALL_THICKNESS, map.w - 1 + WALL_THICKNESS, map.h - 1 + WALL_THICKNESS];
+        const points: [number, number, number][] = [[a, a, 0], [bx, a, 0], [a, by, 0], [bx, by, 0], [a, a, WALL_BACK], [bx, a, WALL_BACK], [a, by, WALL_FRONT], [bx, by, WALL_FRONT]];
         for (const [x, y, z] of points) {
           const p = project(cam, x, y, z);
           expect(p.X, `${level.id} ${cw} x`).toBeGreaterThanOrEqual(-0.5);
@@ -115,13 +117,14 @@ describe('camera', () => {
   it('M8.7: when the canvas is wider or taller than the dollhouse, it is centred and fills FILL of the limiting side', () => {
     const map = { w: 9, h: 7 };
     const cam = makeCamera(map, 900, 2000);
-    const left = project(cam, 0, map.h, 0);
-    const right = project(cam, map.w, map.h, 0);
+    const edge = 1 - WALL_THICKNESS;
+    const left = project(cam, edge, map.h - edge, 0);
+    const right = project(cam, map.w - edge, map.h - edge, 0);
     expect(left.X + right.X).toBeCloseTo(900, 6);
     expect(right.X - left.X).toBeLessThanOrEqual(900 * FILL + 1e-6);
     const tall = makeCamera(map, 5000, 400);
-    const top = project(tall, 0, 0, WALL_BACK);
-    const bottom = project(tall, 0, map.h, 0);
+    const top = project(tall, edge, edge, WALL_BACK);
+    const bottom = project(tall, edge, map.h - edge, 0);
     expect(top.Y + bottom.Y).toBeCloseTo(400, 6);
     expect(bottom.Y - top.Y).toBeCloseTo(400 * FILL, 6);
   });

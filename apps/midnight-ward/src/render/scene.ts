@@ -7,10 +7,11 @@ import type { Drawable } from './drawlist';
 import { FloorLayer, drawFloorStrips } from './floor';
 import type { Light, RangeMark } from './floor';
 import { drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, upright } from './sprites';
-import { ctxOf, windowColumn } from './surface';
+import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
 import { BLOOD, ROOM } from './theme';
-import { brightness, drawWallBlock, wallBlocks } from './walls';
+import { Materials } from './materials';
+import { drawBackWall, drawCurtains, drawWallBlock, wallBlocks } from './walls';
 import type { WallBlock } from './walls';
 
 export type ScenePhase = 'plan' | 'night' | 'dawn' | 'caught';
@@ -95,6 +96,7 @@ export class Scene {
   private cam: Camera;
   private readonly floor: FloorLayer;
   private readonly blocks: WallBlock[];
+  private readonly materials: Materials;
   private readonly ctx: CanvasRenderingContext2D;
   private cssW = 0;
   private cssH = 0;
@@ -122,6 +124,7 @@ export class Scene {
     this.ctx = ctxOf(canvas);
     this.floor = new FloorLayer(map, make);
     this.blocks = wallBlocks(map);
+    this.materials = new Materials(make);
     this.cam = makeCamera(map, 1, 1);
   }
 
@@ -343,12 +346,15 @@ export class Scene {
     drawFloorStrips(ctx, cam, this.floor.surface, map);
 
     // 3. Walls and things that stand up, back to front.
-    const light = brightness(this.darkness, dawn);
+    const column = windowColumn(map);
+    const hasWindow = !isWall(map, column, 1);
+    drawBackWall(ctx, cam, map, this.materials.backWall(map.w, hasWindow ? column : null) as unknown as CanvasImageSource);
+    if (hasWindow) drawCurtains(ctx, cam, column, this.materials, reduced ? 0 : Math.sin(time / 1700) * 0.012);
     const drawables: Drawable[] = this.blocks.map((block) => ({ kind: 'wall', key: block.key, block }) as Drawable);
     world.items.forEach((item, index) => drawables.push(this.itemDrawable(item, index, time)));
     for (const a of this.actors) drawables.push(this.actorDrawable(a, time, breath));
     for (const d of sortDrawables(drawables)) {
-      if (d.kind === 'wall') drawWallBlock(ctx, cam, map, d.block, light);
+      if (d.kind === 'wall') drawWallBlock(ctx, cam, map, d.block, this.materials);
       else d.draw();
     }
 
