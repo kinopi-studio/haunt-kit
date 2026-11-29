@@ -1,3 +1,4 @@
+import { mulberry32, seedOf } from './rng';
 import type { Surface } from './surface';
 import { ctxOf } from './surface';
 
@@ -52,7 +53,7 @@ export class FxLayer {
   constructor(
     private readonly canvas: Surface,
     private readonly env: FxEnvironment,
-    private readonly rng: () => number = Math.random,
+    private readonly rng: () => number = mulberry32(seedOf('ash')),
   ) {}
 
   /** True while something is being drawn. */

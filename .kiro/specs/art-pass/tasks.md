@@ -7,7 +7,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Test: the steering file names the five principles and the art rules; every requirement id of this spec has a test (checked at the last task).
   - _Requirements: A9.8_
 
-- [ ] 2.1 Seeded generator and material painters
+- [x] 2.1 Seeded generator and material painters
   - `render/rng.ts` (`mulberry32`, `hash2`), `render/materials.ts` (wallpaper tile, wainscot, plaster variants, boards, rug, stains, cracks, curtains), each painted into a surface from the `SurfaceFactory` and cached by name.
   - Tests: the same seed gives the same calls, a second request does not paint again, no `Math.random` or `Date` in `render/`, cracks depend only on the tile.
   - _Requirements: A1.1, A1.2, A1.7_
