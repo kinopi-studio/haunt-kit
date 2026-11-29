@@ -12,7 +12,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: text and icon follow the setting from either button, `aria-pressed`, the setting survives a new `Progress` on the same storage, a throwing and a missing storage do not break the button.
   - _Requirements: P4.1, P4.2_
 
-- [ ] 2.2 Audio graph and first gesture
+- [x] 2.2 Audio graph and first gesture
   - `src/audio.ts`: master gain 0.6, a compressor, `installGestureUnlock`; `main.ts` installs it.
   - Tests with a fake `AudioContext`: nothing before a gesture, a click, a key press and a touch on the document create it, a suspended context is resumed on a later gesture, the graph is gain 0.6, compressor, destination, and every voice connects to the master.
   - _Requirements: P4.3, P4.4_

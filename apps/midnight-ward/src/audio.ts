@@ -21,6 +21,13 @@ export const HUM_HZ: readonly number[] = [55, 82.4, 110.3];
 /** The capture sting: a sine that falls to nothing, and two triangles a minor second apart. */
 export const STING_HZ = { from: 90, to: 30, pair: [233, 247] as const };
 
+/**
+ * Every voice goes through one gain node and then a compressor, so that a toll, a scratch and the hum together do not
+ * clip: `voices -> master -> compressor -> destination`.
+ */
+export const MASTER_GAIN = 0.6;
+export const COMPRESSOR = { threshold: -14, knee: 12, ratio: 6, attack: 0.003, release: 0.25 } as const;
+
 export type ContextFactory = () => AudioContext | null;
 
 const defaultFactory: ContextFactory = () => {
@@ -68,8 +75,15 @@ export class Sfx {
         this.ctx = this.create();
         if (this.ctx) {
           this.master = this.ctx.createGain();
-          this.master.gain.value = 0.9;
-          this.master.connect(this.ctx.destination);
+          this.master.gain.value = MASTER_GAIN;
+          const compressor = this.ctx.createDynamicsCompressor();
+          compressor.threshold.value = COMPRESSOR.threshold;
+          compressor.knee.value = COMPRESSOR.knee;
+          compressor.ratio.value = COMPRESSOR.ratio;
+          compressor.attack.value = COMPRESSOR.attack;
+          compressor.release.value = COMPRESSOR.release;
+          this.master.connect(compressor);
+          compressor.connect(this.ctx.destination);
         } else {
           this.failed = true;
         }
@@ -79,7 +93,9 @@ export class Sfx {
         this.failed = true;
       }
     }
-    if (this.ctx?.state === 'suspended') void this.ctx.resume().catch(() => {});
+    // A browser may suspend the context again (a hidden tab, a phone call), so a later gesture wakes it up.
+    const state: string | undefined = this.ctx?.state;
+    if (this.ctx && (state === 'suspended' || state === 'interrupted')) void this.ctx.resume().catch(() => {});
     this.startHum();
   }
 
@@ -248,4 +264,20 @@ export class Sfx {
     this.hum?.stop();
     this.hum = null;
   }
+}
+
+/** The gestures that let a page make sound. */
+// Pointer events cover mouse, pen and touch (M11.2). `pointerup` and `click` are the ones some phone browsers accept.
+export const UNLOCK_EVENTS = ['pointerdown', 'pointerup', 'click', 'keydown'] as const;
+
+/**
+ * Creates or resumes the audio context on the first click, tap or key press anywhere on the page, and on every later
+ * one, because a browser may suspend it again. Nothing happens before a gesture. Returns a function that stops it.
+ */
+export function installGestureUnlock(doc: Document, sfx: Pick<Sfx, 'unlock'>): () => void {
+  const unlock = (): void => sfx.unlock();
+  for (const type of UNLOCK_EVENTS) doc.addEventListener(type, unlock, { capture: true, passive: true });
+  return () => {
+    for (const type of UNLOCK_EVENTS) doc.removeEventListener(type, unlock, { capture: true });
+  };
 }

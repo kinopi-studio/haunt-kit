@@ -1,5 +1,6 @@
 import './styles.css';
 import { Router, createServices } from './app';
+import { installGestureUnlock } from './audio';
 import type { RouterHost } from './app';
 import { mountLevels } from './screens/levels';
 import { mountPlay } from './screens/play';
@@ -9,10 +10,8 @@ const root = document.getElementById('app');
 if (root) {
   const services = createServices();
 
-  // Browsers only let a page make sound after the player has used it.
-  const unlock = (): void => services.sfx.unlock();
-  document.addEventListener('pointerdown', unlock, { once: true, capture: true });
-  document.addEventListener('keydown', unlock, { once: true, capture: true });
+  // Browsers only let a page make sound after the player has used it: any click, tap or key press unlocks it.
+  installGestureUnlock(document, services.sfx);
 
   const host: RouterHost = {
     getHash: () => location.hash,
