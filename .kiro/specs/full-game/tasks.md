@@ -42,7 +42,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the minimum is the smallest pieces of a surviving setup found by a brute-force check of the plans of each level; it never exceeds the pieces of the first solution; it is cached.
   - _Requirements: G5.3_
 
-- [ ] 6.2 Seals
+- [x] 6.2 Seals
   - `seals.ts`, the storage of seals and `hinted`, the dawn screen and the level select with wax seals and `fewest pieces: N`.
   - Tests: each seal earned and missed on real runs of each level, with the reason line; seals persist, a seal is never lost; a throwing storage; the dawn lists the earned seals; the level select shows labels as text.
   - _Requirements: G5.1, G5.2, G5.4, G5.5, G5.6, G5.7_

@@ -41,6 +41,10 @@ const CLEARED = 'mw.cleared';
 const COACH = 'mw.coach';
 const MUTED = 'mw.muted';
 const MUSIC = 'mw.music';
+const SEALS = 'mw.seals';
+const HINTED = 'mw.hinted';
+const JOURNAL = 'mw.journal';
+const SEAL_NAMES = ['survive', 'lean', 'clean'] as const;
 
 /** What the game remembers between visits: cleared levels, finished coaches, and the Sound and Music settings. */
 export class Progress {
@@ -84,6 +88,52 @@ export class Progress {
   /** Brings a level's coach back. */
   resetCoach(id: string): void {
     this.storage.setItem(COACH, JSON.stringify(this.readList(COACH).filter((x) => x !== id)));
+  }
+
+  /** The seals earned on each night, as a map from the level id to the seal names. Anything that is not a known seal is dropped. */
+  private readSeals(): Record<string, string[]> {
+    try {
+      const value: unknown = JSON.parse(this.storage.getItem(SEALS) ?? '{}');
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+      const result: Record<string, string[]> = {};
+      for (const [id, list] of Object.entries(value)) {
+        if (Array.isArray(list)) result[id] = SEAL_NAMES.filter((name) => list.includes(name));
+      }
+      return result;
+    } catch {
+      return {};
+    }
+  }
+
+  /** The seals a night has earned, in the order survive, lean, clean. A seal once earned stays earned. */
+  sealsFor(id: string): string[] {
+    return this.readSeals()[id] ?? [];
+  }
+
+  /** Adds seals to a night. It never takes one away. */
+  earnSeals(id: string, seals: readonly string[]): void {
+    const all = this.readSeals();
+    const merged = SEAL_NAMES.filter((name) => (all[id] ?? []).includes(name) || seals.includes(name));
+    if (merged.length === (all[id] ?? []).length) return;
+    this.storage.setItem(SEALS, JSON.stringify({ ...all, [id]: merged }));
+  }
+
+  /** True once the player has used the hint on this night. It does not take away a seal. */
+  hinted(id: string): boolean {
+    return this.readList(HINTED).includes(id);
+  }
+
+  markHinted(id: string): void {
+    this.add(HINTED, id);
+  }
+
+  /** True once the diary page before this night has been shown. */
+  journalSeen(id: string): boolean {
+    return this.readList(JOURNAL).includes(id);
+  }
+
+  markJournalSeen(id: string): void {
+    this.add(JOURNAL, id);
   }
 
   muted(): boolean {

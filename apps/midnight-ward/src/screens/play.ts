@@ -35,7 +35,9 @@ import { createRegistry } from '../vocab';
 import { dawnText, lossText, solveCounts } from '../wording';
 import type { PlacedItem } from '../vocab';
 import { bookViewOf } from './book-view';
-import { el, sealWax, soundButtons } from './dom';
+import { minimumPieces } from '../pieces';
+import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
+import { el, sealRow, sealWax, soundButtons } from './dom';
 import { makeDraggable } from './drag';
 import { BELL_PIP, ICONS, ITEM_LABEL } from './icons';
 
@@ -856,6 +858,7 @@ class PlayScreen implements Screen {
       box.classList.add('won');
       box.append(el(doc, 'p', 'head', text.headline));
       for (const sentence of text.sentences) box.append(el(doc, 'p', '', sentence));
+      this.renderSeals(box, run);
       const index = this.services.levels.findIndex((l) => l.id === this.level.id);
       const next = this.services.levels[index + 1];
       primary = el(doc, 'button', 'btn primary', next ? `Go to ${next.id === 'prologue' ? next.name : `Night ${levelInfo(next).numeral}`}` : 'Back to the nights');
@@ -869,13 +872,34 @@ class PlayScreen implements Screen {
     actions.append(primary);
     box.append(actions);
     if (forward) {
-      this.announce(lost ? 'She is gone.' : 'Dawn. She is still asleep.');
+      this.announce(lost ? 'She is gone.' : `Dawn. She is still asleep. ${box.querySelector('.seal-summary')?.textContent ?? ''}`.trim());
       primary.focus({ preventScroll: true });
       // Only when it is out of sight (a phone): on desktop the outcome stands in the side column and the page stays.
       const rect = box.getBoundingClientRect();
       const height = this.doc.defaultView?.innerHeight ?? 0;
       if (height > 0 && (rect.top < 0 || rect.bottom > height)) box.scrollIntoView?.({ block: 'nearest', behavior: this.services.reduced() ? 'auto' : 'smooth' });
     }
+  }
+
+  /** The three seals of this run: which were earned (kept for good), why each missed one was missed, and the fewest pieces. */
+  private renderSeals(box: HTMLElement, run: NightRun): void {
+    const doc = this.doc;
+    const minimum = minimumPieces(this.level);
+    const report = sealsOf(run, minimum, this.names);
+    const earned = earnedSeals(report);
+    this.services.progress.earnSeals(this.level.id, earned);
+    box.append(sealRow(doc, earned));
+    const words = earned.map((id) => SEAL_LABEL[id]);
+    const joined = words.length <= 1 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+    box.append(el(doc, 'p', 'seal-line seal-summary', words.length > 0 ? `${words.length === 1 ? 'Seal' : 'Seals'} earned tonight: ${joined}.` : 'No seal earned tonight.'));
+    for (const id of SEAL_IDS) {
+      if (report[id].earned) continue;
+      const line = el(doc, 'p', 'seal-line seal-missed');
+      line.dataset.seal = id;
+      line.append(el(doc, 'span', 'seal-word', `${SEAL_LABEL[id]}:`), doc.createTextNode(` ${report[id].why}`));
+      box.append(line);
+    }
+    box.append(el(doc, 'p', 'pieces', `fewest pieces: ${minimum}`));
   }
 
   // ---- keyboard ----

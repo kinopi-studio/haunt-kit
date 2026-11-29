@@ -1,5 +1,7 @@
 import type { Services } from '../app';
-import { SEAL_MARK } from './icons';
+import { SEAL_IDS, SEAL_LABEL } from '../seals';
+import type { SealId } from '../seals';
+import { SEAL_ICONS, SEAL_MARK } from './icons';
 
 /** Creates an element with a class and optional text. */
 export function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
@@ -15,6 +17,30 @@ export function sealWax(doc: Document): HTMLElement {
   wax.setAttribute('aria-hidden', 'true');
   wax.innerHTML = SEAL_MARK;
   return wax;
+}
+
+/**
+ * The three seals of a night as a row of wax: each is a disc with its mark, its name in words and a text mark (`\u2713` when
+ * earned, `\u2013` when not), so that nothing depends on colour. Earned wax is lit, a seal not earned is an outline.
+ */
+export function sealRow(doc: Document, earned: readonly string[], className = ''): HTMLElement {
+  const list = el(doc, 'ul', `seals ${className}`.trim());
+  list.setAttribute('aria-label', 'Seals');
+  for (const id of SEAL_IDS) {
+    const has = earned.includes(id);
+    const item = el(doc, 'li', `seal ${has ? 'earned' : 'missed'}`);
+    item.dataset.seal = id;
+    const wax = el(doc, 'span', 'wax');
+    wax.setAttribute('aria-hidden', 'true');
+    wax.innerHTML = SEAL_ICONS[id as SealId];
+    const name = el(doc, 'span', 'seal-name', SEAL_LABEL[id]);
+    const mark = el(doc, 'span', 'seal-mark', has ? '\u2713' : '\u2013');
+    mark.setAttribute('aria-hidden', 'true');
+    const words = el(doc, 'span', 'sr-only', has ? ' earned' : ' not earned');
+    item.append(wax, name, mark, words);
+    list.append(item);
+  }
+  return list;
 }
 
 const SPEAKER = '<path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/>';

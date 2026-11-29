@@ -1,7 +1,8 @@
 import { levelInfo } from '../content';
 import { hashFor } from '../route';
 import type { Mount } from '../app';
-import { el, soundButtons } from './dom';
+import { minimumPieces } from '../pieces';
+import { el, sealRow, soundButtons } from './dom';
 import { PAGE_MARKS } from './icons';
 
 /** The level select: one folio for each night. None is locked, and a cleared night says so in words as well as in gold. */
@@ -43,6 +44,15 @@ export const mountLevels: Mount = (root, services, go) => {
       el(doc, 'span', 'folio-lesson', info.lesson),
       el(doc, 'span', 'folio-state', cleared ? '\u2713 Cleared' : 'Not yet cleared'),
     );
+    // The seals of the night, the fewest pieces the solver found for it, and a note when the hint was used.
+    const foot = el(doc, 'span', 'folio-foot');
+    const hinted = services.progress.hinted(level.id);
+    foot.append(
+      sealRow(doc, services.progress.sealsFor(level.id)),
+      el(doc, 'span', 'folio-pieces', `fewest pieces: ${minimumPieces(level)}`),
+      ...(hinted ? [el(doc, 'span', 'folio-hinted', 'hinted')] : []),
+    );
+    folio.append(foot);
     item.append(folio);
     list.append(item);
   }

@@ -280,7 +280,9 @@ describe('A10.5: the level select keeps each drawing in its own area and the gro
   it('A10.5: the page is a grid whose drawing has a row of its own, between the lesson and the state, at least 88 px tall', () => {
     const folio = ruleOf('.folio');
     expect(folio).toMatch(/display: grid/);
-    expect(rows(folio)).toBe('grid-template-rows: auto auto auto auto minmax(88px, 1fr) auto');
+    expect(rows(folio)).toBe('grid-template-rows: auto auto auto auto minmax(88px, 1fr) auto auto');
+    // (G5.5: a seventh row holds the seals and the fewest pieces, under the state.)
+    expect(ruleOf('.folio-foot')).toMatch(/grid-row: 7/);
     const mark = ruleOf('.folio-mark');
     expect(mark).toMatch(/grid-row: 5/);
     expect(mark).not.toMatch(/position: absolute/);
@@ -296,7 +298,7 @@ describe('A10.5: the level select keeps each drawing in its own area and the gro
     mountLevels(host, services, () => {}, { screen: 'nights' });
     for (const page of host.querySelectorAll('a.folio')) {
       const order = [...page.children].map((c) => c.className).filter((c) => c !== 'folio-stamp');
-      expect(order.slice(-6), page.getAttribute('href')!).toEqual(['folio-mark', 'folio-label', 'folio-numeral', 'folio-concept', 'folio-lesson', 'folio-state']);
+      expect(order.slice(-7), page.getAttribute('href')!).toEqual(['folio-mark', 'folio-label', 'folio-numeral', 'folio-concept', 'folio-lesson', 'folio-state', 'folio-foot']);
     }
   });
 

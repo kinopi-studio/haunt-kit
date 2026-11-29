@@ -11,6 +11,16 @@ export const ITEM_LABEL: Record<string, string> = { salt: 'Salt', bell: 'Bell', 
 export const SEAL_MARK =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2c-3.1 0-4.8 2.4-4.8 5.6 0 3.1-.9 4.7-2.5 6.2h14.6c-1.6-1.5-2.5-3.1-2.5-6.2 0-3.2-1.7-5.6-4.8-5.6z" fill="#3c2008"/><circle cx="12" cy="18.6" r="1.8" fill="#3c2008"/><path d="M9.2 9c.1-1.4.8-2.4 1.8-2.9" fill="none" stroke="#b97c3e" stroke-width="1" stroke-linecap="round"/></svg>';
 
+/** The mark pressed into each wax seal, drawn with a stroke so that the wax sets its colour: a sunrise, a feather and a tick. */
+export const SEAL_ICONS: Record<'survive' | 'lean' | 'clean', string> = {
+  survive:
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 5.5v2.6M5.2 9.6l1.8 1.8M18.8 9.6l-1.8 1.8"/></g></svg>',
+  lean:
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4.5c-8 .2-12.5 4.6-12.5 11l-2 4 3.6-1.6c5.8-.4 10.9-4.2 10.9-13.4z"/><path d="M6.8 17.4 14.5 9.5"/></g></svg>',
+  clean:
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.8l4.2 4.2L18.6 7.6"/></g></svg>',
+};
+
 /** One bell of the track above the board. The clock lights them one at a time. */
 export const BELL_PIP =
   '<svg viewBox="0 0 16 20" aria-hidden="true" focusable="false"><path d="M8 1.2c-.8 0-1.3.5-1.3 1.2-2.3.6-3.6 2.4-3.6 5 0 2.9-.6 4.2-1.9 5.6h13.6c-1.3-1.4-1.9-2.7-1.9-5.6 0-2.6-1.3-4.4-3.6-5C9.3 1.7 8.8 1.2 8 1.2z"/><circle cx="8" cy="16.2" r="1.7"/></svg>';
