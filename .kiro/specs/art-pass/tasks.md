@@ -143,6 +143,6 @@ Each task below runs the tests and the build, ticks its box and is committed as 
   - Tests: the list of lights of Night IV has the extra light, and every light is a function of the world and time; the lower half of the room is not under the ambient floor.
   - _Requirements: A10.6_
 
-- [ ] 10.7 Look at it again, fix it, save the screenshots
+- [x] 10.7 Look at it again, fix it, save the screenshots
   - Build, `pnpm screenshots`, look at every Midnight Ward screenshot, fix what is still wrong, take them again, update `docs/screenshots/` and the manifest. `pnpm build`, `test`, `verify` and `perf` pass.
   - _Requirements: A10.7, A9.6, A9.7_
