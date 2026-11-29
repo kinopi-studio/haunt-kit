@@ -107,13 +107,14 @@ export class ScareCueApp {
     controls.append(this.checkButton, this.clearButton);
     const verdictRoot = el(this.doc, 'section');
     const reportRoot = el(this.doc, 'section');
-    left.append(monitorRoot, controls, verdictRoot, reportRoot);
+    left.append(monitorRoot, controls);
 
     const composerRoot = el(this.doc, 'form', '');
     const bookRoot = el(this.doc, 'section', 'sc-book');
     bookRoot.setAttribute('aria-label', 'Prop specs');
     const safetyRoot = el(this.doc, 'section', '');
-    right.append(composerRoot, bookRoot, safetyRoot);
+    // The right column reads top to bottom: what happened, how to fix it, the rules, the safety rules, the report.
+    right.append(verdictRoot, composerRoot, bookRoot, safetyRoot, reportRoot);
     stage.append(left, right);
 
     this.element.append(top, lede, coachRoot, stage);

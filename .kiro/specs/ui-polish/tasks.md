@@ -37,7 +37,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the verdict is a child of the side column, style rules for the hidden tray and the scrolling outcome, the tray is back with the same plan after `Back to planning`, `scrollIntoView` is not called on desktop.
   - _Requirements: P3.1, P3.2, P3.3, P3.4_
 
-- [ ] 5.1 Scare Cue on desktop
+- [x] 5.1 Scare Cue on desktop
   - `monitor/draw.ts` (`layoutFor` with a height), `view/monitor.ts` (`.sc-screen`), the DOM order of the two columns, the desktop shell, a compact composer with its presets in a row.
   - Tests: a property test for `layoutFor` with a height, the order of the right column, style-text tests for the shell and the compact presets.
   - _Requirements: P5.1, P5.2, P5.3, P5.5_

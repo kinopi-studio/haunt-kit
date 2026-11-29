@@ -11,6 +11,9 @@ import type { NoiseTile } from '../monitor/noise';
 /** The width used when the container has not been measured yet (a phone, minus the page and the monitor's frame). */
 export const FALLBACK_WIDTH = 335;
 
+/** The window width from which Scare Cue is one page that fills the window. */
+export const DESKTOP_QUERY = '(min-width: 861px)';
+
 const NOISE_EVERY_MS = 80;
 
 export interface MonitorOptions {
@@ -26,6 +29,7 @@ export class MonitorView {
   readonly replay: ReplayBar;
   private readonly doc: Document;
   private readonly canvas: HTMLCanvasElement;
+  private readonly screen: HTMLElement;
   private readonly status: HTMLElement;
   private readonly noise: NoiseTile | null;
   private ctx: CanvasRenderingContext2D | null = null;
@@ -55,7 +59,10 @@ export class MonitorView {
     this.status = el(this.doc, 'p', 'sc-status');
     this.status.setAttribute('role', 'status');
     bar.append(replay, this.status);
-    root.append(this.canvas, bar);
+    // The screen is the box the picture is fitted to. On desktop it takes the height the other parts leave.
+    this.screen = el(this.doc, 'div', 'sc-screen');
+    this.screen.append(this.canvas);
+    root.append(this.screen, bar);
     this.replay = new ReplayBar(replay, { tickWord: 'Bell', length: 0, onChange: options.onReplay });
     this.noise = createNoiseTile(this.doc);
     this.noise?.refresh(0.12);
@@ -63,7 +70,7 @@ export class MonitorView {
 
     if (typeof ResizeObserver !== 'undefined') {
       this.observer = new ResizeObserver(() => this.measure());
-      this.observer.observe(root);
+      this.observer.observe(this.screen);
     }
     this.doc.defaultView?.addEventListener('resize', this.onResize);
   }
@@ -89,9 +96,12 @@ export class MonitorView {
 
   private measure(): void {
     if (this.destroyed || !this.frame) return;
-    const inner = this.element.clientWidth;
+    const inner = this.screen.clientWidth;
     const width = inner > 40 ? inner : FALLBACK_WIDTH;
-    const layout = layoutFor(width, this.frame.map, this.services.devicePixelRatio());
+    // On desktop the screen has the height that is left, so the picture is fitted to it too (P5.2).
+    const desktop = this.doc.defaultView?.matchMedia?.(DESKTOP_QUERY).matches ?? false;
+    const room = desktop ? this.screen.clientHeight : 0;
+    const layout = layoutFor(width, this.frame.map, this.services.devicePixelRatio(), room > 0 ? room : undefined);
     this.layout = layout;
     this.canvas.width = Math.round(layout.width * layout.dpr);
     this.canvas.height = Math.round(layout.height * layout.dpr);

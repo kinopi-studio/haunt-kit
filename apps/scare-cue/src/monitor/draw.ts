@@ -27,10 +27,21 @@ export interface Layout {
   narrow: boolean;
 }
 
-/** The layout for a container of the given width. The picture never gets wider than the container. */
-export function layoutFor(containerWidth: number, map: { w: number; h: number }, devicePixelRatio = 1): Layout {
-  const tile = Math.max(8, Math.floor(containerWidth / map.w));
-  const head = Math.max(22, Math.round(tile * 0.6));
+/** The smallest tile the picture is drawn with, in CSS pixels. */
+export const MIN_TILE = 8;
+
+const headOf = (tile: number): number => Math.max(22, Math.round(tile * 0.6));
+
+/**
+ * The layout for a container of the given width. The picture never gets wider than the container. Given a height too
+ * (`maxHeight`), it is the largest one that fits both, with a tile of at least `MIN_TILE`. Without one it is as before.
+ */
+export function layoutFor(containerWidth: number, map: { w: number; h: number }, devicePixelRatio = 1, maxHeight?: number): Layout {
+  let tile = Math.max(MIN_TILE, Math.floor(containerWidth / map.w));
+  if (maxHeight !== undefined && maxHeight > 0) {
+    while (tile > MIN_TILE && headOf(tile) + tile * map.h > maxHeight) tile--;
+  }
+  const head = headOf(tile);
   const width = tile * map.w;
   return {
     width,

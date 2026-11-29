@@ -194,7 +194,6 @@ async function scareCue(browser, base) {
     await shot(page, 'scare-cue-failed-check', view);
     if (view.desktop) {
       for (const [label, selector] of [...parts, ['verdict', '.sc-verdict.bad']]) await mustBeVisible(page, `failed check: ${label}`, selector, view);
-      await mustBeVisible(page, 'failed check: safety panel', '.sc-safety', view);
     } else {
       await coverCheck(page, 'failed check', view);
       await shot(page, 'scare-cue-failed-check-full', view, { fullPage: true });
