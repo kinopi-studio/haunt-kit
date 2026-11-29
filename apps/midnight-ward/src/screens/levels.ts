@@ -2,6 +2,7 @@ import { levelInfo } from '../content';
 import { hashFor } from '../route';
 import type { Mount } from '../app';
 import { el, muteButton } from './dom';
+import { PAGE_MARKS } from './icons';
 
 /** The level select: one folio for each night. None is locked, and a cleared night says so in words as well as in gold. */
 export const mountLevels: Mount = (root, services, go) => {
@@ -22,7 +23,14 @@ export const mountLevels: Mount = (root, services, go) => {
     const folio = el(doc, 'a', `folio${cleared ? ' cleared' : ''}`);
     folio.setAttribute('href', hashFor({ screen: 'night', id: level.id }));
     folio.dataset.level = level.id;
+    const stamp = el(doc, 'span', 'folio-stamp', '\u2713');
+    stamp.setAttribute('aria-hidden', 'true');
+    const mark = el(doc, 'span', 'folio-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.innerHTML = PAGE_MARKS[level.id] ?? '';
     folio.append(
+      ...(cleared ? [stamp] : []),
+      mark,
       el(doc, 'span', 'folio-label', level.id === 'prologue' ? 'Before' : 'Night'),
       el(doc, 'span', 'folio-numeral', info.numeral),
       el(doc, 'span', 'folio-concept', info.concept),

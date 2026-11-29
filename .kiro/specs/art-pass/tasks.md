@@ -92,7 +92,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the title does not build the play board's scene, fog and ghost move with time, a still frame under reduced motion, the texts of M2.1 are present.
   - _Requirements: A8.1, A8.2, A8.3, A8.5_
 
-- [ ] 8.2 Level select
+- [x] 8.2 Level select
   - Pages in the paper style on the desk, a wax stamp on a cleared night, lift on hover and focus.
   - Tests: one page per level, a cleared page has the stamp and ✓, none is locked, the styles lift.
   - _Requirements: A8.4, A8.5_

@@ -14,3 +14,11 @@ export const SEAL_MARK =
 /** One bell of the track above the board. The clock lights them one at a time. */
 export const BELL_PIP =
   '<svg viewBox="0 0 16 20" aria-hidden="true" focusable="false"><path d="M8 1.2c-.8 0-1.3.5-1.3 1.2-2.3.6-3.6 2.4-3.6 5 0 2.9-.6 4.2-1.9 5.6h13.6c-1.3-1.4-1.9-2.7-1.9-5.6 0-2.6-1.3-4.4-3.6-5C9.3 1.7 8.8 1.2 8 1.2z"/><circle cx="8" cy="16.2" r="1.7"/></svg>';
+
+/** A large ink drawing at the foot of each page of the level select: the thing the night is about. */
+export const PAGE_MARKS: Record<string, string> = {
+  prologue: ICONS.salt!,
+  night1: ICONS.bell!,
+  night4:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4c-4 0-6.6 3-6.6 7.2v9.2l2.1-1.6 2.2 2.2 2.3-2.2 2.3 2.2 2.2-2.2 2.1 1.6V9.6c0-4.2-2.6-7.2-6.6-7.2z" fill="#4a3a28"/><ellipse cx="9.4" cy="10" rx="1.2" ry="1.7" fill="#e8d9b5"/><ellipse cx="14.6" cy="10" rx="1.2" ry="1.7" fill="#e8d9b5"/></svg>',
+};

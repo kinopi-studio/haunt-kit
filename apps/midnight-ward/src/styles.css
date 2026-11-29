@@ -130,25 +130,40 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .title-actions { justify-content: center; }
 }
 
-/* Level select */
-.nights-screen { max-width: 980px; margin: 0 auto; padding: 18px 16px 48px; display: grid; gap: 22px; }
+/* Level select: three pages of paper on the desk, each a little crooked, each lifting toward you when you reach for it. */
+.nights-screen { max-width: 1100px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 22px 20px 56px; display: grid; grid-template-rows: auto 1fr; align-content: start; gap: 30px; }
+.nights-screen .folios { align-self: center; }
 .screen-bar { display: flex; align-items: center; gap: 12px; }
-.screen-bar h2 { font-weight: 400; font-size: clamp(26px, 5vw, 36px); flex: 1; }
-.folios { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.screen-bar h2 { font-weight: 400; font-size: clamp(28px, 5vw, 44px); flex: 1; color: #f3e6c4; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 28px rgba(242, 165, 65, .22); }
+.folios { list-style: none; margin: 0; padding: 14px 6px 20px; display: grid; gap: 34px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .6)); }
+.folios li { display: block; }
+.folios li:nth-child(1) .folio { --tilt: -1.8deg; }
+.folios li:nth-child(2) .folio { --tilt: 1.1deg; }
+.folios li:nth-child(3) .folio { --tilt: -0.7deg; }
 .folio {
-  position: relative; display: grid; gap: 8px; align-content: start; height: 100%; min-height: 230px; padding: 18px 18px 16px;
-  color: var(--parchment-ink); text-decoration: none; background: var(--parchment); border-radius: 2px;
-  background-image: radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, .2), transparent 60%), radial-gradient(90% 70% at 100% 100%, rgba(120, 80, 30, .24), transparent 70%);
-  box-shadow: 0 1px 0 #6b5a3e, 0 10px 28px rgba(0, 0, 0, .5); transition: transform .2s, box-shadow .2s;
+  position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: clamp(320px, 46vh, 440px); padding: 26px 26px 22px;
+  color: var(--ink-paper); text-decoration: none; border-radius: 2px;
+  background: var(--paper-surface); clip-path: var(--deckle);
+  transform: rotate(var(--tilt, 0deg)); transition: transform .2s ease-out, filter .2s ease-out;
 }
-.folio:hover { transform: translateY(-3px); box-shadow: 0 1px 0 #6b5a3e, 0 16px 34px rgba(0, 0, 0, .6); }
-.folio-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #6d5636; }
-.folio-numeral { font-size: 44px; line-height: 1; }
-.folio-concept { font-style: italic; font-size: 19px; color: #5c3a14; }
-.folio-lesson { font-size: 15px; color: #3f3223; }
-.folio-state { margin-top: auto; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #7d6742; }
-.folio.cleared .folio-state { color: #6e4a06; }
-.folio.cleared::after { content: ""; position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 2px rgba(232, 184, 90, .75); pointer-events: none; }
+.folio:hover, .folio:focus-visible { transform: translateY(-8px) rotate(0deg) scale(1.03); filter: brightness(1.06); }
+.folio:focus-visible { box-shadow: inset 0 0 0 3px var(--amber); }
+.folio-mark { position: absolute; right: 18px; bottom: 44px; width: 96px; height: 96px; opacity: .3; mix-blend-mode: multiply; pointer-events: none; }
+.folio-mark svg { width: 100%; height: 100%; }
+.folio-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-label); }
+.folio-numeral { font-size: clamp(44px, 6vw, 62px); line-height: 1; }
+.folio-concept { font-style: italic; font-size: 20px; color: #4a2e0f; }
+.folio-lesson { font-size: 16px; color: var(--ink-paper); }
+.folio-state { margin-top: auto; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-label); }
+.folio.cleared .folio-state { color: #3d2900; }
+.folio.cleared::after { content: ""; position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 2px rgba(184, 130, 40, .75); pointer-events: none; }
+/* A cleared night is stamped: a lump of gold-brown wax with a tick pressed into it. Its tick is also written in the line at the foot of the page. */
+.folio-stamp {
+  position: absolute; top: 14px; right: 16px; width: 46px; height: 46px; display: grid; place-items: center; transform: rotate(8deg);
+  font-family: var(--font-mono); font-size: 24px; color: #3c2008; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
+  background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
+  box-shadow: inset 0 0 0 3px rgba(80, 44, 12, .5), inset 2px 3px 4px rgba(255, 232, 190, .45), 0 3px 4px rgba(0, 0, 0, .45);
+}
 
 /* Play screen */
 .play { max-width: 1180px; margin: 0 auto; padding: 14px 16px 0; display: grid; gap: 12px; }
@@ -360,7 +375,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .dawn-card { animation: none; opacity: 1; }
   .folio, .btn, .pip { transition: none; }
   .seal-wax { transition: none; }
-  .folio:hover { transform: none; }
+  .folio:hover, .folio:focus-visible { transform: none; }
   .card, .card:hover:not(:disabled), .card:focus-visible { transition: none; }
   .card.pulse { animation: none; }
   .play .hk-spec, .play .hk-spec:hover { transition: none; transform: none; }

@@ -1,0 +1,82 @@
+// @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mountLevels } from '../src/screens/levels';
+import { testServices } from './fixtures/services';
+
+const css = readFileSync(join(import.meta.dirname, '../src/styles.css'), 'utf8');
+let root: HTMLElement;
+beforeEach(() => {
+  vi.useFakeTimers();
+  document.body.innerHTML = '<div id="app"></div>';
+  root = document.getElementById('app')!;
+});
+afterEach(() => vi.useRealTimers());
+const rule = (selector: string): string => {
+  const at = css.indexOf(`\n${selector} {`);
+  expect(at, selector).toBeGreaterThan(-1);
+  return css.slice(css.indexOf('{', at) + 1, css.indexOf('}', at));
+};
+
+describe('the level select', () => {
+  it('A8.4: each night is a page, in the paper style of the cards, on the desk, and none is locked', () => {
+    const { services } = testServices();
+    mountLevels(root, services, () => {}, { screen: 'nights' });
+    const pages = [...root.querySelectorAll<HTMLAnchorElement>('a.folio')];
+    expect(pages).toHaveLength(3);
+    for (const page of pages) {
+      expect(page.getAttribute('href')).toMatch(/^#\/night\//);
+      expect(page.getAttribute('aria-disabled')).toBeNull();
+      expect(page.querySelector('.folio-numeral')!.textContent!.length).toBeGreaterThan(0);
+      expect(page.querySelector('.folio-concept')!.textContent!.length).toBeGreaterThan(0);
+      expect(page.querySelector('.folio-lesson')!.textContent!.length).toBeGreaterThan(0);
+    }
+    const folio = rule('.folio');
+    expect(folio).toContain('background: var(--paper-surface)');
+    expect(folio).toContain('clip-path: var(--deckle)');
+    expect(folio).toContain('color: var(--ink-paper)');
+    expect(folio).toContain('transform: rotate(var(--tilt, 0deg))');
+    // The page rests on the dark desk of the body, and casts its shadow on it.
+    expect(rule('.folios')).toContain('filter: drop-shadow');
+  });
+
+  it('A8.4: the pages are crooked, each a different way, and lift on hover and on keyboard focus', () => {
+    const tilts = [...css.matchAll(/\.folios li:nth-child\((\d)\) \.folio \{ --tilt: (-?[\d.]+)deg; \}/g)].map((m) => Number(m[2]));
+    expect(tilts).toHaveLength(3);
+    expect(new Set(tilts).size).toBe(3);
+    for (const t of tilts) expect(Math.abs(t)).toBeLessThanOrEqual(2);
+    expect(css).toMatch(/\.folio:hover, \.folio:focus-visible \{ transform: translateY\(-8px\) rotate\(0deg\) scale\(1\.03\)/);
+    // Under reduced motion they do not move.
+    const at = css.indexOf('@media (prefers-reduced-motion: reduce)');
+    expect(css.slice(at, css.indexOf('\n}\n', at))).toContain('.folio:hover, .folio:focus-visible { transform: none; }');
+    // Focus is shown inside the page, because the edge is clipped.
+    expect(css).toContain('.folio:focus-visible { box-shadow: inset 0 0 0 3px var(--amber); }');
+  });
+
+  it('A8.4: a cleared night has a wax stamp with a tick, and says Cleared in words; the others have neither', () => {
+    const { services } = testServices();
+    services.progress.markCleared('night1');
+    mountLevels(root, services, () => {}, { screen: 'nights' });
+    const pages = [...root.querySelectorAll<HTMLElement>('a.folio')];
+    expect(pages.map((p) => !!p.querySelector('.folio-stamp'))).toEqual([false, true, false]);
+    const stamp = pages[1]!.querySelector('.folio-stamp')!;
+    expect(stamp.textContent).toBe('\u2713');
+    expect(stamp.getAttribute('aria-hidden')).toBe('true');
+    expect(pages[1]!.querySelector('.folio-state')!.textContent).toBe('\u2713 Cleared');
+    expect(pages[0]!.querySelector('.folio-state')!.textContent).toBe('Not yet cleared');
+    // The stamp is wax of the seal's colours, not blood red.
+    expect(rule('.folio-stamp')).not.toMatch(/blood|8c1c13/);
+    expect(rule('.folio-stamp')).toContain('radial-gradient(circle at 34% 28%');
+  });
+
+  it('A8.5: the level select has the same sound button, the same back button and the same desk as the other screens', () => {
+    const { services } = testServices();
+    mountLevels(root, services, () => {}, { screen: 'nights' });
+    expect(root.querySelector('button.mute')).not.toBeNull();
+    expect(root.querySelector('a.btn')!.className).toBe('btn');
+    expect(css).not.toMatch(/\.nights-screen \{[^}]*background/);
+    const hasPaper = [rule('.card'), rule('.folio')].every((r) => r.includes('var(--paper-surface)') || r.includes('--paper-surface'));
+    expect(hasPaper).toBe(true);
+  });
+});
