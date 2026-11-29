@@ -6,13 +6,14 @@ import { sortDrawables, thingKey } from './drawlist';
 import type { Drawable } from './drawlist';
 import { FloorLayer, drawFloorStrips } from './floor';
 import type { RangeMark } from './floor';
+import { PostLayer } from './post';
 import { LightLayer, candleLight, lightList } from './light';
 import type { Light } from './light';
 import { drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, upright } from './sprites';
 import type { Lit } from './sprites';
 import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
-import { BLOOD, ROOM } from './theme';
+import { ROOM } from './theme';
 import { Materials } from './materials';
 import { drawBackWall, drawCurtains, drawWallBlock, wallBlocks } from './walls';
 import type { WallBlock } from './walls';
@@ -101,6 +102,7 @@ export class Scene {
   private readonly blocks: WallBlock[];
   private readonly materials: Materials;
   private readonly light: LightLayer;
+  private readonly post: PostLayer;
   /** The floor and the back wall, projected once per size: they never change between two resizes. */
   private readonly backdrop: Surface;
   private backdropDirty = true;
@@ -135,6 +137,7 @@ export class Scene {
     this.blocks = wallBlocks(map);
     this.materials = new Materials(make);
     this.light = new LightLayer(make);
+    this.post = new PostLayer(make);
     this.backdrop = make();
     this.cam = makeCamera(map, 1, 1);
   }
@@ -393,19 +396,9 @@ export class Scene {
     // The marks of the plan come after the light, so that the dark never hides them.
     if (this.floor.hasMarks) drawFloorStrips(ctx, cam, this.floor.marks, map);
 
-    // 4. The vignette, the red of a capture, and the chips above characters: the line each one ran, and the numerals.
-    ctx.globalCompositeOperation = 'source-over';
-    const vignette = ctx.createRadialGradient(this.cssW / 2, this.cssH / 2, Math.min(this.cssW, this.cssH) * 0.35, this.cssW / 2, this.cssH / 2, Math.max(this.cssW, this.cssH) * 0.75);
-    vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vignette.addColorStop(1, `rgba(0, 0, 0, ${0.35 - dawn * 0.2})`);
-    ctx.fillStyle = vignette;
-    ctx.fillRect(0, 0, this.cssW, this.cssH);
-    if (caught > 0) {
-      ctx.fillStyle = BLOOD;
-      ctx.globalAlpha = 0.34 * caught;
-      ctx.fillRect(0, 0, this.cssW, this.cssH);
-      ctx.globalAlpha = 1;
-    }
+    // 4. The post layer: grade, vignette and grain. The red of a capture comes with it. The text comes last, so that it stays crisp.
+    this.post.draw(ctx, this.cssW, this.cssH, now, reduced);
+    if (this.phase === 'caught') this.post.pulse(ctx, this.cssW, this.cssH, caught);
     this.drawChips(ctx);
   }
 

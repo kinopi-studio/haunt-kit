@@ -182,15 +182,21 @@ describe('Scene: motion', () => {
     expect(stops.filter((c) => /80, 190, 180/.test(c))).toHaveLength(4);
   });
 
-  it('M9.4 / M5.1: after a capture the scene is tinted blood red, fully after the tint has settled', () => {
+  it('M9.4 / M5.1: a capture pulses a red vignette once and leaves a thin red edge; a night without one has none', () => {
     const r = rig();
     r.scene.setPhase('caught', 0);
-    const early = record(r, 100);
-    const late = record(r, CAUGHT_MS + 50);
-    const tint = (calls: Call[]) => calls.filter((c) => c[0] === 'set:globalAlpha').map((c) => c[1] as number).filter((a) => a > 0 && a < 1);
-    expect(tint(late).at(-1)).toBeCloseTo(0.34, 2);
-    expect(tint(early).at(-1)!).toBeLessThan(tint(late).at(-1)!);
-    expect(record(rig(), 100).some((c) => c[0] === 'set:globalAlpha')).toBe(false);
+    // The blood-red stops of the vignette, read at the middle ring (the stop at 0.6 holds 45% of the strength).
+    const red = (calls: Call[]) => calls.filter((c) => c[0] === 'addColorStop' && /140, 28, 19, [\d.e-]+\)/.test(String(c[2])) && c[1] === 0.6).map((c) => Number(/, ([\d.e-]+)\)$/.exec(String(c[2]))![1]));
+    const at = (ms: number) => red(record(r, ms)).at(-1) ?? 0;
+    const early = at(100);
+    const peak = at(CAUGHT_MS * 0.5);
+    const settled = at(CAUGHT_MS + 50);
+    const later = at(CAUGHT_MS + 3000);
+    expect(peak).toBeGreaterThan(early);
+    expect(peak).toBeGreaterThan(settled);
+    expect(settled).toBeGreaterThan(0);
+    expect(later).toBeCloseTo(settled, 9);
+    expect(red(record(rig(), 100))).toEqual([]);
   });
 
   it('M5.3: at dawn the morning sweeps over the room for DAWN_MS', () => {

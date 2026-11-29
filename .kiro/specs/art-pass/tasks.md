@@ -32,7 +32,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: 1 at the candle, 0 at the reach, monotone; the shadow is weaker near the candle; the rim is drawn on the side of the candle.
   - _Requirements: A2.6_
 
-- [ ] 3.3 The post layer
+- [x] 3.3 The post layer
   - `render/post.ts`: cached grade and vignette, grain tile at a changing offset, still under reduced motion, chips drawn after it.
   - Tests: the grade and vignette are painted once per size, the grain offset changes with time and not under reduced motion, the chips come after the post copy.
   - _Requirements: A3.1, A3.2, A3.3, A3.4_
