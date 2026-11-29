@@ -14,9 +14,34 @@
   --gold: #e8b85a;
   --line: #3a3027;
   /* The desk: dark wood, its grain a stretched feTurbulence. A drawing in a data URI, not a file. */
-  --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.22' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.20  0 0 0 0 0.13  0 0 0 0 0.08  0 0 0 1.5 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.22' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.10  0 0 0 0 0.065  0 0 0 0 0.04  0 0 0 0.9 -0.34'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
   --desk-wood: #15100c;
   --lamp: rgba(242, 165, 65, .15);
+  /* Paper. The text on it is ink; the paper is never darker than --paper-lo, which a test works out from the drawings below. */
+  --paper: #e8d9b5;
+  --paper-hi: #f1e6c8;
+  --ink-paper: #2a2118;
+  --ink-label: #4a3820;
+  --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 0.30 -0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  --paper-stain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.38  0 0 0 0 0.15  0 0 0 0.28 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  --paper-surface:
+    var(--paper-noise), var(--paper-stain),
+    repeating-linear-gradient(to bottom, transparent 0 22px, rgba(92, 62, 28, .1) 22px 23px),
+    radial-gradient(140% 90% at 18% 0%, rgba(255, 252, 235, .55), transparent 62%),
+    radial-gradient(90% 80% at 100% 100%, rgba(150, 105, 45, .16), transparent 70%),
+    var(--paper);
+  --deckle: polygon(0% 3px, 5% 3px, 10% 3px, 15% 1px, 20% 1px, 25% 3px, 30% 1px, 35% 0px, 40% 3px, 45% 2px, 50% 1px, 55% 0px, 60% 0px, 65% 3px, 70% 3px, 75% 1px, 80% 0px, 85% 0px, 90% 0px, 95% 0px, 100% 1px, calc(100% - 1px) 8%, calc(100% - 0px) 21%, calc(100% - 3px) 34%, calc(100% - 2px) 47%, calc(100% - 3px) 60%, calc(100% - 1px) 73%, calc(100% - 1px) 86%, calc(100% - 2px) 99%, 100% calc(100% - 3px), 95% calc(100% - 0px), 90% calc(100% - 0px), 85% calc(100% - 3px), 80% calc(100% - 2px), 75% calc(100% - 3px), 70% calc(100% - 0px), 65% calc(100% - 2px), 60% calc(100% - 2px), 55% calc(100% - 1px), 50% calc(100% - 2px), 45% calc(100% - 0px), 40% calc(100% - 0px), 35% calc(100% - 0px), 30% calc(100% - 3px), 25% calc(100% - 0px), 20% calc(100% - 2px), 15% calc(100% - 3px), 10% calc(100% - 0px), 5% calc(100% - 0px), 0% calc(100% - 0px), 1px 92%, 1px 79%, 0px 66%, 3px 53%, 3px 40%, 3px 27%, 3px 14%, 0px 1%);
+  /* The text colours of the marks of a line on paper, and their backgrounds. Checked for contrast by a test. */
+  --mk-false: #2a2118;
+  --mk-skipped: #2f261b;
+  --mk-shadowed: #232b0d;
+  --mk-shadowed-bg: rgba(111, 127, 69, .26);
+  --mk-gold: #3d2900;
+  --mk-gold-bg: rgba(232, 184, 90, .38);
+  --mk-ash: #261f18;
+  --mk-ash-bg: rgba(60, 50, 40, .12);
+  --mk-struck: #7a160e;
+  --mk-struck-bg: rgba(246, 238, 216, .82);
   --font-rule: "IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   color-scheme: dark;
@@ -148,13 +173,23 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .tool[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--amber) inset; }
 .tool:disabled .count { color: inherit; }
 .card {
-  font-family: var(--font-rule); text-align: left; background: var(--parchment); color: var(--parchment-ink); border: 1px solid #8f7d58; border-radius: 2px;
-  padding: 8px 12px; font-size: 15px; line-height: 1.3; max-width: 340px; min-height: 44px; cursor: grab; position: relative; box-shadow: 0 2px 0 #6b5a3e;
+  font-family: var(--font-rule); text-align: left; color: var(--ink-paper); border: 0; border-radius: 2px;
+  padding: 8px 12px; font-size: 15px; line-height: 1.3; max-width: 340px; min-height: 44px; cursor: grab; position: relative;
   touch-action: none; user-select: none; -webkit-user-select: none;
+  /* Paper: grain, stains and ruled lines over parchment, an uneven edge, and a small tilt that is different for each card. */
+  background: var(--paper-surface); clip-path: var(--deckle);
+  transform: rotate(var(--tilt, 0deg)); transition: transform .16s ease-out, filter .16s ease-out;
 }
-.card .tag { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #7a5a2a; margin-bottom: 2px; }
-.card[aria-pressed="true"] { outline: 2px solid var(--amber); outline-offset: 2px; }
-.card.used, .card:disabled { opacity: .38; cursor: default; box-shadow: none; }
+.card[data-card="0"] { --tilt: -1.3deg; }
+.card[data-card="1"] { --tilt: 0.9deg; }
+.card[data-card="2"] { --tilt: -0.6deg; }
+.card[data-card="3"] { --tilt: 1.2deg; }
+.card:hover:not(:disabled), .card:focus-visible { transform: translateY(-4px) rotate(0deg) scale(1.025); filter: brightness(1.06); }
+.card:active:not(:disabled) { transform: translateY(0) rotate(0deg) scale(.99); transition-duration: .08s; }
+.card .tag { display: block; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-label); margin-bottom: 2px; }
+.card[aria-pressed="true"], .card:focus-visible { box-shadow: inset 0 0 0 3px var(--amber); }
+.card.pulse { outline-color: transparent !important; box-shadow: inset 0 0 0 3px var(--amber); }
+.card.used, .card:disabled { opacity: .5; cursor: default; filter: saturate(.5) brightness(.85); transform: rotate(0deg) translateY(2px); }
 .drag-ghost { position: fixed; z-index: 40; pointer-events: none; opacity: .92; transform: translate(-50%, -60%) rotate(-2deg); box-shadow: 0 12px 28px rgba(0, 0, 0, .6); }
 .tray-empty { font-family: var(--font-mono); font-size: 12px; color: var(--parchment-dim); align-self: center; }
 
@@ -249,11 +284,51 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .pip { width: 8px; height: 8px; }
 }
 
+/* Paper on the desk: the pages of the spec book are cut paper with the same grain, stains, ruled lines and uneven edge as the cards.
+   The kit's own styles stay as they are (Scare Cue uses them); these rules are more specific and only change the look. */
+.play .hk-spec {
+  color: var(--ink-paper); border-radius: 2px; box-shadow: none; clip-path: var(--deckle); background: var(--paper-surface);
+  transition: transform .18s ease-out, filter .18s ease-out;
+}
+.play .hk-spec:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.play .hk-spec.hk-focus { box-shadow: inset 0 0 0 3px var(--teal); }
+.play .hk-spec::after { background: linear-gradient(135deg, #cdb98a 0 46%, #8a7448 49%, rgba(13, 11, 10, .85) 53%); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
+.play .hk-title { color: var(--ink-paper); }
+.play .hk-head, .play .hk-ln, .play .hk-tally { color: var(--ink-label); }
+.play .hk-slot { color: #5a3606; border-color: #7a4f1a; }
+.play .hk-notes { border-top-color: rgba(42, 33, 24, .3); }
+.play .hk-note { color: #4a3a22; }
+.play .hk-note-hint { color: #5c4527; }
+.play .hk-note-rewrite { color: #7a160e; }
+.play .hk-rm { color: #5a2a0e; }
+/* The states of a line on paper. Each keeps its text mark (\2713 \2717 \25D0). They stay readable: ink on paper, never faded below AA. */
+.play .hk-mark-false { opacity: .94; color: var(--mk-false); }
+.play .hk-mark-skipped, .play .hk-mark-idle.hk-ever { opacity: .95; color: var(--mk-skipped); }
+.play .hk-mark-shadowed { color: var(--mk-shadowed); background: var(--mk-shadowed-bg); }
+.play .hk-mark-gold { color: var(--mk-gold); background: var(--mk-gold-bg); }
+.play .hk-mark-ash { color: var(--mk-ash); background: var(--mk-ash-bg); opacity: .96; }
+.play .hk-mark-ash .hk-txt { text-decoration: line-through; text-decoration-color: rgba(42, 33, 24, .55); }
+.play .hk-animate .hk-mark-ash { animation: art-burn 1.6s ease-in both; animation-delay: var(--hk-delay, 0s); }
+.play .hk-mark-struck { color: var(--mk-struck); background: var(--mk-struck-bg); }
+.play .hk-origin-card { background: rgba(242, 165, 65, .2); }
+.play .hk-origin-rewrite { background: rgba(140, 28, 19, .1); }
+@keyframes art-burn {
+  0% { color: var(--ink-paper); opacity: 1; }
+  30% { color: var(--amber); text-shadow: 0 0 8px var(--amber); opacity: 1; }
+  100% { color: var(--mk-ash); text-shadow: none; opacity: .96; }
+}
+/* The cards and the pages cast a shadow on the desk. The shadow is on the container, because a clip-path would cut one on the paper itself. */
+.tray, .book { filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .55)); }
+
 @media (prefers-reduced-motion: reduce) {
   .pulse { animation: none; }
   .dawn-card { animation: none; opacity: 1; }
   .folio, .btn, .pip { transition: none; }
   .folio:hover { transform: none; }
+  .card, .card:hover:not(:disabled), .card:focus-visible { transition: none; }
+  .card.pulse { animation: none; }
+  .play .hk-spec, .play .hk-spec:hover { transition: none; transform: none; }
+  .play .hk-animate .hk-mark-ash { animation: none; }
 }
 
 /* Ink threads and ash fly over the whole page. */

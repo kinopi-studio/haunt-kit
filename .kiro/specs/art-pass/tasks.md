@@ -72,7 +72,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the styles hold the desk, the pool and the frame; no `url(` to a file or to the network.
   - _Requirements: A6.1, A9.3_
 
-- [ ] 6.2 Paper cards and spec pages
+- [x] 6.2 Paper cards and spec pages
   - `feTurbulence` data URIs, deckled edge, ruled lines, page corner, drop shadow, tilt and lift, kit mark states kept, all in the app stylesheet.
   - Tests: the paper variables and rules exist, hover and focus lift, reduced motion turns off the transition, WCAG AA for every text colour on the lightest and the darkest paper, the kit's styles are unchanged.
   - _Requirements: A6.2, A6.3, A6.4, A6.5, A6.6, A6.7_
