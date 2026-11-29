@@ -52,7 +52,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: each draws a shadow and detail, the bell has a handle and a clapper that swings with time and not under reduced motion, tools in the tray use matching icons.
   - _Requirements: A4.4, A4.5, A7.5_
 
-- [ ] 5.1 Life in the room
+- [x] 5.1 Life in the room
   - `render/ambient.ts`: dust in the moonbeam, stirring curtains, ghost bob; all pure functions of time, fixed under reduced motion.
   - Tests: dust stays inside the shaft and drifts, curtains shift with time, everything is constant under reduced motion.
   - _Requirements: A1.3, A4.5_

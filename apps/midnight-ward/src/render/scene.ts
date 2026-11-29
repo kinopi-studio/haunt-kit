@@ -6,6 +6,7 @@ import { sortDrawables, thingKey } from './drawlist';
 import type { Drawable } from './drawlist';
 import { FloorLayer, drawFloorStrips } from './floor';
 import type { RangeMark } from './floor';
+import { drawDust } from './ambient';
 import { PostLayer } from './post';
 import { LightLayer, candleLight, lightList } from './light';
 import type { Light } from './light';
@@ -394,6 +395,8 @@ export class Scene {
       height: this.cssH,
       floorRows: map.h,
     });
+    // Dust drifts in the moonbeam, and shines where the moon catches it.
+    if (hasWindow) drawDust(ctx, cam, column, Math.min(map.h - 1, 4.8), time, 1 - 0.8 * dawn);
     // The marks of the plan come after the light, so that the dark never hides them.
     if (this.floor.hasMarks) drawFloorStrips(ctx, cam, this.floor.marks, map);
 
