@@ -14,9 +14,9 @@ export const FLOOR_T = 128;
 
 /** The colours of the room. They are tints of the palette, desaturated so that light can do the work. */
 export const TONES = {
-  paper: [112, 122, 112],
-  paperLight: [134, 144, 130],
-  paperDark: [84, 94, 88],
+  paper: [128, 142, 132],
+  paperLight: [158, 172, 158],
+  paperDark: [70, 82, 78],
   walnut: [70, 49, 34],
   walnutLight: [102, 74, 50],
   walnutDark: [38, 26, 18],
@@ -134,8 +134,8 @@ export function paintWallpaperTile(ctx: CanvasRenderingContext2D, size: number):
   // Faint stripes, as in a printed paper.
   ctx.fillStyle = 'rgba(0, 0, 0, .035)';
   for (let x = 0; x < size; x += 16) ctx.fillRect(x, 0, 2, size);
-  const fill = rgb(TONES.paperLight, 0.42);
-  const edge = rgb(TONES.paperDark, 0.7);
+  const fill = rgb(TONES.paperLight, 0.62);
+  const edge = rgb(TONES.paperDark, 0.9);
   const s = size / 128;
   for (const [x, y] of [[0.5, 0.5], [0, 0], [1, 0], [0, 1], [1, 1]] as const) damaskMotif(ctx, x * size, y * size, 0.95 * s, fill, edge);
   // Small buds between the motifs.

@@ -1,0 +1,64 @@
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { ICONS, ITEM_LABEL } from '../src/screens/icons';
+import { silhouetteOf } from '../src/render/sprites';
+
+const root = join(import.meta.dirname, '../../..');
+const renderDir = join(import.meta.dirname, '../src/render');
+const render = readdirSync(renderDir).filter((f) => f.endsWith('.ts'));
+const source = (file: string): string => readFileSync(join(renderDir, file), 'utf8');
+
+describe('the art pass keeps its limits', () => {
+  it('A4.6: the two wisps differ in outline, the ghosts are teal and the girl is cream with an amber flame', () => {
+    expect(silhouetteOf('I')).not.toBe(silhouetteOf('II'));
+    const sprites = source('sprites.ts');
+    // Ghost body gradients are teal (red channel low, green and blue high) and the flame is amber.
+    expect(sprites).toMatch(/rgba\(\s*1\d\d,\s*2\d\d,\s*2\d\d/);
+    expect(sprites).toMatch(/#f2a541|242,\s*165,\s*65/i);
+  });
+
+  it('A7.5: the tray has one icon and one label for each item, and shows the number left', () => {
+    for (const type of ['bell', 'salt', 'candle']) {
+      expect(ICONS[type], type).toContain('<svg');
+      expect(ITEM_LABEL[type], type).toBeTruthy();
+    }
+    expect(readFileSync(join(import.meta.dirname, '../src/screens/play.ts'), 'utf8')).toContain('`${left} left`');
+  });
+
+  it('A9.1: pnpm verify prints the same lines and counts as before the pass', () => {
+    const out = execFileSync('node', ['scripts/verify.mjs'], { cwd: root, encoding: 'utf8' });
+    const rows = out
+      .split('\n')
+      .filter((line) => /^(midnight-ward|scare-cue)\s/.test(line))
+      .map((line) => line.replace(/\s+\d+ ms\s*$/, '').replace(/\s+/g, ' ').trim());
+    expect(rows).toEqual([
+      'midnight-ward Prologue solutions 4 of 29 empty board: violated',
+      'midnight-ward Night I solutions 12 of 2,145 empty board: violated',
+      'midnight-ward Night IV solutions 7 of 329 empty board: violated',
+      'scare-cue Default rules counterexample unsafe S2 at bell 2, S1 at bell 5',
+      'scare-cue Both fixes at line 1 counterexample safe 4,008,562 paths, 92% still scared, 163 states',
+    ]);
+  }, 30000);
+
+  it('A9.2: the render code imports only types from the kit and calls no rule evaluation or search', () => {
+    for (const file of render) {
+      for (const line of source(file).split('\n').filter((l) => /from 'haunt-kit/.test(l))) expect(line, file).toMatch(/^import type /);
+      expect(source(file), file).not.toMatch(/\b(solve|evaluate|stepWorld|lintSpec|findCounterexample)\s*\(/);
+    }
+  });
+
+  it('A9.5: the tests of the things this pass replaced are now tests of their replacements', () => {
+    const tests = (name: string): string => readFileSync(join(import.meta.dirname, name), 'utf8');
+    expect(tests('light.test.ts')).toContain('light map');
+    expect(tests('bell-track.test.ts')).toContain('bell');
+    expect(tests('title-scene.test.ts')).toContain('title');
+    expect(tests('post.test.ts')).toMatch(/pulse/i);
+  });
+
+  it('A9.6: the root has build, test and verify scripts', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
+    for (const name of ['build', 'test', 'verify']) expect(pkg.scripts[name], name).toBeTruthy();
+  });
+});

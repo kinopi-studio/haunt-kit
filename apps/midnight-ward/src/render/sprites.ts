@@ -182,8 +182,8 @@ export function drawWisp(ctx: CanvasRenderingContext2D, look: GhostLook): void {
 
   const body = ctx.createLinearGradient(0, top, 0, 0);
   body.addColorStop(0, 'rgba(222, 252, 247, .9)');
-  body.addColorStop(0.45, 'rgba(160, 228, 218, .62)');
-  body.addColorStop(1, 'rgba(110, 202, 192, .14)');
+  body.addColorStop(0.45, 'rgba(160, 228, 218, .74)');
+  body.addColorStop(1, 'rgba(110, 202, 192, .24)');
   ctx.fillStyle = body;
   ctx.beginPath();
   ghostBody(ctx, kind, t);

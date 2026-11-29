@@ -21,7 +21,7 @@ export const CANDLE_REACH = 4.5;
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 
 /** The ambient factor for a darkness (0 bright to 1 black): about 0.35 while planning, 0.16 in a night. */
-export const ambientFor = (darkness: number): number => Math.max(AMBIENT_MIN, 0.44 - 0.4 * darkness);
+export const ambientFor = (darkness: number): number => Math.max(AMBIENT_MIN, 0.5 - 0.4 * darkness);
 
 /**
  * A soft, uneven flicker around 1: three sines of different periods. It is a function of the time and a seed, so the
@@ -165,7 +165,7 @@ export class LightLayer {
     m.globalCompositeOperation = 'multiply';
     const cx = w / 2;
     const cy = h * 0.56;
-    const edge = 0.36 + 0.4 * f.dawn;
+    const edge = 0.46 + 0.4 * f.dawn;
     const g = m.createRadialGradient(cx, cy, Math.min(w, h) * 0.28, cx, cy, Math.max(w, h) * 0.78);
     g.addColorStop(0, 'rgb(255, 255, 255)');
     g.addColorStop(0.55, 'rgb(214, 214, 224)');
@@ -179,7 +179,7 @@ export class LightLayer {
     ctx.globalCompositeOperation = 'multiply';
     ctx.drawImage(this.surface as unknown as CanvasImageSource, 0, 0, f.width, f.height);
     ctx.globalCompositeOperation = 'lighter';
-    for (const light of f.lights) if (light.kind === 'candle') this.bloom(ctx, cam, light, f.darkness);
+    for (const light of f.lights) this.bloom(ctx, cam, light, f.darkness);
     if (f.dawn > 0) this.sweep(ctx, cam, f);
     ctx.restore();
   }
@@ -276,11 +276,11 @@ export class LightLayer {
     m.restore();
     // The light also climbs the walls and the furniture around it.
     const air = project(cam, light.x, light.y, light.z);
-    const rw = r * (light.kind === 'candle' ? 0.8 : 0.55);
+    const rw = r * (light.kind === 'candle' ? 1.05 : 0.6);
     const w = m.createRadialGradient(air.X * s, air.Y * s, 0, air.X * s, air.Y * s, rw);
     for (const [at, c] of colours) w.addColorStop(at, c);
     m.save();
-    m.globalAlpha = light.kind === 'candle' ? 0.55 : 0.5;
+    m.globalAlpha = light.kind === 'candle' ? 0.8 : 0.6;
     m.fillStyle = w;
     m.fillRect(air.X * s - rw, air.Y * s - rw, rw * 2, rw * 2);
     m.restore();
@@ -332,6 +332,16 @@ export class LightLayer {
   /** The glow added over the multiplied scene at a flame, so that a candle shines. */
   private bloom(ctx: CanvasRenderingContext2D, cam: Camera, light: Light, darkness: number): void {
     const air = project(cam, light.x, light.y, light.z);
+    if (light.kind === 'ghost') {
+      // A ghost shines a little by itself, so that it is never lost in a dark corner.
+      const gr = air.scale * 0.8;
+      const gg = ctx.createRadialGradient(air.X, air.Y, 0, air.X, air.Y, gr);
+      gg.addColorStop(0, `rgba(120, 225, 214, ${0.22 * light.strength})`);
+      gg.addColorStop(1, 'rgba(120, 225, 214, 0)');
+      ctx.fillStyle = gg;
+      ctx.fillRect(air.X - gr, air.Y - gr, gr * 2, gr * 2);
+      return;
+    }
     const r = air.scale * (0.9 + 0.5 * light.radius * 0.2);
     const g = ctx.createRadialGradient(air.X, air.Y, 0, air.X, air.Y, r);
     const k = 0.28 * light.strength * (0.75 + 0.5 * darkness);

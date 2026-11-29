@@ -21,7 +21,7 @@ describe('ghosts', () => {
     const alpha = (c: string) => Number(/, ([\d.]+)\)$/.exec(c)![1]);
     expect(alpha(body[0]!)).toBeGreaterThan(alpha(body[1]!));
     expect(alpha(body[1]!)).toBeGreaterThan(alpha(body[2]!));
-    expect(alpha(body[2]!)).toBeLessThan(0.2);
+    expect(alpha(body[2]!)).toBeLessThan(0.3);
     for (const c of body) expect(alpha(c)).toBeLessThan(1);
   });
 

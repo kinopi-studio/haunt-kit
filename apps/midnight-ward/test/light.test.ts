@@ -90,9 +90,11 @@ describe('the light map', () => {
     const order = ops(main.calls);
     expect(order).toEqual(['multiply', 'lighter']);
     const afterCopy = main.calls.slice(main.calls.findIndex((c) => c[0] === 'drawImage'));
-    // One bloom for the girl's flame and one for the candle item, none for the ghost.
-    expect(afterCopy.filter((c) => c[0] === 'createRadialGradient')).toHaveLength(2);
-    expect(afterCopy.filter((c) => c[0] === 'fillRect')).toHaveLength(2);
+    // A bloom for the girl's flame and one for the candle item, and a small teal one for the ghost, which shines a little by itself.
+    expect(afterCopy.filter((c) => c[0] === 'createRadialGradient')).toHaveLength(3);
+    expect(afterCopy.filter((c) => c[0] === 'fillRect')).toHaveLength(3);
+    expect(afterCopy.filter((c) => c[0] === 'addColorStop' && /^rgba\(255, 190, 110/.test(String(c[2])))).toHaveLength(2);
+    expect(afterCopy.filter((c) => c[0] === 'addColorStop' && /^rgba\(120, 225, 214/.test(String(c[2])))).toHaveLength(2);
     expect(main.calls.at(-1)![0]).toBe('restore');
   });
 

@@ -213,7 +213,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 @keyframes dawn-in { 0% { opacity: 0; transform: scale(.96); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
 
 /* Tray */
-.tray { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; min-height: 48px; }
+.tray { display: flex; flex-wrap: wrap; gap: 12px 8px; align-items: stretch; min-height: 48px; }
 .tool { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .tool .count { font-family: var(--font-mono); font-size: 12px; color: var(--parchment-dim); }
 .tool svg { width: 20px; height: 20px; }

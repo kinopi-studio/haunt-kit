@@ -73,7 +73,7 @@ The girl's flame is the main candle: `{ x: girl.x + 0.7, y: girl.y + 0.5 }`. Lit
 
 **Lit by distance.** `candleLight(d, reach = 4.5) = clamp01(1 - d / reach)^1.4`. A sprite is told `lit` and `side` (which side the candle is on). It draws a warm rim along that side (a gradient from the edge) and its contact shadow gets `0.25 + 0.35 * (1 - lit)` opacity and lengthens away from the candle.
 
-**Phases.** `DARKNESS` keeps its values (plan 0.22, night 0.72, dawn 0.08, caught 0.8); the ambient factor is `0.44 - 0.4 * darkness`, so planning is about 0.35, a night is 0.16 and a capture is 0.12. At dawn, the ambient is lifted by the sweep.
+**Phases.** `DARKNESS` keeps its values (plan 0.22, night 0.72, dawn 0.08, caught 0.8); the ambient factor is `max(0.12, 0.5 - 0.4 * darkness)` (raised from 0.44 after the first look at the screenshots, because the room read too dark), so planning is about 0.41, a night is 0.21 and a capture is 0.18. At dawn, the ambient is lifted by the sweep.
 
 ## Post layer (A3)
 
@@ -130,6 +130,18 @@ The level select is the desk with three pages (`.folio`) in the paper style, sli
 ## Performance (A9.4)
 
 A frame does: one copy of the backdrop; the depth list (about 30 wall blocks and up to 6 sprites); a light map of half size (a fill and about 6 radial gradients) copied once with `multiply`; additive blooms; one copy of the post surface; one copy of the grain; and the chips. The expensive things (floor boards, wallpaper, plaster, the grade, the vignette, the grain tile) are painted once. The backdrop is rebuilt only when the size changes or the plan marks change. `scripts/perf.mjs` drives Playwright: Night I at 1920x1080, `Ring midnight`, then counts `requestAnimationFrame` callbacks over 3 seconds of replay and prints the number.
+
+## Changes made while building
+
+These differ from the text above and are what the code does.
+
+- **Ambient.** `max(0.12, 0.5 - 0.4 * darkness)`, not 0.44. The falloff edge of the candle and the window wash were raised with it (`light.ts`).
+- **Ghost glow.** Each ghost adds a small teal bloom to the light map, so a ghost reads in a dark room. Its body gradient alphas are 0.74 and 0.24.
+- **Wall rims.** `drawWallRims` in `walls.ts` is called from the scene after the light and draws the moon and warm rim lines on wall edges, so the lit walls keep a clear edge.
+- **Thin outer walls.** Outer walls are slabs of `WALL_THICKNESS` 0.34 (`slab()` in `walls.ts`), with `WALL_BACK` 1.7, `WALL_SIDE` 0.7 and `WALL_FRONT` 0.26. The camera hull tests were changed to match.
+- **Title.** The title is built by `Services.makeTitle` (tests use `stubTitle` from `test/fixtures/services.ts`).
+- **Line chips.** The `L1` chip stands above a character's head (lift 1.62 for a ghost, 2.95 for the girl in her bed), not on the face.
+- **Tray.** The tray rows have a 12 px row gap so that two tilted cards do not touch.
 
 ## Errors and edge cases
 

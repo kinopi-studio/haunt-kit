@@ -102,6 +102,9 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the scripts contain what they must; the number is read from a real run.
   - _Requirements: A9.4, A9.7_
 
-- [ ] 9.2 Look at it, fix it, save the screenshots
+- [x] 9.2 Look at it, fix it, save the screenshots
   - Build, preview, screenshots at all sizes. Look at every screenshot as an art director, fix what is weak, take them again; at least two rounds. Save them to `docs/screenshots/`, update the manifest. Record the fps. Every requirement id has a test.
+  - Three rounds. Round 1 raised the ambient to 0.5, added the wall rims and the ghost glow, and brightened the wallpaper. Round 2 lifted the line chips off the faces and gave the tray cards room. Round 3 raised the girl's chip clear of her hair.
+  - Closing note, from real runs on this laptop (`pnpm perf`, Night I replay at 1920x1080, 3 s): 60.3 fps (182 frames, worst frame 16.8 ms). With the 60 Hz limit lifted: 109.0 fps (95th percentile 10.0 ms). With the CPU slowed 4x: 25.0 fps, which is under 50 and is shown only as a measure of the headroom.
+  - `pnpm verify` prints the same five lines as before the pass (Prologue 4 of 29, Night I 12 of 2,145, Night IV 7 of 329, both Scare Cue checks); `git diff` shows no change under `packages/`, `apps/scare-cue` or the levels.
   - _Requirements: A9.1, A9.4, A9.6, A9.7, A9.8_

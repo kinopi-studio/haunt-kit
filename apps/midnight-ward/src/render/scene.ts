@@ -18,7 +18,7 @@ import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
 import { ROOM } from './theme';
 import { Materials } from './materials';
-import { drawBackWall, drawCurtains, drawWallBlock, wallBlocks } from './walls';
+import { drawBackWall, drawCurtains, drawWallBlock, drawWallRims, wallBlocks } from './walls';
 import type { WallBlock } from './walls';
 
 export type ScenePhase = 'plan' | 'night' | 'dawn' | 'caught';
@@ -402,6 +402,7 @@ export class Scene {
       height: this.cssH,
       floorRows: map.h,
     });
+    drawWallRims(ctx, cam, map, this.blocks);
     // At dawn the ghosts come apart into motes that rise and fade.
     if (this.phase === 'dawn') for (const a of this.actors) if (a.kind !== 'girl') drawDawnMotes(ctx, cam, dawnMotes(seedOf(a.id), a.x, a.y, dawn));
     // Dust drifts in the moonbeam, and shines where the moon catches it.
@@ -546,7 +547,7 @@ export class Scene {
       const line = this.chips.get(a.id);
       const hidden = !ghost && ghostTiles.has(`${Math.round(a.x)},${Math.round(a.y)}`);
       if (line !== undefined && !hidden && this.phase !== 'plan') {
-        const lift = ghost ? 1.0 : 1.3;
+        const lift = ghost ? 1.62 : 2.95; // above the head, not on the face
         const head = project(this.cam, a.x + 0.5, a.y + 0.62, lift + (ghost ? 0.18 : 0));
         drawChip(ctx, { text: `L${line}`, X: head.X, Y: head.Y, size, tone: ghost ? 'line' : 'girl' });
       }

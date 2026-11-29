@@ -138,6 +138,25 @@ export function drawWallBlock(ctx: CanvasRenderingContext2D, cam: Camera, map: M
   }
 }
 
+/**
+ * The light on the top edges of the walls: the moon along the tops of the back wall and the side walls, a warm line along
+ * the front of the ledge. It is drawn after the light, so that the shape of the room is never lost in its dark.
+ */
+export function drawWallRims(ctx: CanvasRenderingContext2D, cam: Camera, map: MapInfo, blocks: WallBlock[]): void {
+  ctx.lineCap = 'round';
+  for (const b of blocks) {
+    const { x0, x1, y0, y1 } = slab(map, b.x, b.y);
+    const p = (x: number, y: number): Projected => project(cam, x, y, b.height);
+    const ledge = b.y === map.h - 1;
+    if (!isWall(map, b.x, b.y + 1) || ledge) {
+      line(ctx, p(x0, y1), p(x1, y1), ledge ? 'rgba(255, 214, 150, .75)' : 'rgba(170, 200, 232, .42)', ledge ? 2 : 1.5);
+    }
+    if (cam.cx > b.x + 1 && !isWall(map, b.x + 1, b.y)) line(ctx, p(x1, y0), p(x1, y1), 'rgba(170, 200, 232, .36)', 1.5);
+    if (cam.cx < b.x && !isWall(map, b.x - 1, b.y)) line(ctx, p(x0, y0), p(x0, y1), 'rgba(170, 200, 232, .36)', 1.5);
+  }
+  ctx.lineCap = 'butt';
+}
+
 /** How many strips the back wall is cut into, per tile of height. */
 export const WALL_STRIPS_PER_TILE = 24;
 
