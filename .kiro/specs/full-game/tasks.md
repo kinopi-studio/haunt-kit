@@ -62,7 +62,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the five ideas in order with their seals; the two links; Continue goes to the first night not cleared; the ending route parses.
   - _Requirements: G7.3, G7.4, G7.5_
 
-- [ ] 9.1 The level-designer agent
+- [x] 9.1 The level-designer agent
   - `.kiro/agents/level-designer.json`, validated with the CLI.
   - Tests: the file parses; its tools and `toolsSettings` allow what G10.2 lists and nothing under `packages/`; its resources exist.
   - _Requirements: G10.1, G10.2_
