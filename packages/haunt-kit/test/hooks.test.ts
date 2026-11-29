@@ -155,7 +155,7 @@ describe('the verify-and-repair hook', () => {
   it('H3.3: the prompt tells the agent to find the app and level of the file and call the haunt-kit MCP tool solve_level', () => {
     expect(prompt).toMatch(/Find the app and the level of the saved file/);
     expect(prompt).toContain('haunt-kit MCP tool `solve_level`');
-    for (const level of ['prologue', 'night1', 'night4', 'garage']) expect(prompt).toContain(`\`${level}\``);
+    for (const level of ['prologue', 'night1', 'night2', 'night3', 'night4', 'garage']) expect(prompt).toContain(`\`${level}\``);
     expect(prompt.indexOf('solve_level')).toBeLessThan(prompt.indexOf('explain_failure'));
   });
 
@@ -181,6 +181,8 @@ describe('the verify-and-repair hook', () => {
 
   it('H3.7: the prompt says where the expected results are: the oracle file, and unsafe by default and safe with both fixes at line 1', () => {
     expect(prompt).toContain('apps/midnight-ward/test/fixtures/oracle.json');
+    expect(prompt).toContain('the `shipped` table of apps/midnight-ward/test/oracle.test.ts');
+    expect(readFileSync(join(root, 'apps/midnight-ward/test/oracle.test.ts'), 'utf8')).toContain('const shipped');
     expect(existsSync(join(root, 'apps/midnight-ward/test/fixtures/oracle.json'))).toBe(true);
     expect(prompt).toMatch(/default rules the verdict is unsafe, and with both fixes at line 1 it is safe/);
     expect(prompt).toContain('IF the fog is on, THEN THE exit light SHALL stay on.');

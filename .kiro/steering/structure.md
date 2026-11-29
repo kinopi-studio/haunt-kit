@@ -5,11 +5,13 @@ inclusion: always
 
 ```
 .kiro/steering/   product, tech, structure, game-feel, ghost-grammar
-.kiro/specs/      one folder per feature spec (rule-engine, solver, mcp-server, midnight-ward, scare-cue)
+.kiro/specs/      one folder per feature spec (rule-engine, solver, mcp-server, midnight-ward, scare-cue, full-game)
 .kiro/hooks/      engine-tests, verify-and-repair
+.kiro/agents/     level-designer (Kiro CLI custom agent: designs and tunes Midnight Ward levels)
+powers/haunt-kit/ the kit as an installable Kiro power: POWER.md, mcp.json, steering/
 packages/haunt-kit/        the skeleton: grammar, world, engine, registry, solver, trace, ui (spec book component)
 packages/haunt-kit-mcp/    MCP server: solve_level, explain_failure
-apps/midnight-ward/        game; character specs live in apps/midnight-ward/specs/
+apps/midnight-ward/        game (five nights); character specs live in apps/midnight-ward/specs/
 apps/scare-cue/            tool; prop specs live in apps/scare-cue/specs/
 reference/prototype/       design reference only, do not import
 docs/devlog.md             daily notes, written by hand

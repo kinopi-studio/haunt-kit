@@ -17,7 +17,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the order of `LEVELS`; fewer than 15% survive and at least 2, for both; the empty board loses; each card is used by a surviving setup and can be placed where it never fires; counts equal a plain-loop search and a second run of the solver; `pnpm verify` lists both nights and the fewest pieces of every night.
   - _Requirements: G2.1, G2.2, G2.3, G2.4, G2.5, G2.6, G2.7, G8.2_
 
-- [ ] 3.2 Content, coach, pages and tools
+- [x] 3.2 Content, coach, pages and tools
   - `content.ts` theme lines and lessons, the coach for both nights, the ink drawing of each page, the hook and the MCP descriptions know the new levels, `ghost-grammar.md` and `structure.md` updated.
   - Tests: every level has content, a coach where the level has cards, a page drawing; the coach's setup wins; the MCP lists five levels and `solve_level` counts equal `solveLevel`.
   - _Requirements: G1.2, G2.4, G2.8_

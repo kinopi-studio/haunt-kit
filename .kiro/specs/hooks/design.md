@@ -48,7 +48,7 @@ Each hook is one file with one entry, so Kiro lists three hooks and each can be 
 
 The prompt is plain text in one JSON string. It says, in order:
 
-1. A spec file of a level or prop was saved. Find its app and level: Midnight Ward `specs/prologue.md`, `night-1.md`, `night-4.md` are the levels `prologue`, `night1`, `night4`; every Scare Cue file is the level `garage`.
+1. A spec file of a level or prop was saved. Find its app and level: Midnight Ward `specs/prologue.md`, `night-1.md`, `night-2.md`, `night-3.md`, `night-4.md` are the levels `prologue`, `night1`, `night2`, `night3`, `night4`; every Scare Cue file is the level `garage`.
 2. Call `solve_level` of the `haunt-kit` MCP server with that app and level.
 3. The expected results: Midnight Ward levels keep their solve counts in `apps/midnight-ward/test/fixtures/oracle.json`, have at least one solution, and an empty board loses; a level with a `targetSolveRate` keeps it. Scare Cue with its default rules is unsafe, and with both fixes inserted at line 1 (the `inserts` argument) it is safe.
 4. If nothing changed, say so in one line and stop.
