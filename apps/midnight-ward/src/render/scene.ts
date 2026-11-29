@@ -9,7 +9,7 @@ import type { RangeMark } from './floor';
 import { PostLayer } from './post';
 import { LightLayer, candleLight, lightList } from './light';
 import type { Light } from './light';
-import { drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, upright } from './sprites';
+import { drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, silhouetteOf, upright } from './sprites';
 import type { Lit } from './sprites';
 import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
@@ -456,8 +456,9 @@ export class Scene {
       key: thingKey(a.y),
       draw: () => {
         const ctx = this.ctx;
-        upright(ctx, this.cam, a.x, a.y, { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4, lift: ghost ? 0.18 + bob : 0, light: this.lightOn(a.x, a.y) }, () => {
-          if (ghost) drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id });
+        const light = this.lightOn(a.x, a.y);
+        upright(ctx, this.cam, a.x, a.y, { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4, lift: ghost ? 0.18 + bob : 0, light }, () => {
+          if (ghost) drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id, kind: silhouetteOf(this.numerals[a.id] ?? '', a.id), light });
           else drawGirl(ctx, breath);
         });
       },

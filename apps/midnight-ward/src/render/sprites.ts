@@ -72,55 +72,161 @@ export function rim(ctx: CanvasRenderingContext2D, light: Lit | undefined, bound
   ctx.restore();
 }
 
+export type Silhouette = 'hood' | 'tatter';
+
 export interface GhostLook {
-  /** Milliseconds, for the hem and the glow. Fixed at 0 when motion is reduced. */
+  /** Milliseconds, for the hem and the trail. Fixed at 0 when motion is reduced. */
   time: number;
   /** Phase offset so that two ghosts do not move together. */
   phase: number;
   /** A ghost that the player is looking at gets a brighter outline. */
   highlight: boolean;
+  /** The outline: a hooded teardrop, or a taller, tattered shape. Default `hood`. */
+  kind?: Silhouette;
+  /** 0 to 1: how far the mouth is open (a capture). */
+  open?: number;
+  /** 0 to 1: how much of the ghost is left (it dissolves at dawn). Default 1. */
+  fade?: number;
+  /** The candle's light on it, for the warm rim. */
+  light?: Lit;
 }
 
-/** A wisp: a teal teardrop of light with a wavy hem, two dark eyes and a halo. */
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+/**
+ * Which outline a ghost has. It follows the numeral (`I` is hooded, `II` is tattered, `III` hooded again), or, with no
+ * numeral, the number in its id (`wisp-2`), so that the same ghost always has the same outline.
+ */
+export function silhouetteOf(numeral: string, id = ''): Silhouette {
+  const index = numeral ? ROMAN.indexOf(numeral) : Number(/-(\d+)$/.exec(id)?.[1] ?? 1) - 1;
+  return index > 0 && index % 2 === 1 ? 'tatter' : 'hood';
+}
+
+/** Where a ghost's body starts at the top and how tall it is: the tattered one is taller. */
+export const GHOST_TOP = { hood: -0.88, tatter: -0.98 } as const;
+
+/** The path of a ghost's body: a crown, shoulders and a hem of tails that ripple with `t`. */
+function ghostBody(ctx: CanvasRenderingContext2D, kind: Silhouette, t: number): void {
+  if (kind === 'hood') {
+    const half = 0.33;
+    ctx.moveTo(0, GHOST_TOP.hood);
+    ctx.bezierCurveTo(0.2, -0.88, 0.34, -0.74, 0.33, -0.52);
+    ctx.bezierCurveTo(0.33, -0.34, 0.37, -0.2, 0.34, -0.14);
+    const tails = 3;
+    for (let i = 0; i < tails; i++) {
+      const x1 = half - ((i + 0.5) / tails) * half * 2;
+      const x2 = half - ((i + 1) / tails) * half * 2;
+      const wave = Math.sin(t + i * 1.7) * 0.03;
+      ctx.quadraticCurveTo(x1 + 0.03, -0.01 + wave, x2, -0.14 + wave * 0.4);
+    }
+    ctx.bezierCurveTo(-0.37, -0.2, -0.33, -0.34, -0.33, -0.52);
+    ctx.bezierCurveTo(-0.34, -0.74, -0.2, -0.88, 0, GHOST_TOP.hood);
+    return;
+  }
+  // The tattered one leans, is narrower, has a pointed crown and five uneven tails.
+  ctx.moveTo(-0.04, GHOST_TOP.tatter);
+  ctx.bezierCurveTo(0.1, -0.9, 0.22, -0.74, 0.25, -0.52);
+  ctx.bezierCurveTo(0.27, -0.36, 0.3, -0.24, 0.27, -0.16);
+  const tails = [0.1, 0.2, 0.04, 0.24, 0.08];
+  for (let i = 0; i < tails.length; i++) {
+    const x1 = 0.27 - ((i + 0.5) / tails.length) * 0.54;
+    const x2 = 0.27 - ((i + 1) / tails.length) * 0.54;
+    const wave = Math.sin(t * 1.3 + i * 2.1) * 0.035;
+    ctx.quadraticCurveTo(x1 + 0.02, -0.16 + tails[i]! + wave, x2, -0.16 + wave * 0.3);
+  }
+  ctx.bezierCurveTo(-0.3, -0.28, -0.3, -0.4, -0.27, -0.54);
+  ctx.bezierCurveTo(-0.22, -0.76, -0.14, -0.9, -0.04, GHOST_TOP.tatter);
+}
+
+/**
+ * A wisp: a translucent body that is bright at the top and almost clear at the hem, a hem that ripples, hollow eyes with
+ * a faint light in them, a faint wisp trailing below it and a halo. The hooded one (Wisp I) is a rounded teardrop with
+ * three tails; the tattered one (Wisp II) is taller and narrower, leans, and has five uneven tails and trailing arms.
+ */
 export function drawWisp(ctx: CanvasRenderingContext2D, look: GhostLook): void {
+  const kind = look.kind ?? 'hood';
   const t = look.time / 160 + look.phase;
-  const halo = ctx.createRadialGradient(0, -0.4, 0, 0, -0.4, 0.8);
-  halo.addColorStop(0, 'rgba(127, 209, 199, .38)');
+  const top = GHOST_TOP[kind];
+  const fade = look.fade ?? 1;
+  ctx.save();
+  if (fade < 1) ctx.globalAlpha = fade;
+
+  const halo = ctx.createRadialGradient(0, -0.45, 0, 0, -0.45, 0.85);
+  halo.addColorStop(0, 'rgba(127, 209, 199, .3)');
   halo.addColorStop(1, 'rgba(127, 209, 199, 0)');
   ctx.fillStyle = halo;
-  ctx.fillRect(-0.9, -1.2, 1.8, 1.6);
+  ctx.fillRect(-0.95, -1.3, 1.9, 1.7);
 
-  const half = 0.3;
-  const body = ctx.createLinearGradient(0, -0.9, 0, -0.05);
-  body.addColorStop(0, 'rgba(214, 250, 244, .96)');
-  body.addColorStop(1, 'rgba(127, 209, 199, .72)');
+  // The trail: a faint wisp of itself that hangs below the hem and drifts.
+  const drift = Math.sin(t * 0.8) * 0.05;
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = `rgba(127, 209, 199, ${0.11 - i * 0.03})`;
+    ctx.beginPath();
+    ctx.ellipse(-0.05 * (i + 1) + drift * (i + 1), 0.06 + i * 0.1, 0.17 - i * 0.04, 0.05 - i * 0.008, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (kind === 'tatter') {
+    // Two arms that trail, drawn behind the body.
+    ctx.strokeStyle = 'rgba(160, 232, 222, .32)';
+    ctx.lineWidth = 0.018;
+    ctx.beginPath();
+    ctx.moveTo(0.22, -0.5);
+    ctx.bezierCurveTo(0.4, -0.42 + drift, 0.42, -0.26, 0.36, -0.1 + drift);
+    ctx.moveTo(-0.24, -0.52);
+    ctx.bezierCurveTo(-0.42, -0.42, -0.4, -0.24 - drift, -0.34, -0.08);
+    ctx.stroke();
+  }
+
+  const body = ctx.createLinearGradient(0, top, 0, 0);
+  body.addColorStop(0, 'rgba(222, 252, 247, .9)');
+  body.addColorStop(0.45, 'rgba(160, 228, 218, .62)');
+  body.addColorStop(1, 'rgba(110, 202, 192, .14)');
   ctx.fillStyle = body;
   ctx.beginPath();
-  ctx.moveTo(0, -0.88);
-  ctx.bezierCurveTo(half * 1.1, -0.76, half * 1.2, -0.42, half, -0.16);
-  const hemY = -0.1;
-  const teeth = 4;
-  for (let i = 0; i < teeth; i++) {
-    const x1 = half - ((i + 0.5) / teeth) * half * 2;
-    const x2 = half - ((i + 1) / teeth) * half * 2;
-    const wave = Math.sin(t + i * 1.7) * 0.025;
-    ctx.quadraticCurveTo(x1 + 0.02, hemY + 0.09 + wave, x2, hemY - 0.01 + wave * 0.5);
-  }
-  ctx.bezierCurveTo(-half * 1.2, -0.42, -half * 1.1, -0.76, 0, -0.88);
+  ghostBody(ctx, kind, t);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = look.highlight ? AMBER : 'rgba(127, 209, 199, .85)';
+  rim(ctx, look.light, { x0: -0.37, x1: 0.37, y0: top, y1: 0 }, () => ghostBody(ctx, kind, t));
+  ctx.strokeStyle = look.highlight ? AMBER : 'rgba(127, 209, 199, .62)';
   ctx.lineWidth = look.highlight ? 0.035 : 0.018;
   ctx.stroke();
 
-  ctx.fillStyle = INK;
+  // The hood's opening: a darker, hollow face under the crown.
+  if (kind === 'hood') {
+    const hollow = ctx.createRadialGradient(0, -0.52, 0.02, 0, -0.52, 0.24);
+    hollow.addColorStop(0, 'rgba(10, 30, 34, .5)');
+    hollow.addColorStop(1, 'rgba(10, 30, 34, 0)');
+    ctx.fillStyle = hollow;
+    ctx.fillRect(-0.26, -0.78, 0.52, 0.5);
+  }
+
+  // Hollow eyes: dark openings with a thin lit rim and a faint glow inside.
+  const eyeY = kind === 'hood' ? -0.55 : -0.6;
+  const lean = kind === 'tatter' ? -0.03 : 0;
+  for (const side of [-1, 1] as const) {
+    const ex = lean + side * (kind === 'hood' ? 0.1 : 0.085);
+    ctx.fillStyle = 'rgba(8, 20, 24, .94)';
+    ctx.beginPath();
+    ctx.ellipse(ex, eyeY, 0.042, kind === 'hood' ? 0.07 : 0.08, side * (kind === 'tatter' ? 0.28 : 0), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(190, 255, 248, .55)';
+    ctx.beginPath();
+    ctx.ellipse(ex, eyeY + 0.025, 0.012, 0.016, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200, 255, 250, .45)';
+    ctx.lineWidth = 0.012;
+    ctx.beginPath();
+    ctx.ellipse(ex, eyeY, 0.046, kind === 'hood' ? 0.074 : 0.084, side * (kind === 'tatter' ? 0.28 : 0), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // A mouth: a small hollow that opens wide when it catches her.
+  const open = Math.min(1, Math.max(0, look.open ?? 0));
+  ctx.fillStyle = 'rgba(8, 20, 24, .9)';
   ctx.beginPath();
-  ctx.ellipse(-0.09, -0.52, 0.035, 0.055, 0, 0, Math.PI * 2);
-  ctx.ellipse(0.09, -0.52, 0.035, 0.055, 0, 0, Math.PI * 2);
+  ctx.ellipse(lean, eyeY + 0.17 + open * 0.05, 0.026 + open * 0.05, 0.034 + open * 0.1, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(0, -0.4, 0.028, 0.04, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.restore();
 }
 
 /** She is drawn a little larger than a tile unit, so that she is not lost beside the floating wisps. */

@@ -37,7 +37,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the grade and vignette are painted once per size, the grain offset changes with time and not under reduced motion, the chips come after the post copy.
   - _Requirements: A3.1, A3.2, A3.3, A3.4_
 
-- [ ] 4.1 Ghosts
+- [x] 4.1 Ghosts
   - `drawWisp`: translucent gradient body, rippling hem, hollow eyes, a trail, a halo, two silhouettes (`hood` and `tatter`) chosen from the numeral.
   - Tests: the two silhouettes draw different outlines, the same numeral always gives the same one, the body is translucent, the hem moves with time and not under reduced motion; P2.2 tests still pass.
   - _Requirements: A4.1, A4.2, A4.5, A4.6_
