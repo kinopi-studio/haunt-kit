@@ -46,6 +46,7 @@ Requirement ids (`S1.1`, `S1.2`, ...) are used as test-name prefixes, for exampl
 - **S2.2** THE result SHALL be `{ solutions, total, firstSolution }`: the number of solutions, the number of choices, and the first solution in generator order.
 - **S2.3** IF the generator has no choices, THEN THE result SHALL be `{ solutions: 0, total: 0, firstSolution: null }`, and IF no choice is a solution, THEN `firstSolution` SHALL be `null`.
 - **S2.4** IF the property id is not registered, THEN THE solver SHALL throw a `SolverError` before it builds any world.
+- **S2.5** WHEN a caller needs the solutions themselves and not only their number, THE solver SHALL offer `listSolutions(generator, registry, property)`. IT SHALL run the same search as `findSolutions` and return `{ solutions, total, firstSolution, all }`, where the first three equal what `findSolutions` returns for the same arguments and `all` holds every solution in generator order. (Added by the `full-game` spec, for the minimum pieces and the hint. `findSolutions` and every number of `pnpm verify` are unchanged.)
 
 ### Requirement 3: Board choices
 

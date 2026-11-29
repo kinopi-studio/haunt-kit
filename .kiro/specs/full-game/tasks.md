@@ -6,10 +6,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `.kiro/steering/product.md` says Nights II and III are in scope, five nights, seals, a hint and an ending. `.kiro/specs/full-game/{requirements,design,tasks}.md`.
   - _Requirements: G1.1_
 
-- [ ] 2.1 The kit lists surviving setups
-  - `listSolutions` in `packages/haunt-kit/src/solver`, exported from the kit, with a requirement and tests in the solver spec.
+- [x] 2.1 The kit lists surviving setups
+  - `listSolutions` in `packages/haunt-kit/src/solver`, exported from the kit, with requirement S2.5 and its tests in the solver spec (the solver spec owns `findSolutions`).
   - Tests: equals `findSolutions` in `solutions`, `total` and `firstSolution`; `all.length` equals `solutions`; every item of `all` ends `complete`; the order is the generator's; the kit has no Midnight Ward word.
-  - _Requirements: G9.1, G9.2_
+  - _Requirements: G9.1, G9.2, S2.5_
 
 - [ ] 3.1 Nights II and III become levels
   - `specs/night-2.md`, `specs/night-3.md`, `NIGHT_2` and `NIGHT_3` in `levels.ts` with cards, `LEVELS` in order, the fixtures file removed, the oracle tests and the MCP tests read the real levels, `scripts/verify-levels.ts` lists them. The layouts are tuned with the solver. The oracle numbers for the changed levels are the solver's, recorded in a fixture that names how it was made.

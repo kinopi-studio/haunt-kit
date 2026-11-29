@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SolverError, addItem, cloneWorld, findSolutions, stateKey } from '../src/index';
+import { SolverError, run, addItem, cloneWorld, findSolutions, listSolutions, stateKey } from '../src/index';
 import type { ChoiceGenerator, PropertyDef, World } from '../src/index';
 import { contactProperty, createToyRegistry, toyWorld } from './fixtures/toy-vocab';
 
@@ -115,6 +115,28 @@ describe('findSolutions', () => {
     expect(() => findSolutions(gen, registry, 'missing')).toThrow(SolverError);
     expect(() => findSolutions(gen, registry, 'missing')).toThrow(/"missing"/);
     expect(gen.built).toBe(0);
+  });
+
+  it('S2.5: listSolutions gives the same counts and first solution as findSolutions, and every solution in generator order', () => {
+    for (const choices of [[null, 5, 2, 3], [], [null, null], [3], [6, 2, 4, 5, null, 3]]) {
+      const counted = findSolutions(blockGenerator(choices), registry, 'no_contact');
+      const listed = listSolutions(blockGenerator(choices), registry, 'no_contact');
+      expect({ solutions: listed.solutions, total: listed.total, firstSolution: listed.firstSolution }).toEqual(counted);
+      expect(listed.all).toHaveLength(counted.solutions);
+      expect(listed.all[0] ?? null).toEqual(counted.firstSolution);
+    }
+    expect(listSolutions(blockGenerator([null, 5, 2, 3]), registry, 'no_contact').all).toEqual([5, 2, 3]);
+  });
+
+  it('S2.5: every choice listSolutions keeps ends complete, and it throws the same SolverError for an unknown property', () => {
+    const gen = blockGenerator([null, 5, 2]);
+    for (const choice of listSolutions(gen, registry, 'no_contact').all) {
+      const world = gen.build(choice);
+      world.properties = ['no_contact'];
+      run(world, registry);
+      expect(world.status).toBe('complete');
+    }
+    expect(() => listSolutions(blockGenerator([2]), registry, 'missing')).toThrow(SolverError);
   });
 
   it('S1.4: a built world that is not running throws a SolverError that names the choice number', () => {

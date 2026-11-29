@@ -66,3 +66,7 @@ Run the tests after each task, fix failures, tick the box, and commit with `spec
   - A test that reads this `requirements.md` and fails when an id has no test name starting with it, or a task refers to an unknown id.
   - Update `README.md` (the verify line and the layout). Run `pnpm build`, `pnpm test` and `pnpm verify`, and record the verify table and the test count in the commit message body.
   - _Requirements: S1.6_
+
+- [x] 9.1 `listSolutions` (added by the full-game spec)
+  - `listSolutions` in `src/solver/solutions.ts` runs the `findSolutions` search and keeps every solution; `findSolutions` returns what it returned before. Tests with the block generator: equal counts and first solution, every kept choice ends complete, generator order, the same `SolverError`.
+  - _Requirements: S2.5_

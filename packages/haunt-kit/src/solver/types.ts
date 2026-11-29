@@ -30,6 +30,11 @@ export interface SolutionSummary<C> {
   firstSolution: C | null;
 }
 
+export interface SolutionList<C> extends SolutionSummary<C> {
+  /** Every solution, in generator order. Empty for a count that did not keep them. */
+  all: C[];
+}
+
 /** An actor with no rules whose move each tick is chosen by the search. */
 export interface Wanderer {
   /** Actor id. */
