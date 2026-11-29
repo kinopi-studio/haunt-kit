@@ -11,8 +11,10 @@ const rig = (options: Parameters<typeof fakeAudio>[0] = {}, muted = false) => {
   const sfx = new Sfx(made.factory, muted, { timers: null, seed: 1 });
   return { ...made, sfx };
 };
-const oscillators = (ctx: ReturnType<typeof fakeAudio>['ctx']) => ctx.ofKind('oscillator');
-const hzOf = (ctx: ReturnType<typeof fakeAudio>['ctx']) => oscillators(ctx).map((o) => param(o, 'frequency').value);
+/** The oscillators and sources made after `from` nodes (the beds of the ambience are made at unlock). */
+const oscillators = (ctx: ReturnType<typeof fakeAudio>['ctx'], from = 0) => ctx.nodes.slice(from).filter((n) => n.kind === 'oscillator');
+const sourcesOf = (ctx: ReturnType<typeof fakeAudio>['ctx'], from = 0) => ctx.nodes.slice(from).filter((n) => n.kind === 'source');
+const hzOf = (ctx: ReturnType<typeof fakeAudio>['ctx'], from = 0) => oscillators(ctx, from).map((o) => param(o, 'frequency').value);
 /** Everything a call schedules: the number of nodes made and the sources and oscillators started. */
 const scheduled = (ctx: ReturnType<typeof fakeAudio>['ctx']) => ({ nodes: ctx.nodes.length, started: ctx.nodes.filter((n) => n.started !== null).length });
 
@@ -20,9 +22,9 @@ describe('Sfx', () => {
   it('M10.1: a bell tolls with the bell partials at the bell ratios, and the twelfth is louder', () => {
     const { ctx, sfx } = rig();
     sfx.unlock();
-    const before = oscillators(ctx).length;
+    const before = ctx.nodes.length;
     sfx.toll(1, 1);
-    const body = oscillators(ctx).slice(before);
+    const body = oscillators(ctx, before);
     const hz = body.map((o) => param(o, 'frequency').value);
     for (const [ratio] of TOLL_PARTIALS) expect(hz).toContain(TOLL_BASE_HZ * ratio);
     expect(body.every((o) => o.type === 'sine')).toBe(true);
@@ -35,8 +37,9 @@ describe('Sfx', () => {
   it('M10.1: the ink scratch is several bursts of noise, one after another', () => {
     const { ctx, sfx } = rig();
     sfx.unlock();
+    const before = ctx.nodes.length;
     sfx.scratch();
-    const starts = ctx.ofKind('source').map((s) => s.started!);
+    const starts = sourcesOf(ctx, before).map((s) => s.started!);
     expect(starts.length).toBeGreaterThanOrEqual(4);
     expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(0.1);
   });
@@ -44,29 +47,32 @@ describe('Sfx', () => {
   it('M10.1: a button makes a click: a tick of noise and a short body', () => {
     const { ctx, sfx } = rig();
     sfx.unlock();
+    const before = ctx.nodes.length;
     sfx.click();
-    expect(ctx.ofKind('source')).toHaveLength(1);
-    expect(oscillators(ctx)).toHaveLength(1);
+    expect(sourcesOf(ctx, before)).toHaveLength(1);
+    expect(oscillators(ctx, before)).toHaveLength(1);
   });
 
   it('M10.1: the capture sting is a falling sine and two triangles a minor second apart', () => {
     const { ctx, sfx } = rig();
     sfx.unlock();
+    const before = ctx.nodes.length;
     sfx.sting();
-    expect(oscillators(ctx).map((o) => o.type)).toEqual(['sine', 'triangle', 'triangle']);
+    expect(oscillators(ctx, before).map((o) => o.type)).toEqual(['sine', 'triangle', 'triangle']);
     expect(STING_HZ.pair[1]! / STING_HZ.pair[0]!).toBeCloseTo(Math.pow(2, 1 / 12), 1);
-    expect(hzOf(ctx).slice(1)).toEqual([...STING_HZ.pair]);
+    expect(hzOf(ctx, before).slice(1)).toEqual([...STING_HZ.pair]);
     expect(STING_HZ.to).toBeLessThan(STING_HZ.from);
   });
 
   it('M10.1: the dawn chime is five rising notes of a pentatonic run, one after another', () => {
     const { ctx, sfx } = rig();
     sfx.unlock();
+    const before = ctx.nodes.length;
     sfx.chime();
-    expect(hzOf(ctx)).toEqual(CHIME_RATIOS.map((r) => CHIME_BASE_HZ * r));
-    const notes = hzOf(ctx);
+    expect(hzOf(ctx, before)).toEqual(CHIME_RATIOS.map((r) => CHIME_BASE_HZ * r));
+    const notes = hzOf(ctx, before);
     expect([...notes].sort((a, b) => a - b)).toEqual(notes);
-    const starts = oscillators(ctx).map((o) => o.started!);
+    const starts = oscillators(ctx, before).map((o) => o.started!);
     starts.slice(1).forEach((t, i) => expect(t - starts[i]!).toBeCloseTo(CHIME_GAP_S, 9));
   });
 

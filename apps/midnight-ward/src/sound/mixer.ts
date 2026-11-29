@@ -146,14 +146,15 @@ export class Mixer {
   }
 
   /**
-   * A way into the sfx bus for a voice: the bus itself, or a stereo panner on the way to it when `pan` is given. A
-   * context without a stereo panner gets the bus.
+   * A way into a bus for a voice (the sfx bus, or the ambience bus): the bus itself, or a stereo panner on the way to it
+   * when `pan` is given. A context without a stereo panner gets the bus.
    */
-  input(pan?: number): AudioNode {
-    if (pan === undefined || pan === 0 || typeof this.ctx.createStereoPanner !== 'function') return this.sfx;
+  input(pan?: number, bus: 'sfx' | 'ambience' = 'sfx'): AudioNode {
+    const target = bus === 'sfx' ? this.sfx : this.ambience;
+    if (pan === undefined || pan === 0 || typeof this.ctx.createStereoPanner !== 'function') return target;
     const panner = this.ctx.createStereoPanner();
     panner.pan.value = Math.max(-1, Math.min(1, pan));
-    panner.connect(this.sfx);
+    panner.connect(target);
     return panner;
   }
 

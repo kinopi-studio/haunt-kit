@@ -122,13 +122,13 @@ export interface Voice<O extends { pan?: number }> {
   play(rig: Rig, at: number, options: O): void;
 }
 
-/** A voice from its layers. It is panned (by `options.pan`) as a whole. */
-export function defineVoice<O extends { pan?: number }>(name: string, layers: readonly Layer<O>[]): Voice<O> {
+/** A voice from its layers. It is panned (by `options.pan`) as a whole, and plays on the sfx bus unless it says `ambience`. */
+export function defineVoice<O extends { pan?: number }>(name: string, layers: readonly Layer<O>[], bus: 'sfx' | 'ambience' = 'sfx'): Voice<O> {
   return {
     name,
     layers,
     play(rig, at, options) {
-      const out = rig.mixer.input(options.pan);
+      const out = rig.mixer.input(options.pan, bus);
       for (const layer of layers) layer.play(rig, at, options, out);
     },
   };

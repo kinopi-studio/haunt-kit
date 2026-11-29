@@ -1,10 +1,11 @@
 // The sound of Midnight Ward. Everything is made with the Web Audio API from numbers: no audio file, no existing tune.
 // `Sfx` is the one object the screens talk to. It owns the audio context, the mixer and the voices (see `sound/`).
+import { Ambience } from './sound/ambience';
 import { Mixer } from './sound/mixer';
 import { NoiseBank } from './sound/noise';
 import { contextClock } from './sound/clock';
 import type { Clock } from './sound/clock';
-import { seeded } from './sound/random';
+import { mixSeed, seeded } from './sound/random';
 import type { Random } from './sound/random';
 import type { Rig } from './sound/synth';
 import { tone } from './sound/synth';
@@ -107,6 +108,8 @@ export class Sfx {
   }
 
   private clock: Clock | null = null;
+  /** The room: beds and off-screen events. Exists once there is a context. */
+  ambience: Ambience | null = null;
 
   setMuted(muted: boolean): void {
     this.mutedNow = muted;
@@ -137,7 +140,8 @@ export class Sfx {
   }
 
   private build(ctx: BaseAudioContext): void {
-    const random = this.options.random ?? seeded(this.options.seed ?? timeSeed());
+    const seed = this.options.seed ?? timeSeed();
+    const random = this.options.random ?? seeded(seed);
     const mixer = new Mixer(ctx, random);
     let bend: ConstantSourceNode | null = null;
     if (typeof ctx.createConstantSource === 'function') {
@@ -150,7 +154,12 @@ export class Sfx {
     this.ctx = ctx;
     mixer.setSound(!this.mutedNow);
     mixer.setMusic(!this.musicOff);
+    // The ambience has a stream of its own, so that what the player does does not change when the house creaks.
+    this.ambience = new Ambience(this.rig, this.options.random ?? seeded(mixSeed(seed, 11)), () => this.now());
+    const ambience = this.ambience;
+    this.addPump((until) => ambience.pump(until));
     if (this.timers) this.timer = this.timers.setInterval(() => this.pump(), PUMP_MS);
+    this.pump();
   }
 
   /** Registers something that schedules ahead (the ambience, the conductor). It is called with the time to schedule up to. */

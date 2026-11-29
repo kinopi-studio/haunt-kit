@@ -17,7 +17,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: every voice has a transient, a body and a tail layer; the twelve bells differ and the twelfth is loudest; the ink pitches are one per page; the shadowed tone is lower and has no send; a still ghost is at least 6 dB quieter; pans follow x; nothing is scheduled before unlock or while muted; without Web Audio nothing throws.
   - _Requirements: S4.1, S4.2, S4.3, S4.4, S4.5, S4.6, S4.7, S4.8, S5.3, S5.4_
 
-- [ ] 4.1 Ambience
+- [x] 4.1 Ambience
   - `sound/ambience.ts`: the room tone, the wind, `planEvents` and the five event voices, pumped on the clock; `Sfx` starts it at unlock.
   - Tests: the beds exist, their parameters move; a property test that gaps are 10 to 25 s, kinds do not repeat and pans are within 0.8; the same seed gives the same events and another seed does not; the scheduler is driven by an injected random source; no `Math.random` or `Date` under `sound/`.
   - _Requirements: S2.1, S2.2, S2.3, S2.4, S2.5_
