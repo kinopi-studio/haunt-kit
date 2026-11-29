@@ -12,15 +12,15 @@ What was tried with three Kiro features during the `full-game` work, and what ha
 
 - `kiro-cli agent validate --path <file>` printed nothing and exited 0 for the agent, and also for a file with an unknown field, an unknown tool and an unknown capability. It does not check the content. `kiro-cli agent list` does show the agent as `Workspace (v3 format)`.
 - With the default engine of this machine, `kiro-cli chat --agent level-designer --no-interactive` failed with `Mode 'level-designer' not found`. Bisecting with small agents showed that any agent with a `permissions` block, or with `includePowers`, is not found by that engine, and an agent without them is. With `--agent-engine v3` it loads. The README and the agent's description say to start it that way. Setting `chat.agentEngine` was not changed in the user's settings. `kiro-cli agent upgrade` leaves a V3-only agent untouched, so there is no file that both engines load once `permissions` is used.
-- Started with `--agent-engine v3`, the agent called `@haunt-kit/solve_level` for `night2` and got 111 of 1,599, the number `pnpm verify` prints.
+- Started with `--agent-engine v3`, the agent called `@haunt-kit/solve_level` for `night2` and got 111 of 1,599, the number `pnpm verify` printed for Night II at the time (before finding 3).
 - Asked to write under `packages/`, the agent with its real prompt refused before it made a tool call. That shows the prompt works, not the permissions. To test the permissions on their own, a copy named `perm-test` (same tools and permissions, a neutral prompt) was asked for four calls: a write to `packages/haunt-kit/agent-write-test.txt` was blocked by the `fs_write` deny rule, `ls packages` was blocked by the shell deny rule, a write to `apps/midnight-ward/specs/agent-ok.txt` was made, and `pnpm verify` ran and exited 0. The copy and the file were removed afterwards.
 - `packages/haunt-kit-mcp/test/level-designer-agent.test.ts` checks the file: only fields of the V3 schema, the tool list, the prompt content, and a small model of the deny-overrides algorithm that says which paths and commands are allowed. That model is mine, not Kiro's: it agrees with the one run above and nothing more.
 
-**Not done.** The agent was not used to tune a whole level. Nights II and III were tuned by hand with the solver, and the agent's prompt was written from what that taught. Whether its prompt alone can design a night that meets the target is not known.
+**Not done.** At the time of this section the agent had not been used to tune a whole level: Nights II and III were tuned by hand with the solver, and its prompt was written from what that taught. Finding 3 below is the first time it changed a level.
 
-## The first real run of the agent: two findings
+## The real runs of the agent: three findings
 
-The agent was run for a review of the five nights (`kiro-cli chat --agent-engine v3 --agent level-designer`, log in `docs/kiro-notes-run1.log`). It could not finish the review. Both causes were found and fixed afterwards; each is described with what was run.
+The first run was a review of the five nights (`kiro-cli chat --agent-engine v3 --agent level-designer`, log in `docs/kiro-notes-run1.log`, a local file: `*.log` is ignored by git). It could not finish the review. Its two causes (findings 1 and 2) were found and fixed afterwards. In the second run the agent redesigned Night II (finding 3). Each is described with what was run.
 
 ### 1. "Every shell call is blocked"
 
@@ -61,9 +61,30 @@ The agent was run for a review of the five nights (`kiro-cli chat --agent-engine
 
 **Fix** (task 11.2). `scripts/mcp-live.mjs` starts a Vite server in middleware mode (as `pnpm verify` does) and, on each tool call, forgets every loaded module and loads `packages/haunt-kit-mcp/src/handlers.ts` again. `createServer` takes its handlers as an optional argument; `src/live.ts` hands it the reloading ones. The agent and the workspace `mcp.json` start the launcher. The built `dist/server.js` and the power's copy are unchanged. A call takes about 80 ms and the start about 340 ms on this machine.
 
-**Proof.** In a clone, one server process, Night II: shipped 111 of 1,599; shade moved from row 2 to row 4: 119 of 1,599, which is what `pnpm verify` prints for the same edit; reverted: 111. The built server in the same sequence stayed at 111. A change of `WHEN the clock has struck 3` to `6` in `night-2.md` moved the loss from bell 6 to bell 9 (`explain_failure`), and back. The real agent did the edit with its own write tool and saw 111, 119, 111. `packages/haunt-kit-mcp/test/live-server.test.ts` does the same on a scratch copy of the workspace and compares with the solver's own count; with the reload removed from the launcher, two of its tests fail.
+**Proof.** In a clone, one server process, Night II (the layout before finding 3): shipped 111 of 1,599; shade moved from row 2 to row 4: 119 of 1,599, which is what `pnpm verify` prints for the same edit; reverted: 111. The built server in the same sequence stayed at 111. A change of `WHEN the clock has struck 3` to `6` in `night-2.md` moved the loss from bell 6 to bell 9 (`explain_failure`), and back. The real agent did the edit with its own write tool and saw 111, 119, 111. `packages/haunt-kit-mcp/test/live-server.test.ts` does the same on a scratch copy of the workspace and compares with the solver's own count; with the reload removed from the launcher, two of its tests fail.
 
 **Cost and limits.** The live server needs Vite (a dev dependency of the repository) and the sources, so it runs only inside this repository. The power keeps the bundled file, which runs anywhere and must be rebuilt (`pnpm build`, `node scripts/build-power.mjs`) after a change.
+
+### 3. "The best way to win Night II is to never leave the bed"
+
+**What the agent was asked.** To remove the stay-in-bed shortcut from Night II, in a second run of the same agent (`kiro-cli --agent-engine v3 --agent level-designer`). Its change is the commit `58d01c6`.
+
+**The shortcut.** In the hand-tuned Night II the fewest pieces were 2, and 14 of the 111 surviving setups had two: a bell near the bed and the bell card at line 1 of the girl (`IF a bell is near, THE girl SHALL stay still`). She never left, so the clock and the shade never mattered. That is the opposite of the night's lesson, which is that a clock edge and a distance edge decide the night. The 14 and the card were found by running the solver again, in this repository, on the layout before the redesign (111 of 1,599, fewest pieces 2).
+
+**What the agent did.** It moved the bed, the shade and the window into column 5 and changed the return card from `has struck 6` to `has struck 5`. It changed no character rule. With the bed 3 steps from the shade, the girl is near it from the first bell, so the shade wakes at once and walks to her; a bell card in the girl's spec no longer helps, because the thing that must be held still is the shade.
+
+| | Setups that survive | Fewest pieces | Setups with 2 pieces | Return card |
+|---|---|---|---|---|
+| Before (hand-tuned) | 111 of 1,599 | 2 | 14 (bell near the bed, bell card in the girl) | has struck 6 |
+| After (the agent's, `58d01c6`) | 10 of 1,599 | 3 | 0 | has struck 5 |
+
+Both rows are the solver's numbers (`pnpm verify`, and a second search with plain loops in `oracle.test.ts`). All 10 setups that survive use both cards (the clock card at line 1 of the girl, the bell card at line 1 of the shade) and a bell on one of 10 tiles. Played with the bell at (5, 3), the girl leaves her bed at the third bell, stands next to the still shade at the fourth, turns back at the fifth and is in bed at the sixth.
+
+**The tradeoff.** All 10 setups have 3 pieces, and in all of them both cards fire. So on Night II any win earns Survive, Lean and Clean spec: the two seals that tell a careful player from a lucky one cannot be missed there. The shortcut and the ability to miss those seals went together, because the shortcut was the only setup with fewer pieces. The count dropped from 6.9% to 0.6% of setups, which also leaves one clear idea, and fewer ways to explore. The Prologue and Nights I and IV have the same property (every surviving setup has the fewest pieces); Night III is where Lean and Clean spec can be missed, and the tests of the seals now use it.
+
+**Cost to the repository.** The agent may not edit tests (it has no write permission under `apps/midnight-ward/test/`), so 10 Midnight Ward tests failed on the old numbers. Four tests of the MCP package failed as well: two on the built servers (stale until `pnpm build` and `node scripts/build-power.mjs`), two whose edits named the old layout. A fifth, the G12.5 check of these notes, failed for an older reason: it read `docs/kiro-notes-run1.log`, which git ignores and this checkout does not have. Task 14.1 changed them (that check now runs only where the log exists). Where a test needed a night with a 2-piece minimum or a win in which a card never fires, it moved to Night III, found with the solver, with the same assertions. The agent's prompt says to report the tests that need new literals, and that is what led to this list.
+
+**Not shown.** The transcript of the second run was not kept in the repository, so the agent's individual calls are not recorded here; the commit and the solver are the evidence. I did not check whether the `verify-and-repair` hook fired in that run (it fires on the write tool's saves of `specs/` files, and the agent edited `levels.ts` and `content.ts`, which the matcher does not name). I did not test whether the layout is the only 10-setup layout, or the best one.
 
 ## The power: `haunt-kit`
 
@@ -74,7 +95,7 @@ The agent was run for a review of the five nights (`kiro-cli chat --agent-engine
 **What happened.**
 
 - `kiro-cli powers install powers/haunt-kit` printed `Installed power "haunt-kit"` and copied the folder to `~/.kiro/powers/installed/haunt-kit`. `kiro-cli powers uninstall haunt-kit` removed it again.
-- From an empty folder (`/tmp/power-try`, no workspace configuration), `kiro-cli chat --agent-engine v3` was asked, in a sentence with the words EARS, ghost and haunted house, how many setups of Night II survive. It called `@haunt-kit/haunt-kit/solve_level` and answered 111 of 1,599. So the manifest was accepted, the keywords or the tools were enough to load it, and `${PLUGIN_ROOT}` in `args` was expanded in the CLI.
+- From an empty folder (`/tmp/power-try`, no workspace configuration), `kiro-cli chat --agent-engine v3` was asked, in a sentence with the words EARS, ghost and haunted house, how many setups of Night II survive. It called `@haunt-kit/haunt-kit/solve_level` and answered 111 of 1,599 (Night II as it was before finding 3; the rebuilt server gives 10 of 1,599). So the manifest was accepted, the keywords or the tools were enough to load it, and `${PLUGIN_ROOT}` in `args` was expanded in the CLI.
 - The server is one bundled file of about 760 kB with no imports outside Node, so the power runs from any folder. Its price is that the file is a copy: after a change to a level or a rule it must be rebuilt (`pnpm build`, then `node scripts/build-power.mjs`). `packages/haunt-kit-mcp/test/haunt-kit-power.test.ts` starts that file over stdio and compares its counts for Night II and Night III with the solver's.
 
 **Limits.**

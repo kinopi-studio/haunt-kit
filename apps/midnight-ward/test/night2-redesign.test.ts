@@ -102,4 +102,19 @@ describe('Night II as the level-designer agent redesigned it (commit 58d01c6)', 
     expect(readme).toContain('on Night II any win earns Lean and Clean spec as well as Survive');
     expect(readme).toContain('level-designer agent to remove a two-piece shortcut');
   });
+
+  it('G14.4: docs/kiro-notes.md has the third finding: the commit, the counts before and after, the tradeoff, and what was not shown', () => {
+    const notes = readFileSync(join(root, 'docs/kiro-notes.md'), 'utf8');
+    const third = notes.slice(notes.indexOf('### 3. '), notes.indexOf('## The power: `haunt-kit`'));
+    expect(third.length).toBeGreaterThan(1500);
+    for (const part of ['58d01c6', '111 of 1,599', '10 of 1,599', 'fewest pieces were 2', '| 3 |', 'has struck 6', 'has struck 5', '**The tradeoff.**', 'any win earns Survive, Lean and Clean spec', '**Not shown.**']) {
+      expect(third, part).toContain(part);
+    }
+    // The counts the notes give for the redesign are the solver's.
+    expect(levelSetups(NIGHT_2).setups.length).toBe(10);
+    expect(solveLevel(NIGHT_2).total).toBe(1599);
+    // Every other place in the notes that gives the old count says that it is the level before the redesign.
+    for (const line of notes.split('\n').filter((l) => l.includes('111 of 1,599'))) expect(line, line.slice(0, 80)).toMatch(/before|Before|at the time/);
+    expect(readFileSync(join(root, 'README.md'), 'utf8')).toContain('`docs/kiro-notes.md`, finding 3');
+  });
 });

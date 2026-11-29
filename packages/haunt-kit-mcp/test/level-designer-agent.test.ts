@@ -195,11 +195,11 @@ describe('the level-designer custom agent', () => {
     }
   });
 
-  it('G12.5: docs/kiro-notes.md records both findings of the first run: what failed, the cause, the fix and the proof, and says what was not shown', () => {
+  it('G12.5: docs/kiro-notes.md records both findings of the first run (and the third, of the second run): what failed, the cause, the fix and the proof, and says what was not shown', () => {
     const notes = readFileSync(join(root, 'docs/kiro-notes.md'), 'utf8');
-    const section = notes.slice(notes.indexOf('## The first real run of the agent: two findings'), notes.indexOf('## The power: `haunt-kit`'));
+    const section = notes.slice(notes.indexOf('## The real runs of the agent: three findings'), notes.indexOf('## The power: `haunt-kit`'));
     expect(section.length).toBeGreaterThan(2000);
-    for (const heading of ['### 1. "Every shell call is blocked"', '### 2. "`solve_level` returns the old count after an edit"']) expect(section, heading).toContain(heading);
+    for (const heading of ['### 1. "Every shell call is blocked"', '### 2. "`solve_level` returns the old count after an edit"', '### 3. "The best way to win Night II is to never leave the bed"']) expect(section, heading).toContain(heading);
     for (const part of ['**What failed.**', '**Cause.**', '**Fix**', '**Proof.**', '**Not shown.**', 'deny shell matching "*"', 'split', '`exclude`', 'dist/server.js', 'scripts/mcp-live.mjs', '111 of 1,599', '119']) {
       expect(section, part).toContain(part);
     }
