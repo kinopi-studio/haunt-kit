@@ -37,7 +37,7 @@ describe('route', () => {
   });
 
   it('M2.3: any unknown hash shows the title', () => {
-    for (const hash of ['#/night/night2', '#/night/', '#/night', '#/nights/x', '#/other', '#/night/%E0%A4%A', '#night1']) {
+    for (const hash of ['#/night/night9', '#/night/', '#/night', '#/nights/x', '#/other', '#/night/%E0%A4%A', '#night1']) {
       expect(parseRoute(hash, ids), hash).toEqual({ screen: 'title' });
     }
   });

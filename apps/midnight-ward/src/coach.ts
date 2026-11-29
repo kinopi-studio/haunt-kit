@@ -1,7 +1,8 @@
 import { buildWorld } from './levels';
 import type { LevelDef } from './levels';
+import type { Rule } from 'haunt-kit';
 import { itemTypes, levelActors, pieceAt, remaining, usedCards } from './plan';
-import type { Plan, Selection } from './plan';
+import type { ListEntry, Plan, Selection } from './plan';
 import type { PlacedItem } from './vocab';
 
 /** The control or tile the coach points at. */
@@ -48,11 +49,50 @@ export const HINTS: Record<string, Hint> = {
       { card: 1, actor: 'wisp-2', at: 0, text: 'Wisp II has its own spec. Insert the card at line 1 of Wisp II as well.' },
     ],
   },
+  night2: {
+    items: [
+      {
+        type: 'bell',
+        x: 5,
+        y: 3,
+        text: 'Put the bell right beside the shade. A bell is heard within 2 steps, and the girl wakes the shade from 3 steps away.',
+      },
+    ],
+    cards: [
+      { card: 1, actor: 'shade', at: 0, text: 'Insert it at line 1 of the Shade. A bell within 2 steps then holds it still, before the line that wakes it.' },
+      {
+        card: 0,
+        actor: 'girl',
+        at: 0,
+        text: 'She will walk into the still shade. Insert this card at line 1 of the Girl: from bell 6 she walks back to bed. Under her walking line it would never run, because \u201chas struck 3\u201d stays true.',
+      },
+    ],
+  },
+  night3: {
+    items: [
+      {
+        type: 'candle',
+        x: 7,
+        y: 2,
+        text: 'Put the candle beside the wisp. While a lit candle is within 2 steps, the wisp stands still.',
+      },
+    ],
+    cards: [
+      {
+        card: 0,
+        actor: 'snuffer',
+        at: 0,
+        text: 'Insert it at line 1 of the Snuffer. When a lit candle is near, this line now runs first, so the snuffer never reaches the line that puts the candle out.',
+      },
+    ],
+  },
 };
 
 const INTRO: Record<string, string> = {
   prologue: 'The wisp has one rule: it always moves toward the girl. Salt blocks its way. Pick up the salt.',
   night1: 'Both wisps always move toward the girl. A bell can stop them, but only if a rule listens for it. Start with the bell.',
+  night2: 'The girl walks to the window from bell 3. The shade wakes when she comes within 3 steps. Pick up the bell.',
+  night3: 'A lit candle holds the wisp still. But read the snuffer\u2019s spec: it walks to candles and puts them out. Pick up the candle.',
 };
 
 export function hasCoach(level: LevelDef): boolean {
@@ -71,11 +111,22 @@ export interface CoachInput {
 
 const step = (id: string, text: string, target: CoachTarget | null): CoachStep => ({ id, tag: 'Tutorial', text, target });
 
-/** True when a line above position `at` of an actor's list is a rule that is always true. */
-function alwaysTrueAbove(level: LevelDef, plan: Plan, actor: string, at: number): boolean {
+/**
+ * The line above position `at` of an actor's list that is true whenever the line at `at` is true, so that the line at
+ * `at` can never run: an always-true line, or `the clock has struck m` above `the clock has struck n` with m at most n.
+ */
+function shadowingAbove(level: LevelDef, plan: Plan, actor: string, at: number): Rule | null {
   const base = buildWorld(level).actors.find((a) => a.id === actor)?.lines ?? [];
   const list = plan.lists[actor] ?? [];
-  return list.slice(0, at).some((entry) => (entry.t === 'base' ? base[entry.i]?.rule : level.cards[entry.c])?.cond === 'always');
+  const ruleOf = (entry: ListEntry): Rule | undefined => (entry.t === 'base' ? base[entry.i]?.rule : level.cards[entry.c]);
+  const own = ruleOf(list[at]!);
+  for (const entry of list.slice(0, at)) {
+    const above = ruleOf(entry);
+    if (!above) continue;
+    if (above.cond === 'always') return above;
+    if (own && above.cond === 'tick_after' && own.cond === 'tick_after' && (above.n ?? 0) <= (own.n ?? 0)) return above;
+  }
+  return null;
 }
 
 /**
@@ -107,10 +158,13 @@ export function coachStep(level: LevelDef, input: CoachInput): CoachStep | null 
   for (const actor of levelActors(level)) {
     const list = plan.lists[actor.id] ?? [];
     for (let at = 0; at < list.length; at++) {
-      if (list[at]!.t === 'card' && alwaysTrueAbove(level, plan, actor.id, at)) {
+      const above = list[at]!.t === 'card' ? shadowingAbove(level, plan, actor.id, at) : null;
+      if (above) {
         return step(
           'shadow',
-          `This card is shadowed. A line above it is always true, so that line runs first and nothing below it ever fires. Take the card out with \u00D7, then put it at line 1.`,
+          above.cond === 'always'
+            ? `This card is shadowed. A line above it is always true, so that line runs first and nothing below it ever fires. Take the card out with \u00D7, then put it at line 1.`
+            : `This card is shadowed. \u201cHas struck ${above.n}\u201d stays true from bell ${above.n} on, so the line above it runs first at every bell this card would. Take the card out with \u00D7, then put it at line 1.`,
           { kind: 'remove', actor: actor.id, at },
         );
       }

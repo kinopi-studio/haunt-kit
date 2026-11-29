@@ -27,7 +27,7 @@ describe('the art pass keeps its limits', () => {
     expect(readFileSync(join(import.meta.dirname, '../src/screens/play.ts'), 'utf8')).toContain('`${left} left`');
   });
 
-  it('A9.1: pnpm verify prints the same lines and counts as before the pass', () => {
+  it('A9.1: pnpm verify prints the same lines and counts as before the pass (G2.7: plus Nights II and III, and the fewest pieces of each night)', () => {
     const out = execFileSync('node', ['scripts/verify.mjs'], { cwd: root, encoding: 'utf8' });
     const rows = out
       .split('\n')
@@ -36,7 +36,14 @@ describe('the art pass keeps its limits', () => {
     expect(rows).toEqual([
       'midnight-ward Prologue solutions 4 of 29 empty board: violated',
       'midnight-ward Night I solutions 12 of 2,145 empty board: violated',
+      'midnight-ward Night II solutions 107 of 1,599 empty board: violated',
+      'midnight-ward Night III solutions 237 of 4,251 empty board: violated',
       'midnight-ward Night IV solutions 7 of 329 empty board: violated',
+      'midnight-ward Prologue fewest pieces 1 4 surviving setups, with every number of items',
+      'midnight-ward Night I fewest pieces 3 12 surviving setups, with every number of items',
+      'midnight-ward Night II fewest pieces 2 107 surviving setups, with every number of items',
+      'midnight-ward Night III fewest pieces 2 237 surviving setups, with every number of items',
+      'midnight-ward Night IV fewest pieces 2 7 surviving setups, with every number of items',
       'scare-cue Default rules counterexample unsafe S2 at bell 2, S1 at bell 5',
       'scare-cue Both fixes at line 1 counterexample safe 4,008,562 paths, 92% still scared, 163 states',
     ]);

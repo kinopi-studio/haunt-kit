@@ -101,13 +101,13 @@ describe('title screen', () => {
 });
 
 describe('level select', () => {
-  it('M2.2: lists the Prologue, Night I and Night IV with the idea each teaches, and none is locked', () => {
+  it('M2.2: lists the Prologue and Nights I to IV with the idea each teaches, and none is locked (G2.1)', () => {
     const { services } = testServices();
     mountLevels(root, services, () => {}, { screen: 'nights' });
     const folios = [...root.querySelectorAll<HTMLAnchorElement>('a.folio')];
-    expect(folios.map((f) => f.querySelector('.folio-numeral')!.textContent)).toEqual(['Prologue', 'I', 'IV']);
-    expect(folios.map((f) => f.querySelector('.folio-concept')!.textContent)).toEqual(['Condition and action', 'Rule order', 'Contradiction and change']);
-    expect(folios.map((f) => f.getAttribute('href'))).toEqual(['#/night/prologue', '#/night/night1', '#/night/night4']);
+    expect(folios.map((f) => f.querySelector('.folio-numeral')!.textContent)).toEqual(['Prologue', 'I', 'II', 'III', 'IV']);
+    expect(folios.map((f) => f.querySelector('.folio-concept')!.textContent)).toEqual(['Condition and action', 'Rule order', 'Boundaries', 'Side effects', 'Contradiction and change']);
+    expect(folios.map((f) => f.getAttribute('href'))).toEqual(['#/night/prologue', '#/night/night1', '#/night/night2', '#/night/night3', '#/night/night4']);
     for (const f of folios) {
       expect(f.getAttribute('aria-disabled')).toBeNull();
       expect(f.hasAttribute('tabindex')).toBe(false);
@@ -119,7 +119,7 @@ describe('level select', () => {
     services.progress.markCleared('night1');
     mountLevels(root, services, () => {}, { screen: 'nights' });
     const states = [...root.querySelectorAll('.folio-state')].map((s) => s.textContent);
-    expect(states).toEqual(['Not yet cleared', '\u2713 Cleared', 'Not yet cleared']);
+    expect(states).toEqual(['Not yet cleared', '\u2713 Cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared']);
     expect(root.querySelectorAll('.folio.cleared')).toHaveLength(1);
   });
 

@@ -1,6 +1,8 @@
 import { createWorld, insertLine, loadSpec, parseGrid } from 'haunt-kit';
 import type { ItemInit, Registry, Rule, World } from 'haunt-kit';
 import night1Spec from '../specs/night-1.md?raw';
+import night2Spec from '../specs/night-2.md?raw';
+import night3Spec from '../specs/night-3.md?raw';
 import night4Spec from '../specs/night-4.md?raw';
 import prologueSpec from '../specs/prologue.md?raw';
 import { HORIZON, LEGEND, TURN_ORDER, createRegistry } from './vocab';
@@ -40,6 +42,34 @@ export const NIGHT_1: LevelDef = {
   ],
 };
 
+export const NIGHT_2: LevelDef = {
+  id: 'night2',
+  name: 'Night II',
+  rows: ['#########', '#.......#', '#.B.....#', '#.......#', '#....s..#', '#.......#', '#......W#', '#########'],
+  specText: night2Spec,
+  items: ['bell'],
+  cards: [
+    // Holds the girl in her bed again from the sixth bell. `has struck` stays true, so it only works above her first line.
+    { kw: 'WHEN', cond: 'tick_after', act: 'toward_bed', n: 6 },
+    // A bell is heard within 2 steps. The girl wakes the shade within 3.
+    { kw: 'IF', cond: 'bell_near', act: 'stay' },
+  ],
+};
+
+export const NIGHT_3: LevelDef = {
+  id: 'night3',
+  name: 'Night III',
+  rows: ['#########', '#n......#', '#.....w.#', '#.......#', '#.......#', '#.......#', '#...B...#', '#########'],
+  specText: night3Spec,
+  items: ['candle'],
+  cards: [
+    // Keeps the snuffer's hands off a lit candle. It only works above the snuffer's first line.
+    { kw: 'IF', cond: 'candle_near', act: 'stay' },
+    // The wrong card: it lets the wisp walk on when a candle is near.
+    { kw: 'IF', cond: 'candle_near', act: 'toward_girl' },
+  ],
+};
+
 export const NIGHT_4: LevelDef = {
   id: 'night4',
   name: 'Night IV',
@@ -49,7 +79,7 @@ export const NIGHT_4: LevelDef = {
   cards: [{ kw: 'IF', cond: 'bell_near', act: 'away_girl' }],
 };
 
-export const LEVELS: readonly LevelDef[] = [PROLOGUE, NIGHT_1, NIGHT_4];
+export const LEVELS: readonly LevelDef[] = [PROLOGUE, NIGHT_1, NIGHT_2, NIGHT_3, NIGHT_4];
 
 /** A card a player put into an actor's spec. `at` is the 0-based line index; `actor` is an actor id such as `wisp-2`. */
 export interface CardInsert {

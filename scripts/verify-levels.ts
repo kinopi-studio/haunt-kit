@@ -3,6 +3,7 @@
 // the solver returned in this run. Nothing here is typed in from the prototype.
 import { LEVELS } from '../apps/midnight-ward/src/levels';
 import type { LevelDef } from '../apps/midnight-ward/src/levels';
+import { levelSetups } from '../apps/midnight-ward/src/pieces';
 import { emptyBoard, solveLevel } from '../apps/midnight-ward/src/solve';
 import { CARDS, checkScareCue } from '../apps/scare-cue/src/level';
 import type { CardInsert } from '../apps/scare-cue/src/level';
@@ -21,6 +22,10 @@ export interface Report {
   /** Expectations that did not hold. Empty when verify passes. */
   failures: string[];
 }
+
+/** Nights II and III are tuned (G2.6): at least 2 setups survive, and fewer than this share of all setups do. */
+const MAX_SURVIVING_PERCENT = 15;
+const TUNED = new Set(['night2', 'night3']);
 
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
@@ -60,7 +65,26 @@ export function verify(options: VerifyOptions = {}): Report {
       ms,
     });
     if (found.solutions === 0) failures.push(`${level.name} has no solution`);
+    if (TUNED.has(level.id) && found.solutions > 0) {
+      if (found.solutions < 2) failures.push(`${level.name} has ${found.solutions} solution, it needs at least 2`);
+      if (found.solutions * 100 >= found.total * MAX_SURVIVING_PERCENT) {
+        failures.push(`${level.name}: ${fmt(found.solutions)} of ${fmt(found.total)} setups survive, it should be under ${MAX_SURVIVING_PERCENT}%`);
+      }
+    }
     if (empty !== 'violated') failures.push(`${level.name}: the empty board ends ${empty}, it should lose`);
+  }
+
+  // The fewest pieces (items plus cards) of any surviving setup, with every number of items from none up to the level's list.
+  for (const level of options.levels ?? LEVELS) {
+    const { value: found, ms } = timed(() => levelSetups(level));
+    rows.push({
+      app: 'midnight-ward',
+      level: level.name,
+      mode: 'fewest pieces',
+      result: String(found.minimum),
+      detail: `${fmt(found.setups.length)} surviving setups, with every number of items`,
+      ms,
+    });
   }
 
   const fixes: CardInsert[] = CARDS.flatMap((card, index) => (card.role === 'fix' ? [{ card: index, at: 0 }] : []));

@@ -232,7 +232,8 @@ describe('A10.3: labels never overlap each other or a face', () => {
       const shown = texts(calls);
       const chips = calls.filter((c) => c[0] === 'roundRect').slice(-shown.length).map((c) => ({ x: c[1] as number, y: c[2] as number, w: c[3] as number, h: c[4] as number }));
       expect(chips.length, level.id).toBe(shown.length);
-      expect(shown.some((t) => t.startsWith('I · L')), level.id).toBe(true);
+      // Only a level with two wisps has numerals to merge into the chips.
+      if (world.actors.some((a) => a.id === 'wisp')) expect(shown.some((t) => t.startsWith('I · L')), level.id).toBe(true);
       const faces = (scene as unknown as { faceBoxes(): Box[] }).faceBoxes();
       expect(faces.length).toBe(world.actors.length);
       chips.forEach((a, i) => {

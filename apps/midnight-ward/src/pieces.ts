@@ -1,0 +1,109 @@
+import { boardChoices, listSolutions, parseGrid } from 'haunt-kit';
+import type { BoardChoice } from 'haunt-kit';
+import { buildWorld } from './levels';
+import type { LevelDef } from './levels';
+import { freshPlan, insertCard, placeItem, usedCards } from './plan';
+import type { Plan } from './plan';
+import { GIRL_SAFE } from './solve';
+import { LEGEND, createRegistry, makeItem } from './vocab';
+import type { PlacedItem } from './vocab';
+
+/** A surviving setup in the terms of the plan: items on tiles and cards at lines. */
+export interface Setup {
+  items: { type: PlacedItem; x: number; y: number }[];
+  /** `at` is the card's final 0-based line in the actor's list once every card is in. */
+  cards: { card: number; actor: string; at: number }[];
+  pieces: number;
+}
+
+/** The pieces of a plan: the items on the board plus the cards in the specs. */
+export function piecesOfPlan(plan: Plan): number {
+  return plan.items.length + usedCards(plan).size;
+}
+
+/** Every way to choose how many of each item type to place, as item lists in the level's order. */
+function itemSubsets(level: LevelDef): PlacedItem[][] {
+  const types = [...new Set(level.items)];
+  let subsets: PlacedItem[][] = [[]];
+  for (const type of types) {
+    const most = level.items.filter((t) => t === type).length;
+    const next: PlacedItem[][] = [];
+    for (const subset of subsets) for (let n = 0; n <= most; n++) next.push([...subset, ...Array<PlacedItem>(n).fill(type)]);
+    subsets = next;
+  }
+  return subsets;
+}
+
+/** Applies the cards of a choice in card order, as the solver does, and returns the plan they make. */
+function planOf(level: LevelDef, items: Setup['items'], choice: BoardChoice): Plan {
+  let plan = freshPlan(level);
+  for (const item of items) plan = placeItem(level, plan, item.type, item.x, item.y) ?? plan;
+  choice.cards.forEach((card, index) => {
+    if (card) plan = insertCard(level, plan, index, card.actor, card.at) ?? plan;
+  });
+  return plan;
+}
+
+/** Where each card of a plan is, by its final line. */
+function cardsOf(plan: Plan): Setup['cards'] {
+  const cards: Setup['cards'] = [];
+  for (const [actor, list] of Object.entries(plan.lists)) {
+    list.forEach((entry, at) => {
+      if (entry.t === 'card') cards.push({ card: entry.c, actor, at });
+    });
+  }
+  return cards.sort((a, b) => a.card - b.card);
+}
+
+export interface LevelSetups {
+  /** Every setup that keeps the girl safe, for every number of items from none up to the level's list. */
+  setups: Setup[];
+  /** The fewest pieces of any of them. */
+  minimum: number;
+}
+
+const found = new Map<string, LevelSetups>();
+
+/**
+ * Every surviving setup of a level, found by the kit's solver (`listSolutions`), and the fewest pieces among them.
+ * The solver's count for the level (`solveLevel`) places every item. A player may place fewer, so the search here also
+ * runs with fewer items. Cached per level, because the dawn screen, the level select and the hint all read it.
+ */
+export function levelSetups(level: LevelDef): LevelSetups {
+  const cached = found.get(level.id);
+  if (cached) return cached;
+  const registry = createRegistry();
+  const free = parseGrid(level.rows, LEGEND).free;
+  const setups: Setup[] = [];
+  for (const items of itemSubsets(level)) {
+    const generator = boardChoices({
+      base: buildWorld(level, [], [], registry),
+      tiles: free,
+      items: items.map((type) => ({ type, make: (pos) => makeItem(type, pos.x, pos.y) })),
+      cards: level.cards,
+    });
+    for (const choice of listSolutions(generator, registry, GIRL_SAFE).all) {
+      const placed = choice.tiles.map((tile, k) => ({ type: items[k]!, x: free[tile]!.x, y: free[tile]!.y }));
+      const plan = planOf(level, placed, choice);
+      setups.push({ items: placed, cards: cardsOf(plan), pieces: piecesOfPlan(plan) });
+    }
+  }
+  const result = { setups, minimum: setups.length > 0 ? Math.min(...setups.map((s) => s.pieces)) : 0 };
+  found.set(level.id, result);
+  return result;
+}
+
+/** The fewest pieces of any surviving setup of the level, from the solver. */
+export function minimumPieces(level: LevelDef): number {
+  return levelSetups(level).minimum;
+}
+
+/** The plan a setup makes: the same plan a player has when they put those pieces down. */
+export function planOfSetup(level: LevelDef, setup: Setup): Plan {
+  let plan = freshPlan(level);
+  for (const item of setup.items) plan = placeItem(level, plan, item.type, item.x, item.y) ?? plan;
+  // Cards go in by ascending final line within an actor, so that each ends at its position.
+  const ordered = [...setup.cards].sort((a, b) => (a.actor === b.actor ? a.at - b.at : 0));
+  for (const card of ordered) plan = insertCard(level, plan, card.card, card.actor, card.at) ?? plan;
+  return plan;
+}

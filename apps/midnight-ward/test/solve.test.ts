@@ -2,11 +2,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { run } from 'haunt-kit';
 import { describe, expect, it } from 'vitest';
-import { LEVELS, NIGHT_1, NIGHT_4, PROLOGUE } from '../src/levels';
+import { LEVELS, NIGHT_1, NIGHT_2, NIGHT_3, NIGHT_4, PROLOGUE } from '../src/levels';
 import type { LevelDef } from '../src/levels';
 import { GIRL_SAFE, emptyBoard, levelChoices, solveLevel } from '../src/solve';
 import { createRegistry } from '../src/vocab';
-import { NIGHT_2, NIGHT_3 } from './fixtures/extra-levels';
 
 // The expected numbers are the prototype solver's. They are literals here: the search below reads the
 // level rows, items, cards and the vocabulary, and never the recorded fixture.
@@ -27,26 +26,33 @@ describe('Midnight Ward solved by search', () => {
     expect([solutions, total]).toEqual([7, 329]);
   });
 
-  it('S7.1: the levels of the product are exactly the Prologue, Night I and Night IV', () => {
-    expect(LEVELS.map((l) => l.id)).toEqual(['prologue', 'night1', 'night4']);
+  it('S7.1: the levels of the product are the Prologue and Nights I to IV, in that order (changed by G2.1: Nights II and III are levels)', () => {
+    expect(LEVELS.map((l) => l.id)).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4']);
   });
 
-  it('S7.3: the test-only Night II has 4 solutions out of 741 and Night III 15 out of 1482', () => {
-    const night2 = solveLevel(NIGHT_2);
-    const night3 = solveLevel(NIGHT_3);
+  it('S7.3: with the prototype items and no cards, Night II has 4 solutions out of 741 and Night III 15 out of 1482 (the prototype\u2019s numbers)', () => {
+    const night2 = solveLevel({ ...NIGHT_2, items: ['salt', 'salt'], cards: [] });
+    const night3 = solveLevel({ ...NIGHT_3, items: ['candle', 'salt'], cards: [] });
     expect([night2.solutions, night2.total]).toEqual([4, 741]);
     expect([night3.solutions, night3.total]).toEqual([15, 1482]);
+  });
+
+  it('G2.6: Night II and Night III as shipped: counts the solver returned in the run that tuned them', () => {
+    const night2 = solveLevel(NIGHT_2);
+    const night3 = solveLevel(NIGHT_3);
+    expect([night2.solutions, night2.total]).toEqual([107, 1599]);
+    expect([night3.solutions, night3.total]).toEqual([237, 4251]);
   });
 });
 
 describe('Midnight Ward: empty boards and first solutions', () => {
-  const all: LevelDef[] = [PROLOGUE, NIGHT_1, NIGHT_4, NIGHT_2, NIGHT_3];
+  const all: readonly LevelDef[] = LEVELS;
 
   it('S7.2: with no items placed and no cards inserted the night ends violated', () => {
     for (const level of [PROLOGUE, NIGHT_1, NIGHT_4]) expect(emptyBoard(level), level.id).toBe('violated');
   });
 
-  it('S7.2: the same holds for the test-only nights', () => {
+  it('S7.2: the same holds for Nights II and III', () => {
     for (const level of [NIGHT_2, NIGHT_3]) expect(emptyBoard(level), level.id).toBe('violated');
   });
 

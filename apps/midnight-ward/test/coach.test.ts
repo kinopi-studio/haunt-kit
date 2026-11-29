@@ -24,12 +24,12 @@ function hintPlan(level: LevelDef): Plan {
 }
 
 describe('coach', () => {
-  it('M7.1: the Prologue and Night I have a coach, and Night IV does not', () => {
+  it('M7.1: the Prologue and Night I have a coach, and Night IV does not (G2.4: Nights II and III have one too)', () => {
     expect(hasCoach(PROLOGUE)).toBe(true);
     expect(hasCoach(NIGHT_1)).toBe(true);
     expect(hasCoach(NIGHT_4)).toBe(false);
     expect(coachStep(NIGHT_4, plan({ plan: freshPlan(NIGHT_4) }))).toBeNull();
-    expect(LEVELS.filter(hasCoach).map((l) => l.id)).toEqual(['prologue', 'night1']);
+    expect(LEVELS.filter(hasCoach).map((l) => l.id)).toEqual(['prologue', 'night1', 'night2', 'night3']);
   });
 
   it('M7.2: the Prologue steps point at the salt, then the glowing tile, then the ring button', () => {

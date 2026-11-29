@@ -1,11 +1,14 @@
 import { parseGrid, run, tick } from 'haunt-kit';
 import type { Rule, World } from 'haunt-kit';
 import { describe, expect, it } from 'vitest';
-import { NIGHT_1, NIGHT_4, PROLOGUE, buildWorld } from '../src/levels';
+import { NIGHT_1, NIGHT_2, NIGHT_3, NIGHT_4, PROLOGUE, buildWorld } from '../src/levels';
 import type { CardInsert, LevelDef } from '../src/levels';
+import { runNight } from '../src/night';
+import { levelSetups, planOfSetup } from '../src/pieces';
+import { solveLevel } from '../src/solve';
 import { LEGEND, createRegistry, makeItem } from '../src/vocab';
 import type { PlacedItem } from '../src/vocab';
-import { NIGHT_2, NIGHT_3 } from './fixtures/extra-levels';
+import { bruteForce } from './fixtures/brute-force';
 import oracle from './fixtures/oracle.json';
 
 // The fixture was recorded from the prototype engine (see oracle.json "source"). These tests never import the prototype.
@@ -131,6 +134,34 @@ describe('oracle: the empty board', () => {
       const traces = run(world, registry);
       expect(world.status).toBe('violated');
       expect(traces.at(-1)!.violation?.property).toBe('girl_safe');
+    });
+  }
+});
+
+describe('oracle: Night II and Night III as shipped', () => {
+  // The prototype recorded these two maps with other items and no cards (see above). The shipped nights have cards, so
+  // their counts come from this repository's solver, and are checked against a search written with plain loops.
+  const shipped: Record<string, [number, number]> = { night2: [107, 1599], night3: [237, 4251] };
+
+  for (const id of ['night2', 'night3']) {
+    it(`G2.7: ${id}: the plain-loop search and the solver agree with the counts the solver returned when the level was tuned`, () => {
+      const level = LEVELS[id]!;
+      const brute = bruteForce(level);
+      const solved = solveLevel(level);
+      expect([brute.wins, brute.total]).toEqual([solved.solutions, solved.total]);
+      expect([solved.solutions, solved.total]).toEqual(shipped[id]);
+    });
+
+    it(`G2.7: ${id}: every sampled winning setup of the solver wins when it is built from the plan and run, and the empty board is violated`, () => {
+      const level = LEVELS[id]!;
+      const { setups } = levelSetups(level);
+      for (const setup of setups.filter((_, i) => i % 25 === 0)) {
+        const night = runNight(level, planOfSetup(level, setup), registry);
+        expect(night.outcome, `${id} ${JSON.stringify(setup)}`).toBe('won');
+      }
+      const empty = buildWorld(level);
+      run(empty, registry);
+      expect(empty.status).toBe('violated');
     });
   }
 });

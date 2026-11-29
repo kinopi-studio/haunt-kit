@@ -142,6 +142,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .folios li:nth-child(1) .folio { --tilt: -1.8deg; }
 .folios li:nth-child(2) .folio { --tilt: 1.1deg; }
 .folios li:nth-child(3) .folio { --tilt: -0.7deg; }
+.folios li:nth-child(4) .folio { --tilt: 1.5deg; }
+.folios li:nth-child(5) .folio { --tilt: -1.2deg; }
 .folio {
   /* Six rows: the label, the numeral, the idea, the lesson, a drawing area of its own (at least 88 px tall), and the state. The drawing
      is in its row, so that it can never lie over the text. */

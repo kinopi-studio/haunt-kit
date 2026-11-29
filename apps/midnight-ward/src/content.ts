@@ -21,6 +21,16 @@ export const LEVEL_INFO: Record<string, LevelInfo> = {
     concept: 'Rule order',
     lesson: 'Only the first true line runs. A card placed under an always-true line can never fire.',
   },
+  night2: {
+    numeral: 'II',
+    concept: 'Boundaries',
+    lesson: 'Every condition has an edge: \u201chas struck 3\u201d is true from bell 3 on, and a bell is heard only within 2 steps.',
+  },
+  night3: {
+    numeral: 'III',
+    concept: 'Side effects',
+    lesson: 'One line can change another actor\u2019s condition. The snuffer puts the candle out, and the wisp was held by it.',
+  },
   night4: {
     numeral: 'IV',
     concept: 'Contradiction and change',

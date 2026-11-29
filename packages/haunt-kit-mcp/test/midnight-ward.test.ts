@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isFailure, midnightWard } from '../src/apps';
 import type { Payload } from '../src/apps';
+import { LEVELS } from 'midnight-ward/src/levels';
+import { solveLevel } from 'midnight-ward/src/solve';
 
 const oracle = JSON.parse(readFileSync(join(import.meta.dirname, '../../../apps/midnight-ward/test/fixtures/oracle.json'), 'utf8')) as {
   levels: Record<string, { total: number; wins: number }>;
@@ -22,6 +24,15 @@ describe('midnight-ward: solve', () => {
       const result = ok(midnightWard.solve(id, { inserts: [] }));
       expect([result.solutions, result.total], id).toEqual([oracle.levels[id]!.wins, oracle.levels[id]!.total]);
       expect(result.kind).toBe('solutions');
+    }
+  });
+
+  it('T3.1: the server lists the five levels, and the solve counts of Nights II and III equal the app\u2019s own solver (G2.8)', () => {
+    expect(midnightWard.levels).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4']);
+    for (const level of LEVELS.filter((l) => l.id === 'night2' || l.id === 'night3')) {
+      const result = ok(midnightWard.solve(level.id, { inserts: [] }));
+      const solved = solveLevel(level);
+      expect([result.solutions, result.total], level.id).toEqual([solved.solutions, solved.total]);
     }
   });
 

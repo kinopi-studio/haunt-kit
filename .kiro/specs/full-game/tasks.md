@@ -11,9 +11,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: equals `findSolutions` in `solutions`, `total` and `firstSolution`; `all.length` equals `solutions`; every item of `all` ends `complete`; the order is the generator's; the kit has no Midnight Ward word.
   - _Requirements: G9.1, G9.2, S2.5_
 
-- [ ] 3.1 Nights II and III become levels
+- [x] 3.1 Nights II and III become levels
   - `specs/night-2.md`, `specs/night-3.md`, `NIGHT_2` and `NIGHT_3` in `levels.ts` with cards, `LEVELS` in order, the fixtures file removed, the oracle tests and the MCP tests read the real levels, `scripts/verify-levels.ts` lists them. The layouts are tuned with the solver. The oracle numbers for the changed levels are the solver's, recorded in a fixture that names how it was made.
-  - Tests: the order of `LEVELS`; fewer than 15% survive and at least 2, for both; the empty board loses; each card is used by a surviving setup and is shadowed in another; counts equal a second run of the solver.
+  - Tuned counts (the solver's, from `pnpm verify`): Night II 107 of 1,599 setups survive, Night III 237 of 4,251; the fewest pieces are 2 for each. `pieces.ts` (the minimum from `listSolutions`) lands here because `pnpm verify` prints it.
+  - Tests: the order of `LEVELS`; fewer than 15% survive and at least 2, for both; the empty board loses; each card is used by a surviving setup and can be placed where it never fires; counts equal a plain-loop search and a second run of the solver; `pnpm verify` lists both nights and the fewest pieces of every night.
   - _Requirements: G2.1, G2.2, G2.3, G2.4, G2.5, G2.6, G2.7, G8.2_
 
 - [ ] 3.2 Content, coach, pages and tools

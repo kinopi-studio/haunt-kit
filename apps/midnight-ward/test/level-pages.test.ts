@@ -24,7 +24,7 @@ describe('the level select', () => {
     const { services } = testServices();
     mountLevels(root, services, () => {}, { screen: 'nights' });
     const pages = [...root.querySelectorAll<HTMLAnchorElement>('a.folio')];
-    expect(pages).toHaveLength(3);
+    expect(pages).toHaveLength(5);
     for (const page of pages) {
       expect(page.getAttribute('href')).toMatch(/^#\/night\//);
       expect(page.getAttribute('aria-disabled')).toBeNull();
@@ -43,8 +43,8 @@ describe('the level select', () => {
 
   it('A8.4: the pages are crooked, each a different way, and lift on hover and on keyboard focus', () => {
     const tilts = [...css.matchAll(/\.folios li:nth-child\((\d)\) \.folio \{ --tilt: (-?[\d.]+)deg; \}/g)].map((m) => Number(m[2]));
-    expect(tilts).toHaveLength(3);
-    expect(new Set(tilts).size).toBe(3);
+    expect(tilts).toHaveLength(5);
+    expect(new Set(tilts).size).toBe(5);
     for (const t of tilts) expect(Math.abs(t)).toBeLessThanOrEqual(2);
     expect(css).toMatch(/\.folio:hover, \.folio:focus-visible \{ transform: translateY\(-8px\) rotate\(0deg\) scale\(1\.03\)/);
     // Under reduced motion they do not move.
@@ -59,7 +59,7 @@ describe('the level select', () => {
     services.progress.markCleared('night1');
     mountLevels(root, services, () => {}, { screen: 'nights' });
     const pages = [...root.querySelectorAll<HTMLElement>('a.folio')];
-    expect(pages.map((p) => !!p.querySelector('.folio-stamp'))).toEqual([false, true, false]);
+    expect(pages.map((p) => !!p.querySelector('.folio-stamp'))).toEqual([false, true, false, false, false]);
     const stamp = pages[1]!.querySelector('.folio-stamp')!;
     expect(stamp.textContent).toBe('\u2713');
     expect(stamp.getAttribute('aria-hidden')).toBe('true');
