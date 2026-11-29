@@ -106,7 +106,7 @@ export class FakeNode {
   }
   start(when?: number, offset?: number, duration?: number): void {
     this.started = when ?? this.ctx.currentTime;
-    this.offset = offset ?? 0;
+    this.startOffset = offset ?? 0;
     this.duration = duration ?? null;
   }
   stop(when?: number): void {

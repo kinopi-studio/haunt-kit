@@ -180,6 +180,17 @@ export class Mixer {
     this.duckedUntil = at + DUCK.holdSeconds;
   }
 
+  /**
+   * Cuts the reverb return for `seconds` from `at`: what is ringing in the room stops, so that a sound that stops dead
+   * is dead. The return comes back before the next sound hits.
+   */
+  blackout(at: number, seconds: number): void {
+    const g = this.reverbReturn.gain;
+    g.cancelScheduledValues(at);
+    g.setTargetAtTime(0, at, 0.004);
+    g.setTargetAtTime(MIX.reverbReturn, at + seconds, 0.03);
+  }
+
   /** Turns all sound on or off at once, in 20 ms. */
   setSound(on: boolean): void {
     this.soundOn = on;

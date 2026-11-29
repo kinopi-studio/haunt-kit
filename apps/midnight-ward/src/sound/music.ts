@@ -200,8 +200,8 @@ function compose_loss(random: Random): Note[] {
   // swell that is cut off, and then a thin ring over silence.
   const hit = 0.14;
   return [
-    ...[50, 51, 57, 58].map((midi, i) => note({ t: hit, dur: 1.7, midi, vel: 0.7, voice: 'cluster' as const, detune: wobble(random, 14), pan: (i - 1.5) * 0.25 })),
-    note({ t: hit, dur: 1.5, midi: 28, vel: 0.9, voice: 'boom' }),
+    ...[50, 51, 57, 58].map((midi, i) => note({ t: hit, dur: 1.4, midi, vel: 0.7, voice: 'cluster' as const, detune: wobble(random, 14), pan: (i - 1.5) * 0.25 })),
+    note({ t: hit, dur: 1.3, midi: 28, vel: 0.9, voice: 'boom' }),
     ...[54, 61].map((midi) => note({ t: 0.5, dur: 1.1, midi, vel: 0.45, voice: 'rswell' as const, detune: wobble(random, 10) })),
     note({ t: 1.7, dur: 5, midi: 102, vel: 0.3, voice: 'ring', detune: wobble(random, 6), pan: -0.2 }),
     note({ t: 1.75, dur: 5, midi: 108, vel: 0.2, voice: 'ring', detune: wobble(random, 6), pan: 0.25 }),

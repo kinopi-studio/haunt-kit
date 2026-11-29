@@ -92,6 +92,8 @@ phraseLength(scene): number     // 16 s for title and planning, 1 bell (the nigh
 
 **Conductor.** `Conductor` owns one gain per scene (a scene bus into the music bus). `setScene('title' | 'planning')` fades the old scene bus out over 1.2 s and starts phrases from the clock. `bell(n, { safe })` starts the night scene if it is not running and schedules `compose('night', n, seed ^ n)` at `now`. `rewrite(leadSeconds)`, `dawn()` and `loss()` are one-shots. `loss()` ramps every scene bus to 0 in 15 ms (dead stop) before it schedules the sting notes. A `pad` note is dropped when a pad of the same scene is still sounding with more than 0.9 s left, so that bells in fast succession do not stack the strings. The detune bend is one `ConstantSourceNode` connected to the `detune` of every music oscillator; `bend(cents, at)` moves its offset.
 
+**Stingers.** The chimes, the birds, the capture's cluster, boom, swell and ring, and the rewrite's swell are not music: they play on the sfx bus (through one gain of the conductor), so the Music setting does not mute them and a capture is never silent. The scenes' own voices (music box, pad, strings, pulse, heartbeat, shiver) play on the music bus. `loss()` also cuts the reverb return for 0.12 s (`Mixer.blackout`), so that what rings in the room stops with the music; it comes back just before the hit. `loss()` silences every recent scene bus, including one that is already fading out.
+
 **Instruments (the layer cake).**
 
 - music box: a sine at f, a sine at 2f (0.35) and a short inharmonic sine at 5.4f (0.12) with a 10 ms click, a decay of 1.8 s, a slow wow LFO (0.5 Hz, ±5 cents) and the note's own detune; sent to the reverb.

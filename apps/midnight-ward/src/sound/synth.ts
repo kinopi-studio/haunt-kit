@@ -41,6 +41,8 @@ export interface ToneOptions {
   filter?: { type: BiquadFilterType; hz: number; q?: number };
   /** The oscillator follows the detune bend (music voices). */
   bends?: boolean;
+  /** A node (an LFO, scaled to cents) connected to the oscillator's detune: a wobble. */
+  mod?: AudioNode;
 }
 
 /** One oscillator with a decaying envelope. Returns its output gain. */
@@ -55,6 +57,7 @@ export function tone(rig: Rig, out: AudioNode, o: ToneOptions): GainNode {
   }
   if (o.detune) osc.detune.value = o.detune;
   if (o.bends && rig.bend) rig.bend.connect(osc.detune);
+  if (o.mod) o.mod.connect(osc.detune);
   const gain = ctx.createGain();
   const attack = o.attack ?? 0.004;
   envelope(gain.gain, o.at, o.peak, attack, o.decay);

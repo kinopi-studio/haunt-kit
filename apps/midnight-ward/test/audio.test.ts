@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { CHIME_BASE_HZ, CHIME_GAP_S, CHIME_RATIOS, STING_HZ, Sfx, TOLL_BASE_HZ, TOLL_PARTIALS, UNLOCK_EVENTS, installGestureUnlock } from '../src/audio';
+import { Sfx, TOLL_BASE_HZ, TOLL_PARTIALS, UNLOCK_EVENTS, installGestureUnlock } from '../src/audio';
 import { MIX } from '../src/sound/mixer';
 import { Progress, safeStorage } from '../src/storage';
 import { FakeNode, fakeAudio, param } from './fixtures/fake-audio';
@@ -53,36 +53,44 @@ describe('Sfx', () => {
     expect(oscillators(ctx, before)).toHaveLength(1);
   });
 
-  it('M10.1: the capture sting is a falling sine and two triangles a minor second apart', () => {
+  it('M10.1: the capture is a low boom that falls, a cluster with a minor second, and a high ring', () => {
     const { ctx, sfx } = rig();
     sfx.unlock();
     const before = ctx.nodes.length;
     sfx.sting();
-    expect(oscillators(ctx, before).map((o) => o.type)).toEqual(['sine', 'triangle', 'triangle']);
-    expect(STING_HZ.pair[1]! / STING_HZ.pair[0]!).toBeCloseTo(Math.pow(2, 1 / 12), 1);
-    expect(hzOf(ctx, before).slice(1)).toEqual([...STING_HZ.pair]);
-    expect(STING_HZ.to).toBeLessThan(STING_HZ.from);
+    const fall = ctx.nodes.slice(before).filter((n) => n.kind === 'oscillator' && param(n, 'frequency').events.some((e) => e.type === 'exp' && e.value < param(n, 'frequency').value));
+    expect(fall.length).toBeGreaterThanOrEqual(1);
+    const hz = hzOf(ctx, before);
+    expect(hz.some((a) => hz.some((b) => Math.abs(b / a - Math.pow(2, 1 / 12)) < 0.002))).toBe(true);
+    expect(Math.max(...hz)).toBeGreaterThan(2000);
   });
 
-  it('M10.1: the dawn chime is five rising notes of a pentatonic run, one after another', () => {
+  it('M10.1: the dawn is the chimes of a pentatonic run, one after another, in D major', () => {
     const { ctx, sfx } = rig();
     sfx.unlock();
     const before = ctx.nodes.length;
     sfx.chime();
-    expect(hzOf(ctx, before)).toEqual(CHIME_RATIOS.map((r) => CHIME_BASE_HZ * r));
-    const notes = hzOf(ctx, before);
-    expect([...notes].sort((a, b) => a - b)).toEqual(notes);
-    const starts = oscillators(ctx, before).map((o) => o.started!);
-    starts.slice(1).forEach((t, i) => expect(t - starts[i]!).toBeCloseTo(CHIME_GAP_S, 9));
+    const notes = [587.33, 739.99, 880, 987.77, 1174.66];
+    const hz = hzOf(ctx, before);
+    for (const note of notes) expect(hz.some((h) => Math.abs(h - note) < 0.5), String(note)).toBe(true);
+    const run = oscillators(ctx, before)
+      .filter((o) => notes.some((n) => Math.abs(param(o, 'frequency').value - n) < 0.5))
+      .map((o) => o.started!);
+    expect(new Set(run).size).toBeGreaterThanOrEqual(5);
   });
 
-  it('M10.1: every frequency is far below the limit of the sample rate, and none is a melody from a song', () => {
-    const all = [...TOLL_PARTIALS.map(([r]) => TOLL_BASE_HZ * r), ...CHIME_RATIOS.map((r) => CHIME_BASE_HZ * r), STING_HZ.from, STING_HZ.to, ...STING_HZ.pair];
-    for (const f of all) {
-      expect(f).toBeGreaterThan(20);
-      expect(f).toBeLessThan(44100 / 2);
-    }
-    expect(CHIME_RATIOS).toHaveLength(5);
+  it('M10.1: every pitch is far below the limit of the sample rate, and the bell is not a melody from a song', () => {
+    const { ctx, sfx } = rig();
+    sfx.unlock();
+    sfx.toll(1, 12);
+    sfx.sting();
+    sfx.chime();
+    sfx.insert();
+    sfx.ink(5, 0);
+    sfx.scene('title');
+    sfx.pump(40);
+    for (const f of hzOf(ctx)) expect(f).toBeLessThan(44100 / 2);
+    for (const [r] of TOLL_PARTIALS) expect(TOLL_BASE_HZ * r).toBeGreaterThan(20);
   });
 
   it('M10.3: nothing is created or scheduled before unlock has been called from a gesture', () => {

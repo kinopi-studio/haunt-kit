@@ -275,7 +275,7 @@ describe('the voices through Sfx', () => {
       sfx.pickCard();
       sfx.insert();
       sfx.page();
-      return made.ctx.ofKind('source').map((s) => [s.started, s.offset]);
+      return made.ctx.ofKind('source').map((s) => [s.started, s.startOffset]);
     };
     expect(run(5)).toEqual(run(5));
     expect(run(5)).not.toEqual(run(6));

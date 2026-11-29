@@ -1,6 +1,8 @@
 // The sound of Midnight Ward. Everything is made with the Web Audio API from numbers: no audio file, no existing tune.
 // `Sfx` is the one object the screens talk to. It owns the audio context, the mixer and the voices (see `sound/`).
 import { Ambience } from './sound/ambience';
+import { Conductor } from './sound/conductor';
+import { REWRITE_LEAD } from './sound/music';
 import { Mixer } from './sound/mixer';
 import { NoiseBank } from './sound/noise';
 import { contextClock } from './sound/clock';
@@ -8,19 +10,10 @@ import type { Clock } from './sound/clock';
 import { mixSeed, seeded } from './sound/random';
 import type { Random } from './sound/random';
 import type { Rig } from './sound/synth';
-import { tone } from './sound/synth';
 import type { SoundCue } from './sound/cues';
 import { click, crackle, ink, insert, muffled, page, paper, quill, toll, whoosh, wood } from './sound/voices';
 
 export { TOLL_BASE_HZ, TOLL_PARTIALS } from './sound/voices';
-
-/** The dawn chime: a rising run of five notes on a major pentatonic scale, in ratios of D5. */
-export const CHIME_BASE_HZ = 587.33;
-export const CHIME_RATIOS: readonly number[] = [1, 5 / 4, 3 / 2, 5 / 3, 2];
-export const CHIME_GAP_S = 0.14;
-
-/** The capture sting: a sine that falls to nothing, and two triangles a minor second apart. */
-export const STING_HZ = { from: 90, to: 30, pair: [233, 247] as const };
 
 /** The sound system looks this far ahead, in seconds, and the timer that pumps it runs this often, in milliseconds. */
 export const LOOKAHEAD = 0.6;
@@ -110,10 +103,14 @@ export class Sfx {
   private clock: Clock | null = null;
   /** The room: beds and off-screen events. Exists once there is a context. */
   ambience: Ambience | null = null;
+  /** The music. Exists once there is a context. */
+  conductor: Conductor | null = null;
+  private wanted: 'title' | 'planning' | 'night' | null = null;
 
   setMuted(muted: boolean): void {
     this.mutedNow = muted;
     this.rig?.mixer.setSound(!muted);
+    if (!muted) this.applyScene();
   }
 
   setMusicMuted(muted: boolean): void {
@@ -158,6 +155,10 @@ export class Sfx {
     this.ambience = new Ambience(this.rig, this.options.random ?? seeded(mixSeed(seed, 11)), () => this.now());
     const ambience = this.ambience;
     this.addPump((until) => ambience.pump(until));
+    this.conductor = new Conductor(this.rig, { seed: mixSeed(seed, 23), now: () => this.now(), musicOn: () => !this.musicOff, reduced: () => this.options.reduced?.() ?? false });
+    const conductor = this.conductor;
+    this.addPump((until) => conductor.pump(until));
+    this.applyScene();
     if (this.timers) this.timer = this.timers.setInterval(() => this.pump(), PUMP_MS);
     this.pump();
   }
@@ -261,37 +262,62 @@ export class Sfx {
     if (rig) page.play(rig, this.start(at), {});
   }
 
-  // ---- dawn and loss (replaced by the conductor's scenes) ----
+  // ---- the music ----
 
-  /** The sting of a capture: a low fall and two notes that disagree. */
-  sting(): void {
-    const rig = this.audible();
-    if (!rig) return;
-    const t = this.start();
-    const out = rig.mixer.sfx;
-    tone(rig, out, { hz: STING_HZ.from, endHz: STING_HZ.to, glide: 0.9, at: t, attack: 0.005, decay: 1.2, peak: 0.6 });
-    for (const hz of STING_HZ.pair) tone(rig, out, { type: 'triangle', hz, at: t, attack: 0.005, decay: 2.5, peak: 0.08 });
-    rig.mixer.duck(t);
+  /** The music follows the screen: `title` (the title and the level select), `planning`, or `night` (from Ring midnight). */
+  scene(scene: 'title' | 'planning' | 'night'): void {
+    this.wanted = scene;
+    this.applyScene();
   }
 
-  /** The chime of dawn: five bright bell notes rising. */
+  private applyScene(): void {
+    const conductor = this.conductor;
+    if (!conductor || !this.audible() || !this.wanted) return;
+    if (this.wanted === 'night') conductor.enterNight(this.now());
+    else conductor.setScene(this.wanted, this.now());
+  }
+
+  /** A bell of the night: the toll, and the music that goes with it. `safe` is true when the girl is out of danger. */
+  bell(bell: number, safe = false, at?: number): void {
+    const rig = this.audible();
+    if (!rig || !this.conductor) return;
+    const t = this.start(at);
+    this.wanted = 'night';
+    this.toll(1, bell, t);
+    this.conductor.bell(bell, safe, t);
+  }
+
+  /** The rewrite of Night IV: a reversed swell that peaks `lead` seconds from `at`, and a bend of the music. */
+  rewrite(lead = REWRITE_LEAD, at?: number): void {
+    if (this.audible()) this.conductor?.rewrite(lead, this.start(at));
+  }
+
+  /** Dawn: the tension cuts, the motif resolves, chimes and birds. */
+  dawn(at?: number): void {
+    if (this.audible()) this.conductor?.dawn(this.start(at));
+  }
+
+  /** The chime of dawn. */
   chime(): void {
-    const rig = this.audible();
-    if (!rig) return;
-    const t0 = this.start();
-    CHIME_RATIOS.forEach((ratio, i) => tone(rig, rig.mixer.sfx, { hz: CHIME_BASE_HZ * ratio, at: t0 + i * CHIME_GAP_S, attack: 0.01, decay: 1.6, peak: 0.14, wet: 0.5 }));
-    rig.mixer.duck(t0);
+    this.dawn();
   }
 
-  /** Brings the night back after a dawn. */
-  nightFalls(): void {}
+  /** The capture: the music stops dead, then a cluster, a boom and a reversed swell, then a ring over silence. */
+  sting(at?: number): void {
+    if (this.audible()) this.conductor?.loss(this.start(at));
+  }
+
+  /** Brings the planning music back after a night. */
+  nightFalls(): void {
+    this.scene('planning');
+  }
 
   /** Plays a cue (`base` is the time its own `at` is counted from). */
   play(cue: SoundCue, base = this.now()): void {
     const at = base + cue.at;
     switch (cue.kind) {
       case 'bell':
-        this.toll(1, cue.bell, at);
+        this.bell(cue.bell, cue.safe, at);
         break;
       case 'ghost':
         this.ghost(cue.pan, cue.moved, at);
@@ -306,12 +332,13 @@ export class Sfx {
         this.burn(cue.pan ?? 0, at);
         break;
       case 'sting':
-        this.sting();
+        this.sting(at);
         break;
       case 'dawn':
-        this.chime();
+        this.dawn(at);
         break;
       case 'rewrite':
+        this.rewrite(cue.lead, at);
         break;
     }
   }

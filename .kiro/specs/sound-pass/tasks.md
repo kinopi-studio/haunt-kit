@@ -27,7 +27,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the same arguments give the same notes; no use of the clock or `Math.random`; pitches are in D minor (D major at dawn); the title has long silences and a detuned box; planning is a pad and at most three motif notes, quieter; the night's pulse, strings from bell 4, heartbeat from bell 8, a property test that the number of notes does not fall with the bell; thinning when safe; the loss has a minor second.
   - _Requirements: S3.1, S3.2, S3.3, S3.4, S3.5, S3.7, S3.8_
 
-- [ ] 5.2 Instruments and the conductor
+- [x] 5.2 Instruments and the conductor
   - `sound/instruments.ts`, `sound/conductor.ts`: scene buses, `setScene`, `bell`, `rewrite`, `dawn`, `loss`, the bend, the pump; `Sfx` has `scene`, `bell`, `rewrite`, `dawn`, `sting` (the loss) and `setMusicMuted`.
   - Tests with the fake context: phrases are scheduled up to the pump's horizon and not twice; a scene change fades the old bus; a loss silences the bus within 30 ms and the cluster comes after; dawn cuts the night in under 0.2 s; the pad is not stacked; the bend reaches every music oscillator; Music off schedules nothing.
   - _Requirements: S3.6, S3.7, S3.8, S3.9, S1.5_
