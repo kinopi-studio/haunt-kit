@@ -259,6 +259,29 @@ async function midnightWard(browser, base) {
   }
 }
 
+/**
+ * G13.1: the spec book may scroll inside its column, but then it must say so and the last line must be reachable. With
+ * pages below the edge the book has data-more="true" (the fade and `more`); scrolled to the end, the last line lies inside
+ * the book and the cue is gone.
+ */
+async function bookReachable(page, label, view) {
+  const before = await page.$eval('.book', (b) => ({ scrolls: b.scrollHeight - b.clientHeight > 4, more: b.dataset.more }));
+  if (before.scrolls && before.more !== 'true') fail(`${view.name}: ${label}: the spec book scrolls but shows no cue (data-more is ${before.more})`);
+  if (!before.scrolls && before.more === 'true') fail(`${view.name}: ${label}: the spec book fits but shows the cue`);
+  await page.$eval('.book', (b) => { b.scrollTop = b.scrollHeight; });
+  await page.waitForTimeout(200);
+  const end = await page.$eval('.book', (b) => {
+    const box = b.getBoundingClientRect();
+    const lines = [...b.querySelectorAll('.hk-line')];
+    const last = lines.at(-1)?.getBoundingClientRect();
+    return { more: b.dataset.more, lastBottom: last ? last.bottom : null, bookBottom: box.bottom, bookTop: box.top };
+  });
+  if (end.lastBottom === null) fail(`${view.name}: ${label}: the spec book has no line`);
+  else if (end.lastBottom > end.bookBottom + 0.5) fail(`${view.name}: ${label}: the last spec line is cut off at the end of the book (${end.lastBottom | 0} > ${end.bookBottom | 0})`);
+  if (end.more !== 'false') fail(`${view.name}: ${label}: the cue stays at the end of the book (data-more is ${end.more})`);
+  await page.$eval('.book', (b) => { b.scrollTop = 0; });
+}
+
 /** Puts the setup the coach leads Night II to on the board: the bell by the shade (the keyboard cursor starts at (4, 4)), a card in each spec. */
 async function night2Setup(page) {
   await page.click('[data-tool="bell"]');
@@ -290,6 +313,7 @@ async function fullGame(browser, base, view) {
     if (earned !== 2) fail(`${view.name}: the dawn of Night II shows ${earned} earned seals, expected 2`);
     await noPageScroll(page, 'dawn with seals', view);
     await frameHugsCanvas(page, 'dawn with seals', view);
+    await bookReachable(page, 'dawn with seals', view);
     for (const e of errors) fail(`${view.name}: console error: ${e}`);
     await context.close();
   }

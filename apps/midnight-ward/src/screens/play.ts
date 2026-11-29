@@ -49,6 +49,8 @@ const BELLS = 12;
 export const DESKTOP_QUERY = '(min-width: 861px)';
 /** The space, in CSS pixels, above and below the diorama frame (the `.canvas-box` margin in the stylesheet). */
 export const FRAME_MARGIN = 7;
+/** How many pixels of the spec book may lie below its edge before the `more` cue shows: a rounding error is not a page. */
+export const MORE_SLACK = 4;
 
 /** The play screen of one level. */
 class PlayScreen implements Screen {
@@ -99,6 +101,7 @@ class PlayScreen implements Screen {
     back: null as unknown as HTMLButtonElement,
     bar: null as unknown as HTMLElement,
     dawn: null as unknown as HTMLElement,
+    bookBox: null as unknown as HTMLElement,
   };
   private bar!: ReplayBar;
   private fx!: FxApi;
@@ -250,6 +253,7 @@ class PlayScreen implements Screen {
     const side = el(doc, 'div', 'side');
     const book = el(doc, 'section', 'book');
     book.setAttribute('aria-label', 'Spec book');
+    this.els.bookBox = book;
     // The hint of the ghost: up to three, one after another, in the place above the tray.
     const hint = el(doc, 'section', 'hint');
     hint.setAttribute('aria-label', 'The ghost\u2019s hint');
@@ -363,9 +367,12 @@ class PlayScreen implements Screen {
       }),
     );
 
+    // The spec book scrolls inside its column when its pages are taller than the room the outcome leaves (G13.1).
+    on(this.els.bookBox, 'scroll', () => this.updateMore());
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => this.fit());
       observer.observe(this.els.box);
+      observer.observe(this.els.bookBox);
       this.cleanups.push(() => observer.disconnect());
     }
     const view = this.doc.defaultView;
@@ -373,10 +380,21 @@ class PlayScreen implements Screen {
   }
 
   /**
+   * Says whether the spec book has pages below its visible edge: `data-more="true"` shows a fade and a `more` mark
+   * (styles.css), and the attribute goes away at the end of the book, so the last line is never under the fade.
+   */
+  private updateMore(): void {
+    const book = this.els.bookBox;
+    const hidden = book.scrollHeight - book.clientHeight - book.scrollTop;
+    book.dataset.more = String(hidden > MORE_SLACK);
+  }
+
+  /**
    * Sizes the board to its box. On desktop the box takes the height the other parts leave, so the board gets that
    * height too (P1.3). When the screen is stacked the box grows with the board, and only the width is given.
    */
   private fit(): void {
+    this.updateMore();
     const { box } = this.els;
     const width = box.clientWidth;
     if (width <= 0) return;
@@ -461,6 +479,7 @@ class PlayScreen implements Screen {
 
   private renderBook(): void {
     this.book.update(this.bookView());
+    this.updateMore();
   }
 
   /** Pushes what the scene shows: the world, the pointer marks, the focus and the numerals. */

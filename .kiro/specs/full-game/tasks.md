@@ -99,3 +99,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `live-server.test.ts` does the same edit in a scratch copy of the workspace and compares with the solver's own count (G12.3), and checks the power's server (G12.4). The test T1.5 of `server.test.ts` and the MCP test of G10.2 name the launcher instead of the built file.
   - _Requirements: G12.3, G12.4_
 
+- [x] 12.1 The dawn of Night II: the spec book says when it scrolls
+  - Found in the screenshot review: at 1280x720 the dawn's spec pages were cut at the bottom edge (Shade line 3). The book already scrolls inside its column on a wide screen, with nothing to say so. Measured at the dawn: 369 px of pages in 298 px, so 71 px are below the edge. Kept the scroll and added the cue the request allowed, because the outcome above it has no line that could go without losing a tested one.
+  - `play.ts`: `updateMore()` sets `data-more` on the book (true while more than `MORE_SLACK` = 4 px lie below the edge), on mount, on a change of the pages, on scroll, and when the book or the window changes size. `styles.css`: while `data-more` is true a sticky `::after` pins a fade and `MORE ▾` to the bottom of the visible part (`content` with an empty alternative text, so it is not read out); at the end of the book it goes, so the last line is never under it. The Night II dawn in a browser: at the top the cue shows, scrolled to the end the last line ends at y 600 and the book at 660, and the cue is gone.
+  - `scripts/screenshots.mjs` has `bookReachable` for the dawn: it fails unless a scrolling book shows the cue, the last line is inside the book at the end, and the cue is gone there.
+  - Tests: `screen-fixes.test.ts` (G13.1).
+  - _Requirements: G13.1_
+

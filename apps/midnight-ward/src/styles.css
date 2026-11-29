@@ -384,6 +384,14 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .book .hk-head { margin-bottom: 2px; }
   .book .hk-title { font-size: 18px; }
   .book .hk-line { font-size: 15px; line-height: 1.25; }
+  /* The book scrolls here, and says so: while pages lie below the edge a fade and a small `more` mark sit on it (G13.1).
+     The cue is the last thing in the book, pulled up over its end and held at the bottom of the visible part; play.ts sets data-more. */
+  .side .book[data-more="true"]::after {
+    content: "more \25BE" / ""; display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box;
+    position: sticky; bottom: 0; height: 44px; margin-top: -44px; padding: 0 12px 4px; pointer-events: none;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--amber);
+    background: linear-gradient(to bottom, rgba(13, 11, 10, 0), rgba(13, 11, 10, .88) 78%);
+  }
   .tray { gap: 6px; min-height: 0; }
   .tool { min-height: 40px; padding-block: 4px; }
   .card { flex: 1 1 200px; max-width: none; min-height: 0; padding: 5px 10px; font-size: 14px; line-height: 1.25; }
