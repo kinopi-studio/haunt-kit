@@ -32,7 +32,7 @@ describe('buttons', () => {
     const { services } = testServices();
     screen = mountPlay(root, services, () => {}, { screen: 'night', id: 'night1' });
     const ring = root.querySelector<HTMLButtonElement>('#ring')!;
-    expect(ring.className).toBe('btn primary seal');
+    expect(ring.className).toBe('btn primary ring-seal');
     expect(ring.textContent).toBe('Ring midnight');
     const wax = ring.querySelector('.seal-wax')!;
     expect(wax.getAttribute('aria-hidden')).toBe('true');
@@ -46,7 +46,7 @@ describe('buttons', () => {
     // It is not blood red: wax is a dark amber-brown.
     expect(style).not.toMatch(/blood|8c1c13/);
     // It sinks when pressed.
-    expect(css).toMatch(/\.btn\.seal:active:not\(:disabled\) \.seal-wax \{ transform: scale\(\.94\)/);
+    expect(css).toMatch(/\.btn\.ring-seal:active:not\(:disabled\) \.seal-wax \{ transform: scale\(\.94\)/);
     expect(css).toMatch(/\.btn:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
   });
 

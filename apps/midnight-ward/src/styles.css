@@ -88,8 +88,9 @@ button { font: inherit; }
   box-shadow: inset 0 1px 0 rgba(255, 244, 210, .7), inset 0 -2px 0 rgba(90, 50, 10, .35), 0 2px 0 #4a2f0c, 0 7px 14px rgba(0, 0, 0, .5);
 }
 .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #fbdc92, #ebb04e 52%, #c68630); color: #1a1209; border-color: #a06c22; }
-/* The seal: Ring midnight is a lump of wax pressed with a bell, set into a brass plate. */
-.btn.seal { padding: 4px 16px 4px 6px; min-height: 48px; gap: 10px; }
+/* The seal: Ring midnight is a lump of wax pressed with a bell, set into a brass plate. Its class is not `seal`: that is the
+   name of a seal in a row of wax seals (font, size, grid), and the button took those on (G13.2). It is the same on every night. */
+.btn.ring-seal { padding: 4px 18px 4px 6px; min-height: 48px; gap: 10px; font-size: 17px; line-height: 1.1; white-space: nowrap; }
 .seal-wax {
   display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: -4px 0; text-shadow: none;
   border-radius: 46% 54% 50% 50% / 54% 46% 52% 48%;
@@ -98,8 +99,8 @@ button { font: inherit; }
   transition: transform .1s, box-shadow .1s;
 }
 .seal-wax svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 rgba(255, 224, 176, .3)); }
-.btn.seal:active:not(:disabled) .seal-wax { transform: scale(.94); box-shadow: inset 0 0 0 3px rgba(62, 32, 10, .6), inset 1px 2px 3px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .5); }
-.btn.seal:disabled .seal-wax { filter: grayscale(.6); }
+.btn.ring-seal:active:not(:disabled) .seal-wax { transform: scale(.94); box-shadow: inset 0 0 0 3px rgba(62, 32, 10, .6), inset 1px 2px 3px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .5); }
+.btn.ring-seal:disabled .seal-wax { filter: grayscale(.6); }
 .btn.big { font-size: 20px; padding: 10px 28px; min-height: 48px; }
 .btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 .btn.mute, .btn.music { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; min-width: 112px; }
@@ -357,6 +358,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .dock .hk-replay .hk-play { background: linear-gradient(180deg, #f7cf7a, #e0a040 52%, #b97b25); border-color: #7a531a; color: #1a1209; box-shadow: inset 0 1px 0 rgba(255, 244, 210, .7), 0 2px 0 #4a2f0c; }
 .dock[data-phase="plan"] .dock-night, .dock:not([data-phase="plan"]) .dock-plan { display: none; }
 .dock-plan, .dock-night { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; justify-content: flex-end; }
+/* Ask the ghost is the left of the bar, apart from the two buttons that act on the board (G13.2). */
+.dock-plan .ask { margin-right: auto; }
 
 /* Desktop: the play screen is one page that fills the window. The board takes the height the other parts leave, the
    side column holds the tray, the outcome and the spec pages, and nothing needs the page to scroll. */

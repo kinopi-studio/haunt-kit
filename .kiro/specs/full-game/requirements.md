@@ -174,3 +174,4 @@ The first real run (`docs/kiro-notes-run1.log`) found two faults. Its shell call
 #### Acceptance Criteria
 
 - **G13.1** ON the dawn of Night II at 1280x720, THE last line of every spec page SHALL be reachable: the page may scroll inside its column and, when it scrolls, SHALL show a fade at the cut edge and a small `more` mark that goes away at the end; or the dawn block SHALL be compact enough that the page does not scroll.
+- **G13.2** THE wax-seal button (`Ring midnight`) SHALL have the same box and the same font on every night, and a font no smaller than the other buttons'. It SHALL NOT share a class with the seals of a seal row, whose rules (11 px mono, a grid) are for those. `Ask the ghost` SHALL sit at the left of the bar.

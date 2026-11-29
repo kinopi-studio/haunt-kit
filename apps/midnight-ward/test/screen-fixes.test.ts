@@ -100,3 +100,48 @@ describe('G13.1: the spec book says when pages lie below its edge', () => {
     expect(script).toMatch(/bookReachable\(page, 'dawn with seals', view\)/);
   });
 });
+
+describe('G13.2: the wax-seal button is the same on every night', () => {
+  const NIGHTS = ['prologue', 'night1', 'night2', 'night3', 'night4'];
+
+  it('G13.2: Ring midnight has the same class, words and parts on all five nights, and Ask the ghost is the first button of the bar', () => {
+    const seen = new Set<string>();
+    for (const id of NIGHTS) {
+      root.replaceChildren();
+      screen?.destroy();
+      open(id);
+      const ring = q<HTMLButtonElement>('#ring');
+      seen.add(`${ring.className}|${ring.textContent}|${ring.querySelectorAll('.seal-wax').length}`);
+      const bar = [...q('.dock-plan').children].map((b) => b.id);
+      expect(bar, `${id}: Ask the ghost, Clear board, Ring midnight`).toEqual(['ask', 'clear', 'ring']);
+    }
+    expect([...seen], 'one button, five nights').toEqual(['btn primary ring-seal|Ring midnight|1']);
+  });
+
+  it('G13.2: the button is not a `.seal`, so the rules of a row of wax seals (mono, 11 px, grid) do not reach it', () => {
+    open('night3');
+    const ring = q('#ring');
+    expect(ring.classList.contains('seal')).toBe(false);
+    const seal = rule('.seal');
+    expect(seal).toContain('font-size: 11px');
+    expect(css).not.toMatch(/\.btn\.seal\b/);
+  });
+
+  it('G13.2: it sets its own font, at least the size of the other buttons (the buttons take the 16 px of the page)', () => {
+    const own = rule('.btn.ring-seal');
+    const size = Number(/font-size:\s*(\d+(?:\.\d+)?)px/.exec(own)?.[1]);
+    expect(size).toBeGreaterThanOrEqual(16);
+    expect(own).toContain('white-space: nowrap');
+    expect(rule('.btn')).toContain('font: inherit');
+  });
+
+  it('G13.2: Ask the ghost sits at the left of the bar, apart from the two buttons that act on the board', () => {
+    expect(rule('.dock-plan .ask')).toContain('margin-right: auto');
+    expect(rule('.dock-plan, .dock-night')).toContain('justify-content: flex-end');
+  });
+
+  it('G13.2: the browser check measures Ring midnight on every night and fails when its box or font differs', () => {
+    expect(script).toContain('ringSameOnEveryNight');
+    expect(script.match(/ringSameOnEveryNight\(page,/g)!.length).toBeGreaterThanOrEqual(2);
+  });
+});

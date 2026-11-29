@@ -166,6 +166,7 @@ async function midnightWard(browser, base) {
         for (const [label, selector] of PLAY_PARTS) await mustBeVisible(page, `plan: ${label}`, selector, view);
         await noPageScroll(page, 'plan', view);
         await frameHugsCanvas(page, 'plan', view);
+        await ringSameOnEveryNight(page, 'night1', view);
         const hidden = await page.locator('.hk-spec').count();
         if (hidden < 2) fail(`${view.name}: plan shows fewer than 2 spec pages`);
       } else await noPageScroll(page, 'plan', view);
@@ -251,6 +252,7 @@ async function midnightWard(browser, base) {
           for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial' || id !== 'night4')) await mustBeVisible(page, `${id}: ${label}`, selector, view);
           await noPageScroll(page, id, view);
           await frameHugsCanvas(page, id, view);
+          await ringSameOnEveryNight(page, id, view);
         }
       }
       for (const e of errors) fail(`${view.name}: console error: ${e}`);
@@ -280,6 +282,19 @@ async function bookReachable(page, label, view) {
   else if (end.lastBottom > end.bookBottom + 0.5) fail(`${view.name}: ${label}: the last spec line is cut off at the end of the book (${end.lastBottom | 0} > ${end.bookBottom | 0})`);
   if (end.more !== 'false') fail(`${view.name}: ${label}: the cue stays at the end of the book (data-more is ${end.more})`);
   await page.$eval('.book', (b) => { b.scrollTop = 0; });
+}
+
+/** G13.2: the Ring midnight button has the same box and the same font on every night, and its font is not smaller than the other buttons'. */
+const ringSeen = [];
+async function ringSameOnEveryNight(page, id, view) {
+  const ring = await page.$eval('#ring', (b) => { const r = b.getBoundingClientRect(); const c = getComputedStyle(b); return { w: Math.round(r.width), h: Math.round(r.height), font: c.fontSize, family: c.fontFamily }; });
+  const clear = await page.$eval('#clear', (b) => getComputedStyle(b).fontSize);
+  if (parseFloat(ring.font) < parseFloat(clear)) fail(`${view.name}: ${id}: Ring midnight (${ring.font}) is set smaller than Clear board (${clear})`);
+  const first = ringSeen.find((r) => r.view === view.name);
+  if (!first) ringSeen.push({ view: view.name, id, ...ring });
+  else if (first.w !== ring.w || first.h !== ring.h || first.font !== ring.font || first.family !== ring.family) {
+    fail(`${view.name}: ${id}: Ring midnight is ${ring.w}x${ring.h} in ${ring.font} and ${first.id}'s is ${first.w}x${first.h} in ${first.font}`);
+  }
 }
 
 /** Puts the setup the coach leads Night II to on the board: the bell by the shade (the keyboard cursor starts at (4, 4)), a card in each spec. */

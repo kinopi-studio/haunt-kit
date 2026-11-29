@@ -106,3 +106,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `screen-fixes.test.ts` (G13.1).
   - _Requirements: G13.1_
 
+- [x] 12.2 The seal button is the same on every night
+  - The review saw `Ring midnight` in a smaller font on Night III. Measured in a browser on all five nights at 1280x720 and 1920x1080, the button was the same on every night (166x48 px, 11 px), so the size did not depend on the night or on how many buttons share the row. The fault was in the class: the button had the class `seal`, the name of a seal in a row of wax seals, and took that rule's 11 px mono font and grid. It was small next to the 16 px buttons on every night and looked smallest with three in the row.
+  - `play.ts`: the class is `ring-seal`. `styles.css`: `.btn.ring-seal` sets its own 17 px font and keeps its plate; `.dock-plan .ask` has `margin-right: auto`, so `Ask the ghost` is at the left of the bar and the two buttons that act on the board are at the right. After: 180x48 px, 17 px, on all five nights at both sizes.
+  - `scripts/screenshots.mjs` has `ringSameOnEveryNight`: it fails when the box or the font of the button differs between nights, or when it is smaller than `Clear board`.
+  - Tests: `screen-fixes.test.ts` (G13.2). The A7.1 test of `buttons.test.ts` names the new class (its text changed: `btn primary ring-seal`, and the `:active` rule's selector).
+  - _Requirements: G13.2_
+

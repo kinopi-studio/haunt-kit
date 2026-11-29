@@ -275,7 +275,7 @@ class PlayScreen implements Screen {
     clear.type = 'button';
     clear.id = 'clear';
     this.els.clear = clear;
-    const ring = el(doc, 'button', 'btn primary seal');
+    const ring = el(doc, 'button', 'btn primary ring-seal');
     ring.type = 'button';
     ring.append(sealWax(doc), doc.createTextNode('Ring midnight'));
     ring.id = 'ring';
