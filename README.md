@@ -77,7 +77,7 @@ pnpm --filter scare-cue dev          # the tool on a local dev server
 pnpm --filter scare-cue preview      # serve a built app (build it first)
 ```
 
-Midnight Ward's sound is made in the browser with Web Audio and loads no audio file: a mixer with three buses and a generated reverb, quiet ambience with rare off-screen events, an original music-box motif in D minor that resolves to D major at dawn, and layered effects for the bells, cards, items, ghosts and lines. There is a Sound and a Music toggle. Nobody can listen to a pull request, so `node scripts/audio-preview.mjs` renders five clips offline in Chromium, prints the peak and RMS of each in dBFS, and fails when a peak is above -1 dBFS or a level leaves its target. The measured table is in `.kiro/specs/sound-pass/tasks.md`.
+Midnight Ward's sound is made in the browser with Web Audio and loads no audio file: a mixer with three buses and a generated reverb, quiet ambience with rare off-screen events, an original music-box motif in D minor that resolves to D major at dawn, and layered effects for the bells, cards, items, ghosts and lines. There is a Sound and a Music toggle. Nobody can listen to a pull request, so `node scripts/audio-preview.mjs` renders seven clips offline in Chromium, prints the peak and RMS of each in dBFS, and fails when a peak is above -1 dBFS or a level leaves its target. The measured table is in `.kiro/specs/sound-pass/tasks.md`.
 
 Both apps build to a static site with relative URLs, so they work under any path, such as `/haunt-kit/scare-cue/`. Mouse, touch and keyboard work down to a 375 px phone, and `prefers-reduced-motion` turns off every animation.
 

@@ -1,7 +1,7 @@
 // node scripts/audio-preview.mjs: renders the sound of Midnight Ward offline and measures it.
 //
 // A person cannot listen for the author, so this script does. It serves scripts/audio-preview/ with Vite, opens it in
-// Chromium (Playwright), and renders five clips with an OfflineAudioContext from the same code the game uses, with a
+// Chromium (Playwright), and renders seven clips with an OfflineAudioContext from the same code the game uses, with a
 // clock that it steps by hand:
 //
 //   title          20 s   the title and the level select
@@ -9,11 +9,13 @@
 //   night1-loss    25 s   a Night I replay to a loss
 //   night1-win     25 s   a Night I win, through dawn
 //   night4-rewrite 10 s   the Night IV rewrite at bell 6
+//   night2-clock   15 s   a Night II win: her steps, and the clock's tick and chime at the third and sixth bells
+//   night3-snuff   15 s   a Night III loss: the snuffer puts the candle out
 //
 // It writes each as 16-bit WAV to out/audio-preview/, prints the peak and the RMS in dBFS, and exits with an error when
 // a peak is above -1 dBFS or a level is outside its target:
 //   planning RMS            -40 to -32 dBFS
-//   night RMS (Night I)     -22 to -16 dBFS, from Ring midnight to a second after the last bell
+//   night RMS (Nights I to III) -22 to -16 dBFS, from Ring midnight to a second after the last bell
 //
 //   node scripts/audio-preview.mjs [--only night1-win] [--out out/audio-preview] [--music off] [--reduced] [--stress]
 //
@@ -89,7 +91,7 @@ try {
     throw new Error(`the preview page did not load${errors.length > 0 ? `: ${errors.join('; ')}` : ''}`);
   });
   mkdirSync(OUT, { recursive: true });
-  const names = ['title', 'planning', 'night1-loss', 'night1-win', 'night4-rewrite', ...(args.includes('--stress') || ONLY === 'stress' ? ['stress'] : [])].filter((n) => !ONLY || n === ONLY);
+  const names = ['title', 'planning', 'night1-loss', 'night1-win', 'night4-rewrite', 'night2-clock', 'night3-snuff', ...(args.includes('--stress') || ONLY === 'stress' ? ['stress'] : [])].filter((n) => !ONLY || n === ONLY);
   for (const name of names) {
     const started = performance.now();
     const clip = await page.evaluate(([n, o]) => window.renderClip(n, o), [name, OPTIONS]);

@@ -32,7 +32,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the window is drawn on a `W` tile only; the clock is drawn only for a level that uses the clock and its hand angle is a function of the tick; the candle draws a flame when lit and smoke when not, no smoke under reduced motion; no `Math.random`.
   - _Requirements: G3.3, G3.4, G3.5, G3.6_
 
-- [ ] 5.1 Sounds for the snuff, the clock and her steps
+- [x] 5.1 Sounds for the snuff, the clock and her steps
   - Voices, cues, night cues from the recording, the previews.
   - Tests: one snuff cue when a candle goes out and none otherwise; the clock cue at the first bell of a clock line; a footstep when the girl's tile changes; nothing on a jump; the preview clips for Night II and III.
   - _Requirements: G4.1, G4.2, G4.3, G4.4_

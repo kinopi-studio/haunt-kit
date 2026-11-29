@@ -3,7 +3,7 @@
 // stepping a clock by hand, so that the same code that runs in the page renders offline.
 import type { BoardChoice } from 'haunt-kit';
 import type { Sfx } from '../audio';
-import { NIGHT_1, NIGHT_4 } from '../levels';
+import { NIGHT_1, NIGHT_2, NIGHT_3, NIGHT_4 } from '../levels';
 import type { LevelDef } from '../levels';
 import { runNight } from '../night';
 import { floorTiles, freshPlan, insertCard, placeItem } from '../plan';
@@ -14,7 +14,7 @@ import { levelChoices } from '../solve';
 import type { SoundCue } from '../sound/cues';
 import type { StepClock } from '../sound/clock';
 
-export const CLIP_NAMES = ['title', 'planning', 'night1-loss', 'night1-win', 'night4-rewrite'] as const;
+export const CLIP_NAMES = ['title', 'planning', 'night1-loss', 'night1-win', 'night4-rewrite', 'night2-clock', 'night3-snuff'] as const;
 /** The worst case, rendered only with `--stress`: the fast replay, and every kind of sound at once. */
 export const STRESS = 'stress';
 /** The capture on its own, in quiet: rendered twice (normally, and with reduced motion) to measure how much softer the sting is. */
@@ -126,6 +126,20 @@ export function buildClip(name: ClipName): Clip {
       const ring = 2;
       const { events, lastBell } = nightEvents(run, ring);
       return { name, seconds: 25, events: [{ t: 0, scene: 'planning' }, ...events], window: [ring, lastBell + 1], run };
+    }
+    case 'night2-clock': {
+      // The win in which the girl walks out and comes back: her steps, and the clock card's line running at the sixth bell.
+      const run = pickRun(NIGHT_2, 'won');
+      const ring = 1;
+      const { events, lastBell } = nightEvents(run, ring);
+      return { name, seconds: 15, events: [{ t: 0, scene: 'planning' }, ...events], window: [ring, lastBell + 1], run };
+    }
+    case 'night3-snuff': {
+      // The longest loss: the snuffer puts the candle out and the wisp walks on.
+      const run = pickRun(NIGHT_3, 'lost');
+      const ring = 1;
+      const { events, lastBell } = nightEvents(run, ring);
+      return { name, seconds: 15, events: [{ t: 0, scene: 'planning' }, ...events], window: [ring, lastBell + 1], run };
     }
     case 'night4-rewrite': {
       const run = pickRun(NIGHT_4, 'won');

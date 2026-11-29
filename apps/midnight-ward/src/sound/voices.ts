@@ -332,5 +332,82 @@ export const page: Voice<PanOnly> = defineVoice<PanOnly>('page', [
   },
 ]);
 
-/** Every effect voice, by name. */
-export const VOICES = { toll, paper, quill, insert, wood, whoosh, ink, muffled, crackle, click, page } as const;
+// ---- Nights II and III: the snuff, the clock and her steps ----
+
+/** A candle put out: a short hiss of damp air, a soft thud of the cup coming down, and a thin tail. Panned to the candle. */
+export const snuff: Voice<PanOnly> = defineVoice<PanOnly>('snuff', [
+  {
+    role: 'transient',
+    play(rig, at, _o, out) {
+      burst(rig, out, { at, attack: 0.001, decay: 0.014, peak: 0.16, filter: { type: 'bandpass', hz: 1500, q: 1.2 } });
+    },
+  },
+  {
+    role: 'body',
+    play(rig, at, _o, out) {
+      // The hiss: pink noise that falls in pitch, the way a flame is smothered.
+      burst(rig, out, { kind: 'pink', at: at + 0.01, attack: 0.012, decay: 0.26, peak: 0.2, filter: { type: 'bandpass', hz: 3400, endHz: 1200, q: 0.8 } });
+      // The thud of brass on wax.
+      tone(rig, out, { hz: 170, endHz: 96, glide: 0.07, at: at + 0.015, attack: 0.002, decay: 0.12, peak: 0.34 });
+    },
+  },
+  {
+    role: 'tail',
+    play(rig, at, _o, out) {
+      burst(rig, out, { kind: 'brown', at: at + 0.12, attack: 0.1, decay: 0.45, peak: 0.05, filter: { type: 'lowpass', hz: 500, q: 0.5 }, wet: 0.45 });
+    },
+  },
+]);
+
+/** How high the chime is: a low wooden note, far under the bells (the toll's base is 196 Hz) and not a bronze one. */
+export const CLOCK_CHIME_HZ = 146.83;
+
+/** The clock has struck: a dry tick of the escapement, then a low wooden chime of two soft, close notes. */
+export const clockStrike: Voice<PanOnly> = defineVoice<PanOnly>('clock', [
+  {
+    role: 'transient',
+    play(rig, at, _o, out) {
+      burst(rig, out, { at, attack: 0.0006, decay: 0.006, peak: 0.26, filter: { type: 'highpass', hz: 3800, q: 0.8 } });
+      burst(rig, out, { at: at + 0.09, attack: 0.0006, decay: 0.006, peak: 0.18, filter: { type: 'highpass', hz: 3200, q: 0.8 } });
+    },
+  },
+  {
+    role: 'body',
+    play(rig, at, _o, out) {
+      tone(rig, out, { type: 'triangle', hz: CLOCK_CHIME_HZ, at: at + 0.18, attack: 0.004, decay: 0.55, peak: 0.26, wet: 0.25 });
+      tone(rig, out, { type: 'triangle', hz: CLOCK_CHIME_HZ * 1.335, at: at + 0.3, attack: 0.004, decay: 0.7, peak: 0.2, wet: 0.3 });
+    },
+  },
+  {
+    role: 'tail',
+    play(rig, at, _o, out) {
+      tone(rig, out, { hz: CLOCK_CHIME_HZ * 2.76, at: at + 0.18, attack: 0.006, decay: 0.9, peak: 0.03, wet: 0.7 });
+    },
+  },
+]);
+
+/** One bare step on boards: a soft thump, a small creak of wood and a short room tail. Quiet: she is barefoot. */
+export const footstep: Voice<PanOnly> = defineVoice<PanOnly>('footstep', [
+  {
+    role: 'transient',
+    play(rig, at, _o, out) {
+      burst(rig, out, { at, attack: 0.001, decay: 0.012, peak: 0.1, filter: { type: 'bandpass', hz: 700, q: 1.0 } });
+    },
+  },
+  {
+    role: 'body',
+    play(rig, at, _o, out) {
+      tone(rig, out, { hz: 118, endHz: 70, glide: 0.06, at, attack: 0.003, decay: 0.1, peak: 0.24 });
+      burst(rig, out, { kind: 'pink', at: at + 0.04, attack: 0.02, decay: 0.07, peak: 0.03, filter: { type: 'bandpass', hz: 1800, endHz: 1100, q: 2 } });
+    },
+  },
+  {
+    role: 'tail',
+    play(rig, at, _o, out) {
+      tone(rig, out, { hz: 90, endHz: 62, glide: 0.1, at: at + 0.01, attack: 0.01, decay: 0.2, peak: 0.05, wet: 0.35 });
+    },
+  },
+]);
+
+/** Every voice of the game by name. */
+export const VOICES = { toll, paper, quill, insert, wood, whoosh, ink, muffled, crackle, click, page, snuff, clockStrike, footstep } as const;

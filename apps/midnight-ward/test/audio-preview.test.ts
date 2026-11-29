@@ -10,9 +10,9 @@ import { LEVEL_TARGETS, PEAK_LIMIT_DB, STING_SOFTER_DB, encodeWav, judgeClip, ju
 import { fakeAudio } from './fixtures/fake-audio';
 
 describe('the clips of the audio preview', () => {
-  it('S6.1 - there are five clips, with the lengths of the spec', () => {
-    expect([...CLIP_NAMES]).toEqual(['title', 'planning', 'night1-loss', 'night1-win', 'night4-rewrite']);
-    expect(CLIP_NAMES.map((n) => buildClip(n).seconds)).toEqual([20, 20, 25, 25, 10]);
+  it('S6.1 - there are five clips of the spec, and (G4.5) a Night II clip and a Night III clip', () => {
+    expect([...CLIP_NAMES]).toEqual(['title', 'planning', 'night1-loss', 'night1-win', 'night4-rewrite', 'night2-clock', 'night3-snuff']);
+    expect(CLIP_NAMES.map((n) => buildClip(n).seconds)).toEqual([20, 20, 25, 25, 10, 15, 15]);
     expect(SAMPLE_RATE).toBe(44100);
   });
 
@@ -52,7 +52,7 @@ describe('the clips of the audio preview', () => {
       bells.slice(1).forEach((t, i) => expect(t - bells[i]!).toBeCloseTo(0.62, 9));
       const ring = clip.events.find((e) => 'scene' in e && e.scene === 'night')!;
       expect(ring.t).toBe(bells[0]);
-      if (name.startsWith('night1')) expect(clip.window[0]).toBe(ring.t);
+      if (name.startsWith('night1') || name === 'night2-clock' || name === 'night3-snuff') expect(clip.window[0]).toBe(ring.t);
       else expect(clip.window).toEqual([0, clip.seconds]);
     }
   });

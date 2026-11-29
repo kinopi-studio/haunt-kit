@@ -17,6 +17,22 @@ export function girlIsSafe(frame: World): boolean {
   return frame.actors.every((a) => !isGhost(a) || distance(a.pos, girl.pos) > NEAR.girl);
 }
 
+const CLOCK_CONDITIONS = ['tick_after', 'tick_is'];
+
+/** The ids of the lines that read the clock and ran at bell `cursor`. */
+function clockLinesFired(recording: NightRun['recording'], cursor: number): number[] {
+  const frame = recording.frames[cursor]!;
+  const isClockLine = new Set(frame.actors.flatMap((a) => a.lines.filter((l) => CLOCK_CONDITIONS.includes(l.rule.cond)).map((l) => l.id)));
+  return (recording.traces[cursor - 1]?.turns ?? []).flatMap((t) => (t.firedId != null && isClockLine.has(t.firedId) ? [t.firedId] : []));
+}
+
+/** The ids of the clock lines that ran at any bell before `cursor`. */
+function clockLinesBefore(recording: NightRun['recording'], cursor: number): Set<number> {
+  const ids = new Set<number>();
+  for (let bell = 1; bell < cursor; bell++) for (const id of clockLinesFired(recording, bell)) ids.add(id);
+  return ids;
+}
+
 /** Where an actor is heard from: -0.8 at the left column to +0.8 at the right. */
 export const panOfActor = (frame: World, actor: Actor): number => panOf(actor.pos.x, frame.map.w);
 
@@ -62,6 +78,24 @@ export function nightCues(run: NightRun, cursor: number, step: number): SoundCue
       if (state.marks.get(line.id) !== 'shadowed') continue;
       cues.push({ kind: 'shadowed', at: 0.12 + 0.1 * slot++, page: page(actor.id), pan: panOfActor(frame, actor) });
     }
+  }
+
+  // A candle that was lit a bell ago and is out now has been snuffed: a hiss, panned to the candle.
+  before.items.forEach((item, i) => {
+    const now = frame.items[i];
+    if (item.type === 'candle' && item.state.lit === true && now && now.state.lit !== true) {
+      cues.push({ kind: 'snuff', at: 0.1, pan: panOf(now.pos.x, frame.map.w) });
+    }
+  });
+
+  // The first bell at which a line that reads the clock runs: a tick and a low chime.
+  if (clockLinesFired(recording, cursor).some((id) => !clockLinesBefore(recording, cursor).has(id))) cues.push({ kind: 'clock', at: 0.2 });
+
+  // The girl walks: one soft step, panned to her column, and none when she stays where she is.
+  const girlNow = frame.actors.find((a) => a.kind === 'girl');
+  const girlWas = before.actors.find((a) => a.kind === 'girl');
+  if (girlNow && girlWas && (girlNow.pos.x !== girlWas.pos.x || girlNow.pos.y !== girlWas.pos.y)) {
+    cues.push({ kind: 'step', at: 0.18, pan: panOfActor(frame, girlNow) });
   }
 
   // The wisp of Night IV writes a new first line at a bell: the swell starts before it, to peak when the red ink appears.

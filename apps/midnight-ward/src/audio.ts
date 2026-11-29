@@ -11,7 +11,7 @@ import { mixSeed, seeded } from './sound/random';
 import type { Random } from './sound/random';
 import type { Rig } from './sound/synth';
 import type { SoundCue } from './sound/cues';
-import { click, crackle, ink, insert, muffled, page, paper, quill, toll, whoosh, wood } from './sound/voices';
+import { click, clockStrike, crackle, footstep, ink, insert, muffled, page, paper, quill, snuff, toll, whoosh, wood } from './sound/voices';
 
 export { TOLL_BASE_HZ, TOLL_PARTIALS } from './sound/voices';
 
@@ -250,6 +250,24 @@ export class Sfx {
     if (rig) crackle.play(rig, this.start(at), { pan });
   }
 
+  /** A candle put out at `pan`: a hiss and a soft thud. */
+  snuff(pan = 0, at?: number): void {
+    const rig = this.audible();
+    if (rig) snuff.play(rig, this.start(at), { pan });
+  }
+
+  /** The clock has struck: a dry tick and a low wooden chime. */
+  clockStruck(at?: number): void {
+    const rig = this.audible();
+    if (rig) clockStrike.play(rig, this.start(at), {});
+  }
+
+  /** One step of the girl on the boards, at `pan`. */
+  step(pan = 0, at?: number): void {
+    const rig = this.audible();
+    if (rig) footstep.play(rig, this.start(at), { pan });
+  }
+
   /** A button: a subtle click. */
   click(at?: number): void {
     const rig = this.audible();
@@ -337,6 +355,15 @@ export class Sfx {
         break;
       case 'rewrite':
         this.rewrite(cue.lead, at);
+        break;
+      case 'snuff':
+        this.snuff(cue.pan, at);
+        break;
+      case 'clock':
+        this.clockStruck(at);
+        break;
+      case 'step':
+        this.step(cue.pan, at);
         break;
     }
   }

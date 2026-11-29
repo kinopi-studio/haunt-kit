@@ -81,6 +81,8 @@ export const LEVEL_TARGETS: Readonly<Record<string, LevelTarget>> = {
   planning: { label: 'RMS -40..-32', window: false, min: -40, max: -32 },
   'night1-loss': { label: 'night RMS -22..-16', window: true, min: -22, max: -16 },
   'night1-win': { label: 'night RMS -22..-16', window: true, min: -22, max: -16 },
+  'night2-clock': { label: 'night RMS -22..-16', window: true, min: -22, max: -16 },
+  'night3-snuff': { label: 'night RMS -22..-16', window: true, min: -22, max: -16 },
 };
 
 export interface ClipLevels {

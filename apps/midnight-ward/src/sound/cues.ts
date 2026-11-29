@@ -14,4 +14,7 @@ export type SoundCue =
   | ({ kind: 'rewrite'; lead: number } & CueTime)
   | ({ kind: 'sting' } & CueTime)
   | ({ kind: 'dawn' } & CueTime)
-  | ({ kind: 'burn'; pan?: number } & CueTime);
+  | ({ kind: 'burn'; pan?: number } & CueTime)
+  | ({ kind: 'snuff'; pan: number } & CueTime)
+  | ({ kind: 'clock' } & CueTime)
+  | ({ kind: 'step'; pan: number } & CueTime);
