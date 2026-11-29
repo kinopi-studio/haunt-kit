@@ -323,7 +323,10 @@ async function sealCaptionsClear(page, view) {
   }
 }
 
-/** Puts the setup the coach leads Night II to on the board: the bell by the shade (the keyboard cursor starts at (4, 4)), a card in each spec. */
+/**
+ * Puts a setup that wins Night II on the board: the bell by the shade (the keyboard cursor starts at (4, 4)), a card in each spec.
+ * Every setup that wins Night II has these three pieces (the solver lists 10 setups, all with both cards), so it earns all three seals.
+ */
 async function night2Setup(page) {
   await page.click('[data-tool="bell"]');
   await page.focus('canvas#room');
@@ -335,9 +338,20 @@ async function night2Setup(page) {
   await page.click('.hk-spec[data-actor="girl"] .hk-slot[data-at="0"]');
 }
 
+/** A Night III setup that wins with a piece too many: the candle at the keyboard cursor's first tile, the card above the snuffer's first line, and a card in the girl's spec that never fires. */
+async function night3WastefulSetup(page) {
+  await page.click('[data-tool="candle"]');
+  await page.focus('canvas#room');
+  await page.keyboard.press('Enter');
+  await page.click('[data-card="0"]');
+  await page.click('.hk-spec[data-actor="snuffer"] .hk-slot[data-at="0"]');
+  await page.click('[data-card="1"]');
+  await page.click('.hk-spec[data-actor="girl"] .hk-slot[data-at="0"]');
+}
+
 /** The screens of the full game: the dawn with its seals, the hint, the diary page, the ending and the level select with progress. */
 async function fullGame(browser, base, view) {
-  // The dawn of Night II with the coach's setup: Survive and Clean spec earned, Lean missed (three pieces, two are possible).
+  // The dawn of Night II with the coach's setup: all three seals earned (every win has three pieces, the fewest, and fires both cards).
   if (view.desktop) {
     const { page, context, errors } = await open(browser, view, `${base}/#/night/night2`);
     await page.waitForSelector('canvas#room');
@@ -347,14 +361,37 @@ async function fullGame(browser, base, view) {
     await page.waitForSelector('#next', { timeout: 40000 });
     await page.waitForTimeout(2300);
     await shot(page, 'midnight-ward-night2-dawn', view);
-    for (const [label, selector, min] of [['board', 'canvas#room', 1], ['spec page', '.hk-spec', 1], ['win headline', '.verdict .head', 1], ['seals', '.verdict .seal', 3], ['the reason a seal was missed', '.verdict .seal-missed', 1], ['fewest pieces', '.verdict .pieces', 1], ['next night', '#next', 1], ['replay bar', '.hk-replay', 1]]) {
+    for (const [label, selector, min] of [['board', 'canvas#room', 1], ['spec page', '.hk-spec', 1], ['win headline', '.verdict .head', 1], ['seals', '.verdict .seal', 3], ['fewest pieces', '.verdict .pieces', 1], ['next night', '#next', 1], ['replay bar', '.hk-replay', 1]]) {
       await mustBeVisible(page, `dawn with seals: ${label}`, selector, view, min);
     }
     const earned = await page.$$eval('.verdict .seal.earned', (n) => n.length);
-    if (earned !== 2) fail(`${view.name}: the dawn of Night II shows ${earned} earned seals, expected 2`);
+    if (earned !== 3) fail(`${view.name}: the dawn of Night II shows ${earned} earned seals, expected 3`);
+    const missed = await page.$$eval('.verdict .seal-missed', (n) => n.length);
+    if (missed !== 0) fail(`${view.name}: the dawn of Night II gives ${missed} reasons for a missed seal, expected none`);
     await noPageScroll(page, 'dawn with seals', view);
     await frameHugsCanvas(page, 'dawn with seals', view);
     await bookReachable(page, 'dawn with seals', view);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // The dawn with seals missed, which Night II can no longer show: Night III with a candle, the card that wins and a card that never fires.
+  // Survive is earned, Lean (three pieces, two are possible) and Clean spec (the second card) are not, so the reasons are on the page.
+  if (view.desktop) {
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night3`);
+    await page.waitForSelector('canvas#room');
+    await page.waitForTimeout(500);
+    await night3WastefulSetup(page);
+    await page.click('#ring');
+    await page.waitForSelector('#next', { timeout: 40000 });
+    await page.waitForTimeout(2300);
+    for (const [label, selector, min] of [['seals', '.verdict .seal', 3], ['the reasons a seal was missed', '.verdict .seal-missed', 2], ['fewest pieces', '.verdict .pieces', 1]]) {
+      await mustBeVisible(page, `dawn with missed seals: ${label}`, selector, view, min);
+    }
+    const earned = await page.$$eval('.verdict .seal.earned', (n) => n.length);
+    if (earned !== 1) fail(`${view.name}: the dawn of Night III with a wasteful setup shows ${earned} earned seals, expected 1`);
+    await noPageScroll(page, 'dawn with missed seals', view);
+    await frameHugsCanvas(page, 'dawn with missed seals', view);
+    await bookReachable(page, 'dawn with missed seals', view);
     for (const e of errors) fail(`${view.name}: console error: ${e}`);
     await context.close();
   }
@@ -391,7 +428,7 @@ async function fullGame(browser, base, view) {
   {
     const storage = {
       'mw.cleared': ['prologue', 'night1', 'night2', 'night3', 'night4'],
-      'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'clean'], night3: ['survive', 'lean'], night4: ['survive'] },
+      'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'lean', 'clean'], night3: ['survive', 'lean'], night4: ['survive'] },
     };
     const { page, context, errors } = await open(browser, view, `${base}/#/ending`, { storage });
     await page.waitForSelector('.idea');
@@ -412,7 +449,7 @@ async function fullGame(browser, base, view) {
   if (view.desktop) {
     const storage = {
       'mw.cleared': ['prologue', 'night1', 'night2'],
-      'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'clean'] },
+      'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'lean', 'clean'] },
       'mw.hinted': ['night2'],
     };
     const { page, context, errors } = await open(browser, view, `${base}/#/nights`, { storage });
@@ -426,7 +463,7 @@ async function fullGame(browser, base, view) {
     await sealCaptionsClear(page, view);
     await noPageScroll(page, 'nights with progress', view);
     const earned = await page.$$eval('.folio .seal.earned', (n) => n.length);
-    if (earned !== 8) fail(`${view.name}: the level select shows ${earned} earned seals, expected 8`);
+    if (earned !== 9) fail(`${view.name}: the level select shows ${earned} earned seals, expected 9`);
     for (const e of errors) fail(`${view.name}: console error: ${e}`);
     await context.close();
   }
