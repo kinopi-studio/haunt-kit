@@ -83,8 +83,8 @@ export const JOURNAL: Record<string, readonly string[]> = {
     'If I want them to hear me, my words must come before theirs.',
   ],
   night2: [
-    'Something tall stands by the window now. It sleeps until I am three steps away. Three, not two: I counted the boards twice.',
-    'The clock in the hall says when I may leave my bed. From the third bell, and every bell after.',
+    'Something tall stands under the window now. It is three steps from my bed, and three is near enough: it is awake before I move.',
+    'The clock in the hall says when I may leave my bed. From the third bell, and every bell after. A bell I hang is heard two steps away, no more.',
   ],
   night3: [
     'A small bent one carries a snuffer on a long pole. It walks to every candle I leave burning.',
