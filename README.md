@@ -63,6 +63,18 @@ Taken by `pnpm screenshots` from the built apps, at 1920x1080 (all of them), 128
 |---|---|
 | ![Night I, planning](docs/screenshots/midnight-ward-night1-plan-1920x1080.png) | ![Night I, she is gone](docs/screenshots/midnight-ward-night1-loss-1920x1080.png) |
 
+| Midnight Ward, Night II: dawn, with the three seals | Midnight Ward, Night II: the third hint |
+|---|---|
+| ![Night II, dawn](docs/screenshots/midnight-ward-night2-dawn-1920x1080.png) | ![Night II, hint](docs/screenshots/midnight-ward-night2-hint-1920x1080.png) |
+
+| Midnight Ward, Night III: planning | Midnight Ward, the diary page before Night III |
+|---|---|
+| ![Night III, planning](docs/screenshots/midnight-ward-night3-plan-1920x1080.png) | ![Diary page](docs/screenshots/midnight-ward-journal-night3-1920x1080.png) |
+
+| Midnight Ward, the nights, with seals earned | Midnight Ward, the ending |
+|---|---|
+| ![The nights](docs/screenshots/midnight-ward-nights-progress-1920x1080.png) | ![The ending](docs/screenshots/midnight-ward-ending-1920x1080.png) |
+
 | Scare Cue: standby | Scare Cue: after a failed check |
 |---|---|
 | ![Scare Cue, standby](docs/screenshots/scare-cue-standby-1920x1080.png) | ![Scare Cue, failed check](docs/screenshots/scare-cue-failed-check-1920x1080.png) |

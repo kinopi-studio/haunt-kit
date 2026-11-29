@@ -100,7 +100,7 @@ export const JOURNAL: Record<string, readonly string[]> = {
 export const IDEAS: readonly { id: string; idea: string; line: string }[] = [
   { id: 'prologue', idea: 'Condition and action', line: 'Every rule is a condition and an action. Read what it waits for, then what it does.' },
   { id: 'night1', idea: 'Rule order and shadowing', line: 'Only the first true line runs. A line under an always-true line never fires.' },
-  { id: 'night2', idea: 'Boundaries', line: 'Every condition has an edge: where \u201cnear\u201d stops, and which bell \u201chas struck\u201d starts at.' },
+  { id: 'night2', idea: 'Boundaries', line: 'Every condition has an edge: where \u201cnear\u201d stops, and from which bell \u201chas struck\u201d holds.' },
   { id: 'night3', idea: 'Side effects', line: 'One line can change what another spec says. Follow what an action leaves behind.' },
   { id: 'night4', idea: 'Contradiction and change', line: 'Two lines can be true at once, and a spec can rewrite itself while it runs.' },
 ];

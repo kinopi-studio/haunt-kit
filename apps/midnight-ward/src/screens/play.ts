@@ -1016,7 +1016,10 @@ class PlayScreen implements Screen {
     const report = sealsOf(run, minimum, this.names);
     const earned = earnedSeals(report);
     this.services.progress.earnSeals(this.level.id, earned);
-    box.append(sealRow(doc, earned));
+    // The seals and the fewest pieces share one row, to keep the dawn short enough for the spec pages under it.
+    const block = el(doc, 'div', 'seal-block');
+    block.append(sealRow(doc, earned), el(doc, 'p', 'pieces', `fewest pieces: ${minimum}`));
+    box.append(block);
     const words = earned.map((id) => SEAL_LABEL[id]);
     const joined = words.length <= 1 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
     box.append(el(doc, 'p', 'seal-line seal-summary', words.length > 0 ? `${words.length === 1 ? 'Seal' : 'Seals'} earned tonight: ${joined}.` : 'No seal earned tonight.'));
@@ -1027,7 +1030,6 @@ class PlayScreen implements Screen {
       line.append(el(doc, 'span', 'seal-word', `${SEAL_LABEL[id]}:`), doc.createTextNode(` ${report[id].why}`));
       box.append(line);
     }
-    box.append(el(doc, 'p', 'pieces', `fewest pieces: ${minimum}`));
   }
 
   // ---- keyboard ----

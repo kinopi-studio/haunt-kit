@@ -107,10 +107,12 @@ async function noPageScroll(page, label, view) {
   if (view.desktop && size.sh > size.ih + 1) fail(`${view.name}: ${label} scrolls down (${size.sh} > ${size.ih})`);
 }
 
-/** Opens a page. The diary pages count as read, unless `unread` is true (the shot of the diary itself). */
-async function open(browser, view, url, { unread = false } = {}) {
+/** Opens a page. The diary pages count as read, unless `unread` is true (the shot of the diary itself). `storage` seeds localStorage (values as JSON). */
+async function open(browser, view, url, { unread = false, storage = {} } = {}) {
   const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, deviceScaleFactor: 1, hasTouch: !view.desktop });
   if (!unread) await context.addInitScript(() => localStorage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4'])));
+  // What a player's browser would hold after the nights the shot is about (the keys of src/storage.ts). Each case still starts in a fresh context.
+  if (Object.keys(storage).length > 0) await context.addInitScript((entries) => { for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, JSON.stringify(value)); }, storage);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -226,7 +228,9 @@ async function midnightWard(browser, base) {
         await mustBeVisible(page, `${name}: sound button`, '.btn.mute', view);
         if (name === 'title') await mustBeVisible(page, 'title: Begin', 'button.primary', view);
         else {
-          await mustBeVisible(page, 'nights: pages', 'a.folio', view, 3);
+          await mustBeVisible(page, 'nights: pages', 'a.folio', view, 5);
+          await mustBeVisible(page, 'nights: seals', '.folio .seal', view, 15);
+          await mustBeVisible(page, 'nights: fewest pieces', '.folio-pieces', view, 5);
           await levelPagesClear(page, view);
         }
         await noPageScroll(page, name, view);
@@ -234,15 +238,17 @@ async function midnightWard(browser, base) {
         await context.close();
       }
     }
+    await fullGame(browser, base, view);
     // The other levels: the girl must read in every one.
-    for (const id of ['prologue', 'night4']) {
+    for (const id of ['prologue', 'night2', 'night3', 'night4']) {
       const { page, context, errors } = await open(browser, view, `${base}/#/night/${id}`);
       await page.waitForSelector('canvas#room');
       await page.waitForTimeout(700);
       if (view.name !== '375x812') {
         await shot(page, `midnight-ward-${id}-plan`, view);
         if (view.desktop) {
-          for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial')) await mustBeVisible(page, `${id}: ${label}`, selector, view);
+          // Prologue and Nights II and III have a tutorial; Night IV has none.
+          for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial' || id !== 'night4')) await mustBeVisible(page, `${id}: ${label}`, selector, view);
           await noPageScroll(page, id, view);
           await frameHugsCanvas(page, id, view);
         }
@@ -250,6 +256,124 @@ async function midnightWard(browser, base) {
       for (const e of errors) fail(`${view.name}: console error: ${e}`);
       await context.close();
     }
+  }
+}
+
+/** Puts the setup the coach leads Night II to on the board: the bell by the shade (the keyboard cursor starts at (4, 4)), a card in each spec. */
+async function night2Setup(page) {
+  await page.click('[data-tool="bell"]');
+  await page.focus('canvas#room');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  await page.click('[data-card="1"]');
+  await page.click('.hk-spec[data-actor="shade"] .hk-slot[data-at="0"]');
+  await page.click('[data-card="0"]');
+  await page.click('.hk-spec[data-actor="girl"] .hk-slot[data-at="0"]');
+}
+
+/** The screens of the full game: the dawn with its seals, the hint, the diary page, the ending and the level select with progress. */
+async function fullGame(browser, base, view) {
+  // The dawn of Night II with the coach's setup: Survive and Clean spec earned, Lean missed (three pieces, two are possible).
+  if (view.desktop) {
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night2`);
+    await page.waitForSelector('canvas#room');
+    await page.waitForTimeout(500);
+    await night2Setup(page);
+    await page.click('#ring');
+    await page.waitForSelector('#next', { timeout: 40000 });
+    await page.waitForTimeout(2300);
+    await shot(page, 'midnight-ward-night2-dawn', view);
+    for (const [label, selector, min] of [['board', 'canvas#room', 1], ['spec page', '.hk-spec', 1], ['win headline', '.verdict .head', 1], ['seals', '.verdict .seal', 3], ['the reason a seal was missed', '.verdict .seal-missed', 1], ['fewest pieces', '.verdict .pieces', 1], ['next night', '#next', 1], ['replay bar', '.hk-replay', 1]]) {
+      await mustBeVisible(page, `dawn with seals: ${label}`, selector, view, min);
+    }
+    const earned = await page.$$eval('.verdict .seal.earned', (n) => n.length);
+    if (earned !== 2) fail(`${view.name}: the dawn of Night II shows ${earned} earned seals, expected 2`);
+    await noPageScroll(page, 'dawn with seals', view);
+    await frameHugsCanvas(page, 'dawn with seals', view);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // The third hint on an empty Night II board: a glowing tile, with the ghost's words above the tray.
+  if (view.desktop) {
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night2`);
+    await page.waitForSelector('canvas#room');
+    await page.waitForTimeout(600);
+    for (let i = 0; i < 3; i++) await page.click('#ask');
+    await page.waitForTimeout(500);
+    await shot(page, 'midnight-ward-night2-hint', view);
+    for (const [label, selector] of [...PLAY_PARTS, ['hint', '.hint:not([hidden])'], ['Ask the ghost', '#ask']]) await mustBeVisible(page, `hint: ${label}`, selector, view);
+    await noPageScroll(page, 'hint', view);
+    await frameHugsCanvas(page, 'hint', view);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // The diary page, the first time Night III is opened.
+  {
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night3`, { unread: true });
+    await page.waitForSelector('.journal-page');
+    await page.waitForTimeout(700);
+    await shot(page, 'midnight-ward-journal-night3', view);
+    await mustBeVisible(page, 'journal: page', '.journal-page', view);
+    await mustBeVisible(page, 'journal: turn the page', '.journal-turn', view);
+    await mustBeVisible(page, 'journal: skip', '.journal-skip', view);
+    await noPageScroll(page, 'journal', view);
+    await page.click('.journal-turn');
+    if ((await page.locator('.journal').count()) !== 0) fail(`${view.name}: the diary page stays after Turn the page`);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // The ending, after the five nights.
+  {
+    const storage = {
+      'mw.cleared': ['prologue', 'night1', 'night2', 'night3', 'night4'],
+      'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'clean'], night3: ['survive', 'lean'], night4: ['survive'] },
+    };
+    const { page, context, errors } = await open(browser, view, `${base}/#/ending`, { storage });
+    await page.waitForSelector('.idea');
+    await page.waitForTimeout(700);
+    await shot(page, 'midnight-ward-ending', view);
+    // On a phone the page is one column and scrolls; on a desktop window it is one screen.
+    if (view.desktop) {
+      await mustBeVisible(page, 'ending: ideas', '.idea', view, 5);
+      await mustBeVisible(page, 'ending: Scare Cue link', 'a[data-link="scare-cue"]', view);
+      await mustBeVisible(page, 'ending: repository link', 'a[data-link="repository"]', view);
+      await mustBeVisible(page, 'ending: seals', '.idea .seal', view, 15);
+    } else await shot(page, 'midnight-ward-ending-full', view, { fullPage: true });
+    await noPageScroll(page, 'ending', view);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // The level select with the progress of a player: seals earned, one night hinted.
+  if (view.desktop) {
+    const storage = {
+      'mw.cleared': ['prologue', 'night1', 'night2'],
+      'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'clean'] },
+      'mw.hinted': ['night2'],
+    };
+    const { page, context, errors } = await open(browser, view, `${base}/#/nights`, { storage });
+    await page.waitForSelector('a.folio');
+    await page.waitForTimeout(700);
+    await shot(page, 'midnight-ward-nights-progress', view);
+    await mustBeVisible(page, 'nights with progress: pages', 'a.folio', view, 5);
+    await mustBeVisible(page, 'nights with progress: seals', '.folio .seal', view, 15);
+    await mustBeVisible(page, 'nights with progress: hinted', '.folio-hinted', view);
+    await levelPagesClear(page, view);
+    await noPageScroll(page, 'nights with progress', view);
+    const earned = await page.$$eval('.folio .seal.earned', (n) => n.length);
+    if (earned !== 8) fail(`${view.name}: the level select shows ${earned} earned seals, expected 8`);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // The title, and Continue after a night.
+  if (view.desktop) {
+    const { page, context, errors } = await open(browser, view, `${base}/#/`, { storage: { 'mw.cleared': ['prologue'] } });
+    await page.waitForTimeout(1500);
+    await shot(page, 'midnight-ward-title-continue', view);
+    await mustBeVisible(page, 'title: Begin', 'button.primary', view);
+    await mustBeVisible(page, 'title: Continue', '#continue', view);
+    await noPageScroll(page, 'title with Continue', view);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
   }
 }
 
