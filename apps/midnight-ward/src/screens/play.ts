@@ -3,7 +3,7 @@ import type { BookView, Registry, ReplayAction, ReplayState, World } from 'haunt
 import type { FxApi, Mount, Screen, Services } from '../app';
 import { coachStep, hasCoach } from '../coach';
 import type { CoachTarget } from '../coach';
-import { levelInfo, makeNames } from '../content';
+import { JOURNAL, levelInfo, makeNames } from '../content';
 import type { Names } from '../content';
 import { buildWorld } from '../levels';
 import type { LevelDef } from '../levels';
@@ -144,6 +144,7 @@ class PlayScreen implements Screen {
     this.fit();
     this.refresh();
     this.scene.start();
+    this.openJournal();
   }
 
   destroy(): void {
@@ -664,6 +665,55 @@ class PlayScreen implements Screen {
     this.book.setHotSlot(null);
     this.hover = null;
     this.refresh();
+  }
+
+  // ---- the diary ----
+
+  /**
+   * The page of the girl's diary that comes before a night, the first time the night is opened. It lies over the board and goes
+   * away with a click, Enter, Space or Escape (Skip does the same). The page is remembered once it has been turned.
+   */
+  private openJournal(): void {
+    const lines = JOURNAL[this.level.id];
+    if (!lines || this.services.progress.journalSeen(this.level.id)) return;
+    const { doc } = this;
+    const overlay = el(doc, 'div', 'journal');
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'A page from her diary');
+    const paper = el(doc, 'div', 'journal-page');
+    const label = el(doc, 'p', 'journal-label', `Her diary \u00B7 Night ${levelInfo(this.level).numeral}`);
+    paper.append(label);
+    for (const line of lines) paper.append(el(doc, 'p', 'journal-line', line));
+    const turn = el(doc, 'button', 'btn primary journal-turn', 'Turn the page');
+    turn.type = 'button';
+    const skip = el(doc, 'button', 'skip journal-skip', 'Skip');
+    skip.type = 'button';
+    const actions = el(doc, 'div', 'journal-actions');
+    actions.append(skip, turn);
+    paper.append(actions);
+    overlay.append(paper);
+    this.root.append(overlay);
+    const close = (): void => {
+      if (!overlay.isConnected) return;
+      doc.removeEventListener('keydown', onKey, true);
+      overlay.remove();
+      this.services.progress.markJournalSeen(this.level.id);
+      this.services.sfx.unlock();
+      this.services.sfx.page();
+      this.els.canvas.focus({ preventScroll: true });
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    };
+    overlay.addEventListener('click', close);
+    doc.addEventListener('keydown', onKey, true);
+    this.cleanups.push(() => doc.removeEventListener('keydown', onKey, true));
+    this.cleanups.push(() => overlay.remove());
+    turn.focus({ preventScroll: true });
   }
 
   // ---- the ghost's hint ----

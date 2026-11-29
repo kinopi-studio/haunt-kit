@@ -47,7 +47,9 @@ describe('the screenshot script', () => {
 
   it('P6.1: it uses a fresh browser context for every case, so that the tutorials are visible and nothing is remembered', () => {
     expect(script).toContain('browser.newContext');
-    expect(script).not.toMatch(/storageState|addInitScript/);
+    expect(script).not.toMatch(/storageState/);
+    // (G7.2: the only thing it sets is that the diary pages are read, so that a page does not lie over the board of every case.)
+    for (const call of script.match(/addInitScript\([^\n]*/g) ?? []) expect(call).toContain('mw.journal');
   });
 });
 

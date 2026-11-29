@@ -52,7 +52,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: step 1 names the bell of the violation; step 2 names the ghost, line and text that `explain` gives; step 3 names a piece that completes a surviving setup, so that putting it in brings the plan one piece closer; a winning plan says so; no per-level text; the same board gives the same hint; the plan changing restarts it; a hint does not remove a seal.
   - _Requirements: G6.1, G6.2, G6.3, G6.4, G6.5, G6.6, G6.7_
 
-- [ ] 8.1 The journal
+- [x] 8.1 The journal
   - Pages in `content.ts`, the overlay, remembered in storage.
   - Tests: Nights I to IV have two or three lines and the Prologue none; shown once; Escape, Enter, Space and a click dismiss it; a failing storage shows it again but does not break; the Prologue is reached in two clicks.
   - _Requirements: G7.1, G7.2, G8.1_

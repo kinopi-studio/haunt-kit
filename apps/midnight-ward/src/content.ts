@@ -72,3 +72,35 @@ export function makeNames(actors: readonly { id: string; kind: string }[]): Name
     name: (id) => (byId.get(id)?.kind === 'girl' ? 'the girl' : ghost(id)),
   };
 }
+
+/**
+ * One page of the girl's diary before each night, two or three lines that set the mood and hint at the night's idea. The
+ * Prologue has none: it comes before the diary starts. The page is shown the first time a night is opened.
+ */
+export const JOURNAL: Record<string, readonly string[]> = {
+  night1: [
+    'The two grey ones came back tonight. They do the first thing they were told and never look at the rest.',
+    'If I want them to hear me, my words must come before theirs.',
+  ],
+  night2: [
+    'Something tall stands by the window now. It sleeps until I am three steps away. Three, not two: I counted the boards twice.',
+    'The clock in the hall says when I may leave my bed. From the third bell, and every bell after.',
+  ],
+  night3: [
+    'A small bent one carries a snuffer on a long pole. It walks to every candle I leave burning.',
+    'The grey one waits only while a flame is lit. Whatever the snuffer does, the grey one hears of it.',
+  ],
+  night4: [
+    'Tonight the grey one has two minds. When I come near it follows, and when the bell is near it flees, and both are true at once.',
+    'At the sixth bell it writes itself a new first line. I will watch the page, and not the dark.',
+  ],
+};
+
+/** The idea each night taught, in the order the ending lists them. `id` is the level whose seals belong to it. */
+export const IDEAS: readonly { id: string; idea: string; line: string }[] = [
+  { id: 'prologue', idea: 'Condition and action', line: 'Every rule is a condition and an action. Read what it waits for, then what it does.' },
+  { id: 'night1', idea: 'Rule order and shadowing', line: 'Only the first true line runs. A line under an always-true line never fires.' },
+  { id: 'night2', idea: 'Boundaries', line: 'Every condition has an edge: where \u201cnear\u201d stops, and which bell \u201chas struck\u201d starts at.' },
+  { id: 'night3', idea: 'Side effects', line: 'One line can change what another spec says. Follow what an action leaves behind.' },
+  { id: 'night4', idea: 'Contradiction and change', line: 'Two lines can be true at once, and a spec can rewrite itself while it runs.' },
+];

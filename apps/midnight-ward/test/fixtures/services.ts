@@ -123,8 +123,13 @@ export interface TestServices {
   reduced: { value: boolean };
 }
 
-export function testServices(options: { reduced?: boolean; storage?: MemoryStorage } = {}): TestServices {
+/**
+ * Services for a test. The diary pages are marked as seen (as for a player who has read them), so that a page over the board does
+ * not take the clicks and the Enter key of a test about something else. A test of the diary passes `journal: true`.
+ */
+export function testServices(options: { reduced?: boolean; storage?: MemoryStorage; journal?: boolean } = {}): TestServices {
   const storage = options.storage ?? new MemoryStorage();
+  if (!options.journal && storage.getItem('mw.journal') === null) storage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4']));
   const scenes: StubScene[] = [];
   const titles: StubTitle[] = [];
   const reduced = { value: options.reduced ?? false };

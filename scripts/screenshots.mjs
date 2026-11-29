@@ -107,8 +107,10 @@ async function noPageScroll(page, label, view) {
   if (view.desktop && size.sh > size.ih + 1) fail(`${view.name}: ${label} scrolls down (${size.sh} > ${size.ih})`);
 }
 
-async function open(browser, view, url) {
+/** Opens a page. The diary pages count as read, unless `unread` is true (the shot of the diary itself). */
+async function open(browser, view, url, { unread = false } = {}) {
   const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, deviceScaleFactor: 1, hasTouch: !view.desktop });
+  if (!unread) await context.addInitScript(() => localStorage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4'])));
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
