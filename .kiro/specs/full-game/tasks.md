@@ -119,3 +119,8 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `screen-fixes.test.ts` (G13.3). The G5.5 test of `seals.test.ts` is unchanged and passes.
   - _Requirements: G13.3_
 
+- [x] 13.1 Notes on the first real run
+  - `docs/kiro-notes.md` has a section for the first real run with the two findings (the shell, the stale server): what failed, the cause, the fix, the proof and what was not shown, from runs in a clone and in a throwaway project. The README names the live launcher and the four shell commands; the agent section of the notes says four.
+  - Tests: G12.5.
+  - _Requirements: G12.5_
+

@@ -4,9 +4,9 @@ What was tried with three Kiro features during the `full-game` work, and what ha
 
 ## The custom agent: `level-designer`
 
-**What it is.** `.kiro/agents/level-designer.json`. Its job is to design and tune Midnight Ward levels. The prompt holds the level rules (the map legend, first true line wins, the distances, the clock words) and the difficulty target of Nights II and III (under 15% of setups survive, at least 2 do, the empty board loses, every card is used by a surviving setup). It reads files, writes only `apps/midnight-ward/src/levels*`, `apps/midnight-ward/src/content.ts` and `apps/midnight-ward/specs/`, runs only `pnpm verify` and the midnight-ward tests, and calls `solve_level` and `explain_failure` of the haunt-kit MCP server. Resources: `ghost-grammar.md`, `levels.ts`, `content.ts`.
+**What it is.** `.kiro/agents/level-designer.json`. Its job is to design and tune Midnight Ward levels. The prompt holds the level rules (the map legend, first true line wins, the distances, the clock words) and the difficulty target of Nights II and III (under 15% of setups survive, at least 2 do, the empty board loses, every card is used by a surviving setup). It reads files, writes only `apps/midnight-ward/src/levels*`, `apps/midnight-ward/src/content.ts` and `apps/midnight-ward/specs/`, runs only `pnpm verify`, the midnight-ward tests, `git status` and `git diff` (one plain command per call), and calls `solve_level` and `explain_failure` of the haunt-kit MCP server. Resources: `ghost-grammar.md`, `levels.ts`, `content.ts`.
 
-**The schema.** The configuration reference now describes a V3 schema: `tools` takes selectors (`read`, `write`, `shell`, `@server/tool`), and `permissions.rules` (capability, `match`, `exclude`, `effect`) replaces `toolsSettings` and `allowedTools`. The file follows that. Four rules fence the writes (allow the three paths, deny `packages/**`, deny everything else), two fence the shell (allow three exact commands, deny every other command), one allows the two MCP tools.
+**The schema.** The configuration reference now describes a V3 schema: `tools` takes selectors (`read`, `write`, `shell`, `@server/tool`), and `permissions.rules` (capability, `match`, `exclude`, `effect`) replaces `toolsSettings` and `allowedTools`. The file follows that. Four rules fence the writes (allow the three paths, deny `packages/**`, deny everything else), two fence the shell (allow four exact commands, deny every other command; see the first real run below), one allows the two MCP tools.
 
 **What happened.**
 
@@ -17,6 +17,53 @@ What was tried with three Kiro features during the `full-game` work, and what ha
 - `packages/haunt-kit-mcp/test/level-designer-agent.test.ts` checks the file: only fields of the V3 schema, the tool list, the prompt content, and a small model of the deny-overrides algorithm that says which paths and commands are allowed. That model is mine, not Kiro's: it agrees with the one run above and nothing more.
 
 **Not done.** The agent was not used to tune a whole level. Nights II and III were tuned by hand with the solver, and the agent's prompt was written from what that taught. Whether its prompt alone can design a night that meets the target is not known.
+
+## The first real run of the agent: two findings
+
+The agent was run for a review of the five nights (`kiro-cli chat --agent-engine v3 --agent level-designer`, log in `docs/kiro-notes-run1.log`). It could not finish the review. Both causes were found and fixed afterwards; each is described with what was run.
+
+### 1. "Every shell call is blocked"
+
+**What failed.** The agent's first shell call ("Run verify and read all night specs") and its later `ls` came back as `Blocked by a permission rule (deny shell matching "*")`. It stopped using the shell, took `pnpm verify` and the tests to be blocked, and reported no `fewest pieces` and no test results.
+
+**What the runs showed.** The reading that came with the report was that the catch-all deny beats the allow rules. A clone of the repository and a small throwaway project were used to test that.
+
+| Test | Result |
+|---|---|
+| The real agent, unchanged rules, one call each: `pnpm verify`, `pnpm --filter midnight-ward test`, `git status`, `git diff`, `ls` | the first two ran (760 tests passed), the other three were blocked |
+| Calls with a second part: `pnpm verify && cat package.json`, `pnpm verify \| tail -3`, `pnpm verify; echo hi`, `pnpm verify \|\| true` | blocked; the message ended with `Triggered by: "cat package.json"` (or `tail -3`, `echo hi`, `true`) |
+| `pnpm verify --extra`, `pnpm --filter midnight-ward test -- --bail` | blocked (the match is exact, an argument makes another command) |
+| `pnpm verify 2>&1` | ran |
+| The same deny rule with no `exclude` | the agent had no shell tool at all in that session |
+
+**Cause.** The rules were mostly right. The deny of `*` with an `exclude` of the allowed commands works: the exact commands run. Two things went wrong. (a) The docs say that compound commands are split at `;`, `&&`, `||` and `|`, and each part is judged alone, so a call that holds an allowed command and any other command is blocked by the other part. The agent's first call was such a call. (b) The block message names the rule (`deny shell matching "*"`), not the part that matched it, and the agent read it as "the shell is off". Also, `git status` and `git diff` were not on the list, although the agent needs them for reading. The docs' rule that a deny wins over an allow in any scope is true; it is the `exclude` of the deny that keeps the four commands apart from it, and a deny without `exclude` removes the shell tool.
+
+**Fix** (task 11.1). The allow list is exactly `pnpm verify`, `pnpm --filter midnight-ward test`, `git status` and `git diff` (the `exec vitest run` entry was dropped); the catch-all deny excludes the same four. The prompt has a section `How you run commands`: one plain command per call, no pipe, `&&`, `;` or argument, and what the block message means.
+
+**Proof.** With the new file, in a fresh clone, the real agent ran `pnpm verify`, `pnpm --filter midnight-ward test`, `git status` and `git diff`, and was blocked on `ls` and on `pnpm verify && cat package.json` (`Triggered by: "cat package.json"`; `pnpm verify` did not run either). The write rules were tested with a copy of the file that has a neutral prompt (the real prompt makes the agent refuse before a tool is called, which tests the prompt, not the rules): files under `apps/midnight-ward/specs/` and `apps/midnight-ward/src/levels*` were written; `src/content-probe.txt` (not `content.ts`), `src/vocab-probe.txt` and a file in the root were blocked by `deny fs_write matching "**"`, and a file under `packages/haunt-kit/` by `deny fs_write matching "packages/**"`. `level-designer-agent.test.ts` has a model of the split of compound commands and runs the real file's rules through it.
+
+**Not shown.** The model in the test is mine, not Kiro's; it agrees with the runs above. The behaviour of other shapes (a subshell, a here-document, a command in backticks) was not tried. The docs say commands that cannot be parsed are blocked.
+
+### 2. "`solve_level` returns the old count after an edit"
+
+**What failed.** The agent moved the shade in `levels.ts` and `solve_level` and `explain_failure` gave the same answer as before. The agent worked out that the server runs a built copy.
+
+**Cause.** `.kiro/agents/level-designer.json` and `.kiro/settings/mcp.json` started `packages/haunt-kit-mcp/dist/server.js`. That file is one bundle with the kit, both apps, their levels and their specs inside. It answers from what it was built with.
+
+**Options.**
+
+| Option | Result |
+|---|---|
+| `node --experimental-strip-types` on the source | does not start: `node packages/haunt-kit-mcp/src/main.ts` fails with `ERR_MODULE_NOT_FOUND` on the extensionless `./server`, and the specs are imported with Vite's `?raw` |
+| `tsx` | has the same two limits and would be a new dependency (not run) |
+| A fast rebuild in the agent's shell after each edit | would put `pnpm build` on the agent's list, and a build script can write anywhere in `packages/` (not run) |
+| Load the source through Vite on every call | chosen |
+
+**Fix** (task 11.2). `scripts/mcp-live.mjs` starts a Vite server in middleware mode (as `pnpm verify` does) and, on each tool call, forgets every loaded module and loads `packages/haunt-kit-mcp/src/handlers.ts` again. `createServer` takes its handlers as an optional argument; `src/live.ts` hands it the reloading ones. The agent and the workspace `mcp.json` start the launcher. The built `dist/server.js` and the power's copy are unchanged. A call takes about 80 ms and the start about 340 ms on this machine.
+
+**Proof.** In a clone, one server process, Night II: shipped 111 of 1,599; shade moved from row 2 to row 4: 119 of 1,599, which is what `pnpm verify` prints for the same edit; reverted: 111. The built server in the same sequence stayed at 111. A change of `WHEN the clock has struck 3` to `6` in `night-2.md` moved the loss from bell 6 to bell 9 (`explain_failure`), and back. The real agent did the edit with its own write tool and saw 111, 119, 111. `packages/haunt-kit-mcp/test/live-server.test.ts` does the same on a scratch copy of the workspace and compares with the solver's own count; with the reload removed from the launcher, two of its tests fail.
+
+**Cost and limits.** The live server needs Vite (a dev dependency of the repository) and the sources, so it runs only inside this repository. The power keeps the bundled file, which runs anywhere and must be rebuilt (`pnpm build`, `node scripts/build-power.mjs`) after a change.
 
 ## The power: `haunt-kit`
 

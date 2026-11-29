@@ -166,6 +166,7 @@ The first real run (`docs/kiro-notes-run1.log`) found two faults. Its shell call
 - **G12.2** THE agent's prompt SHALL tell it to run each allowed command as its own call with no pipe, no `&&`, no `;` and no extra argument, and SHALL say that a block message naming `deny shell matching "*"` means the command is not on the list and does not mean the shell is off.
 - **G12.3** THE agent's `haunt-kit` MCP server SHALL answer from the current source files: after a change to a level, `solve_level` and `explain_failure` SHALL use it with no rebuild and no restart. THE workspace `.kiro/settings/mcp.json` SHALL start the same server, because the hook's agent edits the same files.
 - **G12.4** THE built server (`packages/haunt-kit-mcp/dist/server.js`) and the power's bundled copy SHALL keep working and SHALL keep giving the solver's counts.
+- **G12.5** THE file `docs/kiro-notes.md` SHALL record both faults: what failed, the cause, the fix and how each was proved, with no claim that was not run.
 
 ### Requirement 13: Screen fixes from the screenshot review
 

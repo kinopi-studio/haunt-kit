@@ -194,4 +194,21 @@ describe('the level-designer custom agent', () => {
       expect(existsSync(join(root, resource.slice('file://'.length))), resource).toBe(true);
     }
   });
+
+  it('G12.5: docs/kiro-notes.md records both findings of the first run: what failed, the cause, the fix and the proof, and says what was not shown', () => {
+    const notes = readFileSync(join(root, 'docs/kiro-notes.md'), 'utf8');
+    const section = notes.slice(notes.indexOf('## The first real run of the agent: two findings'), notes.indexOf('## The power: `haunt-kit`'));
+    expect(section.length).toBeGreaterThan(2000);
+    for (const heading of ['### 1. "Every shell call is blocked"', '### 2. "`solve_level` returns the old count after an edit"']) expect(section, heading).toContain(heading);
+    for (const part of ['**What failed.**', '**Cause.**', '**Fix**', '**Proof.**', '**Not shown.**', 'deny shell matching "*"', 'split', '`exclude`', 'dist/server.js', 'scripts/mcp-live.mjs', '111 of 1,599', '119']) {
+      expect(section, part).toContain(part);
+    }
+    // Both findings exist in the log the notes quote.
+    const log = readFileSync(join(root, 'docs/kiro-notes-run1.log'), 'utf8');
+    expect(log).toContain('deny shell matching "*"');
+    expect(log).toContain('111 of 1,599');
+    // The agent section does not describe the shell as it was.
+    expect(notes).not.toContain('allow three exact commands');
+    expect(readFileSync(join(root, 'README.md'), 'utf8')).toContain('scripts/mcp-live.mjs');
+  });
 });
