@@ -128,7 +128,7 @@ Each task below runs the tests and the build, ticks its box and is committed as 
   - Tests: property test on random positions (no two boxes overlap, none covers the face box), both wisps on the girl, the capture keeps the girl's chip and the catching ghost's numeral.
   - _Requirements: A10.3_
 
-- [ ] 10.4 The desk is wood
+- [x] 10.4 The desk is wood
   - Planks, soft grain, knots, colour variation and lamp falloff replace the streaky noise.
   - Tests: the desk drawing has planks, knots and no `baseFrequency` stretched to a streak, the colours stay dark.
   - _Requirements: A10.4_
