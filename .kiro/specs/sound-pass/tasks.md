@@ -47,8 +47,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the clip scenarios are built from the real levels (a unit test that the loss clip loses and the win clip wins); the WAV writer writes a valid 16-bit header; the peak and RMS helpers on known signals.
   - _Requirements: S6.1, S1.6_
 
-- [ ] 8.2 Level the mix
+- [x] 8.2 Level the mix
   - Run the preview, read the numbers, change levels until every peak is under -1 dBFS, the planning RMS is -40 to -32 and the night RMS is -22 to -16. The final table is written here.
+  - What was changed, from the measurements: the first render had the title at -22 and the planning clip at -25 dBFS RMS (the pad was 16 dB too loud: two oscillators into one gain) and the night at -15 (the tolls ringing over each other; the music was 15 dB under them). The pad, the box, the toll partials and the dawn voices came down, the night's pulse, heartbeat and strings went up 7 dB, the toll's decay was shortened to about 2 s (the twelfth 4.2 s), the master went from 0.85 to 0.75, and the reduced-motion sting went from -4 to -7 dB in front of the compressor (it came out 1.7 dB softer; now 4.6 dB).
+  - Final render (`node scripts/audio-preview.mjs`, seed 20260, 44.1 kHz): see the table in task 9.1.
   - _Requirements: S6.2, S6.3, S6.4_
 
 - [ ] 9.1 Close the spec

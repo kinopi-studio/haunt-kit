@@ -76,14 +76,14 @@ export const creak: Voice<Pan> = defineVoice<Pan>(
         band.Q.value = 5;
         const gain = rig.ctx.createGain();
         gain.gain.setValueAtTime(0.0001, at);
-        gain.gain.linearRampToValueAtTime(0.045, at + 0.12);
+        gain.gain.linearRampToValueAtTime(0.035, at + 0.12);
         gain.gain.linearRampToValueAtTime(0.0001, at + length);
         // The stick-slip: the level is pulsed by a fast square wave.
         const pulse = rig.ctx.createOscillator();
         pulse.type = 'square';
         pulse.frequency.value = range(rig.random, 22, 38);
         const depth = rig.ctx.createGain();
-        depth.gain.value = 0.02;
+        depth.gain.value = 0.015;
         pulse.connect(depth);
         depth.connect(gain.gain);
         osc.connect(band);
@@ -117,7 +117,7 @@ export const knock: Voice<Pan> = defineVoice<Pan>(
         const taps = 2 + Math.floor(rig.random() * 2);
         let t = at;
         for (let i = 0; i < taps; i++) {
-          tone(rig, out, { hz: range(rig.random, 150, 190), endHz: 85, glide: 0.07, at: t, attack: 0.003, decay: 0.14, peak: range(rig.random, 0.04, 0.06), wet: 0.4 });
+          tone(rig, out, { hz: range(rig.random, 150, 190), endHz: 85, glide: 0.07, at: t, attack: 0.003, decay: 0.14, peak: range(rig.random, 0.03, 0.042), wet: 0.4 });
           burst(rig, out, { at: t, attack: 0.001, decay: 0.01, peak: 0.025, filter: { type: 'lowpass', hz: 700, q: 0.7 } });
           t += range(rig.random, 0.22, 0.42);
         }
@@ -143,8 +143,8 @@ export const drip: Voice<Pan> = defineVoice<Pan>(
       role: 'body',
       play(rig, at, _o, out) {
         const hz = range(rig.random, 800, 1250);
-        tone(rig, out, { hz, endHz: hz * 1.7, glide: 0.04, at, attack: 0.002, decay: 0.11, peak: 0.06, wet: 0.8 });
-        tone(rig, out, { hz: hz * 1.04, endHz: hz * 1.7, glide: 0.04, at: at + 0.38, attack: 0.002, decay: 0.09, peak: 0.025, wet: 0.9 });
+        tone(rig, out, { hz, endHz: hz * 1.7, glide: 0.04, at, attack: 0.002, decay: 0.11, peak: 0.042, wet: 0.8 });
+        tone(rig, out, { hz: hz * 1.04, endHz: hz * 1.7, glide: 0.04, at: at + 0.38, attack: 0.002, decay: 0.09, peak: 0.02, wet: 0.9 });
       },
     },
     {
@@ -165,7 +165,7 @@ export const curtain: Voice<Pan> = defineVoice<Pan>(
     },
     {
       role: 'body',
-      play: (rig, at, _o, out) => void burst(rig, out, { kind: 'pink', at: at + 0.05, attack: 0.5, decay: 0.9, peak: 0.05, filter: { type: 'bandpass', hz: 1600, endHz: 650, q: 0.6 } }),
+      play: (rig, at, _o, out) => void burst(rig, out, { kind: 'pink', at: at + 0.05, attack: 0.5, decay: 0.9, peak: 0.04, filter: { type: 'bandpass', hz: 1600, endHz: 650, q: 0.6 } }),
     },
     {
       role: 'tail',
@@ -181,11 +181,11 @@ export const settle: Voice<Pan> = defineVoice<Pan>(
   [
     {
       role: 'transient',
-      play: (rig, at, _o, out) => void burst(rig, out, { kind: 'brown', at, attack: 0.005, decay: 0.09, peak: 0.06, filter: { type: 'lowpass', hz: 220, q: 0.7 } }),
+      play: (rig, at, _o, out) => void burst(rig, out, { kind: 'brown', at, attack: 0.005, decay: 0.09, peak: 0.04, filter: { type: 'lowpass', hz: 220, q: 0.7 } }),
     },
     {
       role: 'body',
-      play: (rig, at, _o, out) => void tone(rig, out, { hz: 82, endHz: 46, glide: 0.7, at, attack: 0.02, decay: 0.8, peak: 0.065 }),
+      play: (rig, at, _o, out) => void tone(rig, out, { hz: 82, endHz: 46, glide: 0.7, at, attack: 0.02, decay: 0.8, peak: 0.042 }),
     },
     {
       role: 'tail',

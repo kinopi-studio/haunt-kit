@@ -131,7 +131,7 @@ All voices take `(rig, at, options)`, where `rig = { ctx, mixer, noise, random }
 
 ## Reduced motion (S4.10)
 
-`Sfx` takes `reduced: () => boolean` from the services. `stingGain(reduced)` returns 1, or `10^(-4/20)` under reduced motion (4 dB, to stay above the 3 dB the requirement asks). It scales the capture's cluster and boom and the rewrite's bend. Nothing else changes; sound still plays.
+`Sfx` takes `reduced: () => boolean` from the services. `REDUCED_STING` is `10^(-7/20)` under reduced motion. The compressor flattens a loud sting by about half of what is taken off before it, so 7 dB in front gives about 4.6 dB at the output; the preview script renders the capture alone both ways and fails when the difference is under 3 dB. It scales the capture's cluster and boom and the rewrite's bend. Nothing else changes; sound still plays.
 
 ## Measuring (S6)
 

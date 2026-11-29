@@ -87,10 +87,10 @@ const box: Instrument = (rig, out, n, at, level) => {
   const ring = n.dur + 1.1;
   const wow = wobble(rig, at, at + ring + 0.1, range(rig.random, 0.4, 0.62), 5);
   const v = n.vel * level;
-  burst(rig, dest, { at, attack: 0.001, decay: 0.008, peak: 0.05 * v, filter: { type: 'highpass', hz: 3200, q: 0.7 } });
-  tone(rig, dest, { hz, detune: n.detune, at, attack: 0.003, decay: ring, peak: 0.3 * v, wet: 0.45, bends: true, mod: wow });
-  tone(rig, dest, { hz: hz * 2, detune: n.detune, at, attack: 0.003, decay: ring * 0.55, peak: 0.1 * v, wet: 0.45, bends: true, mod: wow });
-  tone(rig, dest, { hz: hz * 5.4, detune: n.detune, at, attack: 0.002, decay: 0.22, peak: 0.04 * v, bends: true });
+  burst(rig, dest, { at, attack: 0.001, decay: 0.008, peak: 0.02 * v, filter: { type: 'highpass', hz: 3200, q: 0.7 } });
+  tone(rig, dest, { hz, detune: n.detune, at, attack: 0.003, decay: ring, peak: 0.09 * v, wet: 0.45, bends: true, mod: wow });
+  tone(rig, dest, { hz: hz * 2, detune: n.detune, at, attack: 0.003, decay: ring * 0.55, peak: 0.03 * v, wet: 0.45, bends: true, mod: wow });
+  tone(rig, dest, { hz: hz * 5.4, detune: n.detune, at, attack: 0.002, decay: 0.22, peak: 0.012 * v, bends: true });
 };
 
 /** The soft pad: triangles that drift a few cents apart under a low-pass, rising and falling slowly. */
@@ -103,7 +103,7 @@ const padVoice: Instrument = (rig, out, n, at, level) =>
     dur: n.dur,
     attack: Math.min(3, n.dur * 0.35),
     release: Math.min(3.5, n.dur * 0.4),
-    peak: 0.15 * n.vel * level,
+    peak: 0.035 * n.vel * level,
     filter: { hz: 900, q: 0.5 },
     wet: 0.3,
     vibrato: { hz: 0.23, depth: 4 },
@@ -119,7 +119,7 @@ const string: Instrument = (rig, out, n, at, level) =>
     dur: n.dur,
     attack: 0.5,
     release: 1,
-    peak: 0.055 * n.vel * level,
+    peak: 0.11 * n.vel * level,
     filter: { hz: 380 + 1100 * n.vel, endHz: 300 + 800 * n.vel, q: 0.9 },
     wet: 0.35,
     vibrato: { hz: 5.1, depth: 6 },
@@ -129,30 +129,30 @@ const string: Instrument = (rig, out, n, at, level) =>
 const pulse: Instrument = (rig, out, n, at, level) => {
   const hz = hzOf(n.midi);
   const v = n.vel * level;
-  tone(rig, out, { hz: hz * 2.2, endHz: hz, glide: 0.09, detune: n.detune, at, attack: 0.004, decay: 0.55, peak: 0.5 * v, bends: true, wet: 0.2 });
-  burst(rig, out, { kind: 'brown', at, attack: 0.002, decay: 0.05, peak: 0.12 * v, filter: { type: 'lowpass', hz: 160, q: 0.7 } });
+  tone(rig, out, { hz: hz * 2.2, endHz: hz, glide: 0.09, detune: n.detune, at, attack: 0.004, decay: 0.55, peak: 0.45 * v, bends: true, wet: 0.2 });
+  burst(rig, out, { kind: 'brown', at, attack: 0.002, decay: 0.05, peak: 0.11 * v, filter: { type: 'lowpass', hz: 160, q: 0.7 } });
 };
 
 /** A heartbeat thump: a lower, shorter pulse. */
 const heart: Instrument = (rig, out, n, at, level) => {
   const hz = hzOf(n.midi);
   const v = n.vel * level;
-  tone(rig, out, { hz: hz * 2.4, endHz: hz, glide: 0.05, at, attack: 0.003, decay: 0.2, peak: 0.55 * v, bends: true });
-  burst(rig, out, { kind: 'brown', at, attack: 0.002, decay: 0.04, peak: 0.1 * v, filter: { type: 'lowpass', hz: 200, q: 0.7 } });
+  tone(rig, out, { hz: hz * 2.4, endHz: hz, glide: 0.05, at, attack: 0.003, decay: 0.2, peak: 0.5 * v, bends: true });
+  burst(rig, out, { kind: 'brown', at, attack: 0.002, decay: 0.04, peak: 0.09 * v, filter: { type: 'lowpass', hz: 200, q: 0.7 } });
 };
 
 /** A thin high minor second: two sines that beat against each other. */
 const shiver: Instrument = (rig, out, n, at, level) => {
   const dest = panned(rig, out, n.pan);
-  tone(rig, dest, { hz: hzOf(n.midi), detune: n.detune, at, attack: 0.35, decay: n.dur, peak: 0.6 * n.vel * level, bends: true, wet: 0.6 });
+  tone(rig, dest, { hz: hzOf(n.midi), detune: n.detune, at, attack: 0.35, decay: n.dur, peak: 0.8 * n.vel * level, bends: true, wet: 0.6 });
 };
 
 /** A soft high chime: a sine and an inharmonic partial, ringing in the room. */
 const chime: Instrument = (rig, out, n, at, level) => {
   const dest = panned(rig, out, n.pan);
   const hz = hzOf(n.midi);
-  tone(rig, dest, { hz, detune: n.detune, at, attack: 0.006, decay: n.dur, peak: 0.26 * n.vel * level, wet: 0.55 });
-  tone(rig, dest, { hz: hz * 2.76, detune: n.detune, at, attack: 0.004, decay: n.dur * 0.3, peak: 0.07 * n.vel * level, wet: 0.4 });
+  tone(rig, dest, { hz, detune: n.detune, at, attack: 0.006, decay: n.dur, peak: 0.1 * n.vel * level, wet: 0.55 });
+  tone(rig, dest, { hz: hz * 2.76, detune: n.detune, at, attack: 0.004, decay: n.dur * 0.3, peak: 0.03 * n.vel * level, wet: 0.4 });
 };
 
 /** A bird: two or three quick syllables, each a fast upward glide, a little different from the one before. */
@@ -162,8 +162,8 @@ const bird: Instrument = (rig, out, n, at, level) => {
   let t = at;
   let hz = hzOf(n.midi);
   for (let i = 0; i < syllables; i++) {
-    tone(rig, dest, { hz, endHz: hz * range(rig.random, 1.2, 1.5), glide: 0.05, at: t, attack: 0.006, decay: 0.07, peak: 0.55 * n.vel * level, wet: 0.35 });
-    tone(rig, dest, { hz: hz * 2, endHz: hz * 2.6, glide: 0.05, at: t, attack: 0.006, decay: 0.05, peak: 0.12 * n.vel * level });
+    tone(rig, dest, { hz, endHz: hz * range(rig.random, 1.2, 1.5), glide: 0.05, at: t, attack: 0.006, decay: 0.07, peak: 0.2 * n.vel * level, wet: 0.35 });
+    tone(rig, dest, { hz: hz * 2, endHz: hz * 2.6, glide: 0.05, at: t, attack: 0.006, decay: 0.05, peak: 0.05 * n.vel * level });
     t += range(rig.random, 0.08, 0.13);
     hz *= range(rig.random, 0.9, 1.12);
   }
@@ -182,8 +182,8 @@ const cluster: Instrument = (rig, out, n, at, level) => {
 const boom: Instrument = (rig, out, n, at, level) => {
   const v = n.vel * level;
   const hz = hzOf(n.midi);
-  tone(rig, out, { hz: hz * 2.5, endHz: hz, glide: 0.5, at, attack: 0.006, decay: n.dur, peak: 0.7 * v, wet: 0.25 });
-  burst(rig, out, { kind: 'brown', at, attack: 0.004, decay: 0.45, peak: 0.35 * v, filter: { type: 'lowpass', hz: 140, q: 0.6 }, wet: 0.2 });
+  tone(rig, out, { hz: hz * 2.5, endHz: hz, glide: 0.5, at, attack: 0.006, decay: n.dur, peak: 0.55 * v, wet: 0.25 });
+  burst(rig, out, { kind: 'brown', at, attack: 0.004, decay: 0.45, peak: 0.25 * v, filter: { type: 'lowpass', hz: 140, q: 0.6 }, wet: 0.2 });
 };
 
 /** A reversed swell: saws and noise that open up and grow louder until the moment they are cut off, as a reversed sound does. */

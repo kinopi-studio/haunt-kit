@@ -12,8 +12,11 @@ export const FADE = { in: 1.5, out: 1.2, intoNight: 0.5, dawnCut: 0.03, deadStop
 export const DEAD_AIR = 0.12;
 /** A held note is not played again while one of the same pitch has more than this long left. */
 export const OVERLAP = 0.9;
-/** Sudden stings are this much softer under reduced motion: -4 dB, a little over the 3 dB the spec asks for. */
-export const REDUCED_STING = 10 ** (-4 / 20);
+/**
+ * Sudden stings are this much softer under reduced motion: -7 dB before the compressor, which flattens a loud sting by
+ * about half of it, so that the sound that comes out is at least 3 dB softer (`scripts/audio-preview.mjs` measures it).
+ */
+export const REDUCED_STING = 10 ** (-7 / 20);
 
 export interface ConductorOptions {
   /** The seed of the phrases. */

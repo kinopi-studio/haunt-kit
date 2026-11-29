@@ -17,7 +17,7 @@ export const TOLL_PARTIALS: readonly (readonly [ratio: number, gain: number])[] 
 /** How far each of the twelve bells is tuned from the base note, in cents. No two are the same. */
 export const TOLL_CENTS: readonly number[] = [0, -9, 13, -4, 17, -12, 6, -17, 10, -6, 15, -22];
 /** How long each bell rings, in seconds. The twelfth rings longest. */
-export const TOLL_DECAY: readonly number[] = [3.0, 3.2, 2.9, 3.3, 3.1, 3.4, 3.0, 3.3, 3.2, 3.5, 3.4, 4.8];
+export const TOLL_DECAY: readonly number[] = [2.0, 2.2, 1.9, 2.3, 2.1, 2.4, 2.0, 2.3, 2.2, 2.5, 2.4, 4.2];
 
 const clampBell = (bell: number): number => Math.max(1, Math.min(12, Math.round(bell)));
 /** The pitch of a bell, in Hz. */
@@ -39,8 +39,8 @@ export const toll: Voice<TollOptions> = defineVoice<TollOptions>('toll', [
     role: 'transient',
     play(rig, at, o, out) {
       const level = (o.strength ?? 1) * tollLevel(o.bell ?? 1);
-      burst(rig, out, { at, attack: 0.001, decay: 0.012, peak: 0.34 * level, filter: { type: 'bandpass', hz: 3200, q: 1.1 } });
-      burst(rig, out, { at, attack: 0.001, decay: 0.03, peak: 0.12 * level, filter: { type: 'bandpass', hz: 900, q: 1.5 } });
+      burst(rig, out, { at, attack: 0.001, decay: 0.012, peak: 0.2 * level, filter: { type: 'bandpass', hz: 3200, q: 1.1 } });
+      burst(rig, out, { at, attack: 0.001, decay: 0.03, peak: 0.07 * level, filter: { type: 'bandpass', hz: 900, q: 1.5 } });
     },
   },
   {
@@ -52,7 +52,7 @@ export const toll: Voice<TollOptions> = defineVoice<TollOptions>('toll', [
       const base = tollHz(bell);
       const decay = TOLL_DECAY[bell - 1]!;
       TOLL_PARTIALS.forEach(([ratio, gain], i) => {
-        tone(rig, out, { hz: base * ratio, at, attack: 0.006, decay: decay / (1 + 0.5 * i), peak: 0.3 * gain * level, wet: TOLL_WET * (i < 3 ? 0.6 : 1) });
+        tone(rig, out, { hz: base * ratio, at, attack: 0.006, decay: decay / (1 + 0.5 * i), peak: 0.13 * gain * level, wet: TOLL_WET * (i < 3 ? 0.6 : 1) });
       });
     },
   },
@@ -64,9 +64,9 @@ export const toll: Voice<TollOptions> = defineVoice<TollOptions>('toll', [
       const level = (o.strength ?? 1) * tollLevel(bell);
       const base = tollHz(bell);
       const decay = TOLL_DECAY[bell - 1]!;
-      tone(rig, out, { hz: base / 2, at: at + 0.02, attack: 0.12, decay: decay + 0.8, peak: 0.09 * level, wet: 0.2 });
-      tone(rig, out, { hz: base * 2.01 * cents(-7), at, attack: 0.02, decay: decay * 1.5, peak: 0.05 * level, wet: 0.9 });
-      tone(rig, out, { hz: base * 1.505 * cents(5), at, attack: 0.02, decay: decay * 1.4, peak: 0.04 * level, wet: 0.9 });
+      tone(rig, out, { hz: base / 2, at: at + 0.02, attack: 0.12, decay: decay + 0.8, peak: 0.05 * level, wet: 0.2 });
+      tone(rig, out, { hz: base * 2.01 * cents(-7), at, attack: 0.02, decay: decay * 1.5, peak: 0.03 * level, wet: 0.9 });
+      tone(rig, out, { hz: base * 1.505 * cents(5), at, attack: 0.02, decay: decay * 1.4, peak: 0.025 * level, wet: 0.9 });
     },
   },
 ]);
@@ -243,9 +243,9 @@ export const ink: Voice<InkOptions> = defineVoice<InkOptions>('ink', [
     role: 'body',
     play(rig, at, o, out) {
       const hz = inkHz(o.page ?? 0);
-      tone(rig, out, { hz, at, attack: 0.003, decay: 0.34, peak: 0.34, wet: 0.3 });
-      tone(rig, out, { hz: hz * 2.76, at, attack: 0.002, decay: 0.12, peak: 0.12 });
-      tone(rig, out, { hz: hz * 1.004, at, attack: 0.004, decay: 0.28, peak: 0.13 });
+      tone(rig, out, { hz, at, attack: 0.003, decay: 0.34, peak: 0.22, wet: 0.3 });
+      tone(rig, out, { hz: hz * 2.76, at, attack: 0.002, decay: 0.12, peak: 0.08 });
+      tone(rig, out, { hz: hz * 1.004, at, attack: 0.004, decay: 0.28, peak: 0.09 });
     },
   },
   {

@@ -15,7 +15,12 @@ import type { SoundCue } from '../sound/cues';
 import type { StepClock } from '../sound/clock';
 
 export const CLIP_NAMES = ['title', 'planning', 'night1-loss', 'night1-win', 'night4-rewrite'] as const;
-export type ClipName = (typeof CLIP_NAMES)[number];
+/** The worst case, rendered only with `--stress`: the fast replay, and every kind of sound at once. */
+export const STRESS = 'stress';
+/** The capture on its own, in quiet: rendered twice (normally, and with reduced motion) to measure how much softer the sting is. */
+export const STING = 'sting';
+export const EXTRA_CLIPS = [STRESS, STING] as const;
+export type ClipName = (typeof CLIP_NAMES)[number] | (typeof EXTRA_CLIPS)[number];
 
 export const SAMPLE_RATE = 44100;
 /** The seed of every clip, so that two renders are the same. The game seeds from the time. */
@@ -86,8 +91,31 @@ function nightEvents(run: NightRun, ring: number): { events: TimelineEvent[]; la
   return { events, lastBell };
 }
 
+/** A Night I loss at double speed with a pile of cues thrown on top: a bell, a sting, a dawn, a rewrite and many tones at once. */
+function stressClip(): Clip {
+  const run = pickRun(NIGHT_1, 'lost');
+  const step = stepSeconds(2, false);
+  const events: TimelineEvent[] = [{ t: 0, scene: 'planning' }, { t: 0.5, scene: 'night' }];
+  for (let bell = 1; bell <= run.bells; bell++) for (const cue of nightCues(run, bell, step)) events.push({ t: 0.5 + (bell - 1) * step, cue });
+  const at = 3;
+  for (let i = 0; i < 12; i++) events.push({ t: at + i * 0.04, cue: { kind: 'bell', at: 0, bell: 12 - (i % 4), safe: false } });
+  for (let page = 0; page < 6; page++) events.push({ t: at + 0.1, cue: { kind: 'ink', at: 0, page, pan: -0.8 + page * 0.32 } });
+  events.push({ t: at + 0.2, cue: { kind: 'sting', at: 0 } }, { t: at + 0.3, cue: { kind: 'dawn', at: 0 } }, { t: at + 0.4, cue: { kind: 'rewrite', at: 0, lead: 0.5 } });
+  for (let i = 0; i < 6; i++) events.push({ t: at + 0.5 + i * 0.05, cue: { kind: 'burn', at: 0, pan: 0.5 } });
+  return { name: STRESS, seconds: 8, events, window: [0.5, 8], run };
+}
+
+/** The capture alone: planning for a second, then the sting at 1 s. The window is the second after the hit. */
+function stingClip(): Clip {
+  return { name: STING, seconds: 6, events: [{ t: 0, scene: 'planning' }, { t: 1, cue: { kind: 'sting', at: 0 } }], window: [1, 2.5], run: null };
+}
+
 export function buildClip(name: ClipName): Clip {
   switch (name) {
+    case 'sting':
+      return stingClip();
+    case 'stress':
+      return stressClip();
     case 'title':
       return { name, seconds: 20, events: [{ t: 0, scene: 'title' }], window: [0, 20], run: null };
     case 'planning':

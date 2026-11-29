@@ -23,11 +23,11 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(s);
 }
 
-async function renderClip(name: ClipName): Promise<Rendered> {
+async function renderClip(name: ClipName, options: { musicMuted?: boolean; reduced?: boolean } = {}): Promise<Rendered> {
   const clip = buildClip(name);
   const ctx = new OfflineAudioContext(2, Math.ceil(clip.seconds * SAMPLE_RATE), SAMPLE_RATE);
   const clock = new StepClock();
-  const sfx = new Sfx(() => ctx, false, { timers: null, seed: SEED, clock, reduced: () => false });
+  const sfx = new Sfx(() => ctx, false, { timers: null, seed: SEED, clock, reduced: () => options.reduced === true, musicMuted: options.musicMuted === true });
   runTimeline(sfx, clock, clip);
   const buffer = await ctx.startRendering();
   const pcm = toPcm16([buffer.getChannelData(0), buffer.getChannelData(1)]);

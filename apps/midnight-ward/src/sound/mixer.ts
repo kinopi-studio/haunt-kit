@@ -3,7 +3,7 @@ import { seeded } from './random';
 
 /** The levels of the mix. These are the numbers that `scripts/audio-preview.mjs` measures. */
 export const MIX = {
-  master: 0.85,
+  master: 0.75,
   sfx: 1,
   music: 0.9,
   ambience: 1,

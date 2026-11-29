@@ -66,7 +66,7 @@ describe('the bell', () => {
     // tail: a hum an octave down and reverb sends, and something still sounding well after the strike
     expect(hz).toContain(TOLL_BASE_HZ / 2);
     expect(sends(ctx, reverbIn, nodes).length).toBeGreaterThanOrEqual(5);
-    expect(Math.max(...oscs(nodes).map((o) => o.stop))).toBeGreaterThan(20 + 4);
+    expect(Math.max(...oscs(nodes).map((o) => o.stop))).toBeGreaterThan(20 + 3);
   });
 
   it('S4.1 - the high partials die before the low ones', () => {
