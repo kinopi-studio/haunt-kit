@@ -12,7 +12,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: three buses, master, compressor, safety, destination and nothing else reaches the destination; the reverb is a convolver with a generated 2.5 s impulse that is the same for the same seed and darker at its end; pan by board x; a duck of 6 dB for 1.5 s that does not stack; Sound off and Music off.
   - _Requirements: S1.1, S1.2, S1.3, S1.4, S1.5, S1.6_
 
-- [ ] 3.1 Layered effects
+- [x] 3.1 Layered effects
   - `sound/voices.ts` with the toll, paper, quill and thud, wood tap, whoosh, ink tone, muffled tone, crackle, click and page turn; `audio.ts` rebuilt on the mixer with the same surface (`unlock`, `setMuted`, `toll`, `scratch`, `click`, `sting`, `chime`, `nightFalls`) and the new methods. The old audio tests are changed where the voices changed.
   - Tests: every voice has a transient, a body and a tail layer; the twelve bells differ and the twelfth is loudest; the ink pitches are one per page; the shadowed tone is lower and has no send; a still ghost is at least 6 dB quieter; pans follow x; nothing is scheduled before unlock or while muted; without Web Audio nothing throws.
   - _Requirements: S4.1, S4.2, S4.3, S4.4, S4.5, S4.6, S4.7, S4.8, S5.3, S5.4_

@@ -781,7 +781,7 @@ class PlayScreen implements Screen {
     this.renderCoach();
 
     if (!forward) return;
-    this.services.sfx.toll(cursor === BELLS ? 1.2 : 1);
+    this.services.sfx.toll(1, cursor);
     let threads = 0;
     for (const fired of state.fired) {
       const line = this.book.lineElement(fired.lineId);

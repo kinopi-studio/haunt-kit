@@ -12,7 +12,7 @@ const rig = (options: Parameters<typeof fakeAudio>[0] = {}) => {
 const db = (gain: number) => 20 * Math.log10(gain);
 
 describe('the mixer graph', () => {
-  it('S1.1: three buses go to a master, then a compressor, then a safety stage, then the destination', () => {
+  it('S1.1 - three buses go to a master, then a compressor, then a safety stage, then the destination', () => {
     const { ctx, mixer } = rig();
     expect(ctx.ofKind('compressor')).toHaveLength(1);
     expect(ctx.ofKind('shaper')).toHaveLength(1);
@@ -28,7 +28,7 @@ describe('the mixer graph', () => {
     expect(out(mixer.ambienceDuck)).toContain(mixer.master);
   });
 
-  it('S1.1: nothing but the safety stage connects to the destination, and every node reaches the master or is a source', () => {
+  it('S1.1 - nothing but the safety stage connects to the destination, and every node reaches the master or is a source', () => {
     const { ctx, mixer } = rig();
     expect(ctx.into(ctx.destination)).toEqual([mixer.safetyStage as unknown as FakeNode]);
     for (const node of ctx.nodes) {
@@ -37,7 +37,7 @@ describe('the mixer graph', () => {
     }
   });
 
-  it('S1.1: the safety stage is straight below its knee and never passes 0.85 of full scale, for any input', () => {
+  it('S1.1 - the safety stage is straight below its knee and never passes 0.85 of full scale, for any input', () => {
     expect(SAFETY_CEILING).toBe(0.85);
     expect(safety(0.3)).toBeCloseTo(0.3, 12);
     expect(safety(-0.5)).toBeCloseTo(-0.5, 12);
@@ -54,7 +54,7 @@ describe('the mixer graph', () => {
     expect(Math.min(...curve)).toBeGreaterThanOrEqual(-SAFETY_CEILING);
   });
 
-  it('S1.1: the master is below full scale and the compressor settings are set', () => {
+  it('S1.1 - the master is below full scale and the compressor settings are set', () => {
     const { mixer } = rig();
     expect(mixer.master.gain.value).toBe(MIX.master);
     expect(MIX.master).toBeLessThan(1);
@@ -62,7 +62,7 @@ describe('the mixer graph', () => {
     expect(mixer.compressor.threshold.value).toBeLessThan(0);
   });
 
-  it('S1.6: the mixer is built on whatever context it is given', () => {
+  it('S1.6 - the mixer is built on whatever context it is given', () => {
     const a = rig();
     const b = rig({ sampleRate: 44100 });
     expect(a.ctx.nodes.length).toBe(b.ctx.nodes.length);
@@ -70,7 +70,7 @@ describe('the mixer graph', () => {
 });
 
 describe('the reverb', () => {
-  it('S1.2: it is a convolver with a generated stereo impulse of 2.5 s that returns to the master', () => {
+  it('S1.2 - it is a convolver with a generated stereo impulse of 2.5 s that returns to the master', () => {
     const { ctx, mixer } = rig();
     expect(ctx.ofKind('convolver')).toHaveLength(1);
     const impulse = (mixer.reverb as unknown as { buffer: AudioBuffer }).buffer;
@@ -80,7 +80,7 @@ describe('the reverb', () => {
     expect((mixer.reverbReturn as unknown as FakeNode).outputs).toEqual([mixer.master]);
   });
 
-  it('S1.2: the sfx and music buses send into it, and so does the ambience at a lower level', () => {
+  it('S1.2 - the sfx and music buses send into it, and so does the ambience at a lower level', () => {
     const { ctx, mixer } = rig();
     const sends = ctx.into(mixer.reverbIn as unknown as FakeNode);
     expect(sends).toHaveLength(3);
@@ -89,7 +89,7 @@ describe('the reverb', () => {
     expect(MIX.send.ambience).toBeLessThan(MIX.send.music);
   });
 
-  it('S1.2: the impulse is the same for the same seed, differs for another, and gets darker as it decays', () => {
+  it('S1.2 - the impulse is the same for the same seed, differs for another, and gets darker as it decays', () => {
     const { asContext } = fakeAudio();
     const a = makeImpulse(asContext, seeded(5)).getChannelData(0);
     const b = makeImpulse(asContext, seeded(5)).getChannelData(0);
@@ -116,14 +116,14 @@ describe('the reverb', () => {
 });
 
 describe('pan', () => {
-  it('S1.3: the left column is -0.8, the right column is +0.8 and the middle is 0', () => {
+  it('S1.3 - the left column is -0.8, the right column is +0.8 and the middle is 0', () => {
     expect(panOf(0, 9)).toBeCloseTo(-PAN_WIDTH, 12);
     expect(panOf(8, 9)).toBeCloseTo(PAN_WIDTH, 12);
     expect(panOf(4, 9)).toBeCloseTo(0, 12);
     expect(panOf(3, 1)).toBe(0);
   });
 
-  it('S1.3: pan is monotone in x and stays within the width, for any board', () => {
+  it('S1.3 - pan is monotone in x and stays within the width, for any board', () => {
     fc.assert(
       fc.property(fc.integer({ min: 2, max: 30 }), (columns) => {
         let last = -Infinity;
@@ -137,7 +137,7 @@ describe('pan', () => {
     );
   });
 
-  it('S1.3: input(pan) is a stereo panner into the sfx bus, and no pan or a centre pan is the bus itself', () => {
+  it('S1.3 - input(pan) is a stereo panner into the sfx bus, and no pan or a centre pan is the bus itself', () => {
     const { ctx, mixer } = rig();
     expect(mixer.input()).toBe(mixer.sfx);
     expect(mixer.input(0)).toBe(mixer.sfx);
@@ -148,14 +148,14 @@ describe('pan', () => {
     expect(ctx.ofKind('panner')).toHaveLength(1);
   });
 
-  it('S1.3: a context without a stereo panner falls back to the bus and does not throw', () => {
+  it('S1.3 - a context without a stereo panner falls back to the bus and does not throw', () => {
     const { mixer } = rig({ noPanner: true });
     expect(mixer.input(0.5)).toBe(mixer.sfx);
   });
 });
 
 describe('ducking', () => {
-  it('S1.4: music and ambience fall by 6 dB (to within half a dB) for 1.5 s and then come back', () => {
+  it('S1.4 - music and ambience fall by 6 dB (to within half a dB) for 1.5 s and then come back', () => {
     const { mixer } = rig();
     mixer.duck(20);
     for (const bus of [mixer.musicDuck, mixer.ambienceDuck]) {
@@ -168,13 +168,13 @@ describe('ducking', () => {
     expect(db(DUCK_GAIN)).toBeCloseTo(-6, 6);
   });
 
-  it('S1.4: the sfx bus is never ducked', () => {
+  it('S1.4 - the sfx bus is never ducked', () => {
     const { mixer } = rig();
     mixer.duck(20);
     expect(param(mixer.sfx, 'gain').events).toHaveLength(0);
   });
 
-  it('S1.4: a second duck inside the first extends it and does not go lower', () => {
+  it('S1.4 - a second duck inside the first extends it and does not go lower', () => {
     const { mixer } = rig();
     mixer.duck(20);
     mixer.duck(21);
@@ -185,7 +185,7 @@ describe('ducking', () => {
     expect(g.valueAt(26)).toBeGreaterThan(0.99);
   });
 
-  it('S1.4: a later duck after the first has ended is a separate duck', () => {
+  it('S1.4 - a later duck after the first has ended is a separate duck', () => {
     const { mixer } = rig();
     mixer.duck(20);
     mixer.duck(30);
@@ -196,7 +196,7 @@ describe('ducking', () => {
 });
 
 describe('the switches', () => {
-  it('S1.5: Sound off takes the master to 0 and on brings it back; Music off takes only the music bus to 0', () => {
+  it('S1.5 - Sound off takes the master to 0 and on brings it back; Music off takes only the music bus to 0', () => {
     const { ctx, mixer } = rig();
     mixer.setSound(false);
     const m = param(mixer.master, 'gain');
@@ -212,7 +212,7 @@ describe('the switches', () => {
   });
 });
 
-it('S1.1: the fake param evaluates a ramp and a target as the Web Audio spec does', () => {
+it('S1.1 - the fake param evaluates a ramp and a target as the Web Audio spec does', () => {
   const p = new FakeParam('x', 1);
   p.setTargetAtTime(0, 1, 1);
   expect(p.valueAt(2)).toBeCloseTo(Math.exp(-1), 6);

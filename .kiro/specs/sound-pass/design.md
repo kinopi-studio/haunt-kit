@@ -23,6 +23,7 @@ apps/midnight-ward/src/
     random.ts        seeded source (mulberry32), `Random` type, pick/range helpers
     mixer.ts         Mixer: buses, master, compressor, safety, reverb send, pan, duck, mute and music switches
     noise.ts         cached white / brown / pink buffers, `noiseSource`
+    synth.ts         Rig, envelope, tone, burst, defineVoice (a voice is a list of transient, body and tail layers)
     voices.ts        the layered effects (toll, paper, quill, thud, wood, whoosh, ink, muffled, crackle, click, page)
     ambience.ts      room tone, wind, `planEvents` (pure), the event voices
     music.ts         `compose(scene, bell, seed)`, scales, motif, `phraseLength`  (pure, no audio)

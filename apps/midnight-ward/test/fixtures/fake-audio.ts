@@ -53,9 +53,9 @@ export class FakeParam {
     return evaluate(this.base, events, t);
   }
 
-  /** The largest value this parameter is ever set to (its base value and every event). */
+  /** The largest value this parameter is ever scheduled to (its base value when nothing is scheduled). */
   get peak(): number {
-    return Math.max(this.base, ...this.events.map((e) => e.value));
+    return this.events.length === 0 ? this.base : Math.max(...this.events.map((e) => e.value));
   }
 }
 
@@ -104,9 +104,10 @@ export class FakeNode {
     this.outputs = [];
     this.ctx.disconnected.push(this);
   }
-  start(when?: number, offset?: number): void {
+  start(when?: number, offset?: number, duration?: number): void {
     this.started = when ?? this.ctx.currentTime;
     this.offset = offset ?? 0;
+    this.duration = duration ?? null;
   }
   stop(when?: number): void {
     this.stoppedAt = when ?? this.ctx.currentTime;

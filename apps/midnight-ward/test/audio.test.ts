@@ -1,155 +1,77 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { CHIME_BASE_HZ, CHIME_GAP_S, CHIME_RATIOS, COMPRESSOR, HUM_HZ, MASTER_GAIN, STING_HZ, Sfx, TOLL_BASE_HZ, TOLL_PARTIALS, UNLOCK_EVENTS, installGestureUnlock } from '../src/audio';
+import { CHIME_BASE_HZ, CHIME_GAP_S, CHIME_RATIOS, STING_HZ, Sfx, TOLL_BASE_HZ, TOLL_PARTIALS, UNLOCK_EVENTS, installGestureUnlock } from '../src/audio';
+import { MIX } from '../src/sound/mixer';
 import { Progress, safeStorage } from '../src/storage';
+import { FakeNode, fakeAudio, param } from './fixtures/fake-audio';
 
-interface Param {
-  value: number;
-  setValueAtTime(v: number, t: number): void;
-  exponentialRampToValueAtTime(v: number, t: number): void;
-  setTargetAtTime(v: number, t: number, k: number): void;
-}
-
-/** An AudioContext that records what is created and started. */
-function fakeAudio(options: { state?: AudioContextState; sampleRate?: number } = {}) {
-  const log = { nodes: [] as unknown[], compressors: [] as Record<string, unknown>[], links: [] as [unknown, unknown][], oscillators: [] as { type: string; hz: number; startedAt: number | null; stopped: boolean }[], buffers: 0, sources: [] as number[], gains: 0, resumed: 0, created: 0 };
-  const param = (): Param => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
-  const ctx = {
-    currentTime: 10,
-    sampleRate: options.sampleRate ?? 48000,
-    state: options.state ?? 'running',
-    destination: {},
-    resume() {
-      log.resumed++;
-      return Promise.resolve();
-    },
-    createGain() {
-      log.gains++;
-      const node = { gain: param(), connect(to: unknown) { log.links.push([node, to]); }, disconnect() {} };
-      log.nodes.push(node);
-      return node;
-    },
-    createOscillator() {
-      const entry = { type: 'sine', hz: 0, startedAt: null as number | null, stopped: false };
-      log.oscillators.push(entry);
-      const frequency = param();
-      const node = {
-        set type(v: string) {
-          entry.type = v;
-        },
-        get type() {
-          return entry.type;
-        },
-        frequency: new Proxy(frequency, {
-          set(target, prop, value) {
-            if (prop === 'value') entry.hz = value as number;
-            (target as unknown as Record<string, unknown>)[prop as string] = value;
-            return true;
-          },
-        }),
-        detune: param(),
-        connect(to: unknown) { log.links.push([node, to]); },
-        start(t?: number) {
-          entry.startedAt = t ?? ctx.currentTime;
-        },
-        stop() {
-          entry.stopped = true;
-        },
-      };
-      return node;
-    },
-    createDynamicsCompressor() {
-      const node = { threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(), connect(to: unknown) { log.links.push([node, to]); } };
-      log.compressors.push(node);
-      return node;
-    },
-    createBiquadFilter() {
-      const node = { type: 'lowpass', frequency: param(), Q: param(), connect(to: unknown) { log.links.push([node, to]); } };
-      return node;
-    },
-    createBuffer(_c: number, length: number) {
-      log.buffers++;
-      return { getChannelData: () => new Float32Array(length) };
-    },
-    createBufferSource() {
-      const node = {
-        buffer: null,
-        connect(to: unknown) { log.links.push([node, to]); },
-        start(t: number) {
-          log.sources.push(t);
-        },
-      };
-      return node;
-    },
-  } as unknown as AudioContext;
-  return { ctx, log, factory: () => { log.created++; return ctx; } };
-}
-
-const hz = (log: ReturnType<typeof fakeAudio>['log']) => log.oscillators.map((o) => o.hz);
+/** An Sfx on a fake context, with no timer. */
+const rig = (options: Parameters<typeof fakeAudio>[0] = {}, muted = false) => {
+  const made = fakeAudio(options);
+  const sfx = new Sfx(made.factory, muted, { timers: null, seed: 1 });
+  return { ...made, sfx };
+};
+const oscillators = (ctx: ReturnType<typeof fakeAudio>['ctx']) => ctx.ofKind('oscillator');
+const hzOf = (ctx: ReturnType<typeof fakeAudio>['ctx']) => oscillators(ctx).map((o) => param(o, 'frequency').value);
+/** Everything a call schedules: the number of nodes made and the sources and oscillators started. */
+const scheduled = (ctx: ReturnType<typeof fakeAudio>['ctx']) => ({ nodes: ctx.nodes.length, started: ctx.nodes.filter((n) => n.started !== null).length });
 
 describe('Sfx', () => {
-  it('M10.1: a bell tolls with five sine partials at the bell ratios, and the twelfth can be louder', () => {
-    const { log, factory } = fakeAudio();
-    const sfx = new Sfx(factory, true);
+  it('M10.1: a bell tolls with the bell partials at the bell ratios, and the twelfth is louder', () => {
+    const { ctx, sfx } = rig();
     sfx.unlock();
-    sfx.setMuted(false);
-    log.oscillators.length = 0;
-    sfx.toll();
-    expect(log.oscillators).toHaveLength(5);
-    expect(log.oscillators.every((o) => o.type === 'sine')).toBe(true);
-    expect(hz(log)).toEqual(TOLL_PARTIALS.map(([ratio]) => TOLL_BASE_HZ * ratio));
-    // Each partial starts now and is scheduled to stop after the toll has died away.
-    expect(log.oscillators.every((o) => o.startedAt === 10 && o.stopped)).toBe(true);
-    expect(() => sfx.toll(1.2)).not.toThrow();
+    const before = oscillators(ctx).length;
+    sfx.toll(1, 1);
+    const body = oscillators(ctx).slice(before);
+    const hz = body.map((o) => param(o, 'frequency').value);
+    for (const [ratio] of TOLL_PARTIALS) expect(hz).toContain(TOLL_BASE_HZ * ratio);
+    expect(body.every((o) => o.type === 'sine')).toBe(true);
+    // Each partial is scheduled to start now and to stop, and the bell rings for seconds.
+    expect(body.every((o) => o.started! >= 10.005 && o.stoppedAt! > o.started!)).toBe(true);
+    expect(Math.max(...body.map((o) => o.stoppedAt!))).toBeGreaterThan(13);
+    expect(() => sfx.toll(1.2, 12)).not.toThrow();
   });
 
-  it('M10.1: the ink scratch is two bursts of noise, the second a little after the first', () => {
-    const { log, factory } = fakeAudio();
-    const sfx = new Sfx(factory);
+  it('M10.1: the ink scratch is several bursts of noise, one after another', () => {
+    const { ctx, sfx } = rig();
     sfx.unlock();
     sfx.scratch();
-    expect(log.buffers).toBe(2);
-    expect(log.sources).toHaveLength(2);
-    expect(log.sources[1]! - log.sources[0]!).toBeGreaterThan(0.1);
+    const starts = ctx.ofKind('source').map((s) => s.started!);
+    expect(starts.length).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(0.1);
   });
 
-  it('M10.1: placing an item makes a click, one short burst of noise', () => {
-    const { log, factory } = fakeAudio();
-    const sfx = new Sfx(factory);
+  it('M10.1: a button makes a click: a tick of noise and a short body', () => {
+    const { ctx, sfx } = rig();
     sfx.unlock();
     sfx.click();
-    expect(log.sources).toHaveLength(1);
+    expect(ctx.ofKind('source')).toHaveLength(1);
+    expect(oscillators(ctx)).toHaveLength(1);
   });
 
   it('M10.1: the capture sting is a falling sine and two triangles a minor second apart', () => {
-    const { log, factory } = fakeAudio();
-    const sfx = new Sfx(factory, true);
+    const { ctx, sfx } = rig();
     sfx.unlock();
-    sfx.setMuted(false);
-    log.oscillators.length = 0;
     sfx.sting();
-    expect(log.oscillators.map((o) => o.type)).toEqual(['sine', 'triangle', 'triangle']);
+    expect(oscillators(ctx).map((o) => o.type)).toEqual(['sine', 'triangle', 'triangle']);
     expect(STING_HZ.pair[1]! / STING_HZ.pair[0]!).toBeCloseTo(Math.pow(2, 1 / 12), 1);
-    expect(log.oscillators.slice(1).map((o) => o.hz)).toEqual([...STING_HZ.pair]);
+    expect(hzOf(ctx).slice(1)).toEqual([...STING_HZ.pair]);
     expect(STING_HZ.to).toBeLessThan(STING_HZ.from);
   });
 
   it('M10.1: the dawn chime is five rising notes of a pentatonic run, one after another', () => {
-    const { log, factory } = fakeAudio();
-    const sfx = new Sfx(factory, true);
+    const { ctx, sfx } = rig();
     sfx.unlock();
-    sfx.setMuted(false);
-    log.oscillators.length = 0;
     sfx.chime();
-    expect(hz(log)).toEqual(CHIME_RATIOS.map((r) => CHIME_BASE_HZ * r));
-    const notes = hz(log);
+    expect(hzOf(ctx)).toEqual(CHIME_RATIOS.map((r) => CHIME_BASE_HZ * r));
+    const notes = hzOf(ctx);
     expect([...notes].sort((a, b) => a - b)).toEqual(notes);
-    const starts = log.oscillators.map((o) => o.startedAt!);
+    const starts = oscillators(ctx).map((o) => o.started!);
     starts.slice(1).forEach((t, i) => expect(t - starts[i]!).toBeCloseTo(CHIME_GAP_S, 9));
   });
 
   it('M10.1: every frequency is far below the limit of the sample rate, and none is a melody from a song', () => {
-    const all = [...TOLL_PARTIALS.map(([r]) => TOLL_BASE_HZ * r), ...CHIME_RATIOS.map((r) => CHIME_BASE_HZ * r), ...HUM_HZ, STING_HZ.from, STING_HZ.to, ...STING_HZ.pair];
+    const all = [...TOLL_PARTIALS.map(([r]) => TOLL_BASE_HZ * r), ...CHIME_RATIOS.map((r) => CHIME_BASE_HZ * r), STING_HZ.from, STING_HZ.to, ...STING_HZ.pair];
     for (const f of all) {
       expect(f).toBeGreaterThan(20);
       expect(f).toBeLessThan(44100 / 2);
@@ -158,34 +80,33 @@ describe('Sfx', () => {
   });
 
   it('M10.3: nothing is created or scheduled before unlock has been called from a gesture', () => {
-    const { log, factory } = fakeAudio();
-    const sfx = new Sfx(factory);
+    const { ctx, state, sfx } = rig();
     sfx.toll();
     sfx.scratch();
     sfx.click();
     sfx.sting();
     sfx.chime();
-    expect(log.created).toBe(0);
-    expect(log.oscillators).toHaveLength(0);
-    expect(log.buffers).toBe(0);
+    sfx.place(0);
+    sfx.ghost(0, true);
+    sfx.ink(0, 0);
+    sfx.page();
+    expect(state.created).toBe(0);
+    expect(ctx.nodes).toHaveLength(0);
     expect(sfx.ready).toBe(false);
   });
 
-  it('M10.3: unlock creates the context once, wakes a suspended one, and starts the hum', () => {
-    const { log, factory } = fakeAudio({ state: 'suspended' });
-    const sfx = new Sfx(factory);
+  it('M10.3: unlock creates the context once and wakes a suspended one', () => {
+    const { ctx, state, sfx } = rig({ state: 'suspended' });
     sfx.unlock();
     sfx.unlock();
-    expect(log.created).toBe(1);
-    expect(log.resumed).toBe(2);
+    expect(state.created).toBe(1);
+    expect(ctx.resumed).toBe(2);
     expect(sfx.ready).toBe(true);
-    // The hum: three notes and a slow oscillator that moves its filter.
-    expect(hz(log)).toEqual([...HUM_HZ, 0.07]);
   });
 
   it('M10.3: without Web Audio, or when creating the context throws, every method does nothing and does not throw', () => {
     for (const factory of [() => null, () => { throw new Error('NotAllowedError'); }]) {
-      const sfx = new Sfx(factory);
+      const sfx = new Sfx(factory, false, { timers: null });
       expect(() => {
         sfx.unlock();
         sfx.toll();
@@ -194,8 +115,18 @@ describe('Sfx', () => {
         sfx.sting();
         sfx.chime();
         sfx.nightFalls();
+        sfx.pickCard();
+        sfx.insert();
+        sfx.place(0.5, true);
+        sfx.ghost(-0.5, false);
+        sfx.ink(2, 0.2);
+        sfx.shadowed(1, 0);
+        sfx.burn();
+        sfx.page();
+        sfx.pump(5);
         sfx.setMuted(true);
         sfx.setMuted(false);
+        sfx.setMusicMuted(true);
       }).not.toThrow();
       expect(sfx.ready).toBe(false);
     }
@@ -212,34 +143,34 @@ describe('Sfx', () => {
     expect(tries).toBe(1);
   });
 
-  it('M10.2: while muted nothing is scheduled, the hum stops, and unmuting brings the sound back', () => {
-    const { log, factory } = fakeAudio();
-    const sfx = new Sfx(factory);
+  it('M10.2: while muted nothing is scheduled and the master is 0, and unmuting brings the sound back', () => {
+    const { ctx, sfx } = rig();
     sfx.unlock();
-    expect(log.oscillators.every((o) => !o.stopped)).toBe(true);
     sfx.setMuted(true);
     expect(sfx.muted).toBe(true);
-    expect(log.oscillators.every((o) => o.stopped)).toBe(true);
-    const before = { osc: log.oscillators.length, buffers: log.buffers, gains: log.gains };
+    const master = sfx.mixer!.master as unknown as FakeNode;
+    expect(param(master, 'gain').valueAt(ctx.currentTime + 0.2)).toBeLessThan(0.001);
+    const before = scheduled(ctx);
     sfx.toll();
     sfx.scratch();
     sfx.click();
     sfx.sting();
     sfx.chime();
-    expect({ osc: log.oscillators.length, buffers: log.buffers, gains: log.gains }).toEqual(before);
+    sfx.insert();
+    expect(scheduled(ctx)).toEqual(before);
     sfx.setMuted(false);
-    expect(log.oscillators.length).toBe(before.osc + 4);
+    expect(param(master, 'gain').valueAt(ctx.currentTime + 0.2)).toBeCloseTo(MIX.master, 3);
     sfx.toll();
-    expect(log.oscillators.length).toBe(before.osc + 4 + 5);
+    expect(scheduled(ctx).started).toBeGreaterThan(before.started + 4);
   });
 
   it('M10.2: muted from the start, unlock creates the context but plays nothing', () => {
-    const { log, factory } = fakeAudio();
-    const sfx = new Sfx(factory, true);
+    const { ctx, state, sfx } = rig({}, true);
     sfx.unlock();
+    const before = scheduled(ctx);
     sfx.toll();
-    expect(log.created).toBe(1);
-    expect(log.oscillators).toHaveLength(0);
+    expect(state.created).toBe(1);
+    expect(scheduled(ctx)).toEqual(before);
   });
 
   it('M10.2: the mute setting is kept in storage and read by the next visit', () => {
@@ -256,121 +187,103 @@ describe('Sfx', () => {
 });
 
 describe('the audio graph', () => {
-  /** Every node that something is connected from, with where it goes. */
-  const edges = (log: ReturnType<typeof fakeAudio>['log']) => log.links;
-
-  it('P4.4: the master gain is 0.6 and it feeds a compressor, which feeds the destination', () => {
-    const { ctx, log, factory } = fakeAudio();
-    const sfx = new Sfx(factory);
+  it('P4.4: the master feeds a compressor, which feeds the safety stage, which feeds the destination', () => {
+    const { ctx, sfx } = rig();
     sfx.unlock();
-    expect(MASTER_GAIN).toBe(0.6);
-    expect(log.compressors).toHaveLength(1);
-    const compressor = log.compressors[0]!;
-    // The master is the first gain made. It goes to the compressor and nowhere else.
-    const master = log.nodes[0] as { gain: { value: number } };
-    expect(master.gain.value).toBe(0.6);
-    const out = edges(log).filter(([from]) => from === master);
-    expect(out).toEqual([[master, compressor]]);
-    expect(edges(log).filter(([from]) => from === compressor)).toEqual([[compressor, ctx.destination]]);
-    expect((compressor.threshold as { value: number }).value).toBe(COMPRESSOR.threshold);
-    expect((compressor.ratio as { value: number }).value).toBe(COMPRESSOR.ratio);
-    expect((compressor.attack as { value: number }).value).toBe(COMPRESSOR.attack);
+    const mixer = sfx.mixer!;
+    expect(ctx.ofKind('compressor')).toHaveLength(1);
+    expect((mixer.master as unknown as FakeNode).outputs).toEqual([mixer.compressor]);
+    expect((mixer.compressor as unknown as FakeNode).outputs).toEqual([mixer.safetyStage]);
+    expect(ctx.into(ctx.destination)).toEqual([mixer.safetyStage as unknown as FakeNode]);
+    expect(MIX.master).toBeLessThan(1);
   });
 
-  it('P4.4: no node but the compressor connects to the destination, and every voice reaches the master', () => {
-    const { ctx, log, factory } = fakeAudio();
-    const sfx = new Sfx(factory);
+  it('P4.4: every voice reaches the destination, and only the safety stage connects to it', () => {
+    const { ctx, sfx } = rig();
     sfx.unlock();
     sfx.toll();
-    sfx.toll(1.2);
+    sfx.toll(1.2, 12);
     sfx.scratch();
     sfx.click();
     sfx.sting();
     sfx.chime();
-    const master = log.nodes[0];
-    const compressor = log.compressors[0];
-    expect(edges(log).filter(([, to]) => to === ctx.destination).map(([from]) => from)).toEqual([compressor]);
-    // Follow every connection forward: each source node ends at the master.
-    const next = new Map<unknown, unknown[]>();
-    for (const [from, to] of edges(log)) next.set(from, [...(next.get(from) ?? []), to]);
-    const reaches = (node: unknown, seen = new Set<unknown>()): boolean => {
-      if (node === master) return true;
-      // The slow oscillator that moves the hum's filter connects to a parameter, not to the sound path.
-      if (typeof (node as { setValueAtTime?: unknown }).setValueAtTime === 'function') return true;
-      if (seen.has(node)) return false;
-      seen.add(node);
-      return (next.get(node) ?? []).some((n) => reaches(n, seen));
-    };
-    const sources = [...next.keys()].filter((n) => n !== master && n !== compressor);
-    expect(sources.length).toBeGreaterThan(20);
-    for (const node of sources) expect(reaches(node), 'a voice that does not go through the master').toBe(true);
-  });
-
-  it('P4.4: the master is moderate: the loudest toll, at full strength, stays below full scale after the master gain', () => {
-    const peak = TOLL_PARTIALS.reduce((sum, [, gain]) => sum + gain, 0) * 0.3 * 1.2 * MASTER_GAIN;
-    expect(peak).toBeLessThan(0.9);
+    sfx.insert();
+    sfx.pickCard();
+    sfx.place(-0.4);
+    sfx.ghost(0.4, true);
+    sfx.ink(1, 0);
+    sfx.shadowed(1, 0);
+    sfx.burn();
+    sfx.page();
+    expect(ctx.nodes.length).toBeGreaterThan(150);
+    expect(ctx.into(ctx.destination)).toHaveLength(1);
+    for (const node of ctx.nodes) {
+      // The constant source of the detune bend feeds oscillator parameters, and has none to feed yet.
+      if (node.kind === 'constant') continue;
+      expect(ctx.reaches(node, ctx.destination), node.kind).toBe(true);
+    }
   });
 });
 
 describe('the first gesture', () => {
-  const rig = () => {
+  const gestureRig = () => {
     const made = fakeAudio({ state: 'suspended' });
-    const sfx = new Sfx(made.factory);
+    const sfx = new Sfx(made.factory, false, { timers: null });
     const stop = installGestureUnlock(document, sfx);
     return { ...made, sfx, stop };
   };
 
   it('P4.3: nothing is created before a gesture', () => {
-    const { log, stop } = rig();
-    expect(log.created).toBe(0);
+    const { state, stop } = gestureRig();
+    expect(state.created).toBe(0);
     stop();
   });
 
   it('P4.3: a press, a release, a click and a key press on the page each create the context, and it is made once', () => {
     for (const type of UNLOCK_EVENTS) {
-      const { log, sfx, stop } = rig();
+      const { ctx, state, sfx, stop } = gestureRig();
       document.body.dispatchEvent(new Event(type, { bubbles: true }));
-      expect(log.created, type).toBe(1);
+      expect(state.created, type).toBe(1);
       expect(sfx.ready, type).toBe(true);
-      expect(log.resumed, type).toBe(1);
+      expect(ctx.resumed, type).toBe(1);
       stop();
     }
     expect([...UNLOCK_EVENTS].sort()).toEqual(['click', 'keydown', 'pointerdown', 'pointerup']);
   });
 
   it('P4.3: a later gesture resumes a context that the browser suspended again', () => {
-    const { ctx, log, stop } = rig();
+    const { ctx, state, stop } = gestureRig();
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    expect(log.created).toBe(1);
+    expect(state.created).toBe(1);
     (ctx as unknown as { state: string }).state = 'running';
     document.body.dispatchEvent(new Event('keydown', { bubbles: true }));
-    expect(log.resumed).toBe(1);
+    expect(ctx.resumed).toBe(1);
     (ctx as unknown as { state: string }).state = 'suspended';
     document.body.dispatchEvent(new Event('keydown', { bubbles: true }));
-    expect(log.resumed).toBe(2);
+    expect(ctx.resumed).toBe(2);
     (ctx as unknown as { state: string }).state = 'interrupted';
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    expect(log.resumed).toBe(3);
-    expect(log.created).toBe(1);
+    expect(ctx.resumed).toBe(3);
+    expect(state.created).toBe(1);
     stop();
   });
 
   it('P4.3: a click on any element counts, even one that stops the event from bubbling', () => {
-    const { log, stop } = rig();
+    const { state, stop } = gestureRig();
     const button = document.createElement('button');
     button.addEventListener('pointerdown', (e) => e.stopPropagation());
     document.body.append(button);
     button.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    expect(log.created).toBe(1);
+    expect(state.created).toBe(1);
     button.remove();
     stop();
   });
 
   it('P4.3: after stop, a gesture does nothing, and a page without Web Audio does not throw', () => {
-    const { log, stop } = rig();
+    const { state, stop } = gestureRig();
     stop();
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-    expect(log.created).toBe(0);
+    expect(state.created).toBe(0);
     const none = new Sfx(() => null);
     const off = installGestureUnlock(document, none);
     expect(() => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))).not.toThrow();

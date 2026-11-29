@@ -27,7 +27,7 @@ Terms:
 - **dBFS**: decibels relative to full scale of the final output. **Peak** is the largest absolute sample. **RMS** is the root mean square of the clip (or of a named window of it).
 - **Reduced motion**: the player's setting `prefers-reduced-motion: reduce`.
 
-Requirement ids (`S1.1`, `S1.2`, ...) are test-name prefixes, for example `S1.4: a toll ducks the music by 6 dB`. Many requirements describe what a person hears. Their tests check the graph, the numbers and the pure functions that decide it, and the last task records a measured render (`node scripts/audio-preview.mjs`) of every scene.
+Requirement ids (`S1.1`, `S1.2`, ...) start a test name, for example `S1.4 - a toll ducks the music by 6 dB`. The `solver` spec also has ids that start with `S`, and a test in `packages/haunt-kit` (`solver-coverage`) owns every test name of the form `S<n>.<n>:` with a colon. To keep the two spec's tests apart without touching the kit, the tests of this spec put ` - ` after the id and no colon. Many requirements describe what a person hears. Their tests check the graph, the numbers and the pure functions that decide it, and the last task records a measured render (`node scripts/audio-preview.mjs`) of every scene.
 
 ## Requirements
 
