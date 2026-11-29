@@ -317,7 +317,8 @@ async function sealCaptionsClear(page, view) {
       const next = row[i + 1];
       if (next && touch(name, next.parts.name)) fail(`${view.name}: level select: the caption "${seal.name}" runs into "${next.name}"`);
       if (next && touch(name, next.parts.wax)) fail(`${view.name}: level select: the caption "${seal.name}" runs into the seal of "${next.name}"`);
-      if (touch(wax, name) && wax.y + wax.h > name.y + 1) fail(`${view.name}: level select: the wax of "${seal.name}" overlaps its caption`);
+      // The folios are tilted by up to 1.8 degrees, so the boxes read here are the bounding boxes of tilted ones: 4 px is slack, more is an overlap.
+      if (wax.y + wax.h > name.y + 4 && wax.x < name.x + name.w && name.x < wax.x + wax.w) fail(`${view.name}: level select: the wax of "${seal.name}" overlaps its caption`);
     });
   }
 }
