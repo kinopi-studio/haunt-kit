@@ -35,6 +35,8 @@ import { createRegistry } from '../vocab';
 import { dawnText, lossText, solveCounts } from '../wording';
 import type { PlacedItem } from '../vocab';
 import { bookViewOf } from './book-view';
+import { MAX_HINTS, hintFor } from '../hint';
+import type { Hint } from '../hint';
 import { minimumPieces } from '../pieces';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
 import { el, sealRow, sealWax, soundButtons } from './dom';
@@ -63,6 +65,10 @@ class PlayScreen implements Screen {
   private coachOn: boolean;
   private coachTile: Tile | null = null;
   private coachId = '';
+  /** The hint the player asked for on the plan on the board: how many have been given, and the plan they were given for. */
+  private hintStep = 0;
+  private hintKey = '';
+  private hint: Hint | null = null;
   private phase: 'plan' | 'night' = 'plan';
   private run: NightRun | null = null;
   private cursor = 0;
@@ -85,6 +91,10 @@ class PlayScreen implements Screen {
     coachText: null as unknown as HTMLElement,
     coachToggle: null as unknown as HTMLButtonElement,
     clear: null as unknown as HTMLButtonElement,
+    ask: null as unknown as HTMLButtonElement,
+    hint: null as unknown as HTMLElement,
+    hintTag: null as unknown as HTMLElement,
+    hintText: null as unknown as HTMLElement,
     ring: null as unknown as HTMLButtonElement,
     back: null as unknown as HTMLButtonElement,
     bar: null as unknown as HTMLElement,
@@ -239,7 +249,18 @@ class PlayScreen implements Screen {
     const side = el(doc, 'div', 'side');
     const book = el(doc, 'section', 'book');
     book.setAttribute('aria-label', 'Spec book');
-    side.append(tray, verdict, book);
+    // The hint of the ghost: up to three, one after another, in the place above the tray.
+    const hint = el(doc, 'section', 'hint');
+    hint.setAttribute('aria-label', 'The ghost\u2019s hint');
+    hint.setAttribute('role', 'status');
+    hint.hidden = true;
+    const hintTag = el(doc, 'span', 'tag');
+    const hintText = el(doc, 'p', 'text');
+    hint.append(hintTag, hintText);
+    this.els.hint = hint;
+    this.els.hintTag = hintTag;
+    this.els.hintText = hintText;
+    side.append(hint, tray, verdict, book);
     stage.append(room, side);
 
     const dock = el(doc, 'div', 'dock');
@@ -254,7 +275,11 @@ class PlayScreen implements Screen {
     ring.append(sealWax(doc), doc.createTextNode('Ring midnight'));
     ring.id = 'ring';
     this.els.ring = ring;
-    plan.append(clear, ring);
+    const ask = el(doc, 'button', 'btn ask');
+    ask.type = 'button';
+    ask.id = 'ask';
+    this.els.ask = ask;
+    plan.append(ask, clear, ring);
     const night = el(doc, 'div', 'dock-night');
     const barRoot = el(doc, 'div');
     this.els.bar = barRoot;
@@ -283,6 +308,7 @@ class PlayScreen implements Screen {
     };
 
     on(this.els.ring, 'click', () => this.ring());
+    on(this.els.ask, 'click', () => this.askGhost());
     on(coachHide(this.els.coach), 'click', () => this.setCoach(false));
     on(this.els.coachToggle, 'click', () => this.setCoach(true));
     on(this.els.back, 'click', () => this.backToPlan());
@@ -376,6 +402,7 @@ class PlayScreen implements Screen {
     this.renderBook();
     this.renderClock();
     this.renderCoach();
+    this.renderHint();
     this.syncScene();
   }
 
@@ -450,7 +477,7 @@ class PlayScreen implements Screen {
       preview: ok && holding && tile ? { type: holding.type, x: tile.x, y: tile.y } : null,
       cursor: this.keyboardOn ? this.keyboard : null,
       focus: this.focus,
-      coach: this.coachTile,
+      coach: this.hint?.target?.kind === 'tile' ? { x: this.hint.target.x, y: this.hint.target.y } : this.coachTile,
     });
   }
 
@@ -639,6 +666,56 @@ class PlayScreen implements Screen {
     this.refresh();
   }
 
+  // ---- the ghost's hint ----
+
+  /** Gives the next hint for the plan on the board (up to three). Using it marks the night `hinted` and costs no seal. */
+  private askGhost(): void {
+    if (this.phase !== 'plan') return;
+    this.services.sfx.unlock();
+    const key = JSON.stringify(this.plan);
+    if (key !== this.hintKey) {
+      this.hintStep = 0;
+      this.hintKey = key;
+    }
+    if (this.hintStep >= MAX_HINTS) {
+      this.announce('The ghost has nothing more to say about this setup.');
+      return;
+    }
+    this.hintStep++;
+    this.hint = hintFor(this.level, this.plan, this.hintStep, this.registry);
+    this.services.progress.markHinted(this.level.id);
+    this.services.sfx.pickCard();
+    this.announce(`Hint ${this.hintStep} of ${MAX_HINTS}. ${this.hint.text}`);
+    this.renderHint();
+    this.syncScene();
+  }
+
+  /** Shows the hint, or takes it away when the plan on the board is not the one it was given for. Points at the piece of step 3. */
+  private renderHint(): void {
+    const { hint: box, ask } = this.els;
+    if (this.hint && JSON.stringify(this.plan) !== this.hintKey) {
+      this.hint = null;
+      this.hintStep = 0;
+    }
+    const given = this.hint;
+    box.hidden = !given || this.phase !== 'plan';
+    ask.hidden = false;
+    const done = this.hintStep >= MAX_HINTS && !!given;
+    ask.disabled = this.phase !== 'plan' || done;
+    ask.textContent = done ? 'No more hints' : this.hintStep > 0 ? `Ask the ghost again (${this.hintStep} of ${MAX_HINTS})` : 'Ask the ghost';
+    if (!given || this.phase !== 'plan') return;
+    this.els.hintTag.textContent = `Hint ${given.step} of ${MAX_HINTS}`;
+    this.els.hintText.textContent = given.text;
+    const target = given.target;
+    let selector: string | null = null;
+    if (target?.kind === 'card') {
+      // With the card in hand, the slot it goes to glows; before that, the card does.
+      selector = this.selection?.kind === 'card' && this.selection.card === target.index ? `.hk-spec[data-actor="${target.actor}"] .hk-slot[data-at="${target.at}"]` : `[data-card="${target.index}"]`;
+    } else if (target?.kind === 'remove') selector = `.hk-spec[data-actor="${target.actor}"] .hk-line[data-idx="${target.at}"] .hk-rm`;
+    else if (target?.kind === 'ring') selector = '#ring';
+    if (selector) this.root.querySelector<HTMLElement>(selector)?.classList.add('pulse');
+  }
+
   // ---- the coach ----
 
   private setCoach(on: boolean): void {
@@ -794,6 +871,7 @@ class PlayScreen implements Screen {
     this.renderVerdict(won, lost, forward);
     // After the verdict, so that the coach can point at its buttons.
     this.renderCoach();
+    this.renderHint();
 
     if (!forward) return;
     // The sound of the bell: the toll and the music, the ghosts, the lines that ran, the rewrite, the sting or the dawn.

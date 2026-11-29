@@ -83,7 +83,7 @@ describe('buttons', () => {
     const { services } = testServices();
     screen = mountPlay(root, services, () => {}, { screen: 'night', id: 'night1' });
     const words = [...root.querySelectorAll('.dock .btn')].map((b) => b.textContent);
-    expect(words).toEqual(['Clear board', 'Ring midnight', 'Back to planning']);
+    expect(words).toEqual(['Ask the ghost', 'Clear board', 'Ring midnight', 'Back to planning']);
     for (const button of root.querySelectorAll('.btn')) expect((button.textContent ?? '').trim().length, button.className).toBeGreaterThan(0);
   });
 

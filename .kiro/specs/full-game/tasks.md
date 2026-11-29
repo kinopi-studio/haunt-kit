@@ -47,7 +47,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: each seal earned and missed on real runs of each level, with the reason line; seals persist, a seal is never lost; a throwing storage; the dawn lists the earned seals; the level select shows labels as text.
   - _Requirements: G5.1, G5.2, G5.4, G5.5, G5.6, G5.7_
 
-- [ ] 7.1 The hint
+- [x] 7.1 The hint
   - `hint.ts` and the `Ask the ghost` button, the board mark and the slot pulse, `hinted` on the level select.
   - Tests: step 1 names the bell of the violation; step 2 names the ghost, line and text that `explain` gives; step 3 names a piece that completes a surviving setup, so that putting it in brings the plan one piece closer; a winning plan says so; no per-level text; the same board gives the same hint; the plan changing restarts it; a hint does not remove a seal.
   - _Requirements: G6.1, G6.2, G6.3, G6.4, G6.5, G6.6, G6.7_

@@ -127,10 +127,11 @@ describe('the play screen on a desktop window', () => {
     expect(q('.lesson').getAttribute('title')).toBe(q('.lesson').textContent);
   });
 
-  it('P1.5: the side column holds the tray, then the outcome, then the spec pages, in that order', () => {
+  it('P1.5: the side column holds the tray, then the outcome, then the spec pages, in that order (G6.1: the ghost\u2019s hint, hidden until asked, stands above the tray)', () => {
     open();
     const side = q('.stage > .side');
-    expect([...side.children].map((c) => c.className.split(' ')[0])).toEqual(['tray', 'verdict', 'book']);
+    expect([...side.children].map((c) => c.className.split(' ')[0])).toEqual(['hint', 'tray', 'verdict', 'book']);
+    expect(q<HTMLElement>('.side > .hint').hidden).toBe(true);
     expect([...q('.stage').children].map((c) => c.className)).toEqual(['room', 'side']);
     // The board's column holds the clock and the board, and nothing else.
     expect([...q('.room').children].map((c) => c.className)).toEqual(['clock', 'board-slot']);
