@@ -234,7 +234,7 @@ describe('buttons and pages', () => {
       },
     };
     const mount = () => ({ destroy() {} });
-    const router = new Router(root, services, { title: mount, nights: mount, night: mount }, host);
+    const router = new Router(root, services, { title: mount, nights: mount, night: mount, ending: mount }, host);
     router.start();
     expect(page).not.toHaveBeenCalled();
     router.go({ screen: 'nights' });

@@ -222,6 +222,35 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .coach .text { font-size: 18px; line-height: 1.35; }
 .coach.done { border-color: var(--gold); }
 .coach.done .tag { color: var(--gold); }
+/* The last page: the five ideas on strips of paper, and the way on. One screen, no scrolling at 1280 by 720. */
+.ending-screen { max-width: 1320px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 22px 24px 28px; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
+.ending-stage { align-self: center; display: grid; grid-template-columns: minmax(280px, 4fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
+.ending-intro { display: grid; gap: 14px; align-content: center; }
+.ending-intro .kicker { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--teal); }
+.ending-intro h2 { margin: 0; font-weight: 400; font-size: clamp(36px, 4.6vw, 62px); line-height: 1.05; color: #f3e6c4; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 28px rgba(242, 165, 65, .22); }
+.ending-sub { margin: 0; font-style: italic; font-size: clamp(17px, 1.5vw, 21px); color: var(--parchment); text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.ending-actions { display: grid; gap: 10px; justify-items: start; margin-top: 6px; }
+.ending-actions a { text-decoration: none; display: inline-flex; align-items: center; }
+.ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .55)); counter-reset: idea; }
+.idea { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 18px; row-gap: 2px; padding: 12px 20px 12px 18px; color: var(--ink-paper); background: var(--paper-surface); clip-path: var(--deckle); }
+.idea:nth-child(odd) { transform: rotate(-.35deg); }
+.idea:nth-child(even) { transform: rotate(.3deg); }
+.idea-head { grid-column: 1; display: flex; align-items: baseline; gap: 10px; }
+.idea-no { font-family: var(--font-mono); font-size: 13px; color: var(--ink-label); }
+.idea h3 { margin: 0; font-weight: 400; font-size: 22px; line-height: 1.1; }
+.idea-night { margin-left: auto; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-label); }
+.idea-line { grid-column: 1; margin: 0; font-size: 16px; line-height: 1.3; }
+.idea .seals { grid-column: 2; grid-row: 1 / span 2; align-self: center; flex-wrap: nowrap; }
+.idea .seal { color: #3d2900; }
+.seals.small .seal { grid-template-columns: auto; justify-items: center; gap: 2px; font-size: 10px; }
+.seals.small .seal .wax { grid-row: auto; width: 28px; height: 28px; }
+.seals.small .seal .seal-mark { display: none; }
+@media (max-width: 900px) {
+  .ending-stage { grid-template-columns: minmax(0, 1fr); }
+  .idea { grid-template-columns: minmax(0, 1fr); }
+  .idea .seals { grid-column: 1; grid-row: auto; }
+}
+
 /* The diary page before a night: paper on the dark, over the board. Any click turns it. */
 .journal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at center, rgba(13, 11, 10, .78), rgba(13, 11, 10, .94)); cursor: pointer; animation: journal-in .35s ease-out both; }
 .journal-page {

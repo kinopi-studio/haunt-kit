@@ -989,10 +989,10 @@ class PlayScreen implements Screen {
       this.renderSeals(box, run);
       const index = this.services.levels.findIndex((l) => l.id === this.level.id);
       const next = this.services.levels[index + 1];
-      primary = el(doc, 'button', 'btn primary', next ? `Go to ${next.id === 'prologue' ? next.name : `Night ${levelInfo(next).numeral}`}` : 'Back to the nights');
+      primary = el(doc, 'button', 'btn primary', next ? `Go to ${next.id === 'prologue' ? next.name : `Night ${levelInfo(next).numeral}`}` : 'Read the last page');
       primary.id = 'next';
       primary.addEventListener('click', () => {
-        window.location.hash = next ? `#/night/${next.id}` : '#/nights';
+        window.location.hash = next ? `#/night/${next.id}` : '#/ending';
       });
       if (!forward) this.els.dawn.hidden = true;
     }

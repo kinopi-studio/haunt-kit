@@ -1,5 +1,12 @@
 import type { Mount } from '../app';
+import type { Route } from '../route';
 import { el, soundButtons } from './dom';
+
+/** Where Continue goes: the first night in the list that has not been cleared, or the level select when every night has. */
+export function continueRoute(levelIds: readonly string[], cleared: readonly string[]): Route {
+  const next = levelIds.find((id) => !cleared.includes(id));
+  return next ? { screen: 'night', id: next } : { screen: 'nights' };
+}
 
 /**
  * The title: its own picture (a bedroom at night, a girl with a candle, a ghost drifting past her window, fog over the floor)
@@ -26,8 +33,18 @@ export const mountTitle: Mount = (root, services, go) => {
     services.sfx.toll();
     go({ screen: 'nights' });
   });
+  // Once a night has been cleared, Continue goes to the first night that has not been, or to the nights when all have.
+  const cont = el(doc, 'button', 'btn big', 'Continue');
+  cont.type = 'button';
+  cont.id = 'continue';
+  cont.hidden = services.progress.cleared().length === 0;
+  cont.addEventListener('click', () => {
+    services.sfx.unlock();
+    services.sfx.toll();
+    go(continueRoute(services.levels.map((l) => l.id), services.progress.cleared()));
+  });
   const mute = soundButtons(doc, services);
-  actions.append(begin, ...mute.buttons);
+  actions.append(begin, cont, ...mute.buttons);
   card.append(kicker, heading, tagline, blurb, actions);
   page.append(canvas, card);
   root.append(page);

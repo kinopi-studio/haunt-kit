@@ -113,6 +113,7 @@ export interface Screens {
   title: Mount;
   nights: Mount;
   night: Mount;
+  ending: Mount;
 }
 
 /**
@@ -151,7 +152,8 @@ export class Router {
     this.current?.destroy();
     this.current = null;
     this.root.replaceChildren();
-    const mount = route.screen === 'title' ? this.screens.title : route.screen === 'nights' ? this.screens.nights : this.screens.night;
+    const mount =
+      route.screen === 'title' ? this.screens.title : route.screen === 'nights' ? this.screens.nights : route.screen === 'ending' ? this.screens.ending : this.screens.night;
     this.current = mount(this.root, this.services, this.go, route);
     // Moving from one screen to another turns a page.
     if (this.shown) this.services.sfx.page();

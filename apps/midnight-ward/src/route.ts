@@ -1,15 +1,16 @@
 /** The screens of the game. */
-export type Route = { screen: 'title' } | { screen: 'nights' } | { screen: 'night'; id: string };
+export type Route = { screen: 'title' } | { screen: 'nights' } | { screen: 'night'; id: string } | { screen: 'ending' };
 
 export const TITLE: Route = { screen: 'title' };
 
 /**
- * Reads the URL hash: `#/` is the title, `#/nights` the level select, `#/night/<id>` a level. Anything else,
+ * Reads the URL hash: `#/` is the title, `#/nights` the level select, `#/night/<id>` a level, `#/ending` the last page. Anything else,
  * including a level id that does not exist, is the title.
  */
 export function parseRoute(hash: string, levelIds: readonly string[]): Route {
   const path = hash.replace(/^#/, '');
   if (path === '/nights') return { screen: 'nights' };
+  if (path === '/ending') return { screen: 'ending' };
   const match = /^\/night\/([^/]+)$/.exec(path);
   if (match) {
     let id: string;
@@ -30,6 +31,8 @@ export function hashFor(route: Route): string {
       return '#/';
     case 'nights':
       return '#/nights';
+    case 'ending':
+      return '#/ending';
     case 'night':
       return `#/night/${encodeURIComponent(route.id)}`;
   }

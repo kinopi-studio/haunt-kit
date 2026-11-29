@@ -88,7 +88,7 @@ Requirement ids (`M1.1`, `M1.2`, ...) are used as test-name prefixes, for exampl
 - **M5.2** WHEN the player chooses `Try again`, THE app SHALL go back to planning with the plan as it was.
 - **M5.3** WHEN the twelfth bell passes with the girl safe and the replay reaches it, THE app SHALL show the dawn: lines with a tally of 0 burn to ash, lines that ran turn gold, the scene brightens, and the dawn chime plays. THE headline SHALL read `Dawn. She is still asleep.`
 - **M5.4** THE dawn text SHALL give the number of lines that never fired, and `<n> of <m> possible setups survive this night` with `n` and `m` from `solveLevel` run in the same session.
-- **M5.5** WHEN the night was won, THE app SHALL offer `Go to <next night>`, or `Back to the nights` after the last level.
+- **M5.5** WHEN the night was won, THE app SHALL offer `Go to <next night>`, or (changed by `full-game` G7.3) `Read the last page`, which opens the ending, after the last level.
 - **M5.6** THE outcome SHALL appear only when the cursor is at the last bell of the recording, SHALL go away when the cursor moves back, and SHALL be announced to screen readers.
 
 ### Requirement 6: The failure explanation

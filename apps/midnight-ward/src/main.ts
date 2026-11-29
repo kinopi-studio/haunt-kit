@@ -2,6 +2,7 @@ import './styles.css';
 import { Router, createServices } from './app';
 import { installButtonClicks, installGestureUnlock } from './audio';
 import type { RouterHost } from './app';
+import { mountEnding } from './screens/ending';
 import { mountLevels } from './screens/levels';
 import { mountPlay } from './screens/play';
 import { mountTitle } from './screens/title';
@@ -24,5 +25,5 @@ if (root) {
       return () => removeEventListener('hashchange', listener);
     },
   };
-  new Router(root, services, { title: mountTitle, nights: mountLevels, night: mountPlay }, host).start();
+  new Router(root, services, { title: mountTitle, nights: mountLevels, night: mountPlay, ending: mountEnding }, host).start();
 }

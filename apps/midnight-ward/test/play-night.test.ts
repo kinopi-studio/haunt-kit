@@ -393,7 +393,7 @@ describe('play screen: winning', () => {
     expect(text[2]).toBe('7 of 329 possible setups survive this night. Yours is one of them.');
   });
 
-  it('M5.5: a won night offers the next night, and the last night offers the way back to the nights', () => {
+  it('M5.5: a won night offers the next night, and the last night offers the last page (changed by G7.3: it was the way back to the nights)', () => {
     open('prologue');
     q('[data-tool="salt"]').click();
     tapTile(4, 3);
@@ -403,7 +403,7 @@ describe('play screen: winning', () => {
     screen.destroy();
     winNight4();
     finish();
-    expect(q('#next').textContent).toBe('Back to the nights');
+    expect(q('#next').textContent).toBe('Read the last page');
   });
 
   it('M2.4: a won night is stored as cleared', () => {

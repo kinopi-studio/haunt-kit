@@ -57,7 +57,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: Nights I to IV have two or three lines and the Prologue none; shown once; Escape, Enter, Space and a click dismiss it; a failing storage shows it again but does not break; the Prologue is reached in two clicks.
   - _Requirements: G7.1, G7.2, G8.1_
 
-- [ ] 8.2 The ending and Continue
+- [x] 8.2 The ending and Continue
   - `#/ending` screen, `Read the last page` on the Night IV dawn, `Continue` on the title.
   - Tests: the five ideas in order with their seals; the two links; Continue goes to the first night not cleared; the ending route parses.
   - _Requirements: G7.3, G7.4, G7.5_

@@ -154,7 +154,7 @@ describe('router', () => {
       return { destroy: () => void log.push(`destroy ${name}`) };
     };
     const { services } = testServices();
-    const router = new Router(root, services, { title: screen('title'), nights: screen('nights'), night: screen('night') }, host);
+    const router = new Router(root, services, { title: screen('title'), nights: screen('nights'), night: screen('night'), ending: screen('ending') }, host);
     return { router, state, log, listeners };
   }
 
