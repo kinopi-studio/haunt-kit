@@ -6,8 +6,10 @@ import { sortDrawables, thingKey } from './drawlist';
 import type { Drawable } from './drawlist';
 import { FloorLayer, drawFloorStrips } from './floor';
 import type { RangeMark } from './floor';
-import { LightLayer, lightList } from './light';
+import { LightLayer, candleLight, lightList } from './light';
+import type { Light } from './light';
 import { drawBell, drawCandle, drawChip, drawGirl, drawSalt, drawWisp, upright } from './sprites';
+import type { Lit } from './sprites';
 import { ctxOf, isWall, windowColumn } from './surface';
 import type { MapInfo, Surface, SurfaceFactory, Tile } from './surface';
 import { BLOOD, ROOM } from './theme';
@@ -102,6 +104,8 @@ export class Scene {
   /** The floor and the back wall, projected once per size: they never change between two resizes. */
   private readonly backdrop: Surface;
   private backdropDirty = true;
+  /** The lights of the frame being drawn. Sprites are lit by the nearest candle among them. */
+  private lit: Light[] = [];
   private readonly ctx: CanvasRenderingContext2D;
   private cssW = 0;
   private cssH = 0;
@@ -359,6 +363,14 @@ export class Scene {
     ctx.drawImage(this.backdrop as unknown as CanvasImageSource, 0, 0, this.cssW, this.cssH);
 
     // 2. Curtains, walls and things that stand up, back to front.
+    this.lit = lightList(
+      {
+        girl: girl ? { x: girl.x, y: girl.y } : null,
+        ghosts: this.actors.filter((a) => a.kind !== 'girl').map((a) => ({ x: a.x, y: a.y })),
+        candles: world.items.filter((i) => i.type === 'candle' && i.state.lit === true).map((i) => ({ x: i.pos.x, y: i.pos.y })),
+      },
+      time,
+    );
     if (hasWindow) drawCurtains(ctx, cam, column, this.materials, reduced ? 0 : Math.sin(time / 1700) * 0.012);
     const drawables: Drawable[] = this.blocks.map((block) => ({ kind: 'wall', key: block.key, block }) as Drawable);
     world.items.forEach((item, index) => drawables.push(this.itemDrawable(item, index, time)));
@@ -372,14 +384,7 @@ export class Scene {
     this.light.draw(ctx, cam, {
       darkness: this.darkness,
       dawn,
-      lights: lightList(
-        {
-          girl: girl ? { x: girl.x, y: girl.y } : null,
-          ghosts: this.actors.filter((a) => a.kind !== 'girl').map((a) => ({ x: a.x, y: a.y })),
-          candles: world.items.filter((i) => i.type === 'candle' && i.state.lit === true).map((i) => ({ x: i.pos.x, y: i.pos.y })),
-        },
-        time,
-      ),
+      lights: this.lit,
       windowCol: hasWindow ? column : null,
       width: this.cssW,
       height: this.cssH,
@@ -419,6 +424,18 @@ export class Scene {
     return ranges;
   }
 
+  /** How the nearest candle lights a sprite standing on a tile: how much, and from which side. */
+  private lightOn(x: number, y: number): Lit {
+    let best: Lit = { lit: 0, side: 1 };
+    for (const l of this.lit) {
+      if (l.kind !== 'candle') continue;
+      const d = Math.abs(l.x - (x + 0.5)) + Math.abs(l.y - (y + 0.62));
+      const lit = candleLight(d);
+      if (lit >= best.lit) best = { lit, side: l.x >= x + 0.5 ? 1 : -1 };
+    }
+    return best;
+  }
+
   private itemDrawable(item: Item, index: number, time: number): Drawable {
     return {
       kind: 'thing',
@@ -426,7 +443,7 @@ export class Scene {
       key: thingKey(item.pos.y),
       draw: () => {
         const ctx = this.ctx;
-        const options = { shadow: item.type === 'salt' ? 0.34 : 0.26, shadowAlpha: item.type === 'salt' ? 0.18 : 0.3 };
+        const options = { shadow: item.type === 'salt' ? 0.34 : 0.26, shadowAlpha: item.type === 'salt' ? 0.18 : 0.3, light: this.lightOn(item.pos.x, item.pos.y) };
         upright(ctx, this.cam, item.pos.x, item.pos.y, options, () => {
           if (item.type === 'salt') drawSalt(ctx);
           else if (item.type === 'bell') drawBell(ctx, time);
@@ -446,7 +463,7 @@ export class Scene {
       key: thingKey(a.y),
       draw: () => {
         const ctx = this.ctx;
-        upright(ctx, this.cam, a.x, a.y, { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4, lift: ghost ? 0.18 + bob : 0 }, () => {
+        upright(ctx, this.cam, a.x, a.y, { shadow: ghost ? 0.24 : 0.26, shadowAlpha: ghost ? 0.2 : 0.4, lift: ghost ? 0.18 + bob : 0, light: this.lightOn(a.x, a.y) }, () => {
           if (ghost) drawWisp(ctx, { time, phase, highlight: this.marks.focus === a.id });
           else drawGirl(ctx, breath);
         });

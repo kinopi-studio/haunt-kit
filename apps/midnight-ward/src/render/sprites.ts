@@ -8,6 +8,12 @@ import { AMBER, FONT_MONO, INK, PARCHMENT, ROOM, TEAL } from './theme';
 /** Where on its tile a sprite stands: a little south of the middle, so it reads as standing on the tile. */
 export const FOOT_OFFSET = 0.62;
 
+/** How a candle lights a sprite: how much (0 to 1, `candleLight`) and from which side (-1 the candle is to the west, 1 to the east). */
+export interface Lit {
+  lit: number;
+  side: -1 | 1;
+}
+
 export interface UprightOptions {
   /** Radius of the contact shadow in tiles. */
   shadow: number;
@@ -15,6 +21,14 @@ export interface UprightOptions {
   shadowAlpha: number;
   /** Floats this far above the floor, in tiles (ghosts hover). */
   lift?: number;
+  /** The candle's light on this sprite. A sprite near a candle has a lighter, shorter shadow, and one far from it a darker, longer one that falls away from the candle. */
+  light?: Lit;
+}
+
+/** The opacity and the stretch of a contact shadow under a candle's light. Without a light the shadow is as given. */
+export function shadowFor(alpha: number, light?: Lit): { alpha: number; stretch: number; shift: number } {
+  if (!light) return { alpha, stretch: 1, shift: 0 };
+  return { alpha: alpha * (0.6 + 0.7 * (1 - light.lit)), stretch: 1 + 0.35 * (1 - light.lit), shift: -light.side * 0.18 * (0.3 + 0.7 * light.lit) };
 }
 
 /**
@@ -24,15 +38,37 @@ export interface UprightOptions {
 export function upright(ctx: CanvasRenderingContext2D, cam: Camera, x: number, y: number, options: UprightOptions, draw: () => void): void {
   const floor = project(cam, x + 0.5, y + FOOT_OFFSET, 0);
   const rx = floor.scale * options.shadow;
-  ctx.fillStyle = `rgba(0, 0, 0, ${options.shadowAlpha})`;
+  const shadow = shadowFor(options.shadowAlpha, options.light);
+  ctx.fillStyle = `rgba(0, 0, 0, ${shadow.alpha})`;
   ctx.beginPath();
-  ctx.ellipse(floor.X, floor.Y, rx, rx * Math.sin(PITCH) * 0.55, 0, 0, Math.PI * 2);
+  ctx.ellipse(floor.X + shadow.shift * floor.scale, floor.Y, rx * shadow.stretch, rx * Math.sin(PITCH) * 0.55, 0, 0, Math.PI * 2);
   ctx.fill();
   const feet = project(cam, x + 0.5, y + FOOT_OFFSET, options.lift ?? 0);
   ctx.save();
   ctx.translate(feet.X, feet.Y);
   ctx.scale(feet.scale, feet.scale);
   draw();
+  ctx.restore();
+}
+
+/**
+ * A warm rim on the side of a shape that faces the candle. `shape` draws the path of the shape (it must not fill it);
+ * the rim is a gradient that is warm at the candle's side and clear toward the other, clipped to the shape, with a strength
+ * that follows how lit the sprite is. A sprite that the candle does not reach gets none.
+ */
+export function rim(ctx: CanvasRenderingContext2D, light: Lit | undefined, bounds: { x0: number; x1: number; y0: number; y1: number }, shape: () => void): void {
+  if (!light || light.lit <= 0.02) return;
+  ctx.save();
+  ctx.beginPath();
+  shape();
+  ctx.clip();
+  const from = light.side === 1 ? bounds.x1 : bounds.x0;
+  const to = light.side === 1 ? bounds.x0 + (bounds.x1 - bounds.x0) * 0.35 : bounds.x1 - (bounds.x1 - bounds.x0) * 0.35;
+  const g = ctx.createLinearGradient(from, 0, to, 0);
+  g.addColorStop(0, `rgba(255, 196, 120, ${0.62 * light.lit})`);
+  g.addColorStop(1, 'rgba(255, 196, 120, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0);
   ctx.restore();
 }
 

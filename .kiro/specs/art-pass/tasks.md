@@ -27,7 +27,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the list of lights, the flicker is a function of time and fixed under reduced motion, the ambient floor of 0.12, blend order (multiply then lighter), the map is at most half size, marks come after the light.
   - _Requirements: A2.1, A2.2, A2.3, A2.4, A2.5, A2.7_
 
-- [ ] 3.2 Sprites are lit by distance to the candle
+- [x] 3.2 Sprites are lit by distance to the candle
   - `candleLight`, `upright` gets `lit` and `side`, contact shadows follow it, a warm rim on sprites.
   - Tests: 1 at the candle, 0 at the reach, monotone; the shadow is weaker near the candle; the rim is drawn on the side of the candle.
   - _Requirements: A2.6_
