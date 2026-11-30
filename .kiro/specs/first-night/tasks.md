@@ -31,7 +31,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: kit: without the option the DOM is as before, with it the words are focusable spans and `textContent` is unchanged, enter, leave, focus and blur; app: the diamond for bell, candle and girl.
   - _Requirements: F5.4_
 
-- [ ] 7.1 The guide's logic and memory
+- [x] 7.1 The guide's logic and memory
   - `guide.ts`, `glow.ts` (`strongTile`), `storage.ts` (`mw.guide`), `test/fixtures/services.ts`.
   - Tests: `guide.test.ts`: every row of the table, the order, no timer in the source, the strongest tile wins and the path passes through it, the second-loss sentence, storage.
   - _Requirements: F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.8_

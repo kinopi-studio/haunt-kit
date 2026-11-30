@@ -127,9 +127,11 @@ export interface TestServices {
  * Services for a test. The diary pages are marked as seen (as for a player who has read them), so that a page over the board does
  * not take the clicks and the Enter key of a test about something else. A test of the diary passes `journal: true`.
  */
-export function testServices(options: { reduced?: boolean; storage?: MemoryStorage; journal?: boolean } = {}): TestServices {
+export function testServices(options: { reduced?: boolean; storage?: MemoryStorage; journal?: boolean; guide?: boolean } = {}): TestServices {
   const storage = options.storage ?? new MemoryStorage();
   if (!options.journal && storage.getItem('mw.journal') === null) storage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4']));
+  // The guided first night is likewise finished, so that the coach tests keep testing the coach. A test of the guide passes `guide: true`.
+  if (!options.guide && storage.getItem('mw.guide') === null) storage.setItem('mw.guide', JSON.stringify(['prologue', 'night1']));
   const scenes: StubScene[] = [];
   const titles: StubTitle[] = [];
   const reduced = { value: options.reduced ?? false };

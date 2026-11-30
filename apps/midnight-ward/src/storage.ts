@@ -44,6 +44,7 @@ const MUSIC = 'mw.music';
 const SEALS = 'mw.seals';
 const HINTED = 'mw.hinted';
 const JOURNAL = 'mw.journal';
+const GUIDE = 'mw.guide';
 const SEAL_NAMES = ['survive', 'lean', 'clean'] as const;
 
 /** What the game remembers between visits: cleared levels, finished coaches, and the Sound and Music settings. */
@@ -134,6 +135,20 @@ export class Progress {
 
   markJournalSeen(id: string): void {
     this.add(JOURNAL, id);
+  }
+
+  /** True once the guided first night of a level has been finished or skipped. */
+  guideDone(id: string): boolean {
+    return this.readList(GUIDE).includes(id);
+  }
+
+  markGuideDone(id: string): void {
+    this.add(GUIDE, id);
+  }
+
+  /** Brings a level's guide back (`Show tutorial`). */
+  resetGuide(id: string): void {
+    this.storage.setItem(GUIDE, JSON.stringify(this.readList(GUIDE).filter((x) => x !== id)));
   }
 
   muted(): boolean {
