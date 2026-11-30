@@ -19,12 +19,12 @@ describe('the art pass keeps its limits', () => {
     expect(sprites).toMatch(/#f2a541|242,\s*165,\s*65/i);
   });
 
-  it('A7.5: the tray has one icon and one label for each item, and shows the number left', () => {
+  it('A7.5: the tray has one icon and one name for each item, and says the number left in that name (pips show it, U13.4)', () => {
     for (const type of ['bell', 'salt', 'candle']) {
       expect(ICONS[type], type).toContain('<svg');
       expect(ITEM_LABEL[type], type).toBeTruthy();
     }
-    expect(readFileSync(join(import.meta.dirname, '../src/screens/play.ts'), 'utf8')).toContain('`${left} left`');
+    expect(readFileSync(join(import.meta.dirname, '../src/screens/play.ts'), 'utf8')).toContain("`${name}, ${left} left`");
   });
 
   it('A9.1: pnpm verify prints the same lines and counts as before the pass (G2.7: plus Nights II and III, and the fewest pieces of each night)', () => {

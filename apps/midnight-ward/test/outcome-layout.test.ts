@@ -112,13 +112,13 @@ describe('the night and its outcome beside the book', () => {
     q('[data-tool="bell"]').click();
     scene.hitResult = { tile: { x: 4, y: 3 }, item: null, actor: null };
     q('canvas').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    const before = [...root.querySelectorAll('.tray > *')].map((e) => e.textContent);
+    const before = [...root.querySelectorAll('.tray > *')].map((e) => e.getAttribute('aria-label') ?? e.textContent);
     expect(before.join()).toContain('0 left');
     q('#ring').click();
     vi.advanceTimersByTime(20000);
     q('#back-to-plan').click();
     expect(q('.play').dataset.phase).toBe('plan');
-    expect([...root.querySelectorAll('.tray > *')].map((e) => e.textContent)).toEqual(before);
+    expect([...root.querySelectorAll('.tray > *')].map((e) => e.getAttribute('aria-label') ?? e.textContent)).toEqual(before);
     expect(q('.verdict').childElementCount).toBe(0);
   });
 

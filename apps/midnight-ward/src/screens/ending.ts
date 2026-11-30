@@ -1,7 +1,8 @@
 import { IDEAS, levelInfo } from '../content';
 import type { Mount } from '../app';
 import { hashFor } from '../route';
-import { el, sealRow, soundButtons } from './dom';
+import { el, sealRow, setIcon, soundButtons } from './dom';
+import { GLYPH } from './glyphs';
 
 /** Where the ending sends the player: the other app on the same site (a relative link works under any path), and the code. */
 export const SCARE_CUE_URL = '../scare-cue/';
@@ -23,7 +24,7 @@ export const mountEnding: Mount = (root, services, go) => {
   services.sfx.chime();
   const page = el(doc, 'main', 'ending-screen');
   const bar = el(doc, 'header', 'screen-bar');
-  const back = el(doc, 'a', 'ink back', '\u2039 The nights');
+  const back = setIcon(el(doc, 'a', 'ink back'), GLYPH.back, 'Back to the nights', 'down start');
   back.setAttribute('href', hashFor({ screen: 'nights' }));
   const mute = soundButtons(doc, services);
   const tools = el(doc, 'div', 'bar-tools');

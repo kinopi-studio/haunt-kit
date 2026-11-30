@@ -2,8 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LEVELS, NIGHT_3 } from '../src/levels';
+import { LEVELS, NIGHT_1, NIGHT_3 } from '../src/levels';
 import { levelSetups, minimumPieces, planOfSetup } from '../src/pieces';
+import type { Plan } from '../src/plan';
 import { mountEnding } from '../src/screens/ending';
 import { mountLevels } from '../src/screens/levels';
 import { mountPlay } from '../src/screens/play';
@@ -118,6 +119,22 @@ describe('ui-craft icons: the caption', () => {
   });
 });
 
+/** Puts a plan on the board of the play screen in `host` by tapping, the way a player does. */
+function applyPlan(host: HTMLElement, plan: Plan, scene: { hitResult: unknown }): void {
+  for (const piece of plan.items) {
+    host.querySelector<HTMLElement>(`[data-tool="${piece.type}"]`)!.click();
+    scene.hitResult = { tile: { x: piece.x, y: piece.y }, item: null, actor: null };
+    host.querySelector('canvas')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }
+  for (const [actor, list] of Object.entries(plan.lists)) {
+    list.forEach((entry, at) => {
+      if (entry.t !== 'card') return;
+      host.querySelector<HTMLElement>(`[data-card="${entry.c}"]`)!.click();
+      host.querySelector<HTMLElement>(`.hk-spec[data-actor="${actor}"] .hk-slot[data-at="${at}"]`)!.click();
+    });
+  }
+}
+
 describe('ui-craft icons: seals, stamps, pieces and hints without words', () => {
   let host: HTMLElement;
   let screen: Screen | null = null;
@@ -220,18 +237,7 @@ describe('ui-craft icons: seals, stamps, pieces and hints without words', () => 
     const minimum = minimumPieces(NIGHT_3);
     const setup = levelSetups(NIGHT_3).setups.find((s) => s.pieces > minimum)!;
     const plan = planOfSetup(NIGHT_3, setup);
-    for (const piece of plan.items) {
-      host.querySelector<HTMLElement>(`[data-tool="${piece.type}"]`)!.click();
-      scene.hitResult = { tile: { x: piece.x, y: piece.y }, item: null, actor: null };
-      host.querySelector('canvas')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    }
-    for (const [actor, list] of Object.entries(plan.lists)) {
-      list.forEach((entry, at) => {
-        if (entry.t !== 'card') return;
-        host.querySelector<HTMLElement>(`[data-card="${entry.c}"]`)!.click();
-        host.querySelector<HTMLElement>(`.hk-spec[data-actor="${actor}"] .hk-slot[data-at="${at}"]`)!.click();
-      });
-    }
+    applyPlan(host, plan, scene);
     host.querySelector<HTMLElement>('#ring')!.click();
     vi.advanceTimersByTime(20000);
     const missed = [...host.querySelectorAll<HTMLElement>('.verdict .seal-missed')];
@@ -261,5 +267,169 @@ describe('ui-craft icons: seals, stamps, pieces and hints without words', () => 
     const last = host.querySelector('.idea[data-level="night4"]')!;
     expect([...last.querySelectorAll('.seal')].map((s) => s.textContent)).toEqual(['Survive seal, earned', 'Lean seal, not earned', 'Clean spec seal, not earned']);
     expect(css).not.toMatch(/\.idea-no/);
+  });
+});
+
+describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
+  let host: HTMLElement;
+  let screen: Screen | null = null;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+  });
+  afterEach(() => {
+    screen?.destroy();
+    screen = null;
+    vi.useRealTimers();
+  });
+  const play = (id = 'night1') => {
+    const rig = testServices();
+    screen = mountPlay(host, rig.services, () => {}, { screen: 'night', id });
+    return { rig, scene: rig.scenes.at(-1)! };
+  };
+
+  it('U13.1: the back links are an arrow and no word, named Back to the title and Back to the nights, with a caption under them', () => {
+    const rig = testServices();
+    rig.services.progress.markCleared('night4');
+    const cases: [string, ReturnType<typeof mountLevels>, string][] = [];
+    for (const [mount, route, name, href] of [
+      [mountLevels, { screen: 'nights' }, 'Back to the title', '#/'],
+      [mountEnding, { screen: 'ending' }, 'Back to the nights', '#/nights'],
+      [mountPlay, { screen: 'night', id: 'night1' }, 'Back to the nights', '#/nights'],
+    ] as const) {
+      document.body.innerHTML = '<div id="app"></div>';
+      host = document.getElementById('app')!;
+      const instance = mount(host, rig.services, () => {}, route as never);
+      cases.push([name, instance, href]);
+      const back = host.querySelector<HTMLAnchorElement>('a.back')!;
+      expect(back.textContent, name).toBe('');
+      expect(back.querySelector('svg'), name).not.toBeNull();
+      expect(back.getAttribute('aria-label'), name).toBe(name);
+      expect(back.dataset.tip, name).toBe(name);
+      expect(back.dataset.tipPos, name).toBe('down start');
+      expect(back.getAttribute('href'), name).toBe(href);
+      expect(back.className, name).toBe('ink back');
+    }
+    for (const [, instance] of cases) instance.destroy();
+  });
+
+  it('U13.2: the tutorial slip folds away with a cross and comes back with the slip icon, each named in words', () => {
+    play();
+    const fold = host.querySelector<HTMLButtonElement>('#coach-hide')!;
+    const show = host.querySelector<HTMLButtonElement>('#coach-toggle')!;
+    expect(fold.getAttribute('aria-label')).toBe('Fold away the tutorial');
+    expect(fold.dataset.tip).toBe('Fold away the tutorial');
+    expect(show.getAttribute('aria-label')).toBe('Show tutorial');
+    expect(show.dataset.tip).toBe('Show tutorial');
+    expect(fold.title).toBe('');
+    for (const button of [fold, show]) {
+      expect(button.textContent).toBe('');
+      expect(button.querySelector('svg')).not.toBeNull();
+    }
+  });
+
+  it('U13.3: the clock has no word Bell before its twelve bells; a bell that has rung is solid and one that has not is an outline', () => {
+    play();
+    expect(host.querySelector('.clock-label')).toBeNull();
+    expect(host.querySelectorAll('.clock .pip')).toHaveLength(12);
+    expect(host.querySelector('.clock')!.firstElementChild!.classList.contains('pips')).toBe(true);
+    expect(rule('.pip svg')).toContain('fill: none');
+    expect(rule('.pip.on svg')).toContain('fill: var(--amber)');
+  });
+
+  it('U13.3: the state is a picture and hidden text: a pencil while planning, nothing but the bells during the night', () => {
+    play();
+    const icon = host.querySelector<HTMLElement>('.clock-icon')!;
+    const state = host.querySelector('.clock-state')!;
+    expect(icon.getAttribute('aria-hidden')).toBe('true');
+    expect(icon.classList.contains('plan')).toBe(true);
+    expect(icon.querySelector('svg')).not.toBeNull();
+    expect(icon.dataset.tip).toBe('Planning');
+    expect(state.textContent).toBe('Planning');
+    expect(state.classList.contains('sr-only')).toBe(true);
+    host.querySelector<HTMLElement>('#ring')!.click();
+    vi.advanceTimersByTime(1500);
+    expect(state.textContent).toMatch(/^Bell \d of 12$/);
+    expect(icon.classList.contains('night')).toBe(true);
+    expect(icon.innerHTML).toBe('');
+    expect(icon.dataset.tip).toBeUndefined();
+  });
+
+  it('U13.3: when she is caught the clock shows the ghost, crosses through the bell she was caught at, and says Caught at bell N in hidden text', () => {
+    play();
+    host.querySelector<HTMLElement>('#ring')!.click();
+    vi.advanceTimersByTime(20000);
+    const icon = host.querySelector<HTMLElement>('.clock-icon')!;
+    expect(icon.classList.contains('lost')).toBe(true);
+    expect(icon.dataset.tip).toMatch(/^Caught at bell \d+$/);
+    expect(host.querySelector('.clock-state')!.textContent).toBe(icon.dataset.tip);
+    const struck = [...host.querySelectorAll('.pip.struck')];
+    expect(struck).toHaveLength(1);
+    expect(struck[0]!.classList.contains('on')).toBe(true);
+    expect(rule('.pip.struck::after')).toContain('transform: rotate(38deg)');
+  });
+
+  it('U13.3: at dawn the clock shows the sunrise and says Dawn in hidden text', () => {
+    const { scene } = play();
+    const setup = levelSetups(NIGHT_1).setups[0]!;
+    applyPlan(host, planOfSetup(NIGHT_1, setup), scene);
+    host.querySelector<HTMLElement>('#ring')!.click();
+    vi.advanceTimersByTime(20000);
+    const icon = host.querySelector<HTMLElement>('.clock-icon')!;
+    expect(icon.classList.contains('won')).toBe(true);
+    expect(icon.dataset.tip).toBe('Dawn');
+    expect(host.querySelector('.clock-state')!.textContent).toBe('Dawn');
+    expect(host.querySelector('.pip.struck')).toBeNull();
+    expect(icon.querySelector('svg')).not.toBeNull();
+  });
+
+  it('U13.4: an item is its picture and pips and no word: its name says what and how many, and it differs by shape when placed', () => {
+    const { scene } = play();
+    const bell = host.querySelector<HTMLButtonElement>('[data-tool="bell"]')!;
+    expect(bell.textContent).toBe('');
+    expect(bell.getAttribute('aria-label')).toBe('Bell, 1 left');
+    expect(bell.dataset.tip).toBe('Bell');
+    expect(bell.querySelector('.count')!.getAttribute('aria-hidden')).toBe('true');
+    expect(bell.querySelectorAll('.count circle.on')).toHaveLength(1);
+    expect(bell.querySelectorAll('.count circle.off')).toHaveLength(0);
+    bell.click();
+    scene.hitResult = { tile: { x: 4, y: 3 }, item: null, actor: null };
+    host.querySelector('canvas')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const after = host.querySelector<HTMLButtonElement>('[data-tool="bell"]')!;
+    expect(after.getAttribute('aria-label')).toBe('Bell, 0 left');
+    expect(after.disabled).toBe(true);
+    expect(after.querySelectorAll('.count circle.on')).toHaveLength(0);
+    expect(after.querySelectorAll('.count circle.off')).toHaveLength(1);
+  });
+
+  it('U13.4: the other items are named the same way', () => {
+    play('prologue');
+    expect(host.querySelector('[data-tool="salt"]')!.getAttribute('aria-label')).toBe('Salt, 1 left');
+    screen!.destroy();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+    play('night3');
+    expect(host.querySelector('[data-tool="candle"]')!.getAttribute('aria-label')).toBe('Candle, 1 left');
+  });
+
+  it('U13.5: a card in a spec carries a tick named in a spec, and the line of words under the tray is a card-to-line picture that goes once a card is in hand', () => {
+    play();
+    const note = (): HTMLElement | null => host.querySelector('.tray-note');
+    expect(note()!.getAttribute('role')).toBe('img');
+    expect(note()!.getAttribute('aria-label')).toBe('tap a card, then choose a line');
+    expect(note()!.dataset.tip).toBe('tap a card, then choose a line');
+    expect(note()!.textContent).toBe('');
+    host.querySelector<HTMLButtonElement>('.card')!.click();
+    expect(note()).toBeNull();
+    host.querySelector<HTMLButtonElement>('.hk-slot')!.click();
+    expect(note()).not.toBeNull();
+    const used = host.querySelector('.card.used .tag')!;
+    expect(used.getAttribute('aria-label')).toBe('in a spec');
+    expect(used.querySelector('svg')).not.toBeNull();
+    // With every card placed there is nothing left to explain.
+    host.querySelectorAll<HTMLButtonElement>('.card:not(.used)')[0]!.click();
+    host.querySelectorAll<HTMLButtonElement>('.hk-slot')[1]!.click();
+    expect(note()).toBeNull();
   });
 });

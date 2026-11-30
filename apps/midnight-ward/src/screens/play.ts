@@ -39,7 +39,8 @@ import { MAX_HINTS, hintFor } from '../hint';
 import type { Hint } from '../hint';
 import { minimumPieces } from '../pieces';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
-import { appendNumbered, el, numbered, piecesBadge, sealRow, sealWax, soundButtons } from './dom';
+import { appendNumbered, el, numbered, piecesBadge, sealRow, sealWax, setIcon, soundButtons } from './dom';
+import { GLYPH, pips } from './glyphs';
 import { makeDraggable } from './drag';
 import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
@@ -85,6 +86,7 @@ class PlayScreen implements Screen {
     clock: null as unknown as HTMLElement,
     pips: [] as HTMLElement[],
     clockState: null as unknown as HTMLElement,
+    clockIcon: null as unknown as HTMLElement,
     verdict: null as unknown as HTMLElement,
     live: null as unknown as HTMLElement,
     dock: null as unknown as HTMLElement,
@@ -169,15 +171,14 @@ class PlayScreen implements Screen {
     this.els.page = page;
 
     const bar = el(doc, 'header', 'bar');
-    const back = el(doc, 'a', 'ink back', '\u2039 Nights');
+    const back = setIcon(el(doc, 'a', 'ink back'), GLYPH.back, 'Back to the nights', 'down start');
     back.setAttribute('href', '#/nights');
-    back.setAttribute('aria-label', 'Back to the nights');
     const heading = el(doc, 'div', 'heading');
     heading.append(el(doc, 'span', 'numeral', level.id === 'prologue' ? 'Prologue' : `Night ${info.numeral}`), el(doc, 'span', 'concept', info.concept));
     const tools = el(doc, 'div', 'bar-tools');
     const mute = soundButtons(doc, this.services);
     this.cleanups.push(mute.destroy);
-    const toggle = el(doc, 'button', 'ink', 'Show tutorial');
+    const toggle = setIcon(el(doc, 'button', 'ink'), GLYPH.tutorial, 'Show tutorial', 'down end');
     toggle.type = 'button';
     toggle.id = 'coach-toggle';
     this.els.coachToggle = toggle;
@@ -193,11 +194,9 @@ class PlayScreen implements Screen {
     coach.setAttribute('aria-live', 'polite');
     const coachTag = el(doc, 'span', 'tag sr-only');
     const coachText = el(doc, 'p', 'text');
-    const hide = el(doc, 'button', 'fold', '\u00D7');
+    const hide = setIcon(el(doc, 'button', 'fold'), GLYPH.close, 'Fold away the tutorial', 'end');
     hide.type = 'button';
     hide.id = 'coach-hide';
-    hide.setAttribute('aria-label', 'Fold away the tutorial');
-    hide.title = 'Fold away';
     coach.append(coachTag, coachText, hide);
     this.els.coach = coach;
     this.els.coachTag = coachTag;
@@ -215,9 +214,13 @@ class PlayScreen implements Screen {
       this.els.pips.push(pip);
       pips.append(pip);
     }
-    const clockState = el(doc, 'span', 'clock-state');
-    clock.append(el(doc, 'span', 'clock-label', 'Bell'), pips, clockState);
+    // The clock is twelve bells and one small icon for the state. The state is also written, for assistive technology (`Bell 4 of 12`).
+    const clockIcon = el(doc, 'span', 'clock-icon');
+    clockIcon.setAttribute('aria-hidden', 'true');
+    const clockState = el(doc, 'span', 'clock-state sr-only');
+    clock.append(pips, clockIcon, clockState);
     this.els.clock = clock;
+    this.els.clockIcon = clockIcon;
     this.els.clockState = clockState;
 
     const box = el(doc, 'div', 'canvas-box');
@@ -434,16 +437,26 @@ class PlayScreen implements Screen {
   private renderClock(): void {
     const run = this.run;
     const lit = this.phase === 'night' ? this.cursor : 0;
+    const atEnd = !!run && this.cursor === run.bells;
     this.els.pips.forEach((pip, i) => {
       pip.classList.toggle('on', i < lit);
       // The bell that has just rung swings once.
       pip.classList.toggle('now', this.phase === 'night' && i === lit - 1);
+      // The bell she was caught at is crossed through: a shape, not only a colour.
+      pip.classList.toggle('struck', atEnd && run!.outcome === 'lost' && i === lit - 1);
     });
-    const atEnd = !!run && this.cursor === run.bells;
     const state =
       this.phase === 'plan' || !run ? 'Planning' : atEnd ? (run.outcome === 'won' ? 'Dawn' : `Caught at bell ${run.bells}`) : `Bell ${this.cursor} of ${BELLS}`;
     this.els.clockState.replaceChildren();
     appendNumbered(this.els.clockState, state);
+    // The state as a picture: a pencil while planning, the sunrise at dawn, the ghost when she was caught. A night in progress is the bells.
+    const mood = this.phase === 'plan' || !run ? 'plan' : atEnd ? (run.outcome === 'won' ? 'won' : 'lost') : 'night';
+    const icon = this.els.clockIcon;
+    icon.className = `clock-icon ${mood}`;
+    icon.innerHTML = mood === 'plan' ? GLYPH.pencil : mood === 'won' ? SEAL_ICONS.survive : mood === 'lost' ? GLYPH.ghost : '';
+    if (mood === 'night') delete icon.dataset.tip;
+    else icon.dataset.tip = state;
+    icon.dataset.tipPos = 'end';
     this.els.dock.dataset.phase = this.phase;
     this.els.page.dataset.phase = this.phase;
   }
@@ -457,8 +470,16 @@ class PlayScreen implements Screen {
       const button = el(doc, 'button', 'tool');
       button.type = 'button';
       button.dataset.tool = type;
+      // An item is its picture and one pip for each piece the level gives: solid for one left, an outline for one placed. No words.
+      const name = ITEM_LABEL[type] ?? type;
+      const total = level.items.filter((t) => t === type).length;
       button.innerHTML = ICONS[type] ?? '';
-      button.append(el(doc, 'span', 'name', ITEM_LABEL[type] ?? type), numbered(doc, 'span', 'count', `${left} left`));
+      const count = el(doc, 'span', 'count');
+      count.setAttribute('aria-hidden', 'true');
+      count.innerHTML = pips(total, left);
+      button.append(count);
+      button.setAttribute('aria-label', `${name}, ${left} left`);
+      button.dataset.tip = name;
       button.setAttribute('aria-pressed', String(selection?.kind === 'item' && selection.type === type));
       button.disabled = left <= 0 || this.phase !== 'plan';
       button.addEventListener('click', () => this.toggleItem(type));
@@ -473,7 +494,7 @@ class PlayScreen implements Screen {
       button.dataset.card = String(index);
       // A card carries only its rule. `in a spec` says it is placed; how to place one is the single line under the tray.
       button.setAttribute('aria-roledescription', 'card');
-      if (inSpec) button.append(el(doc, 'span', 'tag', 'in a spec'));
+      if (inSpec) button.append(setIcon(el(doc, 'span', 'tag'), GLYPH.tick, 'in a spec'));
       button.append(el(doc, 'span', 'sentence', printRule('ghost', rule, this.registry)));
       button.setAttribute('aria-pressed', String(selection?.kind === 'card' && selection.card === index));
       button.disabled = inSpec || this.phase !== 'plan';
@@ -482,9 +503,14 @@ class PlayScreen implements Screen {
       tray.append(button);
     });
     if (tray.children.length === 0) tray.append(el(doc, 'span', 'tray-empty', 'Nothing to place.'));
-    // One short italic line says how to place a card, while a card is waiting in the tray.
-    const waiting = this.phase === 'plan' && level.cards.some((_, index) => !used.has(index));
-    if (waiting) tray.append(el(doc, 'span', 'tray-note', selection?.kind === 'card' ? 'now choose a line' : 'tap a card, then choose a line'));
+    // One small picture says how to place a card (a card, then a line), while a card is waiting in the tray and none is in hand. Once a
+    // card is in hand the open lines of the spec pages say it.
+    const waiting = this.phase === 'plan' && level.cards.some((_, index) => !used.has(index)) && selection?.kind !== 'card';
+    if (waiting) {
+      const note = setIcon(el(doc, 'span', 'tray-note'), GLYPH.tapCard, 'tap a card, then choose a line', 'start');
+      note.setAttribute('role', 'img');
+      tray.append(note);
+    }
   }
 
   private bookView(): BookView {

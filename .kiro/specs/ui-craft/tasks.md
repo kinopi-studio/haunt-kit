@@ -69,7 +69,7 @@ Same rules as above. Where a test pinned a removed visible text (`Cleared`, `as 
   - Tests: without the option nothing changes (DOM and text), with it the buttons are icons with names, the position stays as status text, slot, remove and tally.
   - _Requirements: U14.1_
 
-- [ ] 14.1 The bar, the clock, the tray and the cards
+- [x] 14.1 The bar, the clock, the tray and the cards
   - `screens/play.ts`, `levels.ts`, `ending.ts`, `styles.css`: back arrows, the tutorial icons, the clock, items with pips, the tick on a placed card, the card-to-line icon.
   - Tests: names, captions, the hidden state text, pips by shape, selection and drag unchanged.
   - _Requirements: U13.1, U13.2, U13.3, U13.4, U13.5_

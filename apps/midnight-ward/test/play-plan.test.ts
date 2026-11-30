@@ -41,8 +41,10 @@ describe('play screen: the tray and the book', () => {
   it('M3.1: the tray shows every item type with the number left, and every card as its EARS sentence', () => {
     open('night1');
     const tool = q('[data-tool="bell"]');
-    expect(tool.textContent).toContain('Bell');
-    expect(tool.textContent).toContain('1 left');
+    // An item is its picture and a pip (no words): its name says what and how many, and its caption names it.
+    expect(tool.getAttribute('aria-label')).toBe('Bell, 1 left');
+    expect(tool.dataset.tip).toBe('Bell');
+    expect(tool.textContent).toBe('');
     const cards = qa('.card');
     expect(cards).toHaveLength(2);
     expect(cards.map((c) => c.querySelector('.sentence')!.textContent)).toEqual([
@@ -51,7 +53,7 @@ describe('play screen: the tray and the book', () => {
     ]);
     open('prologue');
     expect(qa('.tool')).toHaveLength(1);
-    expect(q('[data-tool="salt"]').textContent).toContain('1 left');
+    expect(q('[data-tool="salt"]').getAttribute('aria-label')).toContain('1 left');
     expect(qa('.card')).toHaveLength(0);
   });
 
@@ -87,7 +89,7 @@ describe('play screen: items', () => {
     tapTile(scene, 4, 3);
     const world = scene.calls.filter((c) => c[0] === 'setWorld').at(-1)![1] as { items: { type: string; pos: { x: number; y: number } }[] };
     expect(world.items.map((i) => [i.type, i.pos.x, i.pos.y])).toEqual([['bell', 4, 3]]);
-    expect(q('[data-tool="bell"]').textContent).toContain('0 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('0 left');
     expect(q<HTMLButtonElement>('[data-tool="bell"]').disabled).toBe(true);
     expect(q('[data-tool="bell"]').getAttribute('aria-pressed')).toBe('false');
     expect(live()).toBe('Bell placed at column 5, row 4.');
@@ -99,17 +101,17 @@ describe('play screen: items', () => {
     for (const [x, y] of [[0, 0], [1, 1], [4, 4]] as const) {
       tapTile(scene, x, y);
       expect(live()).toBe('That tile is not free.');
-      expect(q('[data-tool="bell"]').textContent).toContain('1 left');
+      expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('1 left');
     }
     expect(q('[data-tool="bell"]').getAttribute('aria-pressed')).toBe('true');
     tapTile(scene, 4, 3);
-    expect(q('[data-tool="bell"]').textContent).toContain('0 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('0 left');
   });
 
   it('M3.2: tapping a tile with nothing selected places nothing', () => {
     const scene = open('night1');
     tapTile(scene, 4, 3);
-    expect(q('[data-tool="bell"]').textContent).toContain('1 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('1 left');
   });
 
   it('M3.4: tapping a placed item takes it back into the tray and selects its type', () => {
@@ -117,11 +119,11 @@ describe('play screen: items', () => {
     q('[data-tool="bell"]').click();
     tapTile(scene, 4, 3);
     tapTile(scene, 4, 3, 0);
-    expect(q('[data-tool="bell"]').textContent).toContain('1 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('1 left');
     expect(q('[data-tool="bell"]').getAttribute('aria-pressed')).toBe('true');
     expect(live()).toBe('Bell taken back from column 5, row 4.');
     tapTile(scene, 2, 2);
-    expect(q('[data-tool="bell"]').textContent).toContain('0 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('0 left');
   });
 
   it('M3.5: dragging an item from the tray onto a free tile places it, and a drop elsewhere leaves it in the tray', () => {
@@ -133,7 +135,7 @@ describe('play screen: items', () => {
     expect(document.querySelector('.drag-ghost')).not.toBeNull();
     pointer(tool, 'pointerup', 40, 40);
     expect(document.querySelector('.drag-ghost')).toBeNull();
-    expect(q('[data-tool="bell"]').textContent).toContain('0 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('0 left');
 
     const second = open('night1');
     const again = q('[data-tool="bell"]');
@@ -141,7 +143,7 @@ describe('play screen: items', () => {
     pointer(again, 'pointerdown', 10, 10);
     pointer(again, 'pointermove', 40, 40);
     pointer(again, 'pointerup', 40, 40);
-    expect(q('[data-tool="bell"]').textContent).toContain('1 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('1 left');
     expect(q('[data-tool="bell"]').getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -177,7 +179,7 @@ describe('play screen: items', () => {
     pointer(canvas, 'pointerup', 140, 140);
     world = scene.calls.filter((c) => c[0] === 'setWorld').at(-1)![1] as typeof world;
     expect(world.items.map((i) => [i.pos.x, i.pos.y])).toEqual([[5, 5]]);
-    expect(q('[data-tool="bell"]').textContent).toContain('0 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('0 left');
   });
 
   it('M3.9: the scene is told to show the range of an item that is selected over a free tile, and of none over a wall', () => {
@@ -294,7 +296,7 @@ describe('play screen: clearing and keyboard', () => {
     q('[data-card="0"]').click();
     q('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]').click();
     q('#clear').click();
-    expect(q('[data-tool="bell"]').textContent).toContain('1 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('1 left');
     expect(qa('.card.used')).toHaveLength(0);
     expect(qa('.hk-origin-card')).toHaveLength(0);
     expect(live()).toContain('Board cleared');
@@ -313,10 +315,10 @@ describe('play screen: clearing and keyboard', () => {
     expect(marks(scene).at(-1)!.cursor).toEqual({ x: 4, y: 3 });
     expect(live()).toBe('Column 5, row 4. Free floor.');
     key('Enter');
-    expect(q('[data-tool="bell"]').textContent).toContain('0 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('0 left');
     expect(live()).toBe('Bell placed at column 5, row 4.');
     key('Enter');
-    expect(q('[data-tool="bell"]').textContent).toContain('1 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('1 left');
     expect(q('[data-tool="bell"]').getAttribute('aria-pressed')).toBe('true');
     key('Escape');
     expect(q('[data-tool="bell"]').getAttribute('aria-pressed')).toBe('false');

@@ -250,7 +250,9 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
     const state = root.querySelector('.clock-state')!;
     expect(state.textContent).toMatch(/^Bell \d+ of 12$/);
     expect(state.querySelectorAll('.num').length).toBe(2);
-    expect(root.querySelector('.clock-label')!.textContent).toBe('Bell');
+    // The word Bell before the twelve bells is gone (U13.3); the state is hidden text, and a picture shows it.
+    expect(root.querySelector('.clock-label')).toBeNull();
+    expect(state.classList.contains('sr-only')).toBe(true);
     screen.destroy();
   });
 });
@@ -340,13 +342,16 @@ describe('ui-craft: slips, the hint and the tray', () => {
     const { root, screen } = open();
     const fold = root.querySelector<HTMLButtonElement>('#coach-hide')!;
     expect(fold.getAttribute('aria-label')).toBe('Fold away the tutorial');
-    expect(fold.textContent).toBe('\u00D7');
+    expect(fold.textContent).toBe('');
+    expect(fold.querySelector('svg')).not.toBeNull();
     const toggle = root.querySelector<HTMLButtonElement>('#coach-toggle')!;
     expect(toggle.hidden).toBe(true);
     fold.click();
     expect(root.querySelector<HTMLElement>('.coach')!.hidden).toBe(true);
     expect(toggle.hidden).toBe(false);
-    expect(toggle.textContent).toBe('Show tutorial');
+    expect(toggle.textContent).toBe('');
+    expect(toggle.getAttribute('aria-label')).toBe('Show tutorial');
+    expect(toggle.querySelector('svg')).not.toBeNull();
     expect(toggle.className).toBe('ink');
     toggle.click();
     expect(root.querySelector<HTMLElement>('.coach')!.hidden).toBe(false);
@@ -392,21 +397,23 @@ describe('ui-craft: slips, the hint and the tray', () => {
     expect(card.querySelector('.tag')).toBeNull();
     expect(card.textContent).toMatch(/^IF the bell is near/);
     expect(card.getAttribute('aria-roledescription')).toBe('card');
-    const note = () => root.querySelector('.tray .tray-note')?.textContent;
+    // The one line under the tray is a picture (U13.5): a card and a line, named in words. Once a card is in hand the open lines say it.
+    const note = () => root.querySelector('.tray .tray-note')?.getAttribute('aria-label');
     expect(note()).toBe('tap a card, then choose a line');
     card.click();
-    expect(note()).toBe('now choose a line');
+    expect(note()).toBeUndefined();
     expect(css).not.toMatch(/tap, then pick/i);
     screen.destroy();
   });
 
-  it('U1.6: a card that is in a spec says so in italic', () => {
+  it('U1.6: a card that is in a spec says so with a tick named in a spec', () => {
     const { root, screen } = open();
     root.querySelector<HTMLButtonElement>('.card')!.click();
     root.querySelector<HTMLButtonElement>('.hk-slot')!.click();
     const used = root.querySelector('.card.used')!;
-    expect(used.querySelector('.tag')!.textContent).toBe('in a spec');
-    expect(rule('.card .tag')).toMatch(/font-style: italic/);
+    expect(used.querySelector('.tag')!.getAttribute('aria-label')).toBe('in a spec');
+    expect(used.querySelector('.tag svg')).not.toBeNull();
+    expect(used.querySelector('.tag')!.textContent).toBe('');
     expect(rule('.card .tag')).not.toMatch(/uppercase|font-mono|letter-spacing/);
     screen.destroy();
   });
@@ -419,7 +426,7 @@ describe('ui-craft: slips, the hint and the tray', () => {
     expect(css).toMatch(/\.btn\.primary \{/);
   });
 
-  it('U5.5: an item is an icon and its name with no border; the one in hand has an amber line under it and a glow', () => {
+  it('U5.5: an item is an icon (and pips, U13.4) with no border; the one in hand has an amber line under it and a glow', () => {
     const { root, screen } = open();
     const tool = rule('.tool');
     expect(tool).toMatch(/border: 0/);
@@ -428,8 +435,9 @@ describe('ui-craft: slips, the hint and the tray', () => {
     expect(css).toMatch(/\.tool\[aria-pressed="true"\] svg \{ filter: drop-shadow\(0 0 7px rgba\(242, 165, 65/);
     const bell = root.querySelector<HTMLButtonElement>('.tool')!;
     expect(bell.classList.contains('tool')).toBe(true);
-    expect(bell.querySelector('.count')!.textContent).toBe('1 left');
-    expect(bell.querySelector('.count .num')!.textContent).toBe('1');
+    expect(bell.getAttribute('aria-label')).toBe('Bell, 1 left');
+    expect(bell.querySelector('.count')!.textContent).toBe('');
+    expect(bell.querySelectorAll('.count circle.on')).toHaveLength(1);
     bell.click();
     expect(root.querySelector('.tool')!.getAttribute('aria-pressed')).toBe('true');
     screen.destroy();

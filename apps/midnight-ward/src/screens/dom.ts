@@ -36,6 +36,18 @@ export function sealWax(doc: Document): HTMLElement {
   return wax;
 }
 
+/**
+ * Makes `element` an icon-only control or status: the icon is its content, `name` is its accessible name (`aria-label`) and its caption
+ * on hover and focus (`data-tip`, drawn by the stylesheet). `pos` lines the caption up (see styles.css: `down`, `start`, `end`).
+ */
+export function setIcon<T extends HTMLElement>(element: T, svg: string, name: string, pos = ''): T {
+  element.innerHTML = svg;
+  element.setAttribute('aria-label', name);
+  element.dataset.tip = name;
+  if (pos) element.dataset.tipPos = pos;
+  return element;
+}
+
 /** What a seal is called for a reader who cannot see the wax: `Lean seal, earned`. */
 export const sealName = (id: SealId, earned: boolean): string => `${SEAL_LABEL[id]} seal, ${earned ? 'earned' : 'not earned'}`;
 

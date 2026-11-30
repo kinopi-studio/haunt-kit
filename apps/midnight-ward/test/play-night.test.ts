@@ -177,7 +177,7 @@ describe('play screen: ringing the night', () => {
     q('#back-to-plan').click();
     expect(q('.dock').dataset.phase).toBe('plan');
     expect(clock()).toBe('Planning');
-    expect(q('[data-tool="bell"]').textContent).toContain('0 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('0 left');
     expect(q('[data-card="0"]').classList.contains('used')).toBe(true);
     expect(qa('.hk-origin-card')).toHaveLength(1);
     expect(qa('.hk-mark-lit')).toHaveLength(0);
@@ -316,7 +316,7 @@ describe('play screen: losing', () => {
     q('#retry').click();
     expect(clock()).toBe('Planning');
     expect(q('.verdict').children).toHaveLength(0);
-    expect(q('[data-tool="bell"]').textContent).toContain('0 left');
+    expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('0 left');
     const world = worlds().at(-1)![1] as { items: { pos: { x: number; y: number } }[] };
     expect(world.items.map((i) => [i.pos.x, i.pos.y])).toEqual([[4, 3]]);
     expect(scene.currentPhase).toBe('plan');

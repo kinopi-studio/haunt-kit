@@ -2,7 +2,7 @@ import { levelInfo } from '../content';
 import { hashFor } from '../route';
 import type { Mount } from '../app';
 import { minimumPieces } from '../pieces';
-import { el, hintedMark, piecesBadge, sealRow, soundButtons } from './dom';
+import { el, hintedMark, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
 import { GLYPH } from './glyphs';
 import { PAGE_MARKS } from './icons';
 
@@ -12,7 +12,7 @@ export const mountLevels: Mount = (root, services, go) => {
   services.sfx.scene('title');
   const page = el(doc, 'main', 'nights-screen');
   const bar = el(doc, 'header', 'screen-bar');
-  const back = el(doc, 'a', 'ink back', '\u2039 Title');
+  const back = setIcon(el(doc, 'a', 'ink back'), GLYPH.back, 'Back to the title', 'down start');
   back.setAttribute('href', hashFor({ screen: 'title' }));
   const mute = soundButtons(doc, services);
   const tools = el(doc, 'div', 'bar-tools');

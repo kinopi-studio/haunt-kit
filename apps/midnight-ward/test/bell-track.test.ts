@@ -34,7 +34,7 @@ describe('the bell track', () => {
     expect(css).not.toMatch(/\.pip \{[^}]*border-radius: 50%/);
   });
 
-  it('A7.3: a bell that has rung is lit amber, the one that has just rung swings once, and the others are dark', () => {
+  it('A7.3: a bell that has rung is lit amber, the one that has just rung swings once, and the others are outlines', () => {
     expect(qa('.pip.on')).toHaveLength(0);
     expect(qa('.pip.now')).toHaveLength(0);
     q('#ring').click();
@@ -45,7 +45,8 @@ describe('the bell track', () => {
     expect(now).toHaveLength(1);
     expect(qa('.pip').indexOf(now[0]!)).toBe(lit - 1);
     expect(css).toMatch(/\.pip\.on svg \{ fill: var\(--amber\)/);
-    expect(css).toMatch(/\.pip svg \{[^}]*fill: #2c241b/);
+    // A bell that has not rung is an outline, one that has rung is solid (U11.4).
+    expect(css).toMatch(/\.pip svg \{[^}]*fill: none/);
     expect(css).toMatch(/\.pip\.now svg \{ animation: bell-swing \.8s ease-out 1; \}/);
     expect(css).toContain('@keyframes bell-swing');
   });
