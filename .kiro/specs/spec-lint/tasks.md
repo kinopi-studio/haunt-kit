@@ -45,7 +45,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: handler cases and errors, no throw for any arguments, the same findings as the command line, the tool listed by the in-memory server, the built server and the live server.
   - _Requirements: L10.1, L10.2, L10.3, L10.4, L10.5_
 
-- [ ] 5.2 The power and the hook
+- [x] 5.2 The power and the hook
   - `powers/haunt-kit` (`plugin.json`, README, the `check-a-spec` skill, the rebuilt server), `.kiro/hooks/spec-lint-on-save.json`, `.kiro/settings/mcp.json`.
   - Tests: keywords and skill words, the hook's trigger, matcher against every real `requirements.md` and against paths that must not match, the prompt's words, the auto-approve list.
   - _Requirements: L11.1, L11.2, L11.3_

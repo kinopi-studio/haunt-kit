@@ -37,12 +37,12 @@ const ACTIONS = ['command', 'agent'];
 describe('hook files', () => {
   const files = readdirSync(HOOKS).filter((f) => f.endsWith('.json'));
 
-  it('H1.1: the folder holds engine-tests, engine-tests-on-save and verify-and-repair', () => {
-    expect(files.sort()).toEqual(['engine-tests-on-save.json', 'engine-tests.json', 'verify-and-repair.json']);
+  it('H1.1: the folder holds engine-tests, engine-tests-on-save and verify-and-repair, and the hook of the spec-lint spec', () => {
+    expect(files.sort()).toEqual(['engine-tests-on-save.json', 'engine-tests.json', 'spec-lint-on-save.json', 'verify-and-repair.json']);
   });
 
   it('H1.1: every hook file is valid JSON with version v1 and a list of exactly one hook', () => {
-    expect(files.length).toBe(3);
+    expect(files.length).toBe(4);
     for (const file of files) {
       const parsed = load(file);
       expect(parsed.version, file).toBe('v1');
@@ -200,7 +200,7 @@ describe('the verify-and-repair hook', () => {
   it('H3.8: the tool names in the prompt are the ones the server registers, and the server is registered as haunt-kit', () => {
     const server = readFileSync(join(root, 'packages/haunt-kit-mcp/src/server.ts'), 'utf8');
     const registered = [...server.matchAll(/registerTool\(\s*'([^']+)'/g)].map((m) => m[1]!);
-    expect(registered).toEqual(['solve_level', 'explain_failure']);
+    expect(registered).toEqual(['solve_level', 'explain_failure', 'lint_spec']); // lint_spec comes from the spec-lint spec; this prompt names the first two
     const named = [...prompt.matchAll(/`((?:solve_level|explain_failure)[^`]*)`/g)].map((m) => m[1]!);
     expect(named.length).toBeGreaterThanOrEqual(3);
     for (const name of named) expect(registered).toContain(name);
