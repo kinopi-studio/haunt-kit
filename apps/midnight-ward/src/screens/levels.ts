@@ -2,7 +2,7 @@ import { levelInfo, nightTitle } from '../content';
 import { hashFor } from '../route';
 import type { Mount } from '../app';
 import { minimumPieces } from '../pieces';
-import { challengeSeal, el, hintedMark, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
+import { challengeSeal, el, inkSeal, hintedMark, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
 import { GLYPH } from './glyphs';
 import { PAGE_MARKS } from './icons';
 
@@ -62,6 +62,15 @@ export const mountLevels: Mount = (root, services, go) => {
     if (challenge) {
       const state = services.progress.challengeBeaten(challenge.id) ? 'earned' : services.progress.challengeOpen(level.id) ? 'open' : 'locked';
       item.append(challengeSeal(doc, state, nightTitle(level), hashFor({ screen: 'night', id: challenge.id })));
+    }
+    // A night that has a level written in ink gets a second small seal, a quill, beside the challenge seal: it opens once the night (or the
+    // challenge it is written from) is done.
+    const ink = (services.inks ?? []).find((i) => i.challenge?.of === level.id || i.challenge?.of === challenge?.id);
+    if (ink) {
+      const base = ink.challenge!.of;
+      const state = services.progress.challengeBeaten(ink.id) ? 'earned' : services.progress.challengeOpen(base) ? 'open' : 'locked';
+      const need = base === level.id ? `${nightTitle(level)} is survived` : `the ${nightTitle(level)} challenge is beaten`;
+      item.append(inkSeal(doc, state, need, hashFor({ screen: 'night', id: ink.id })));
     }
     list.append(item);
   }

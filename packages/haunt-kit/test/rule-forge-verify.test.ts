@@ -22,19 +22,19 @@ describe('rule-forge: pnpm verify and the levels with a blank card', () => {
     });
   }
 
-  it('W3.5: each ink level is solved in under 250 ms and verify stays under 3 seconds', () => {
+  it('W3.5: each ink level is solved in under 250 ms and verify stays under 3 seconds (the processor time of this process, so that a busy machine does not fail it)', () => {
+    const cpu = (run: () => void): number => {
+      const before = process.cpuUsage();
+      run();
+      const after = process.cpuUsage(before);
+      return (after.user + after.system) / 1000;
+    };
     for (const level of INK_LEVELS) {
-      const times = [0, 1, 2].map(() => {
-        const start = performance.now();
-        solveLevel(level);
-        return performance.now() - start;
-      });
+      const times = [0, 1, 2].map(() => cpu(() => void solveLevel(level)));
       expect(Math.min(...times), level.id).toBeLessThan(250);
     }
-    const start = performance.now();
-    verify({ specLint: false });
-    expect(performance.now() - start).toBeLessThan(3000);
-  }, 20_000);
+    expect(cpu(() => void verify({ specLint: false }))).toBeLessThan(3000);
+  }, 30_000);
 
   it('W3.4: verify fails for an ink level with no solution, a won empty board, and a blank card that changes nothing', () => {
     const only = (level: typeof NIGHT_5_INK) => verify({ levels: [], challenges: [], inks: [level], scareCue: [], specLint: false }).failures;

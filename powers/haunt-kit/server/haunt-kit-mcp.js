@@ -19732,6 +19732,65 @@ function loadSpec(text, registry) {
 		errors
 	};
 }
+/** Returns a sentence that says what is wrong with a blank card's offer, or `null`. Only registered phrases may be offered. */
+function checkBlank(spec, registry) {
+	if (spec.conds.length === 0 || spec.acts.length === 0) return "a blank card needs at least one condition and one action";
+	const seen = /* @__PURE__ */ new Set();
+	for (const { cond, ns } of spec.conds) {
+		if (!registry.condition(cond)) return `condition "${cond}" is not registered`;
+		const wantsN = registry.conditionHasParam(cond);
+		if (wantsN && (ns === void 0 || ns.length === 0)) return `condition "${cond}" needs the numbers it offers`;
+		if (!wantsN && ns !== void 0 && ns.length > 0) return `condition "${cond}" takes no number`;
+		for (const n of wantsN ? ns : [void 0]) {
+			const key = `${cond}:${n ?? ""}`;
+			if (seen.has(key)) return `condition "${cond}" is offered twice`;
+			seen.add(key);
+			const problem = validateRule({
+				kw: "IF",
+				cond,
+				act: spec.acts[0],
+				...n === void 0 ? {} : { n }
+			}, registry);
+			if (problem) return problem;
+		}
+	}
+	for (const act of spec.acts) if (!registry.action(act)) return `action "${act}" is not registered`;
+	if (new Set(spec.acts).size !== spec.acts.length) return "an action is offered twice";
+	const count = blankChoices(spec).length;
+	if (count > 24) return `a blank card offers ${count} rules, at most 24`;
+	return null;
+}
+/** Every choice a blank card offers, in a fixed order: by condition as listed, then its numbers as listed, then the action as listed. */
+function blankChoices(spec) {
+	const choices = [];
+	for (const { cond, ns } of spec.conds) for (const n of ns && ns.length > 0 ? ns : [void 0]) for (const act of spec.acts) choices.push(n === void 0 ? {
+		cond,
+		act
+	} : {
+		cond,
+		n,
+		act
+	});
+	return choices;
+}
+/** The rule a choice writes. It is the `IF` form, so that every condition reads the same way. Throws for a choice the registry does not accept. */
+function ruleOfChoice(choice, registry) {
+	const rule = {
+		kw: "IF",
+		cond: choice.cond,
+		act: choice.act,
+		...choice.n === void 0 ? {} : { n: choice.n }
+	};
+	const problem = validateRule(rule, registry);
+	if (problem) throw new Error(`cannot write the rule: ${problem}`);
+	return rule;
+}
+/** The rules of a blank card, one for each choice, in the order of `blankChoices`. Throws when the offer names a phrase that is not registered. */
+function blankRules(spec, registry) {
+	const problem = checkBlank(spec, registry);
+	if (problem) throw new Error(`the blank card cannot be offered: ${problem}`);
+	return blankChoices(spec).map((c) => ruleOfChoice(c, registry));
+}
 // ../haunt-kit/src/registry/registry.ts
 var RegistryError = class extends Error {
 	id;
@@ -20150,7 +20209,7 @@ function addItem(world, init) {
 * Inserts a rule into an actor's spec. `index` is 0-based; an index past the end appends. Lines at and
 * below the index shift down by one. The new line gets a fresh id.
 */
-function insertLine(world, actorId, index, rule, origin) {
+function insertLine(world, actorId, index, rule, origin, written = false) {
 	const actor = world.actors.find((a) => a.id === actorId);
 	if (!actor) throw new Error(`no actor "${actorId}"`);
 	if (!Number.isInteger(index) || index < 0) throw new RangeError(`line index must be a non-negative integer, got ${index}`);
@@ -20159,6 +20218,7 @@ function insertLine(world, actorId, index, rule, origin) {
 		rule: copyRule(rule),
 		origin
 	};
+	if (written) line.written = true;
 	actor.lines.splice(Math.min(index, actor.lines.length), 0, line);
 	return line;
 }
@@ -20175,11 +20235,16 @@ function cloneWorld(world) {
 			id: a.id,
 			kind: a.kind,
 			pos: copyPos(a.pos),
-			lines: a.lines.map((l) => ({
+			lines: a.lines.map((l) => l.written ? {
+				id: l.id,
+				rule: copyRule(l.rule),
+				origin: l.origin,
+				written: true
+			} : {
 				id: l.id,
 				rule: copyRule(l.rule),
 				origin: l.origin
-			}))
+			})
 		})),
 		items: world.items.map(makeItem$1),
 		events: world.events.map((e) => ({
@@ -20820,9 +20885,10 @@ function* placements(tileCount, items) {
 * Every way to insert the cards, in card order. A card is unused, or goes into one actor at an index from
 * 0 to the number of lines the actor has at that moment, counting the cards already inserted into it.
 */
-function* arrangements(lines, actors, cardCount) {
+function* arrangements(lines, actors, printed, written) {
 	const chosen = [];
 	const extra = /* @__PURE__ */ new Map();
+	const cardCount = printed + written.length;
 	function* arrange(i) {
 		if (i === cardCount) {
 			yield chosen.slice();
@@ -20834,10 +20900,19 @@ function* arrangements(lines, actors, cardCount) {
 		for (const actor of actors) {
 			const top = lines.get(actor) + (extra.get(actor) ?? 0);
 			extra.set(actor, (extra.get(actor) ?? 0) + 1);
-			for (let at = 0; at <= top; at++) {
+			const ways = i < printed ? 0 : written[i - printed];
+			for (let at = 0; at <= top; at++) if (ways === 0) {
 				chosen.push({
 					actor,
 					at
+				});
+				yield* arrange(i + 1);
+				chosen.pop();
+			} else for (let w = 0; w < ways; w++) {
+				chosen.push({
+					actor,
+					at,
+					written: w
 				});
 				yield* arrange(i + 1);
 				chosen.pop();
@@ -20853,6 +20928,8 @@ function* arrangements(lines, actors, cardCount) {
 */
 function boardChoices(options) {
 	const { base, tiles, items, cards } = options;
+	const blanks = options.blanks ?? [];
+	const ways = blanks.map((b) => b.length);
 	if (base.status !== "running") throw new SolverError(`the base world is "${base.status}", not "running"`);
 	const actors = options.actors ?? base.actors.map((a) => a.id);
 	const lines = /* @__PURE__ */ new Map();
@@ -20863,7 +20940,7 @@ function boardChoices(options) {
 	}
 	return {
 		*choices() {
-			for (const tileIndexes of placements(tiles.length, items)) for (const cardChoices of arrangements(lines, actors, cards.length)) yield {
+			for (const tileIndexes of placements(tiles.length, items)) for (const cardChoices of arrangements(lines, actors, cards.length, ways)) yield {
 				tiles: tileIndexes,
 				cards: cardChoices
 			};
@@ -20872,7 +20949,9 @@ function boardChoices(options) {
 			const world = cloneWorld(base);
 			choice.tiles.forEach((tile, k) => addItem(world, items[k].make(tiles[tile])));
 			choice.cards.forEach((card, i) => {
-				if (card) insertLine(world, card.actor, card.at, cards[i], "card");
+				if (!card) return;
+				if (i < cards.length) insertLine(world, card.actor, card.at, cards[i], "card");
+				else insertLine(world, card.actor, card.at, blanks[i - cards.length][card.written ?? 0], "card", true);
 			});
 			return world;
 		}
@@ -20898,7 +20977,7 @@ var LABEL_SIZE = v("label-size", "11px");
 var LABEL_STYLE = v("label-style", "normal");
 var NOTE_FONT = v("note-font", FONT_MONO);
 var UI_FONT = v("ui-font", FONT_MONO);
-`${FONT_RULE}${PARCH}${PARCH_INK}${TEAL}${PARCH_DIM}${INK}${LABEL_FONT}${LABEL_SIZE}${LABEL_STYLE}${LABEL_TRACK}${LABEL_CASE}${FONT_RULE}${PARCH_INK}${FONT_MONO}${BLOOD}${FONT_MONO}${FONT_MONO}${BLOOD}${AMBER}${AMBER}${MOULD}${GOLD}${BLOOD}${BLOOD}${BLOOD}${PARCH_INK}${AMBER}${AMBER}${BLOOD}${LABEL_FONT}${LABEL_SIZE}${LABEL_STYLE}${v("label-track", ".08em")}${LABEL_CASE}${BLOOD}${NOTE_FONT}${PARCH}${UI_FONT}${PARCH}${AMBER}${AMBER}${INK}${AMBER}${AMBER}${AMBER}${PARCH_DIM}${AMBER}`;
+`${FONT_RULE}${PARCH}${PARCH_INK}${TEAL}${PARCH_DIM}${INK}${LABEL_FONT}${LABEL_SIZE}${LABEL_STYLE}${LABEL_TRACK}${LABEL_CASE}${FONT_RULE}${PARCH_INK}${FONT_MONO}${BLOOD}${FONT_MONO}${FONT_MONO}${v("written", "#27407a")}${BLOOD}${AMBER}${AMBER}${MOULD}${GOLD}${BLOOD}${BLOOD}${BLOOD}${PARCH_INK}${AMBER}${AMBER}${BLOOD}${LABEL_FONT}${LABEL_SIZE}${LABEL_STYLE}${v("label-track", ".08em")}${LABEL_CASE}${BLOOD}${NOTE_FONT}${PARCH}${UI_FONT}${PARCH}${AMBER}${AMBER}${INK}${AMBER}${AMBER}${AMBER}${PARCH_DIM}${AMBER}`;
 // ../haunt-kit/src/lint/witness.ts
 /** Items of this type (followed by a condition id) mark the conditions that a witness world assumes true. */
 var WITNESS_PREFIX = "witness:";
@@ -21604,41 +21683,6 @@ function analyse(text) {
 		}
 	};
 }
-// ../../apps/midnight-ward/src/content.ts
-var KIND_WORD = {
-	girl: "girl",
-	wisp: "wisp",
-	shade: "shade",
-	snuffer: "snuffer"
-};
-var NUMERALS = [
-	"I",
-	"II",
-	"III",
-	"IV",
-	"V",
-	"VI",
-	"VII",
-	"VIII"
-];
-/** Names for the actors of a world. Several actors of one kind are told apart by numerals, in turn order. */
-function makeNames(actors) {
-	const byId = new Map(actors.map((a) => [a.id, a]));
-	const numeral = (id) => {
-		const actor = byId.get(id);
-		if (!actor) return "";
-		const same = actors.filter((a) => a.kind === actor.kind);
-		return same.length > 1 ? NUMERALS[same.indexOf(actor)] ?? String(same.indexOf(actor) + 1) : "";
-	};
-	const word = (id) => KIND_WORD[byId.get(id)?.kind ?? ""] ?? id;
-	const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-	const ghost = (id) => `${capital(word(id))}${numeral(id) ? ` ${numeral(id)}` : ""}`;
-	return {
-		numeral,
-		title: (id) => byId.get(id)?.kind === "girl" ? "The girl" : ghost(id),
-		name: (id) => byId.get(id)?.kind === "girl" ? "the girl" : ghost(id)
-	};
-}
 // ../../apps/midnight-ward/specs/night-1.md?raw
 var night_1_default = "# Night I: rule order\n\nOnly the first true line runs. A card placed below an always-true line can never fire.\n\n## The girl\n\nTHE girl SHALL stay still.\n\n## The wisps\n\nTHE wisp SHALL move toward the girl.\n";
 // ../../apps/midnight-ward/specs/night-2.md?raw
@@ -21993,7 +22037,7 @@ function buildWorld(level, placement = [], cards = [], registry = createRegistry
 		turnOrder: TURN_ORDER$1,
 		items: placement
 	});
-	for (const card of cards) insertLine(world, card.actor, card.at, card.rule, "card");
+	for (const card of cards) insertLine(world, card.actor, card.at, card.rule, "card", card.written === true);
 	return world;
 }
 // ../../apps/midnight-ward/src/levels-challenges.ts
@@ -22045,6 +22089,85 @@ var CHALLENGES = [
 	challenge(NIGHT_5, "The wisp wakes beside her bed", "The wisp starts one step from her bed, not three. The same cards, and the same clock.", { rows: setTile(setTile(NIGHT_5.rows, 5, 3, "."), 4, 2, "w") })
 ];
 [...LEVELS, ...CHALLENGES];
+[...LEVELS, ...CHALLENGES];
+// ../../apps/midnight-ward/src/content.ts
+var KIND_WORD = {
+	girl: "girl",
+	wisp: "wisp",
+	shade: "shade",
+	snuffer: "snuffer"
+};
+var NUMERALS = [
+	"I",
+	"II",
+	"III",
+	"IV",
+	"V",
+	"VI",
+	"VII",
+	"VIII"
+];
+/** Names for the actors of a world. Several actors of one kind are told apart by numerals, in turn order. */
+function makeNames(actors) {
+	const byId = new Map(actors.map((a) => [a.id, a]));
+	const numeral = (id) => {
+		const actor = byId.get(id);
+		if (!actor) return "";
+		const same = actors.filter((a) => a.kind === actor.kind);
+		return same.length > 1 ? NUMERALS[same.indexOf(actor)] ?? String(same.indexOf(actor) + 1) : "";
+	};
+	const word = (id) => KIND_WORD[byId.get(id)?.kind ?? ""] ?? id;
+	const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+	const ghost = (id) => `${capital(word(id))}${numeral(id) ? ` ${numeral(id)}` : ""}`;
+	return {
+		numeral,
+		title: (id) => byId.get(id)?.kind === "girl" ? "The girl" : ghost(id),
+		name: (id) => byId.get(id)?.kind === "girl" ? "the girl" : ghost(id)
+	};
+}
+// ../../apps/midnight-ward/src/levels-ink.ts
+/**
+* The levels with a blank card, written as data (rule-forge). Each is a night or a challenge with one printed card left blank: the same room,
+* the same specs, and one card that the player writes from a short list of words the night's vocabulary registers (`BlankSpec`). They are not in
+* `LEVELS` or `CHALLENGES`, so every list and every number of the nights stays what it was. A blank card is solved like any other card: the
+* solver enumerates every rule it could hold (W2), so each offer is small.
+*/
+var inkId = (baseId) => `${baseId}-ink`;
+function inked(base, title, rule, change) {
+	return {
+		...base,
+		id: inkId(base.id),
+		name: `${base.name} in ink`,
+		...change,
+		ink: true,
+		challenge: {
+			of: base.id,
+			title,
+			rule
+		}
+	};
+}
+var NIGHT_4_CHALLENGE = CHALLENGES.find((c) => c.id === "night4-challenge");
+var INK_LEVELS = [inked(NIGHT_5, "The second card is blank", "Her second card is blank. Write the line that keeps the snuffer’s hands off the candle, and choose where it goes. There is no salt in this room.", {
+	cards: [NIGHT_5.cards[0]],
+	blanks: [{
+		conds: [{ cond: "candle_near" }, { cond: "salt_adjacent" }],
+		acts: ["stay", "away_girl"]
+	}]
+}), inked(NIGHT_4_CHALLENGE, "The only card is blank", "Two wisps and no printed card. Write the line yourself: the bell, the girl or the clock, and the bell it waits for.", {
+	cards: [],
+	blanks: [{
+		conds: [
+			{ cond: "bell_near" },
+			{ cond: "girl_near" },
+			{
+				cond: "tick_after",
+				ns: [5, 6]
+			}
+		],
+		acts: ["stay", "away_girl"]
+	}]
+})];
 // ../../apps/midnight-ward/src/plan.ts
 var layouts = /* @__PURE__ */ new WeakMap();
 function layoutOf(level) {
@@ -22062,17 +22185,35 @@ function layoutOf(level) {
 	}
 	return layout;
 }
-/** Nothing placed, no card inserted. */
+var offers = /* @__PURE__ */ new WeakMap();
+/**
+* The rules each blank card of a level may hold, by blank index, from the kit (`blankRules`) with the night's own registry. The first of each
+* is what the card says before the player writes on it.
+*/
+function offeredRules(level) {
+	let found = offers.get(level);
+	if (!found) {
+		const registry = createRegistry$1();
+		found = (level.blanks ?? []).map((spec) => blankRules(spec, registry));
+		offers.set(level, found);
+	}
+	return found;
+}
+/** How many blank cards the level gives, and how many cards in all (printed, then blank). */
+var blankCount = (level) => level.blanks?.length ?? 0;
+/** Nothing placed, no card inserted, and every blank card still saying its first words. */
 function freshPlan(level) {
 	const lists = {};
 	for (const actor of layoutOf(level).actors) lists[actor.id] = Array.from({ length: actor.lines }, (_, i) => ({
 		t: "base",
 		i
 	}));
-	return {
+	const plan = {
 		items: [],
 		lists
 	};
+	if (blankCount(level) > 0) plan.inks = offeredRules(level).map((rules) => rules[0]);
+	return plan;
 }
 /** How many items of a type the player may still place. */
 function remaining(level, plan, type) {
@@ -22113,6 +22254,10 @@ function toPlacement(level, plan) {
 // ../../apps/midnight-ward/src/solve.ts
 /** The property a night must keep: no ghost on the girl's tile. */
 var GIRL_SAFE = "girl_safe";
+/** The rules each blank card of a level may hold, as the kit lists them for this registry. A level with no blank card has none. */
+function blankRulesOf(level, registry) {
+	return (level.blanks ?? []).map((spec) => blankRules(spec, registry));
+}
 /**
 * Every choice a player has on a level: where the items go and which cards go to which spec at which line.
 * This is glue only. The enumeration is the kit's `boardChoices`.
@@ -22125,7 +22270,8 @@ function levelChoices(level, registry = createRegistry$1()) {
 			type,
 			make: (pos) => makeItem(type, pos.x, pos.y)
 		})),
-		cards: level.cards
+		cards: level.cards,
+		blanks: blankRulesOf(level, registry)
 	});
 }
 /** Runs every choice of the level and counts the ones that keep the girl safe for the whole night. */
@@ -22625,7 +22771,11 @@ function resolveInserts(world, registry, inserts) {
 // src/apps.ts
 var isFailure = (x) => "error" in x;
 var fmt = (n) => n.toLocaleString("en-US");
-var nightOf = (id) => [...LEVELS, ...CHALLENGES].find((l) => l.id === id);
+var nightOf = (id) => [
+	...LEVELS,
+	...CHALLENGES,
+	...INK_LEVELS
+].find((l) => l.id === id);
 /** Places the items the caller gave with the game's own plan model, so the rules of the board are the game's. */
 function place(level, items) {
 	let plan = freshPlan(level);
@@ -22642,7 +22792,11 @@ function place(level, items) {
 }
 var midnightWard = {
 	id: "midnight-ward",
-	levels: [...LEVELS, ...CHALLENGES].map((l) => l.id),
+	levels: [
+		...LEVELS,
+		...CHALLENGES,
+		...INK_LEVELS
+	].map((l) => l.id),
 	solve(levelId, args) {
 		const level = nightOf(levelId);
 		if (args.inserts.length > 0) return { error: "solve_level for midnight-ward takes no inserts: the solver already tries every card at every line. Use explain_failure to try a rule." };
@@ -22795,7 +22949,7 @@ var APPS = [midnightWard, {
 	}
 }];
 var app = stringType().describe(`The app: ${["midnight-ward", "scare-cue"].join(" or ")}.`);
-var level = stringType().describe("The level id. midnight-ward: prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge. scare-cue: garage.");
+var level = stringType().describe("The level id. midnight-ward: prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge, and the two levels with a blank card: night5-ink, night4-challenge-ink. scare-cue: garage.");
 var insert = objectType({
 	actor: stringType().describe("The id of the actor whose spec gets the rule, for example wisp, wisp-2 or jump-scare."),
 	line: numberType().int().min(1).describe("The 1-based line of the actor's spec the rule takes. 1 to the length of the spec plus 1."),
@@ -22913,7 +23067,7 @@ function lintSpecHandler(args) {
 }
 // src/server.ts
 var SERVER_NAME = "haunt-kit";
-var SOLVE_DESCRIPTION = "Say how a Haunt Kit level stands, by running the solver. For midnight-ward (levels prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge) it returns how many of all possible setups (items and cards) survive the night, the solve rate, and how the night ends with an empty board. For scare-cue (level garage) it checks every walk a visitor can take against the safety rules S1 and S2, and returns safe with the number of paths and the percentage that still get a scare, or unsafe with the failed rules, their bells and the shortest failing walk. For scare-cue, `inserts` adds rules to the props before the check. Call this first, and again after a repair.";
+var SOLVE_DESCRIPTION = "Say how a Haunt Kit level stands, by running the solver. For midnight-ward (levels prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge, and the levels with a blank card night5-ink and night4-challenge-ink) it returns how many of all possible setups (items and cards) survive the night, the solve rate, and how the night ends with an empty board. For scare-cue (level garage) it checks every walk a visitor can take against the safety rules S1 and S2, and returns safe with the number of paths and the percentage that still get a scare, or unsafe with the failed rules, their bells and the shortest failing walk. For scare-cue, `inserts` adds rules to the props before the check. Call this first, and again after a repair.";
 var EXPLAIN_DESCRIPTION = "Replay the shortest failing trace of a Haunt Kit level and explain it in plain English with line numbers: which bell, which actor, which line of its spec ran, and which of your inserted rules never fired because a line above them was true first. With no `inserts` (and, for midnight-ward, no `items`) it explains how the level fails as written. `inserts` are EARS rules put into an actor's spec at a 1-based line, applied in order. It says \"no failure\" when nothing fails.";
 var LINT_DESCRIPTION = "Lint a Kiro requirements.md written in EARS and report what is wrong with its acceptance criteria, with source line numbers: criteria that can never take effect because an earlier one in the same requirement is true whenever they are and says the opposite (shadowed), criteria for one system whose triggers can hold together and whose responses negate each other (contradiction), empty, repeated or vague triggers, EARS keywords written wrongly (lower case shall, no system name), and a criterion with no id among siblings that have ids. Give `path` (a .md file) or `markdown` (the text), one of them. Each finding has a sentence that names the lines. It is deterministic and approximate by design: a trigger implies another only when it has the same phrase or more AND-conjuncts, and items that follow no EARS form are counted, not judged.";
 var builtIn = {

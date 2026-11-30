@@ -227,7 +227,7 @@ class PlayScreen implements Screen {
     const concept = el(doc, 'span', 'concept', info.concept);
     if (level.challenge) {
       // The star says that this is the night's challenge, and the title after it says which.
-      const mark = setIcon(el(doc, 'span', 'challenge-mark'), GLYPH.challenge, 'Challenge');
+      const mark = setIcon(el(doc, 'span', 'challenge-mark'), level.ink ? GLYPH.quill : GLYPH.challenge, level.ink ? 'Ink' : 'Challenge');
       mark.setAttribute('role', 'img');
       concept.prepend(mark);
     }

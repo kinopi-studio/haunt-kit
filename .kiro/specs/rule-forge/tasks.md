@@ -30,7 +30,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: it is on once, it points at a word, it waits for a tap, it is skippable, remembered and brought back, the dim and the pointer events.
   - _Requirements: W4.8_
 
-- [ ] 7.1 Where the ink levels are
+- [x] 7.1 Where the ink levels are
   - `services.inks`, the route, the lock, the ink seal on the pages of Night IV and Night V, the quill glyph, the heading and the dawn, `challengeOpen`, the MCP tools, descriptions and the agent file.
   - Tests: the three states with their names and captions, links and focus, a locked address, storage with a failing `localStorage`, seals under their own id, the dawn button, the tools for both ids.
   - _Requirements: W5.1, W5.2, W5.3, W5.4, W5.5, W5.6_

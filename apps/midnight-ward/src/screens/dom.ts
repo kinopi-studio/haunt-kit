@@ -104,6 +104,29 @@ export function challengeSeal(doc: Document, state: ChallengeState, nightName: s
   return seal;
 }
 
+/** What the ink seal of a night is called. `base` says what opens it: `Night V is survived`, or `the Night IV challenge is beaten`. */
+export function inkName(state: ChallengeState, base: string): string {
+  return state === 'locked' ? `Ink, locked until ${base}` : state === 'open' ? 'Ink, not yet beaten' : 'Ink seal, earned';
+}
+
+/**
+ * The ink seal of a night that has a level written in ink: the quill, beside the challenge seal and made as it is (a locked one is a picture the keyboard
+ * can reach, an open and a beaten one a link), and it differs by shape in the same three ways.
+ */
+export function inkSeal(doc: Document, state: ChallengeState, base: string, href: string): HTMLElement {
+  const name = inkName(state, base);
+  const seal = el(doc, state === 'locked' ? 'span' : 'a', `ink-seal ${state}`);
+  seal.innerHTML = state === 'locked' ? GLYPH.lock : GLYPH.quill;
+  seal.setAttribute('aria-label', name);
+  seal.dataset.tip = name;
+  seal.dataset.tipPos = 'end';
+  if (state === 'locked') {
+    seal.setAttribute('role', 'img');
+    seal.tabIndex = 0;
+  } else seal.setAttribute('href', href);
+  return seal;
+}
+
 /** The fewest pieces as that many small piece icons: one element named `fewest pieces: N`, with the caption `as few as N pieces`. */
 export function piecesBadge(doc: Document, count: number, className = 'pieces'): HTMLElement {
   const badge = el(doc, 'span', className);

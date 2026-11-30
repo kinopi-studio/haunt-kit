@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const APP_IDS = ['midnight-ward', 'scare-cue'] as const;
 
 const app = z.string().describe(`The app: ${APP_IDS.join(' or ')}.`);
-const level = z.string().describe('The level id. midnight-ward: prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge. scare-cue: garage.');
+const level = z.string().describe('The level id. midnight-ward: prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge, and the two levels with a blank card: night5-ink, night4-challenge-ink. scare-cue: garage.');
 
 const insert = z.object({
   actor: z.string().describe('The id of the actor whose spec gets the rule, for example wisp, wisp-2 or jump-scare.'),

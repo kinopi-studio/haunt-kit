@@ -28,7 +28,7 @@ describe('midnight-ward: solve', () => {
   });
 
   it('T3.1: the server lists the five levels, and the solve counts of Nights II and III equal the app\u2019s own solver (G2.8)', () => {
-    expect(midnightWard.levels).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4', 'night5', ...['prologue', 'night1', 'night2', 'night3', 'night4', 'night5'].map((id) => `${id}-challenge`)]);
+    expect(midnightWard.levels).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4', 'night5', ...['prologue', 'night1', 'night2', 'night3', 'night4', 'night5'].map((id) => `${id}-challenge`), 'night5-ink', 'night4-challenge-ink']);
     for (const level of LEVELS.filter((l) => l.id === 'night2' || l.id === 'night3')) {
       const result = ok(midnightWard.solve(level.id, { inserts: [] }));
       const solved = solveLevel(level);

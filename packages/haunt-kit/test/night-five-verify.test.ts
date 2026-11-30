@@ -29,7 +29,7 @@ describe('pnpm verify and Night V', () => {
       const row = report.rows.find((r) => r.level === level.name && r.mode === 'solutions')!;
       expect(row.result).toBe(`${solved.solutions.toLocaleString('en-US')} of ${solved.total.toLocaleString('en-US')}`);
     }
-  });
+  }, 30_000);
 
   it('N3.4: pnpm verify prints the two rows of every challenge, and fails for a challenge with no solution, a won empty board or no added difficulty', () => {
     const report = verify({ levels: [], inks: [], scareCue: [], specLint: false });

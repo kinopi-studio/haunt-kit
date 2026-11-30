@@ -3,6 +3,7 @@ import { makeNames } from 'midnight-ward/src/content';
 import { LEVELS as MW_LEVELS, buildWorld as buildNight } from 'midnight-ward/src/levels';
 import type { LevelDef } from 'midnight-ward/src/levels';
 import { CHALLENGES as MW_CHALLENGES } from 'midnight-ward/src/levels-challenges';
+import { INK_LEVELS as MW_INKS } from 'midnight-ward/src/levels-ink';
 import { freshPlan, itemTypes, placeItem, remaining, toPlacement } from 'midnight-ward/src/plan';
 import { emptyBoard, solveLevel } from 'midnight-ward/src/solve';
 import { createRegistry as createNightRegistry } from 'midnight-ward/src/vocab';
@@ -43,7 +44,7 @@ export interface AppAdapter {
 
 // Midnight Ward -----------------------------------------------------------------------------------------
 
-const nightOf = (id: string): LevelDef | undefined => [...MW_LEVELS, ...MW_CHALLENGES].find((l) => l.id === id);
+const nightOf = (id: string): LevelDef | undefined => [...MW_LEVELS, ...MW_CHALLENGES, ...MW_INKS].find((l) => l.id === id);
 
 /** Places the items the caller gave with the game's own plan model, so the rules of the board are the game's. */
 function place(level: LevelDef, items: readonly RawItem[]): { plan: ReturnType<typeof freshPlan> } | Failure {
@@ -62,7 +63,7 @@ function place(level: LevelDef, items: readonly RawItem[]): { plan: ReturnType<t
 
 export const midnightWard: AppAdapter = {
   id: 'midnight-ward',
-  levels: [...MW_LEVELS, ...MW_CHALLENGES].map((l) => l.id),
+  levels: [...MW_LEVELS, ...MW_CHALLENGES, ...MW_INKS].map((l) => l.id),
 
   solve(levelId, args) {
     const level = nightOf(levelId)!;
