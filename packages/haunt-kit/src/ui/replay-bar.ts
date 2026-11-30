@@ -38,7 +38,24 @@ export function replayBarModel(state: ReplayState, options: { tickWord?: string 
 /** The default time between two ticks of a playing replay, in milliseconds. */
 export const DEFAULT_INTERVAL_MS: Record<ReplaySpeed, number> = { 1: 620, 2: 260 };
 
+/**
+ * Pictures for the controls, as SVG markup. An app that gives them gets icon buttons: each button keeps its word as its accessible name
+ * (`aria-label`) and as a `data-tip` the app can draw as a caption, and the position text becomes visually hidden status text. Without
+ * them the bar is the text bar it always was.
+ */
+export interface ReplayGlyphs {
+  start: string;
+  back: string;
+  play: string;
+  pause: string;
+  replay: string;
+  step: string;
+  end: string;
+}
+
 export interface ReplayBarOptions {
+  /** Icons for the controls. Absent: the text buttons. */
+  glyphs?: ReplayGlyphs;
   /** How a tick is named in the position label, capitalised. Default `Tick`. */
   tickWord?: string;
   length?: number;
@@ -99,6 +116,17 @@ export class ReplayBar {
       speed: button('hk-speed', '\u00D71', 'Speed'),
     };
     this.parts.speed.setAttribute('aria-pressed', 'false');
+    const glyphs = options.glyphs;
+    if (glyphs) {
+      // Icon buttons: the word is the name and the caption, the picture is the button, and the position is read but not drawn.
+      for (const [part, svg] of [[this.parts.start, glyphs.start], [this.parts.back, glyphs.back], [this.parts.step, glyphs.step], [this.parts.end, glyphs.end]] as const) {
+        part.textContent = '';
+        part.insertAdjacentHTML('beforeend', svg);
+        part.dataset.tip = part.getAttribute('aria-label') ?? '';
+      }
+      this.parts.speed.dataset.tip = 'Speed';
+      position.classList.add('hk-sr');
+    }
     const { start, back, play, step, end, speed } = this.parts;
     root.replaceChildren(start, back, play, step, end, scrub, position, speed);
 
@@ -177,7 +205,15 @@ export class ReplayBar {
   private render(): void {
     const m = replayBarModel(this.current, { tickWord: this.options.tickWord });
     const { start, back, play, step, end, scrub, position } = this.parts;
-    play.textContent = m.playLabel;
+    if (this.options.glyphs) {
+      if (play.getAttribute('aria-label') !== m.playLabel) {
+        const g = this.options.glyphs;
+        play.setAttribute('aria-label', m.playLabel);
+        play.dataset.tip = m.playLabel;
+        play.textContent = '';
+        play.insertAdjacentHTML('beforeend', m.playLabel === 'Pause' ? g.pause : m.playLabel === 'Replay' ? g.replay : g.play);
+      }
+    } else play.textContent = m.playLabel;
     play.disabled = !m.canPlay;
     start.disabled = !m.canStart;
     back.disabled = !m.canBack;

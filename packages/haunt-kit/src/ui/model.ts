@@ -89,6 +89,8 @@ export interface LineRow {
   label: string;
   /** `×3`, or an empty string for 0. */
   tally: string;
+  /** How many times the line fired (0 when it has not). An app that draws the tally as a picture reads this. */
+  count: number;
   removable: boolean;
   bleed: boolean;
   classes: string[];
@@ -136,6 +138,7 @@ export function bookModel(view: BookView): BookModel {
           markLabel: MARK_LABEL[mark],
           label: `Line ${index + 1}, ${MARK_LABEL[mark]}`,
           tally: count > 0 ? `\u00D7${count}` : '',
+          count,
           removable: view.removable === true && line.origin === 'card',
           bleed,
           classes: ['hk-line', `hk-origin-${line.origin}`, `hk-mark-${mark}`, ...(count > 0 ? ['hk-ever'] : []), ...(bleed ? ['hk-bleed'] : [])],

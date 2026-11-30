@@ -64,7 +64,7 @@ Same rules as above. Where a test pinned a removed visible text (`Cleared`, `as 
   - Tests: names of seals, the stamp and the empty seal, the hidden `Cleared` and `Before`, the piece icons, the ghost, the missed reason, the ending without numbers.
   - _Requirements: U12.1, U12.2, U12.3, U12.4, U12.5, U12.6_
 
-- [ ] 13.1 The kit takes icons for the replay bar and the spec book
+- [x] 13.1 The kit takes icons for the replay bar and the spec book
   - `packages/haunt-kit/src/ui/replay-bar.ts`, `book.ts`, `index.ts`, kit tests.
   - Tests: without the option nothing changes (DOM and text), with it the buttons are icons with names, the position stays as status text, slot, remove and tally.
   - _Requirements: U14.1_

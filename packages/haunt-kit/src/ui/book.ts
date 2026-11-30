@@ -12,6 +12,21 @@ export interface SpecBookHandlers {
   onActorFocus?: (actor: string | null) => void;
 }
 
+/**
+ * Pictures for the parts of a page that are words in the text book, as SVG markup (the tally as a function of the count). An app that gives
+ * them gets icon buttons that keep their words as `aria-label` and `data-tip`; the tally keeps its count in an `aria-label`, `fired 3 times`.
+ * Without them the book is the text book it always was.
+ */
+export interface BookGlyphs {
+  slot?: string;
+  remove?: string;
+  tally?: (count: number) => string;
+}
+
+export interface SpecBookOptions {
+  glyphs?: BookGlyphs;
+}
+
 export interface SlotRef {
   actor: string;
   at: number;
@@ -42,6 +57,7 @@ export class SpecBook {
   constructor(
     root: HTMLElement,
     private readonly handlers: SpecBookHandlers = {},
+    private readonly options: SpecBookOptions = {},
   ) {
     this.element = root;
     this.doc = root.ownerDocument;
@@ -150,8 +166,14 @@ export class SpecBook {
         const item = h(doc, 'li');
         if (row.kind === 'slot') {
           item.className = 'hk-slot-row';
-          const button = h(doc, 'button', 'hk-slot', row.label);
+          const glyph = this.options.glyphs?.slot;
+          const button = h(doc, 'button', 'hk-slot', glyph ? '' : row.label);
           button.type = 'button';
+          if (glyph) {
+            button.insertAdjacentHTML('beforeend', glyph);
+            button.setAttribute('aria-label', row.label);
+            button.dataset.tip = row.label;
+          }
           button.dataset.actor = row.actor;
           button.dataset.at = String(row.at);
           item.append(button);
@@ -163,8 +185,10 @@ export class SpecBook {
           item.querySelector('.hk-glyph')!.setAttribute('aria-hidden', 'true');
           item.append(h(doc, 'span', 'hk-sr'));
           if (row.removable) {
-            const remove = h(doc, 'button', 'hk-rm', '\u00D7');
+            const glyph = this.options.glyphs?.remove;
+            const remove = h(doc, 'button', 'hk-rm', glyph ? '' : '\u00D7');
             remove.type = 'button';
+            if (glyph) remove.insertAdjacentHTML('beforeend', glyph);
             remove.dataset.line = String(row.id);
             remove.dataset.actor = row.actor;
             item.append(remove);
@@ -196,11 +220,33 @@ export class SpecBook {
     item.style.setProperty('--hk-delay', `${(order * LINE_DELAY).toFixed(2)}s`);
     this.setText(item, '.hk-ln', String(row.number));
     this.setText(item, '.hk-txt', row.text);
-    this.setText(item, '.hk-tally', row.tally);
+    const tally = this.options.glyphs?.tally;
+    if (tally) this.patchTally(item, row.count, tally);
+    else this.setText(item, '.hk-tally', row.tally);
     this.setText(item, '.hk-glyph', row.glyph);
     this.setText(item, '.hk-sr', row.mark === 'idle' ? '' : row.markLabel);
     const remove = item.querySelector('.hk-rm');
-    if (remove) remove.setAttribute('aria-label', `Remove the card on line ${row.number}`);
+    if (remove) {
+      remove.setAttribute('aria-label', `Remove the card on line ${row.number}`);
+      if (this.options.glyphs?.remove) (remove as HTMLElement).dataset.tip = `Remove the card on line ${row.number}`;
+    }
+  }
+
+  /** The tally as a picture: drawn again only when the count changes, and named `fired 3 times`. */
+  private patchTally(item: HTMLElement, count: number, draw: (count: number) => string): void {
+    const target = item.querySelector<HTMLElement>('.hk-tally')!;
+    if (target.dataset.count === String(count)) return;
+    target.dataset.count = String(count);
+    target.replaceChildren();
+    if (count > 0) {
+      target.insertAdjacentHTML('beforeend', draw(count));
+      const words = `fired ${count} ${count === 1 ? 'time' : 'times'}`;
+      target.setAttribute('role', 'img');
+      target.setAttribute('aria-label', words);
+      target.dataset.tip = words;
+    } else {
+      for (const name of ['role', 'aria-label', 'data-tip']) target.removeAttribute(name);
+    }
   }
 
   private setText(item: HTMLElement, selector: string, text: string): void {

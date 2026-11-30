@@ -6,6 +6,6 @@ export { MARK_GLYPH, MARK_LABEL, bookModel } from './model';
 export type { ActorModel, BookActorView, BookLineView, BookModel, BookNote, BookRow, BookView, LineRow, SlotRow } from './model';
 export { SPEC_BOOK_CSS, SPEC_BOOK_STYLE_ID, installSpecBookStyles } from './styles';
 export { SpecBook } from './book';
-export type { SlotRef, SpecBookHandlers } from './book';
+export type { BookGlyphs, SlotRef, SpecBookHandlers, SpecBookOptions } from './book';
 export { DEFAULT_INTERVAL_MS, ReplayBar, replayBarModel } from './replay-bar';
-export type { ReplayBarModel, ReplayBarOptions, ReplaySpeed } from './replay-bar';
+export type { ReplayBarModel, ReplayBarOptions, ReplayGlyphs, ReplaySpeed } from './replay-bar';
