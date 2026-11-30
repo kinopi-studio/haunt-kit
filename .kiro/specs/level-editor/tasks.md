@@ -15,7 +15,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: round trip (fast-check), one code for one drawing, at most 40 characters, the version, every kind of invalid code is rejected with a reason, decoding never throws (fast-check on random strings and on mutated codes), the built-in nights play identically after a round trip, the routes.
   - _Requirements: E2.1, E2.2, E2.3, E2.4, E2.5, E2.6_
 
-- [ ] 4.1 The analysis
+- [x] 4.1 The analysis
   - `analysis.ts`, `setupBudget` and `forgetSetups` in `pieces.ts`.
   - Tests: the count is `solveLevel`'s for all twelve levels, the fewest pieces are `levelSetups`', over the cap nothing runs, incomplete drawings say what is missing, the four targets and their lines against hand-made and real numbers, the targets equal those of `pnpm verify` and the agent's prompt, the time at the cap, the cache keeps one entry.
   - _Requirements: E3.2, E3.3, E3.4, E3.5, E3.6, E3.7, E3.8, E3.9_

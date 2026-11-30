@@ -65,6 +65,52 @@ export interface LevelSetups {
 
 const found = new Map<string, LevelSetups>();
 
+/** Drops a level from the cache of `levelSetups`. A level the player drew is forgotten when the drawing changes. */
+export function forgetSetups(id: string): void {
+  found.delete(id);
+}
+
+/** How many levels `levelSetups` holds in its cache. */
+export const cachedLevels = (): number => found.size;
+
+/** The number of setups a level has, counted for the search that `levelSetups` makes. */
+export interface Budget {
+  /** Setups of every number of items, counted up to one more than the cap. This is the work `levelSetups` would do. */
+  count: number;
+  /** Setups with every item placed: the `total` that `solveLevel` returns. Only exact when `over` is false. */
+  full: number;
+  /** True when `count` passed the cap: nothing was run, and the count stopped there. */
+  over: boolean;
+}
+
+/**
+ * Counts the setups of a level the way `levelSetups` would walk them, without building a world or running the engine: it only counts what the
+ * kit's `boardChoices` lists, and stops one past `cap`. It is how the editor knows that a drawing is too big before it asks the solver.
+ */
+export function setupBudget(level: LevelDef, cap: number): Budget {
+  const registry = createRegistry();
+  const free = parseGrid(level.rows, LEGEND).free;
+  let count = 0;
+  let full = 0;
+  for (const items of itemSubsets(level)) {
+    const generator = boardChoices({
+      base: buildWorld(level, [], [], registry),
+      tiles: free,
+      items: items.map((type) => ({ type, make: (pos) => makeItem(type, pos.x, pos.y) })),
+      cards: level.cards,
+    });
+    let here = 0;
+    for (const _choice of generator.choices()) {
+      void _choice;
+      here++;
+      if (count + here > cap) return { count: cap + 1, full, over: true };
+    }
+    count += here;
+    if (items.length === level.items.length) full = here;
+  }
+  return { count, full, over: false };
+}
+
 /**
  * Every surviving setup of a level, found by the kit's solver (`listSolutions`), and the fewest pieces among them.
  * The solver's count for the level (`solveLevel`) places every item. A player may place fewer, so the search here also
