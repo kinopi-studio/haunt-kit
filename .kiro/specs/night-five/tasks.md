@@ -10,7 +10,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the list, the ghosts and the vocabulary, the targets (under 10%, at least 2, the empty board loses, fewest 3 or 4), every card used and placeable dead, the properties of every fewest-piece setup, the ablations, a brute-force count equal to the solver's, the three hints, the seals, the diary page.
   - _Requirements: N1.1, N1.2, N1.3, N1.4, N1.5, N1.6, N1.7, N1.8, N1.9, N2.1, N2.2, N2.3_
 
-- [ ] 3.1 The ending and the way on
+- [x] 3.1 The ending and the way on
   - The dawn of Night IV offers Night V and the dawn of Night V the last page, the ending needs Night V cleared and lists six ideas, the level select shows six pages.
   - Tests: the buttons, the gate, the six ideas with their seals, the title's `Continue`, a layout rule for six pages.
   - _Requirements: N2.4, N2.5, N2.6_

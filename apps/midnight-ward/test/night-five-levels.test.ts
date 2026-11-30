@@ -12,6 +12,7 @@ import { levelSetups, planOfSetup } from '../src/pieces';
 import { freshPlan, insertCard, levelActors, placeItem } from '../src/plan';
 import { mountPlay } from '../src/screens/play';
 import { PAGE_MARKS } from '../src/screens/icons';
+import { mountEnding } from '../src/screens/ending';
 import { mountLevels } from '../src/screens/levels';
 import { sealsOf } from '../src/seals';
 import { emptyBoard, solveLevel } from '../src/solve';
@@ -259,5 +260,38 @@ describe('Night V on the screens', () => {
     host.replaceChildren();
     win(NIGHT_5);
     expect(host.querySelector('#next')!.textContent).toBe('Read the last page');
+  });
+
+  it('N2.5: the ending needs Night V, lists six ideas with the seals of each night, and its sixth idea names the ideas the last night combines', () => {
+    const rig = testServices();
+    const routes: { screen: string }[] = [];
+    rig.services.progress.markCleared('night4');
+    screen = mountEnding(host, rig.services, (r) => routes.push(r), { screen: 'ending' });
+    expect(routes).toEqual([{ screen: 'nights' }]);
+    screen.destroy();
+    host.replaceChildren();
+    rig.services.progress.markCleared('night5');
+    rig.services.progress.earnSeals('night5', ['survive', 'lean']);
+    screen = mountEnding(host, rig.services, () => {}, { screen: 'ending' });
+    const ideas = [...host.querySelectorAll<HTMLElement>('.idea')];
+    expect(ideas).toHaveLength(6);
+    const last = ideas.at(-1)!;
+    expect(last.querySelector('h3')!.textContent).toBe('The whole spec');
+    expect(last.querySelector('.idea-night')!.textContent).toBe('Night V');
+    expect(last.querySelector('.idea-line')!.textContent).toMatch(/order.*edge.*side effect.*rewrites itself/);
+    expect([...last.querySelectorAll('.seal.earned')].map((x) => (x as HTMLElement).dataset.seal)).toEqual(['survive', 'lean']);
+    expect(host.querySelector('.ending-sub')!.textContent).toMatch(/^Six nights, six things/);
+  });
+
+  it('N2.6: the level select shows six pages with none locked, six columns from 1240 px, one column on a phone', () => {
+    const rig = testServices();
+    screen = mountLevels(host, rig.services, () => {}, { screen: 'nights' });
+    const pages = [...host.querySelectorAll<HTMLAnchorElement>('a.folio')];
+    expect(pages.map((p) => p.dataset.level)).toEqual(LEVELS.map((l) => l.id));
+    for (const page of pages) expect(page.getAttribute('aria-disabled')).toBeNull();
+    const css = readFileSync(join(here, '../src/styles.css'), 'utf8');
+    expect(css).toMatch(/@media \(min-width: 1240px\) \{\s*\.folios \{ grid-template-columns: repeat\(6, minmax\(0, 1fr\)\); \}/);
+    expect(css).toMatch(/\.folios li:nth-child\(6\) \.folio \{ --tilt:/);
+    expect(css).toMatch(/\.folios \{ grid-template-columns: minmax\(0, 1fr\); \}/);
   });
 });
