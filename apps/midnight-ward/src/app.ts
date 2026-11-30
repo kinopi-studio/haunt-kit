@@ -5,6 +5,7 @@ import { FxLayer } from './render/fx';
 import { TitleScene } from './render/title';
 import { LEVELS } from './levels';
 import type { LevelDef } from './levels';
+import { CHALLENGES } from './levels-challenges';
 import { reducedMotion } from './motion';
 import { TITLE, hashFor, parseRoute } from './route';
 import type { Route } from './route';
@@ -17,6 +18,8 @@ export interface Services {
   sfx: Sfx;
   progress: Progress;
   levels: readonly LevelDef[];
+  /** The challenges of the nights, each a level of its own. They are not in `levels`: the nights are the story, the challenges come after. */
+  challenges: readonly LevelDef[];
   reduced: () => boolean;
   makeScene: (canvas: HTMLCanvasElement, world: World) => SceneApi;
   /** The picture on the title screen: its own composition, not the board. */
@@ -63,6 +66,7 @@ export function createServices(options: ServiceOptions = {}): Services {
     sfx,
     progress,
     levels: LEVELS,
+    challenges: CHALLENGES,
     reduced,
     makeScene:
       options.makeScene ??
@@ -133,7 +137,7 @@ export class Router {
   ) {}
 
   get route(): Route {
-    return parseRoute(this.host.getHash(), this.services.levels.map((l) => l.id));
+    return parseRoute(this.host.getHash(), [...this.services.levels, ...this.services.challenges].map((l) => l.id));
   }
 
   start(): void {

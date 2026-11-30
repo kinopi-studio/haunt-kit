@@ -2,7 +2,7 @@ import { ReplayBar, SpecBook, bookState, printRule } from 'haunt-kit';
 import type { BookView, Registry, ReplayAction, ReplayState, TermRef, World } from 'haunt-kit';
 import type { FxApi, Mount, Screen, Services } from '../app';
 import { coachStep, hasCoach } from '../coach';
-import { GOAL, JOURNAL, levelInfo, makeNames, playLesson } from '../content';
+import { GOAL, JOURNAL, levelInfo, makeNames, nightTitle, playLesson } from '../content';
 import type { Names } from '../content';
 import { glowTiles } from '../glow';
 import { cardsStep, guideStep, hasGuide } from '../guide';
@@ -212,7 +212,14 @@ class PlayScreen implements Screen {
     const back = setIcon(el(doc, 'a', 'ink back'), GLYPH.back, 'Back to the nights', 'down start');
     back.setAttribute('href', '#/nights');
     const heading = el(doc, 'div', 'heading');
-    heading.append(el(doc, 'span', 'numeral', level.id === 'prologue' ? 'Prologue' : `Night ${info.numeral}`), el(doc, 'span', 'concept', info.concept));
+    const concept = el(doc, 'span', 'concept', info.concept);
+    if (level.challenge) {
+      // The star says that this is the night's challenge, and the title after it says which.
+      const mark = setIcon(el(doc, 'span', 'challenge-mark'), GLYPH.challenge, 'Challenge');
+      mark.setAttribute('role', 'img');
+      concept.prepend(mark);
+    }
+    heading.append(el(doc, 'span', 'numeral', nightTitle(level)), concept);
     const tools = el(doc, 'div', 'bar-tools');
     const mute = soundButtons(doc, this.services);
     this.cleanups.push(mute.destroy);
@@ -1362,19 +1369,21 @@ class PlayScreen implements Screen {
       primary.addEventListener('click', () => this.backToPlan());
       this.els.dawn.hidden = true;
     } else {
-      this.services.progress.markCleared(this.level.id);
+      if (this.level.challenge) this.services.progress.markChallengeBeaten(this.level.id);
+      else this.services.progress.markCleared(this.level.id);
       if (hasCoach(this.level)) this.services.progress.markCoachDone(this.level.id);
       const text = dawnText(run, solveCounts(this.level));
       box.classList.add('won');
       box.append(el(doc, 'p', 'head', text.headline));
       for (const sentence of text.sentences) box.append(numbered(doc, 'p', '', sentence));
       this.renderSeals(box, run);
+      // A challenge leads back to the nights. A night leads to the next night, and the last night to the last page.
       const index = this.services.levels.findIndex((l) => l.id === this.level.id);
-      const next = this.services.levels[index + 1];
-      primary = el(doc, 'button', 'btn primary', next ? `Go to ${next.id === 'prologue' ? next.name : `Night ${levelInfo(next).numeral}`}` : 'Read the last page');
+      const next = this.level.challenge ? undefined : this.services.levels[index + 1];
+      primary = el(doc, 'button', 'btn primary', next ? `Go to ${next.id === 'prologue' ? next.name : `Night ${levelInfo(next).numeral}`}` : this.level.challenge ? 'Back to the nights' : 'Read the last page');
       primary.id = 'next';
       primary.addEventListener('click', () => {
-        window.location.hash = next ? `#/night/${next.id}` : '#/ending';
+        window.location.hash = this.level.challenge ? '#/nights' : next ? `#/night/${next.id}` : '#/ending';
       });
       if (!forward) this.els.dawn.hidden = true;
     }
@@ -1467,9 +1476,14 @@ class PlayScreen implements Screen {
 
 const coachHide = (coach: HTMLElement): HTMLElement => coach.querySelector<HTMLElement>('#coach-hide')!;
 
-export const mountPlay: Mount = (root, services, _go, route) => {
-  const level = services.levels.find((l) => route.screen === 'night' && l.id === route.id);
+export const mountPlay: Mount = (root, services, go, route) => {
+  const level = [...services.levels, ...services.challenges].find((l) => route.screen === 'night' && l.id === route.id);
   if (!level) throw new Error('no such level');
+  // A challenge is locked until its night has been survived: the address shows the level select instead.
+  if (level.challenge && !services.progress.challengeOpen(level.challenge.of)) {
+    go({ screen: 'nights' });
+    return { destroy() {} };
+  }
   return new PlayScreen(root, services, level);
 };
 

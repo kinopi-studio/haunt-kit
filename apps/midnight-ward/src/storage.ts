@@ -45,6 +45,7 @@ const SEALS = 'mw.seals';
 const HINTED = 'mw.hinted';
 const JOURNAL = 'mw.journal';
 const GUIDE = 'mw.guide';
+const CHALLENGES = 'mw.challenges';
 const SEAL_NAMES = ['survive', 'lean', 'clean'] as const;
 
 /** What the game remembers between visits: cleared levels, finished coaches, and the Sound and Music settings. */
@@ -135,6 +136,20 @@ export class Progress {
 
   markJournalSeen(id: string): void {
     this.add(JOURNAL, id);
+  }
+
+  /** True once a challenge has been survived. It stays true, and it does not count as its night cleared. */
+  challengeBeaten(id: string): boolean {
+    return this.readList(CHALLENGES).includes(id);
+  }
+
+  markChallengeBeaten(id: string): void {
+    this.add(CHALLENGES, id);
+  }
+
+  /** A challenge opens once its night has been survived. */
+  challengeOpen(nightId: string): boolean {
+    return this.isCleared(nightId);
   }
 
   /** True once the guided first night of a level has been finished or skipped. */

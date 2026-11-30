@@ -20,7 +20,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: six challenges with the right ids, each differs from its base only where the constraint is, at least 1 survives, the empty board loses, harder than the base, brute force equals the solver, only registered words.
   - _Requirements: N3.1, N3.2, N3.3, N3.4_
 
-- [ ] 4.2 Playing a challenge and keeping progress
+- [x] 4.2 Playing a challenge and keeping progress
   - `Progress` for challenges, the guard for a locked challenge, the heading, the rule line and the dawn of a challenge, seals under its own id.
   - Tests: storage with a failing `localStorage`, unlock by the base night, a locked address shows the level select, beaten stays beaten, `Continue` and the ending ignore a beaten challenge, seals of the base night unchanged, the dawn button.
   - _Requirements: N3.5, N3.6, N4.1, N4.5, N4.6, N4.7_
