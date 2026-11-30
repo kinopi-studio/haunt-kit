@@ -46,6 +46,6 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `test/ui-craft.test.ts`: reads `styles.css` and the screens' source and fails on a monospace face outside the number rules, an uppercase or letter-spaced rule, a `·` in a visible string, a `key: value` label and a file path as a heading. A coverage test that every `U` id has a test whose name starts with it.
   - _Requirements: U1.1, U1.2, U1.3, U1.4, U1.5_
 
-- [ ] 10.1 Look at it, fix it, look again
+- [x] 10.1 Look at it, fix it, look again
   - `pnpm build`, `pnpm screenshots` for every Midnight Ward screenshot; list every mono label, bordered box and uppercase eyebrow that remains and fix it; run at least twice; the 1280x720, 1920x1080 and 375x812 checks pass; save the screenshots and update `manifest.json`; `pnpm build`, `pnpm test`, `pnpm verify` and `pnpm perf` pass.
   - _Requirements: U8.2, U10.1, U10.2, U10.3, U10.4_

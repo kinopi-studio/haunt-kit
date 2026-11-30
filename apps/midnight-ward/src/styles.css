@@ -401,7 +401,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .tool.drag-ghost { background-color: rgba(23, 19, 16, .94); }
 .card {
   font-family: var(--font-rule); text-align: left; color: var(--ink-paper); border: 0; border-radius: 2px;
-  padding: 8px 12px; font-size: 15px; line-height: 1.3; max-width: 340px; min-height: 44px; cursor: grab; position: relative;
+  padding: 8px 12px; font-size: 15px; line-height: 1.3; flex: 1 0 100%; min-height: 44px; cursor: grab; position: relative;
   touch-action: none; user-select: none; -webkit-user-select: none;
   /* Paper: grain, stains and ruled lines over parchment, an uneven edge, and a small tilt that is different for each card. */
   background: var(--paper-surface); clip-path: var(--deckle);
@@ -501,8 +501,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
     background: linear-gradient(to bottom, rgba(13, 11, 10, 0), rgba(13, 11, 10, .88) 78%);
   }
   .tray { gap: var(--s1); min-height: 0; }
+  .tray .card + .card { margin-top: var(--s1); }
   .tool { min-height: 40px; padding-block: 4px; }
-  .card { flex: 1 1 200px; max-width: none; min-height: 0; padding: 5px 10px; font-size: 14px; line-height: 1.25; }
+  .card { flex: 1 0 100%; max-width: none; min-height: 0; padding: 5px 10px; font-size: 14px; line-height: 1.25; }
   .card .tag { font-size: 12px; margin-bottom: 0; }
   .verdict { flex: 0 1 auto; min-height: 0; max-height: 52%; overflow-y: auto; font-size: 15px; scroll-margin-bottom: 0; scrollbar-width: thin; padding: 25px 16px 10px; }
   .verdict .head { font-size: 26px; }
