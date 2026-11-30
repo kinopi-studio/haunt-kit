@@ -87,8 +87,8 @@ export function lintRules(rules: readonly LintRule[], registry: Registry, semant
         });
       }
 
-      // 3. Repeated trigger: the same condition twice in one group, when nothing above has already been said about the pair.
-      if (lower.rule.cond !== ALWAYS) {
+      // 3. Repeated trigger: the same condition twice in one group, when the rule is not already said to be shadowed or to contradict the one above.
+      if (lower.rule.cond !== ALWAYS && !here.some((f) => f.kind === 'shadowed')) {
         for (let a = 0; a < b; a++) {
           const upper = rules[indexes[a]!]!;
           if (upper.group !== lower.group || upper.rule.cond !== lower.rule.cond || taken.has(`${a}:${b}`)) continue;

@@ -119,10 +119,17 @@ describe('lint: repeated triggers', () => {
     expect(finding!.sentence).toBe(`Line ${rules[2]!.line} repeats the trigger of line ${rules[0]!.line}.`);
   });
 
-  it('L5.2: it is not reported across lists or for an unconditional rule, nor when the pair is already shadowed', () => {
+  it('L5.2: it is not reported across lists or for an unconditional rule, nor when the rule is already shadowed', () => {
     expect(brief([at('a', 'hum', 'g1'), at('a', 'hum2', 'g2')])).toEqual([]);
     expect(brief([at('always', 'hum'), at('always', 'hum2')])).toEqual([]);
     expect(brief([at('a', 'on'), at('a', 'off')]).map((x) => x.split(' ')[0])).toEqual(['shadowed']);
+  });
+});
+
+describe('lint: one finding per cause', () => {
+  it('L5.2: a rule that is already shadowed is not also said to repeat a trigger', () => {
+    const rules = [at('a', 'hum2'), at('always', 'hum'), at('a', 'hum')];
+    expect(brief(rules)).toEqual([`shadowed ${rules[2]!.line}<-${rules[1]!.line}`]);
   });
 });
 

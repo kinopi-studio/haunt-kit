@@ -30,7 +30,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the sentences of the design, shadowed and contradiction cases, the cases that must stay quiet, sorting, numbers, determinism.
   - _Requirements: L3.1, L3.2, L3.4, L3.5, L4.1, L4.2, L4.3, L7.1, L7.2, L7.3_
 
-- [ ] 3.4 Fixtures and properties
+- [x] 3.4 Fixtures and properties
   - `test/fixtures/*.md`: shadowed, contradictions, form faults, a clean file and a Kiro-style file (`WHEN ... THEN the system SHALL ...`).
   - Tests: findings compared line by line, and the three fast-check properties.
   - _Requirements: L13.1, L13.2, L13.3, L13.4_

@@ -62,7 +62,7 @@ So the same phrase implies itself; a phrase with more conjuncts implies one with
 
 ### Conflicts (L2.4)
 
-`conflict(a, b)` returns `negates` for the same words with SHALL against SHALL NOT, `excludes` for two SHALL responses whose words differ at exactly one position and those two words are opposites, `same` for the same words and polarity, and `null` otherwise. The opposites are the pairs enable/disable, show/hide, open/close, on/off, visible/hidden, lock/unlock, start/stop, allow/deny; each is a table of inflected forms (`enabled`, `disabled`, `shows`, `shown`, `hidden`, `closes`, `closed`, ...), and `enabled`/`disabled` is one pair like `enable`/`disable`.
+`conflict(a, b)` returns `negates` for the same words with SHALL against SHALL NOT, `excludes` for two SHALL responses whose words differ at exactly one position and those two words are opposites, `same` for the same words and polarity, and `null` otherwise. The opposites are the pairs enable/disable, show/hide, open/close, on/off, visible/hidden, lock/unlock, start/stop, allow/deny, accept/reject, grant/revoke, increase/decrease, add/remove; each is a table of inflected forms (`enabled`, `disabled`, `shows`, `shown`, `hidden`, `closes`, `closed`, ...), and `enabled`/`disabled` is one pair like `enable`/`disable`.
 
 ## The kit module (L3, L4, L5.2, L8.1)
 
@@ -78,7 +78,7 @@ A **pair world** is a one-tile world with one actor whose spec is two rules, `[u
 
 - **Shadowed (L3).** For each lower rule and each rule above it in the same group and actor, with a conflict (`negates` or `excludes`, or `same` when the upper rule is unconditional), the pair is run with the lower rule as witness. The topmost upper rule for which both lines are true is the finding.
 - **Contradiction (L4).** For each pair of the same actor (any group) that is not already a shadowed pair and whose responses `negate` or `exclude`, the pair is run with each of the two as witness. When both lines are true under either, the later one is reported. A pair of two SHALL NOT responses never conflicts, because `negates` and `excludes` need a SHALL.
-- **Repeated trigger (L5.2).** Same group, same actor, same condition id, and not already reported for the lower line.
+- **Repeated trigger (L5.2).** Same group, same actor, same condition id, and the lower rule is not already reported as shadowed.
 
 The sentence of a finding is built in the kit from the line numbers and, for a contradiction, from whether the triggers imply each other one way or both ways. Every number in a sentence is the `line` of a `LintRule`. Complexity: only pairs with a conflict build a world, so a requirements file of a thousand criteria runs in milliseconds.
 

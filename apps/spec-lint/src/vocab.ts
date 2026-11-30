@@ -72,6 +72,10 @@ export const OPPOSITES: readonly (readonly [readonly string[], readonly string[]
   [['lock', 'locks', 'locked', 'locking'], ['unlock', 'unlocks', 'unlocked', 'unlocking']],
   [['start', 'starts', 'started', 'starting'], ['stop', 'stops', 'stopped', 'stopping']],
   [['allow', 'allows', 'allowed', 'allowing'], ['deny', 'denies', 'denied', 'denying']],
+  [['accept', 'accepts', 'accepted', 'accepting'], ['reject', 'rejects', 'rejected', 'rejecting']],
+  [['grant', 'grants', 'granted', 'granting'], ['revoke', 'revokes', 'revoked', 'revoking']],
+  [['increase', 'increases', 'increased', 'increasing'], ['decrease', 'decreases', 'decreased', 'decreasing']],
+  [['add', 'adds', 'added', 'adding'], ['remove', 'removes', 'removed', 'removing']],
 ];
 
 export const areOpposites = (x: string, y: string): boolean =>
