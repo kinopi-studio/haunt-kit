@@ -59,82 +59,99 @@ export function sealRow(doc: Document, earned: readonly string[], className = ''
   return list;
 }
 
+/** The stroke that crosses a glyph through when its setting is off: ink on a dark halo, so that it reads on the desk and on the title picture. */
+const CROSS =
+  '<path class="cross-halo" d="M3.5 17.5L17.5 3" fill="none" stroke="#0d0b0a" stroke-opacity=".75" stroke-width="3.6" stroke-linecap="round"/><path class="cross" d="M3.5 17.5L17.5 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
+const glyph = (body: string): string => `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${body}</svg>`;
+
 const SPEAKER = '<path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/>';
-/** The speaker with waves when the sound is on, and with a cross when it is off. */
+/** The speaker with waves while the sound is on, and the speaker crossed through in ink while it is off. */
 export const SOUND_ICON = {
-  on: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${SPEAKER}<path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
-  off: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${SPEAKER}<path d="M13 7.5l5 5M18 7.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  on: glyph(`${SPEAKER}<path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`),
+  off: glyph(`${SPEAKER}${CROSS}`),
 } as const;
-
-/** The words on the sound button: the state it is in now. */
-export const soundText = (muted: boolean): string => (muted ? 'Sound: off' : 'Sound: on');
-
-/**
- * The sound toggle: an icon and `Sound: on` or `Sound: off`, with `aria-pressed` true while the sound is on. Its
- * accessible name is its visible text. It unlocks the audio on the click, and follows the setting when another
- * button changes it.
- */
-export function muteButton(doc: Document, services: Services): { button: HTMLButtonElement; destroy: () => void } {
-  const button = el(doc, 'button', 'btn mute');
-  button.type = 'button';
-  const icon = el(doc, 'span', 'icon');
-  icon.setAttribute('aria-hidden', 'true');
-  const label = el(doc, 'span', 'label');
-  button.append(icon, label);
-  const render = (muted: boolean): void => {
-    icon.innerHTML = muted ? SOUND_ICON.off : SOUND_ICON.on;
-    icon.dataset.state = muted ? 'off' : 'on';
-    label.textContent = soundText(muted);
-    button.setAttribute('aria-pressed', String(!muted));
-    button.classList.toggle('off', muted);
-  };
-  render(services.sfx.muted);
-  button.addEventListener('click', () => {
-    services.sfx.unlock();
-    services.setMuted(!services.sfx.muted);
-  });
-  const stop = services.onMute(render);
-  return { button, destroy: stop };
-}
 
 const NOTE = '<path d="M7 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="5.2" cy="14.6" rx="2.2" ry="1.7" fill="currentColor"/><ellipse cx="13.2" cy="13.2" rx="2.2" ry="1.7" fill="currentColor"/>';
-/** A note when the music is on, and a note with a cross when it is off. */
+/** A note while the music is on, and the note crossed through in ink while it is off. */
 export const MUSIC_ICON = {
-  on: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${NOTE}</svg>`,
-  off: `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${NOTE}<path d="M3 17L17 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  on: glyph(NOTE),
+  off: glyph(`${NOTE}${CROSS}`),
 } as const;
 
-/** The words on the music button: the state it is in now. */
-export const musicText = (muted: boolean): string => (muted ? 'Music: off' : 'Music: on');
+/** The caption that shows on hover and focus: the state it is in now, in words. It is not the accessible name. */
+export const soundText = (muted: boolean): string => (muted ? 'sound off' : 'sound on');
+export const musicText = (muted: boolean): string => (muted ? 'music off' : 'music on');
+
+interface ToggleSpec {
+  /** The class that names the setting (`mute`, `music`): kept so that screens and tests can find the toggle. */
+  kind: 'mute' | 'music';
+  /** The accessible name. It does not change with the state; `aria-pressed` carries the state. */
+  name: string;
+  icons: { on: string; off: string };
+  caption: (muted: boolean) => string;
+  muted: () => boolean;
+  click: () => void;
+  subscribe: (render: (muted: boolean) => void) => () => void;
+}
 
 /**
- * The music toggle, next to the sound toggle: an icon and `Music: on` or `Music: off`, with `aria-pressed` true while the
- * music is on. It changes and remembers its setting also while the sound is off.
+ * A glyph toggle: no box, a small glyph in a target of at least 36 px, crossed through in ink when off, with a caption in the
+ * serif on hover and focus. Its name is `Sound` or `Music` and `aria-pressed` is true while the setting is on.
  */
-export function musicButton(doc: Document, services: Services): { button: HTMLButtonElement; destroy: () => void } {
-  const button = el(doc, 'button', 'btn music');
+function glyphToggle(doc: Document, spec: ToggleSpec): { button: HTMLButtonElement; destroy: () => void } {
+  const button = el(doc, 'button', `toggle ${spec.kind}`);
   button.type = 'button';
+  button.setAttribute('aria-label', spec.name);
   const icon = el(doc, 'span', 'icon');
   icon.setAttribute('aria-hidden', 'true');
-  const label = el(doc, 'span', 'label');
-  button.append(icon, label);
+  const caption = el(doc, 'span', 'caption');
+  caption.setAttribute('aria-hidden', 'true');
+  button.append(icon, caption);
   const render = (muted: boolean): void => {
-    icon.innerHTML = muted ? MUSIC_ICON.off : MUSIC_ICON.on;
+    icon.innerHTML = muted ? spec.icons.off : spec.icons.on;
     icon.dataset.state = muted ? 'off' : 'on';
-    label.textContent = musicText(muted);
+    caption.textContent = spec.caption(muted);
     button.setAttribute('aria-pressed', String(!muted));
     button.classList.toggle('off', muted);
   };
-  render(services.sfx.musicMuted);
-  button.addEventListener('click', () => {
-    services.sfx.unlock();
-    services.setMusicMuted(!services.sfx.musicMuted);
-  });
-  const stop = services.onMusic(render);
-  return { button, destroy: stop };
+  render(spec.muted());
+  button.addEventListener('click', spec.click);
+  return { button, destroy: spec.subscribe(render) };
 }
 
-/** Both sound buttons, side by side: Sound, then Music. */
+/** The sound toggle. It unlocks the audio on the click, and follows the setting when another toggle changes it. */
+export function muteButton(doc: Document, services: Services): { button: HTMLButtonElement; destroy: () => void } {
+  return glyphToggle(doc, {
+    kind: 'mute',
+    name: 'Sound',
+    icons: SOUND_ICON,
+    caption: soundText,
+    muted: () => services.sfx.muted,
+    click: () => {
+      services.sfx.unlock();
+      services.setMuted(!services.sfx.muted);
+    },
+    subscribe: (render) => services.onMute(render),
+  });
+}
+
+/** The music toggle, next to the sound toggle. It changes and remembers its setting also while the sound is off. */
+export function musicButton(doc: Document, services: Services): { button: HTMLButtonElement; destroy: () => void } {
+  return glyphToggle(doc, {
+    kind: 'music',
+    name: 'Music',
+    icons: MUSIC_ICON,
+    caption: musicText,
+    muted: () => services.sfx.musicMuted,
+    click: () => {
+      services.sfx.unlock();
+      services.setMusicMuted(!services.sfx.musicMuted);
+    },
+    subscribe: (render) => services.onMusic(render),
+  });
+}
+
+/** Both toggles, side by side: Sound, then Music. */
 export function soundButtons(doc: Document, services: Services): { buttons: HTMLButtonElement[]; destroy: () => void } {
   const sound = muteButton(doc, services);
   const music = musicButton(doc, services);

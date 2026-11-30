@@ -8,7 +8,7 @@ import { LEVELS } from '../src/levels';
 import { hashFor } from '../src/route';
 import { mountLevels } from '../src/screens/levels';
 import { mountTitle } from '../src/screens/title';
-import { testServices } from './fixtures/services';
+import { stateOf, testServices } from './fixtures/services';
 
 let root: HTMLElement;
 beforeEach(() => {
@@ -42,11 +42,11 @@ describe('title screen', () => {
     const { services, storage, sfx } = testServices();
     mountTitle(root, services, () => {}, { screen: 'title' });
     const button = root.querySelector<HTMLButtonElement>('button.mute')!;
-    expect(button.textContent).toBe('Sound: on');
+    expect(stateOf(button)).toBe('Sound on');
     expect(button.getAttribute('aria-pressed')).toBe('true');
     button.click();
     expect(sfx.muted).toBe(true);
-    expect(button.textContent).toBe('Sound: off');
+    expect(stateOf(button)).toBe('Sound off');
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect(storage.data.get('mw.muted')).toBe('1');
     button.click();
@@ -58,7 +58,7 @@ describe('title screen', () => {
     first.services.setMuted(true);
     const { services } = testServices({ storage: first.storage });
     mountTitle(root, services, () => {}, { screen: 'title' });
-    expect(text('button.mute')).toBe('Sound: off');
+    expect(stateOf(root.querySelector('button.mute')!)).toBe('Sound off');
   });
 
   it('M8.1 / A8.1: the title is its own picture, and not the play board: it makes the title picture, and no board scene, and stops it with the screen', () => {

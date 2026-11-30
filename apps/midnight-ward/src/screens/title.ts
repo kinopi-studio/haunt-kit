@@ -44,9 +44,12 @@ export const mountTitle: Mount = (root, services, go) => {
     go(continueRoute(services.levels.map((l) => l.id), services.progress.cleared()));
   });
   const mute = soundButtons(doc, services);
-  actions.append(begin, cont, ...mute.buttons);
+  actions.append(begin, cont);
+  // Settings recede: two glyphs in the top right corner, away from the way in.
+  const corner = el(doc, 'div', 'corner');
+  corner.append(...mute.buttons);
   card.append(kicker, heading, tagline, blurb, actions);
-  page.append(canvas, card);
+  page.append(canvas, card, corner);
   root.append(page);
 
   const picture = services.makeTitle(canvas);

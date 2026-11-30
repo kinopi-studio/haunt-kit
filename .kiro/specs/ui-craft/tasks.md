@@ -7,7 +7,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the defaults of the variables are the old values, the book and replay bar CSS without the variables is unchanged in meaning, `numbered` keeps `textContent`.
   - _Requirements: U1.7, U9.1, U9.2_
 
-- [ ] 2.1 Settings are glyph toggles
+- [x] 2.1 Settings are glyph toggles
   - `screens/dom.ts`, `styles.css`: speaker and note glyphs, crossed through when off, caption on hover and focus, accessible names `Sound` and `Music`, `aria-pressed`, persistence kept. The title puts them in a corner.
   - Tests: the older sound tests read the new name and state; the caption is not in the name; the cross is drawn only when off; persistence.
   - _Requirements: U3.1, U3.2, U3.3, U3.4, U3.5, U3.6_

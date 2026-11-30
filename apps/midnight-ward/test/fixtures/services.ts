@@ -153,3 +153,6 @@ export function testServices(options: { reduced?: boolean; storage?: MemoryStora
   });
   return { services, storage, scenes, titles, fx, sfx, reduced };
 }
+
+/** What a settings toggle says to assistive technology: its name, then `on` or `off` from `aria-pressed` (U3.3). */
+export const stateOf = (button: Element): string => `${button.getAttribute('aria-label')} ${button.getAttribute('aria-pressed') === 'true' ? 'on' : 'off'}`;

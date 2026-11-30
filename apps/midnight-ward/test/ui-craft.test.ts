@@ -40,3 +40,32 @@ describe('ui-craft: shared pieces', () => {
     expect(css).toMatch(/\.ink:active:not\(:disabled\) \{ color: var\(--ink-quiet\); transform: translateY\(1px\)/);
   });
 });
+
+describe('ui-craft: settings are glyph toggles', () => {
+  const block = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+  };
+
+  it('U3.1: a toggle has no border and no background at rest, a glyph of 22 px in a target of 40 px (44 px for a coarse pointer)', () => {
+    const toggle = block('.toggle');
+    expect(toggle).toMatch(/background: none; border: 0/);
+    expect(toggle).toMatch(/width: 40px; height: 40px/);
+    expect(css).toMatch(/\.toggle \.icon, \.toggle \.icon svg \{[^}]*width: 22px; height: 22px/);
+    expect(css).toMatch(/@media \(pointer: coarse\) \{[^@]*\.toggle \{ width: 44px; height: 44px; \}/);
+  });
+
+  it('U3.4: the caption shows on hover and on keyboard focus, is out of the layout and does not take clicks', () => {
+    const caption = block('.toggle .caption');
+    expect(caption).toMatch(/position: absolute/);
+    expect(caption).toMatch(/pointer-events: none/);
+    expect(caption).toMatch(/font-style: italic/);
+    expect(caption).not.toMatch(/font-family: var\(--font-mono\)/);
+    expect(css).toContain('.toggle:hover .caption, .toggle:focus-visible .caption { opacity: 1;');
+  });
+
+  it('U3.1: on the title the two toggles are in the top right corner and not among the menu words', () => {
+    expect(block('.corner')).toMatch(/position: absolute; top: var\(--s3\); right:/);
+  });
+});

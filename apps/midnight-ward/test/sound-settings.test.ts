@@ -7,7 +7,7 @@ import { mountPlay } from '../src/screens/play';
 import { mountTitle } from '../src/screens/title';
 import { MUSIC_ICON, musicButton, musicText, muteButton } from '../src/screens/dom';
 import { Progress, safeStorage } from '../src/storage';
-import { MemoryStorage, stubFx, stubScene, testServices } from './fixtures/services';
+import { MemoryStorage, stateOf, stubFx, stubScene, testServices } from './fixtures/services';
 import { fakeAudio, param } from './fixtures/fake-audio';
 
 let root: HTMLElement;
@@ -23,9 +23,9 @@ describe('the Sound toggle', () => {
   it('S5.1 - it keeps its text, its aria-pressed and its key in localStorage, and Music is a separate key', () => {
     const { services, storage } = testServices();
     const { button } = muteButton(document, services);
-    expect([button.textContent, button.getAttribute('aria-pressed')]).toEqual(['Sound: on', 'true']);
+    expect([stateOf(button), button.getAttribute('aria-pressed')]).toEqual(['Sound on', 'true']);
     button.click();
-    expect([button.textContent, button.getAttribute('aria-pressed')]).toEqual(['Sound: off', 'false']);
+    expect([stateOf(button), button.getAttribute('aria-pressed')]).toEqual(['Sound off', 'false']);
     expect(storage.data.get('mw.muted')).toBe('1');
     expect(storage.data.has('mw.music')).toBe(false);
     expect(testServices({ storage }).sfx.muted).toBe(true);
@@ -33,19 +33,23 @@ describe('the Sound toggle', () => {
 });
 
 describe('the Music toggle', () => {
-  it('S5.2 - it shows an icon and the words Music: on, with aria-pressed true, and Music: off with aria-pressed false and another icon', () => {
+  it('S5.2 - it is a glyph named Music, with aria-pressed true and the caption music on, and with aria-pressed false, another glyph and the caption music off', () => {
     const { services } = testServices();
     const { button } = musicButton(document, services);
-    expect(button.textContent).toBe('Music: on');
+    expect(stateOf(button)).toBe('Music on');
     expect(button.getAttribute('aria-pressed')).toBe('true');
     expect(button.querySelector('svg')).not.toBeNull();
     services.setMusicMuted(true);
-    expect(button.textContent).toBe('Music: off');
+    expect(stateOf(button)).toBe('Music off');
     expect(button.getAttribute('aria-pressed')).toBe('false');
     expect((button.querySelector('.icon') as HTMLElement).dataset.state).toBe('off');
     expect(MUSIC_ICON.on).not.toBe(MUSIC_ICON.off);
-    expect(musicText(true)).toBe('Music: off');
-    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(musicText(true)).toBe('music off');
+    expect(button.querySelector('.caption')!.textContent).toBe('music off');
+    expect(button.querySelector('svg path.cross')).not.toBeNull();
+    services.setMusicMuted(false);
+    expect(button.querySelector('svg path.cross')).toBeNull();
+    expect(button.getAttribute('aria-label')).toBe('Music');
     expect(button.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -75,14 +79,14 @@ describe('the Music toggle', () => {
     root.append(other.button);
     title!.click();
     for (const b of [title!, other.button]) {
-      expect(b.textContent).toBe('Music: off');
+      expect(stateOf(b)).toBe('Music off');
       expect(b.getAttribute('aria-pressed')).toBe('false');
     }
     expect(sfx.musicMuted).toBe(true);
     expect(sfx.muted).toBe(false);
     expect(sound()[0]!.getAttribute('aria-pressed')).toBe('true');
     other.button.click();
-    expect(title!.textContent).toBe('Music: on');
+    expect(stateOf(title!)).toBe('Music on');
     expect(sfx.musicMuted).toBe(false);
   });
 
@@ -92,7 +96,7 @@ describe('the Music toggle', () => {
     const s = muteButton(document, services);
     s.button.click();
     expect(sfx.muted).toBe(true);
-    expect(m.button.textContent).toBe('Music: on');
+    expect(stateOf(m.button)).toBe('Music on');
     expect(sfx.musicMuted).toBe(false);
   });
 
@@ -101,7 +105,7 @@ describe('the Music toggle', () => {
     services.setMuted(true);
     const { button } = musicButton(document, services);
     button.click();
-    expect(button.textContent).toBe('Music: off');
+    expect(stateOf(button)).toBe('Music off');
     expect(sfx.musicMuted).toBe(true);
     expect(storage.data.get('mw.music')).toBe('0');
     expect(storage.data.get('mw.muted')).toBe('1');
@@ -115,7 +119,7 @@ describe('the Music toggle', () => {
     expect(storage.data.get('mw.music')).toBe('0');
     const second = createServices({ storage, makeFx: () => stubFx(() => false), makeScene: () => stubScene() });
     expect(second.sfx.musicMuted).toBe(true);
-    expect(musicButton(document, second).button.textContent).toBe('Music: off');
+    expect(stateOf(musicButton(document, second).button)).toBe('Music off');
     second.setMusicMuted(false);
     expect(storage.data.get('mw.music')).toBe('1');
     expect(new Progress(storage).musicMuted()).toBe(false);
@@ -135,10 +139,10 @@ describe('the Music toggle', () => {
       const services = createServices({ storage, sfx: new Sfx(() => null, false), makeFx: () => stubFx(() => false), makeScene: () => stubScene() });
       const { button } = musicButton(document, services);
       expect(() => button.click()).not.toThrow();
-      expect(button.textContent).toBe('Music: off');
+      expect(stateOf(button)).toBe('Music off');
       expect(storage.getItem('mw.music')).toBe('0');
       button.click();
-      expect(button.textContent).toBe('Music: on');
+      expect(stateOf(button)).toBe('Music on');
     }
     const backing = new MemoryStorage();
     backing.setItem('mw.music', 'maybe');

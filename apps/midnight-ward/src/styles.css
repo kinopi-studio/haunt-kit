@@ -112,10 +112,23 @@ button { font: inherit; }
 .btn.ring-seal:disabled .seal-wax { filter: grayscale(.6); }
 .btn.big { font-size: 20px; padding: 10px 28px; min-height: 48px; }
 .btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
-.btn.mute, .btn.music { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; min-width: 112px; }
-.btn.mute .icon, .btn.music .icon { display: inline-flex; width: 18px; height: 18px; }
-.btn.mute .icon svg, .btn.music .icon svg { width: 18px; height: 18px; }
-.btn.mute.off, .btn.music.off { color: var(--parchment-dim); }
+/* Settings: two small glyphs in the corner, crossed through in ink when off. They have no box. A caption in the serif names the state on hover and focus. */
+.toggle {
+  position: relative; font: inherit; background: none; border: 0; border-radius: 50%; margin: 0; padding: 0; width: 40px; height: 40px; flex: none;
+  display: inline-grid; place-items: center; color: #d8c8a2; opacity: .8; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: opacity .15s, color .15s, background-color .15s;
+}
+.toggle .icon, .toggle .icon svg { display: inline-flex; width: 22px; height: 22px; }
+.toggle.off { color: #bcab85; }
+.toggle:hover, .toggle:focus-visible { opacity: 1; color: #fff3d2; }
+.toggle:focus-visible { background-color: rgba(242, 165, 65, .12); }
+.toggle:active { color: var(--ink-quiet); transform: translateY(1px); transition-duration: .05s; }
+.toggle .caption {
+  position: absolute; top: calc(100% - 2px); right: 2px; z-index: 5; white-space: nowrap; pointer-events: none; padding: 1px 8px 2px; border-radius: 2px;
+  font-style: italic; font-size: 15px; line-height: 1.3; color: var(--parchment); background: rgba(13, 11, 10, .92);
+  opacity: 0; transform: translateY(-2px); transition: opacity .18s, transform .18s;
+}
+.toggle:hover .caption, .toggle:focus-visible .caption { opacity: 1; transform: none; }
 .btn.danger { background: var(--blood); border-color: var(--blood); color: var(--parchment); }
 .btn.small { font-size: 14px; padding: 4px 10px; }
 /* Ink buttons: the secondary actions have no box. The word is the control. An underline grows from the left on hover and focus
@@ -142,6 +155,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .title { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; overflow: hidden; isolation: isolate; background: #060403; --glow: 1; }
 .title-stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
 .title-card { align-self: center; justify-self: start; margin-left: clamp(24px, 6vw, 110px); padding: 24px 0; display: grid; gap: 14px; justify-items: start; text-align: left; max-width: min(560px, 46vw); }
+.corner { position: absolute; top: var(--s3); right: max(var(--s3), env(safe-area-inset-right, 0px)); z-index: 3; display: flex; gap: var(--s1); }
 .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--teal); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
 .title h1 {
   font-weight: 400; font-size: clamp(48px, 8.2vw, 124px); line-height: .94; letter-spacing: .01em; color: #f3e6c4; text-wrap: balance;
@@ -246,7 +260,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .bar .heading { display: grid; gap: 0; flex: 1; min-width: 150px; }
 .bar .numeral { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; }
 .bar .concept { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
-.bar-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.bar-tools { display: flex; align-items: center; gap: var(--s1); flex-wrap: wrap; }
 .lesson { border-left: 2px solid var(--amber); padding: 2px 0 2px 12px; font-size: 18px; max-width: 70ch; }
 
 .coach { border: 1px solid var(--amber); background: #1a130c; border-radius: 4px; padding: 10px 12px; display: grid; gap: 4px; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
@@ -442,6 +456,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 
 @media (pointer: coarse) {
   .btn, .tool, .card { min-height: 44px; }
+  .toggle { width: 44px; height: 44px; }
+  .ink { min-height: 44px; }
   .btn { min-width: 44px; }
   .hk-replay button { min-height: 44px; min-width: 44px; }
   .hk-slot { min-height: 44px; }
@@ -509,7 +525,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .pip.now svg { animation: none; }
   .dawn-card { animation: none; opacity: 1; }
   .journal { animation: none; }
-  .folio, .btn, .pip { transition: none; }
+  .folio, .btn, .pip, .ink, .toggle, .toggle .caption { transition: none; }
   .seal-wax { transition: none; }
   .folio:hover, .folio:focus-visible { transform: none; }
   .card, .card:hover:not(:disabled), .card:focus-visible { transition: none; }
