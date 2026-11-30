@@ -65,8 +65,14 @@ export const mountLevels: Mount = (root, services, go) => {
     }
     list.append(item);
   }
+  // After the nights, a night of the player's own (level-editor E5.1): one ink link under the pages.
+  const draw = el(doc, 'a', 'ink', 'Draw a night');
+  draw.setAttribute('href', hashFor({ screen: 'draw' }));
+  draw.dataset.link = 'draw';
+  const more = el(doc, 'p', 'nights-more');
+  more.append(draw);
   stage.append(title, sub, list);
-  page.append(bar, stage);
+  page.append(bar, stage, more);
   root.append(page);
   void go;
   return { destroy: () => mute.destroy() };

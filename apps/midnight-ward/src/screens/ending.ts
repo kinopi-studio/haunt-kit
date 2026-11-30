@@ -53,7 +53,13 @@ export const mountEnding: Mount = (root, services, go) => {
   // The same kit reads a real requirements.md: a line of its own under the actions, so that the two actions stay one primary object and one ink link.
   const more = el(doc, 'p', 'ending-more', 'The same kit reads any Kiro requirements.md. ');
   more.append(lint);
-  intro.append(actions, more);
+  // And the nights can be drawn: one more ink link, in the same place (level-editor E5.2).
+  const drawLink = el(doc, 'a', 'ink', 'Draw a night');
+  drawLink.setAttribute('href', hashFor({ screen: 'draw' }));
+  drawLink.dataset.link = 'draw';
+  const draw = el(doc, 'p', 'ending-more', 'Or make a room of your own, and let the solver say how hard it is. ');
+  draw.append(drawLink);
+  intro.append(actions, more, draw);
 
   const list = el(doc, 'ol', 'ideas');
   const levels = new Map(services.levels.map((l) => [l.id, l]));

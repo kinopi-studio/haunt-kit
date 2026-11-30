@@ -30,7 +30,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: placing and replacing, the bed moves, the limits, the debounce and its cancel, the count line, the cap message, `Play it` enabled or not, `Share`, the keyboard, the accessible names, the style rules of the Interface.
   - _Requirements: E1.1, E1.2, E1.3, E1.4, E1.5, E3.1, E3.7, E4.1, E4.5, E5.4, E6.1, E6.2, E6.4, E6.5, E6.6_
 
-- [ ] 7.1 The way in
+- [x] 7.1 The way in
   - The `Draw a night` link on the level select and the ending, `main.ts`.
   - Tests: the link in both, its name and target, the visible text rules, the six pages unchanged.
   - _Requirements: E5.1, E5.2, E5.3_
