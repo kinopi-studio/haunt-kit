@@ -567,6 +567,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .dock .hk-start, .dock .hk-end { display: none; }
   .dock .hk-replay { gap: var(--s1); flex: 1 1 0; min-width: 0; }
   .dock-night { flex-wrap: nowrap; }
+  /* On a phone the replay bar is one row with the turn-back arrow: a shorter scrubber and a play button as wide as the others. */
+  .dock .hk-replay .hk-scrub { min-width: 56px; flex-basis: 56px; }
+  .dock .hk-replay button.hk-play { min-width: 44px; }
   .dock-night { gap: 6px; }
   .dock-night > .btn { flex: 1 1 100%; }
   .play { padding-inline: 12px; }
