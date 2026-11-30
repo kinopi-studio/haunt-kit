@@ -136,7 +136,7 @@ describe('G13.2: the wax-seal button is the same on every night', () => {
   });
 
   it('G13.2: Ask the ghost sits at the left of the bar, apart from the two buttons that act on the board', () => {
-    expect(rule('.dock-plan .ask')).toContain('margin-right: auto');
+    expect(rule('.dock-plan .ask')).toContain('margin: 0 auto 0 -6px');
     expect(rule('.dock-plan, .dock-night')).toContain('justify-content: flex-end');
   });
 

@@ -11,7 +11,7 @@ export const mountLevels: Mount = (root, services, go) => {
   services.sfx.scene('title');
   const page = el(doc, 'main', 'nights-screen');
   const bar = el(doc, 'header', 'screen-bar');
-  const back = el(doc, 'a', 'btn', '\u2039 Title');
+  const back = el(doc, 'a', 'ink back', '\u2039 Title');
   back.setAttribute('href', hashFor({ screen: 'title' }));
   const mute = soundButtons(doc, services);
   const tools = el(doc, 'div', 'bar-tools');

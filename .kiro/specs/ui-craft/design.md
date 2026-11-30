@@ -79,7 +79,7 @@ The coach slip reserves a two-line height while visible so the board does not re
 
 ## Play screen layout (U6)
 
-Spacing tokens `--s1: 4px; --s2: 8px; --s3: 16px; --s4: 32px`. The bar is `‹ Nights` (ink) · `Night I` (28 px) · `rule order` (italic, dim) on the left and `Show tutorial` (ink, only when folded) and the two toggles on the right. The lesson is one italic line. The left edge of heading, lesson, clock and board is the `.play` padding box (the board slot centres the frame, so the clock label and the board share the room's left edge through `padding-inline` on the room; the test measures it in the browser).
+Spacing tokens `--s1: 4px; --s2: 8px; --s3: 16px; --s4: 32px`. The bar is `‹ Nights` (ink) · `Night I` (28 px) · `rule order` (italic, dim) on the left and `Show tutorial` (ink, only when folded) and the two toggles on the right. The lesson is one italic line. Two left edges: the page edge (back link, heading, lesson, the first dock control) and the board's frame (the clock, the tutorial slip). `fit()` sets `--board-w` on the page (the canvas width plus its 10 px frame on each side), and the clock and the slip are `width: var(--board-w)` and centred like the board. The screenshot script measures both edges.
 
 The dock: `Ask the ghost` (ink, teal) at the left; `Clear board` (ink) and `Ring midnight` (wax on brass) at the right, 16 px apart. In the night phase the replay glyphs, `Replay` (ink with amber underline), the scrubber, the position and `Back to planning` (ink).
 

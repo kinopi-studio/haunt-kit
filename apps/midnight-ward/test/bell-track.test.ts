@@ -56,7 +56,7 @@ describe('the bell track', () => {
     q('#ring').click();
     vi.advanceTimersByTime(1500);
     expect(q('.clock-state').textContent).toMatch(/^Bell \d of 12$/);
-    expect(q('.clock').textContent).toContain('BELL');
+    expect(q('.clock').textContent).toContain('Bell');
   });
 
   it('A7.3: under reduced motion the swing is off', () => {

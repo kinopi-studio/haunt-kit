@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appendNumbered, numbered } from '../src/screens/dom';
+import { mountEnding } from '../src/screens/ending';
+import { mountLevels } from '../src/screens/levels';
+import { mountPlay } from '../src/screens/play';
 import { mountTitle } from '../src/screens/title';
 import { testServices } from './fixtures/services';
 
@@ -157,5 +160,93 @@ describe('ui-craft: the title menu', () => {
     expect(rule('.tagline')).toContain('text-wrap: balance');
     expect(rule('.blurb')).toContain('text-wrap: balance');
     expect(rule('.title h1')).toContain('text-wrap: balance');
+  });
+});
+
+describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+  };
+  const play = (id = 'night1') => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const root = document.getElementById('app')!;
+    const { services } = testServices();
+    const screen = mountPlay(root, services, () => {}, { screen: 'night', id });
+    return { root, screen };
+  };
+
+  it('U5.1: Clear board, Back to planning, Show tutorial, Ask the ghost and the back link are ink buttons, and the back links of the other screens too', () => {
+    const { root, screen } = play();
+    for (const selector of ['#clear', '#back-to-plan', '#coach-toggle', '#ask', 'a.back']) {
+      expect(root.querySelector(selector)!.classList.contains('ink'), selector).toBe(true);
+      expect(root.querySelector(selector)!.classList.contains('btn'), selector).toBe(false);
+    }
+    expect(root.querySelector('#ring')!.classList.contains('primary')).toBe(true);
+    screen.destroy();
+    for (const [mount, screenId] of [[mountLevels, 'nights'], [mountEnding, 'ending']] as const) {
+      document.body.innerHTML = '<div id="app"></div>';
+      const host = document.getElementById('app')!;
+      const { services } = testServices();
+      services.progress.markCleared('night4');
+      mount(host, services, () => {}, { screen: screenId } as never);
+      expect(host.querySelector('a.back')!.className, screenId).toBe('ink back');
+    }
+  });
+
+  it('U5.2: the replay controls lose the plate and the border, and grow the same underline as an ink button', () => {
+    const buttons = rule('.dock .hk-replay button');
+    expect(buttons).toMatch(/border: 0/);
+    expect(buttons).toMatch(/box-shadow: none/);
+    expect(buttons).toMatch(/background-color: transparent/);
+    expect(css).toContain('.dock .hk-replay button:hover:not(:disabled), .dock .hk-replay button:focus-visible { background-size: calc(100% - 12px) 1px');
+  });
+
+  it('U5.6: Replay and Pause is an ink word with an amber underline, and the scrubber is a 2 px line with an amber thumb', () => {
+    expect(rule('.dock .hk-replay .hk-play')).toMatch(/background-image: linear-gradient\(var\(--amber\), var\(--amber\)\); background-size: calc\(100% - 12px\) 2px/);
+    expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-runnable-track \{ height: 2px/);
+    expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-thumb \{[^}]*background: var\(--amber\)/);
+  });
+
+  it('U5.3: pressing a wax or brass button moves it down 1 px', () => {
+    expect(css).toMatch(/\.btn:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
+    expect(css).toMatch(/\.btn\.ring-seal:active:not\(:disabled\) \.seal-wax \{ transform: scale\(\.94\)/);
+  });
+
+  it('U1.5: a spec page is titled by the name of its character, with her spec or its spec beside it', () => {
+    const { root, screen } = play('night1');
+    const heads = [...root.querySelectorAll('.hk-head')].map((h) => [h.querySelector('.hk-title')!.textContent, h.querySelector('.hk-badge')!.textContent]);
+    expect(heads).toEqual([['The girl', 'her spec'], ['Wisp I', 'its spec'], ['Wisp II', 'its spec']]);
+    expect(rule('.play .hk-badge')).toMatch(/margin-left: 0/);
+    screen.destroy();
+  });
+
+  it('U9.3: the play screen sets the kit variables, so the page badge, the slots, the notes and the replay bar are serif and not uppercase', () => {
+    const play = css.split('\n').find((l) => l.startsWith('.play { --hk-label-font'))!;
+    expect(play).toBeDefined();
+    for (const name of ['label-font', 'label-case', 'label-track', 'label-size', 'label-style', 'note-font', 'ui-font']) expect(play, name).toContain(`--hk-${name}:`);
+    expect(play).toContain('--hk-label-case: none');
+    expect(play).toContain('--hk-label-style: italic');
+    expect(read('apps/scare-cue/src/styles.css')).not.toContain('--hk-label-');
+  });
+
+  it('U6.4: the one-sentence lesson is one italic line with no left border', () => {
+    const lesson = rule('.lesson');
+    expect(lesson).toMatch(/font-style: italic/);
+    expect(lesson).not.toMatch(/border/);
+  });
+
+  it('U1.1: the heading concept and the clock are serif italic, and the clock state keeps its sentence with the figures in mono', () => {
+    expect(rule('.bar .concept')).toMatch(/font-style: italic/);
+    expect(rule('.bar .concept')).not.toMatch(/uppercase|font-mono|letter-spacing/);
+    expect(rule('.clock')).not.toMatch(/font-mono|uppercase/);
+    const { root, screen } = play();
+    root.querySelector<HTMLButtonElement>('#ring')!.click();
+    const state = root.querySelector('.clock-state')!;
+    expect(state.textContent).toMatch(/^Bell \d+ of 12$/);
+    expect(state.querySelectorAll('.num').length).toBe(2);
+    expect(root.querySelector('.clock-label')!.textContent).toBe('Bell');
+    screen.destroy();
   });
 });

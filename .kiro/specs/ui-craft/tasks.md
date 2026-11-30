@@ -17,7 +17,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the menu items and their routes, `Continue` only after a cleared night, no border on an item, the flame is under reduced motion still.
   - _Requirements: U2.1, U2.2, U2.3, U2.4, U2.5, U2.6_
 
-- [ ] 4.1 Ink buttons, the bar, the dock and the replay bar
+- [x] 4.1 Ink buttons, the bar, the dock and the replay bar
   - `screens/play.ts`, `levels.ts`, `ending.ts`, `styles.css`: back links, `Clear board`, `Back to planning`, `Show tutorial`, `Ask the ghost` and the replay controls become ink; the heading, concept and lesson lose their mono, uppercase and border; the clock label and state are serif; the spec pages say `her spec` / `its spec`; the kit's variables are set on `.play`.
   - Tests: the ink buttons have no border, the page badge, the lesson has no border, the replay bar variables.
   - _Requirements: U1.5, U5.1, U5.2, U5.3, U5.6, U6.4, U9.3_

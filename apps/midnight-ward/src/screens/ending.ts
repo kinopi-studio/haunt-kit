@@ -23,7 +23,7 @@ export const mountEnding: Mount = (root, services, go) => {
   services.sfx.chime();
   const page = el(doc, 'main', 'ending-screen');
   const bar = el(doc, 'header', 'screen-bar');
-  const back = el(doc, 'a', 'btn', '\u2039 The nights');
+  const back = el(doc, 'a', 'ink back', '\u2039 The nights');
   back.setAttribute('href', hashFor({ screen: 'nights' }));
   const mute = soundButtons(doc, services);
   const tools = el(doc, 'div', 'bar-tools');
@@ -41,7 +41,7 @@ export const mountEnding: Mount = (root, services, go) => {
   const scare = el(doc, 'a', 'btn primary big', 'Now check a real haunted house');
   scare.setAttribute('href', SCARE_CUE_URL);
   scare.dataset.link = 'scare-cue';
-  const repo = el(doc, 'a', 'btn', 'Read the code on GitHub');
+  const repo = el(doc, 'a', 'ink', 'Read the code on GitHub');
   repo.setAttribute('href', REPO_URL);
   repo.setAttribute('rel', 'noopener');
   repo.dataset.link = 'repository';

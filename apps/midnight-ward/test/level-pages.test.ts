@@ -74,7 +74,7 @@ describe('the level select', () => {
     const { services } = testServices();
     mountLevels(root, services, () => {}, { screen: 'nights' });
     expect(root.querySelector('button.mute')).not.toBeNull();
-    expect(root.querySelector('a.btn')!.className).toBe('btn');
+    expect(root.querySelector('a.back')!.className).toBe('ink back');
     expect(css).not.toMatch(/\.nights-screen \{[^}]*background/);
     const hasPaper = [rule('.card'), rule('.folio')].every((r) => r.includes('var(--paper-surface)') || r.includes('--paper-surface'));
     expect(hasPaper).toBe(true);

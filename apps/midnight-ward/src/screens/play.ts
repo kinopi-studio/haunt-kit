@@ -39,7 +39,7 @@ import { MAX_HINTS, hintFor } from '../hint';
 import type { Hint } from '../hint';
 import { minimumPieces } from '../pieces';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
-import { el, sealRow, sealWax, soundButtons } from './dom';
+import { appendNumbered, el, sealRow, sealWax, soundButtons } from './dom';
 import { makeDraggable } from './drag';
 import { BELL_PIP, ICONS, ITEM_LABEL } from './icons';
 
@@ -169,7 +169,7 @@ class PlayScreen implements Screen {
     this.els.page = page;
 
     const bar = el(doc, 'header', 'bar');
-    const back = el(doc, 'a', 'btn back', '\u2039 Nights');
+    const back = el(doc, 'a', 'ink back', '\u2039 Nights');
     back.setAttribute('href', '#/nights');
     back.setAttribute('aria-label', 'Back to the nights');
     const heading = el(doc, 'div', 'heading');
@@ -177,7 +177,7 @@ class PlayScreen implements Screen {
     const tools = el(doc, 'div', 'bar-tools');
     const mute = soundButtons(doc, this.services);
     this.cleanups.push(mute.destroy);
-    const toggle = el(doc, 'button', 'btn small', 'Show tutorial');
+    const toggle = el(doc, 'button', 'ink', 'Show tutorial');
     toggle.type = 'button';
     toggle.id = 'coach-toggle';
     this.els.coachToggle = toggle;
@@ -215,7 +215,7 @@ class PlayScreen implements Screen {
       pips.append(pip);
     }
     const clockState = el(doc, 'span', 'clock-state');
-    clock.append(el(doc, 'span', '', 'BELL'), pips, clockState);
+    clock.append(el(doc, 'span', 'clock-label', 'Bell'), pips, clockState);
     this.els.clock = clock;
     this.els.clockState = clockState;
 
@@ -271,7 +271,7 @@ class PlayScreen implements Screen {
     const dock = el(doc, 'div', 'dock');
     dock.dataset.phase = 'plan';
     const plan = el(doc, 'div', 'dock-plan');
-    const clear = el(doc, 'button', 'btn', 'Clear board');
+    const clear = el(doc, 'button', 'ink', 'Clear board');
     clear.type = 'button';
     clear.id = 'clear';
     this.els.clear = clear;
@@ -280,7 +280,7 @@ class PlayScreen implements Screen {
     ring.append(sealWax(doc), doc.createTextNode('Ring midnight'));
     ring.id = 'ring';
     this.els.ring = ring;
-    const ask = el(doc, 'button', 'btn ask');
+    const ask = el(doc, 'button', 'ink ask');
     ask.type = 'button';
     ask.id = 'ask';
     this.els.ask = ask;
@@ -288,7 +288,7 @@ class PlayScreen implements Screen {
     const night = el(doc, 'div', 'dock-night');
     const barRoot = el(doc, 'div');
     this.els.bar = barRoot;
-    const toPlan = el(doc, 'button', 'btn', 'Back to planning');
+    const toPlan = el(doc, 'button', 'ink', 'Back to planning');
     toPlan.type = 'button';
     toPlan.id = 'back-to-plan';
     this.els.back = toPlan;
@@ -403,6 +403,9 @@ class PlayScreen implements Screen {
     const height = desktop ? box.clientHeight - 2 * FRAME_MARGIN : 0;
     if (height > 0) this.scene.resize(width, height);
     else this.scene.resize(width);
+    // The clock and the tutorial slip are as wide as the frame of the board, so that they share its left and right edges.
+    const frame = this.els.canvas.clientWidth;
+    if (frame > 0) this.els.page.style.setProperty('--board-w', `${frame + 20}px`);
   }
 
   // ---- state to screen ----
@@ -434,8 +437,10 @@ class PlayScreen implements Screen {
       pip.classList.toggle('now', this.phase === 'night' && i === lit - 1);
     });
     const atEnd = !!run && this.cursor === run.bells;
-    this.els.clockState.textContent =
+    const state =
       this.phase === 'plan' || !run ? 'Planning' : atEnd ? (run.outcome === 'won' ? 'Dawn' : `Caught at bell ${run.bells}`) : `Bell ${this.cursor} of ${BELLS}`;
+    this.els.clockState.replaceChildren();
+    appendNumbered(this.els.clockState, state);
     this.els.dock.dataset.phase = this.phase;
     this.els.page.dataset.phase = this.phase;
   }

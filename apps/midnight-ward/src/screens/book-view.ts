@@ -5,11 +5,11 @@ import { NEAR } from '../vocab';
 
 /** How far each condition reaches, in words: the boundary a reader should know. */
 const REACH: Record<string, string> = {
-  girl_near: `the girl is near: within ${NEAR.girl} steps`,
-  bell_near: `the bell is near: within ${NEAR.bell} steps`,
-  candle_near: `a lit candle is near: within ${NEAR.candle} steps`,
-  salt_adjacent: `salt is adjacent: within ${NEAR.salt} step`,
-  ghost_near: `a ghost is near: within ${NEAR.ghost} steps`,
+  girl_near: `near the girl means within ${NEAR.girl} steps`,
+  bell_near: `near the bell means within ${NEAR.bell} steps`,
+  candle_near: `near a lit candle means within ${NEAR.candle} steps`,
+  salt_adjacent: `next to salt means within ${NEAR.salt} step`,
+  ghost_near: `near a ghost means within ${NEAR.ghost} steps`,
 };
 
 export interface BookViewOptions {
@@ -35,12 +35,12 @@ export function bookViewOf(world: World, registry: Registry, names: Names, optio
       }
     }
     const reach = [...new Set(actor.lines.map((l) => l.rule.cond))].map((c) => REACH[c]).filter((r): r is string => r !== undefined);
-    if (reach.length > 0) notes.push({ tone: 'hint', text: reach.join(' \u00B7 ') });
+    if (reach.length > 0) notes.push({ tone: 'hint', text: reach.join('; ') });
     const nearest = actor.kind === 'girl' ? Math.min(...world.actors.filter((a) => a.kind !== 'girl').map((a) => distance(a.pos, actor.pos)), 99) : 99;
     return {
       id: actor.id,
       title: names.title(actor.id),
-      badge: `specs/${actor.kind}.md`,
+      badge: actor.kind === 'girl' ? 'her spec' : 'its spec',
       tension: girl && actor.id === girl.id ? Math.max(0, Math.min(1, (6 - nearest) / 5)) : 0,
       lines: actor.lines.map((l) => ({ id: l.id, text: printRule(actor.kind, l.rule as Rule, registry), origin: l.origin })),
       notes,

@@ -69,7 +69,7 @@ describe('play screen: the tray and the book', () => {
     open('night4');
     const notes = qa('.hk-spec[data-actor="wisp"] .hk-note').map((n) => n.textContent);
     expect(notes).toContain('At bell 6, this spec writes itself a new line 1: \u201cWHEN the girl is near, THE wisp SHALL move toward the girl.\u201d');
-    expect(notes.some((n) => n!.includes('the girl is near: within 3 steps'))).toBe(true);
+    expect(notes.some((n) => n!.includes('near the girl means within 3 steps'))).toBe(true);
   });
 
   it('M8.10: the scene is told the numerals of ghosts that share a kind', () => {
