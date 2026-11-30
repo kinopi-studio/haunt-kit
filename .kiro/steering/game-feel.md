@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "apps/*/src/{render,sound}/**"
+fileMatchPattern: "apps/*/src/{render,sound,screens}/**"
 ---
 # Game feel: "ink pact"
 
@@ -10,7 +10,7 @@ fileMatchPattern: "apps/*/src/{render,sound}/**"
 - Scare Cue reuses the same spec book and adds a CCTV layer: phosphor green `#8cf0a8`, scanlines, noise, a timecode and a REC dot.
 
 ## Type
-IM Fell English for rules and headings. IBM Plex Mono for numbers, line numbers and labels. Both load from Google Fonts.
+IM Fell English for rules, headings and every label (roman, italic, and IM Fell English SC for small caps). IBM Plex Mono only where a number is the content: line numbers, `×5` counts, the bell count, `10 of 1,599`. All load from Google Fonts. Scare Cue keeps monospace labels on purpose: there it is the CCTV's own type.
 
 ## Art principles (Midnight Ward)
 These come from well-reviewed indie horror and puzzle games. Use the principles only. Never copy a game's characters, art, layout or text.
@@ -27,7 +27,7 @@ These come from well-reviewed indie horror and puzzle games. Use the principles 
 - **Materials:** back wall = skirting, wainscot, dado rail, faded damask, stains and cracks. Side walls = cracked plaster. Floor = worn boards with grain, gaps, a worn path and a rug under the bed. Front ledge = dark cutaway with a lit top edge. Ambient occlusion where walls meet the floor and in corners.
 - **Silhouettes:** the girl is cream with an amber flame, sitting up in an iron bed, at least 1.3 times as tall as a ghost. Ghosts are translucent teal with hollow eyes. Wisp I (hooded) and Wisp II (tattered) differ in outline. Items are small brass, wax or salt props. No two characters share a silhouette and a colour.
 - **Line weight:** one stroke weight for outlines (0.018 tile on sprites, 1 px on UI). Detail comes from shading, not from more lines.
-- **Paper:** an inline SVG `feTurbulence` data URI under ink-coloured text (`#2a2118` on parchment, at least WCAG AA), a deckled edge, faint ruled lines, a curled corner, a drop shadow. Cards tilt a little and lift on hover. The desk is dark wood with one pool of lamp light. Buttons are wax or brass (primary) and leather (secondary), with the amber focus ring.
+- **Paper:** an inline SVG `feTurbulence` data URI under ink-coloured text (`#2a2118` on parchment, at least WCAG AA), a deckled edge, faint ruled lines, a curled corner, a drop shadow. Cards tilt a little and lift on hover. The desk is dark wood with one pool of lamp light. Primary buttons are wax or brass. Secondary actions are ink (see Interface). Every control has the amber focus ring.
 - **Motion:** ease between tiles with a short afterimage. Capture: the room darkens, a red vignette pulses once, the ghost lunges. Dawn: warm light sweeps in from the window and the ghosts dissolve into motes. Under reduced motion every state is shown at once and nothing loops.
 - **Blood red** stays failure-only: the capture pulse, the struck line, `Try again` headings. The wax of the seal button is a dark amber-brown, not blood red.
 
@@ -47,6 +47,26 @@ These come from well-reviewed indie horror and puzzle games. Use the principles 
 ## Accessibility
 Respect `prefers-reduced-motion`: no ash, no ink-thread animation. Every state shown by colour also has a text mark (✓ ✗ ◐).
 
+## Interface (Midnight Ward)
+The chrome around the room must not read as generated UI. These come from well-reviewed indie games with an object-based interface. Use the principles only; copy no layout or asset. Scare Cue is exempt: its CCTV monospace is diegetic.
+1. **The UI belongs to the world.** A menu is a short list of words set in IM Fell, like lines in a book, with a small candle flame beside the item under the pointer or focus. A tutorial is a slip of paper. A hint is a slip in teal ink. A loss or a dawn is a ledger entry written on ruled paper.
+2. **Hierarchy from type size, ink colour and position, not from borders.** Exactly one strong primary object per screen: the first menu word on the title, the wax-seal `Ring midnight` on the play screen (`Try again` or the next night, in the ledger, once the night is over).
+3. **Settings recede.** Sound and Music are two small glyph toggles in the top right corner, crossed through in ink when off, with a serif caption on hover and focus (`sound off`). They keep `aria-pressed` and the names `Sound` and `Music`.
+4. **Secondary actions are ink.** Back links, `Clear board`, `Back to planning`, `Skip`, `Ask the ghost` and the replay controls have no box: an ink underline grows from the left on hover, a faint plate shows on focus, the amber focus ring always stays (WCAG 2.2 focus appearance). Pressed: the ink darkens and the control moves 1 px down.
+5. **Mono only for numbers.** Spec pages are titled by the character's name with `her spec` or `its spec` in italic. A state is a word or a sentence, never `key: value`. A card carries only its rule; one italic line under the tray says how to place it.
+6. **Rhythm.** `text-wrap: balance` on titles and sublines, `pretty` on body text. A spacing scale of 4, 8, 16 and 32 px: tight inside a group, generous between groups. Few left edges.
+7. **Motion and access.** Hover and flame motion are off under `prefers-reduced-motion`. Text is 4.5:1 and glyphs and rings 3:1 against their surface. Targets are at least 36 px (44 px for touch).
+
+### Banned tells
+A test (`test/ui-craft.test.ts`) fails on any of these in Midnight Ward:
+- a monospace face on a label that is not a number;
+- an uppercase, letter-spaced eyebrow label (`A HAUNT KIT GAME`, `TUTORIAL`, `RULE ORDER`);
+- `·` as a separator in visible text;
+- a bordered box on a secondary action, or on a row of equal buttons;
+- a `key: value` label (`Sound: on`, `fewest pieces: 2`);
+- a file path as a heading (`SPECS/WISP.MD`);
+- an instruction written as microcopy on every card (`TAP, THEN PICK A LINE`).
+
 ## Sound (Midnight Ward)
 Everything is procedural Web Audio: no audio file, no existing tune. These come from well-reviewed indie horror and puzzle games. Use the principles only; the music is original (a small music-box motif in D minor that belongs to the girl, resolved to D major at dawn).
 1. **Quiet, shifting ambience.** Room tone and wind are almost inaudible. Off-screen events (creak, knock, drip, curtain, settle) come at random, one every 10 to 25 seconds, and never confirm a presence.
@@ -59,4 +79,4 @@ Everything is procedural Web Audio: no audio file, no existing tune. These come 
 - **Buses and clock.** Voices connect to a bus, never to the destination. Every voice takes an absolute start time; only the pumps read the clock. The audio context and a random source are injected, so the same code renders offline (`node scripts/audio-preview.mjs`).
 - **Determinism.** Nothing under `sound/` calls `Math.random` or reads the clock. The sequencer `compose(scene, bell, seed)` is a pure function. Only the one place that makes the runtime seed reads the time.
 - **Levels.** Peak under -1 dBFS. Planning ambience about -40 to -32 dBFS RMS, the night with tolls about -22 to -16 dBFS RMS. Measure; do not guess.
-- **Settings.** Sound on/off and Music on/off, both persisted, both `aria-pressed`. The context is created or resumed on the first gesture. Under `prefers-reduced-motion` sound still plays, but sudden stings are at least 3 dB softer.
+- **Settings.** Sound on/off and Music on/off, both persisted, both `aria-pressed` glyph toggles named `Sound` and `Music`. The context is created or resumed on the first gesture. Under `prefers-reduced-motion` sound still plays, but sudden stings are at least 3 dB softer.
