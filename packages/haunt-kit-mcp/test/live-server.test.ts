@@ -12,14 +12,14 @@ const read = (file: string): string => readFileSync(join(root, file), 'utf8');
 const textOf = (result: unknown): string => ((result as { content: { text: string }[] }).content[0]!).text;
 
 /**
- * A scratch copy of the workspace: the sources of the four packages, with their relative links to each other kept, so that
+ * A scratch copy of the workspace: the sources of the five packages, with their relative links to each other kept, so that
  * the copy resolves `haunt-kit` and `midnight-ward` to its own folders. Only the third-party `node_modules` is shared.
  * Nothing in the real tree is edited by these tests.
  */
 function scratchCopy(): string {
   const dir = mkdtempSync(join(tmpdir(), 'haunt-kit-live-'));
   const skip = (path: string): boolean => !/[\\/](test|dist|\.vite|\.vite-temp)([\\/]|$)/.test(path.slice(root.length));
-  for (const pkg of ['packages/haunt-kit', 'packages/haunt-kit-mcp', 'apps/midnight-ward', 'apps/scare-cue']) {
+  for (const pkg of ['packages/haunt-kit', 'packages/haunt-kit-mcp', 'apps/midnight-ward', 'apps/scare-cue', 'apps/spec-lint']) {
     cpSync(join(root, pkg), join(dir, pkg), { recursive: true, verbatimSymlinks: true, filter: skip });
   }
   for (const file of ['package.json', 'tsconfig.base.json', 'scripts/mcp-live.mjs']) cpSync(join(root, file), join(dir, file));
@@ -103,13 +103,13 @@ describe('the live source server', () => {
     expect(read('packages/haunt-kit-mcp/src/live.ts')).not.toMatch(/console\.log/);
   });
 
-  it('G12.3: the live server and the built one have the same two tools with the same descriptions', async () => {
+  it('G12.3: the live server and the built one have the same tools with the same descriptions', async () => {
     const live = await connect(scratch, 'scripts/mcp-live.mjs');
     const built = await connect(root, join(root, 'powers/haunt-kit/server/haunt-kit-mcp.js'));
     try {
       const a = (await live.client.listTools()).tools;
       const b = (await built.client.listTools()).tools;
-      expect(a.map((t) => t.name).sort()).toEqual(['explain_failure', 'solve_level']);
+      expect(a.map((t) => t.name).sort()).toEqual(['explain_failure', 'lint_spec', 'solve_level']);
       expect(a.map((t) => [t.name, t.description, t.inputSchema])).toEqual(b.map((t) => [t.name, t.description, t.inputSchema]));
     } finally {
       await live.close();

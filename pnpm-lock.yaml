@@ -241,6 +241,9 @@ importers:
       scare-cue:
         specifier: workspace:*
         version: link:../../apps/scare-cue
+      spec-lint:
+        specifier: workspace:*
+        version: link:../../apps/spec-lint
       zod:
         specifier: ^3.25.0
         version: 3.25.76

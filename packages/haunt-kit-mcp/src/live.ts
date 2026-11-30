@@ -7,6 +7,7 @@ import type { ToolHandlers } from './server';
 export type LoadHandlers = () => Promise<{
   solveLevelHandler(args: unknown): ToolResult;
   explainFailureHandler(args: unknown): ToolResult;
+  lintSpecHandler(args: unknown): ToolResult;
 }>;
 
 /**
@@ -18,6 +19,7 @@ export async function startLive(load: LoadHandlers): Promise<void> {
   const handlers: ToolHandlers = {
     solve: async (args) => (await load()).solveLevelHandler(args),
     explain: async (args) => (await load()).explainFailureHandler(args),
+    lint: async (args) => (await load()).lintSpecHandler(args),
   };
   await createServer(handlers).connect(new StdioServerTransport());
   console.error('haunt-kit MCP server (live source) ready on stdio');

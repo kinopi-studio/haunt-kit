@@ -151,7 +151,7 @@ describe('the haunt-kit power', () => {
       expect((await reply(1)).result.serverInfo!.name).toBe('haunt-kit');
       send({ jsonrpc: '2.0', method: 'notifications/initialized' });
       send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-      expect((await reply(2)).result.tools!.map((t) => t.name).sort()).toEqual(['explain_failure', 'solve_level']);
+      expect((await reply(2)).result.tools!.map((t) => t.name).sort()).toEqual(['explain_failure', 'lint_spec', 'solve_level']);
       let id = 2;
       for (const level of [NIGHT_2, NIGHT_3]) {
         send({ jsonrpc: '2.0', id: ++id, method: 'tools/call', params: { name: 'solve_level', arguments: { app: 'midnight-ward', level: level.id } } });

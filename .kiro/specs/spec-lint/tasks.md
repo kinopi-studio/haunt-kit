@@ -40,7 +40,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the text form, exit codes, `--json`, stdin, a missing file, equal output twice, and `node apps/spec-lint/cli.mjs` started as a child process on a fixture.
   - _Requirements: L7.4, L9.1, L9.2, L9.3, L9.4_
 
-- [ ] 5.1 The MCP tool
+- [x] 5.1 The MCP tool
   - `lint_spec` in `packages/haunt-kit-mcp` (`schemas.ts`, `handlers.ts`, `server.ts`, `live.ts`), the existing tests that count the tools.
   - Tests: handler cases and errors, no throw for any arguments, the same findings as the command line, the tool listed by the in-memory server, the built server and the live server.
   - _Requirements: L10.1, L10.2, L10.3, L10.4, L10.5_

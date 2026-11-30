@@ -22,11 +22,11 @@ async function connect(): Promise<{ client: Client; close: () => Promise<void> }
 const textOf = (result: unknown): string => ((result as { content: { text: string }[] }).content[0]!).text;
 
 describe('server in memory', () => {
-  it('T1.3: the server lists exactly two tools, solve_level and explain_failure, each with a description and an input schema', async () => {
+  it('T1.3: the server lists solve_level and explain_failure, each with a description and an input schema, and lint_spec of spec-lint as a third', async () => {
     const { client, close } = await connect();
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['explain_failure', 'solve_level']);
-    for (const tool of tools) {
+    expect(tools.map((t) => t.name).sort()).toEqual(['explain_failure', 'lint_spec', 'solve_level']);
+    for (const tool of tools.filter((t) => t.name !== 'lint_spec')) {
       expect(tool.description!.length).toBeGreaterThan(80);
       expect(tool.inputSchema.type).toBe('object');
       expect(Object.keys(tool.inputSchema.properties!)).toEqual(expect.arrayContaining(['app', 'level', 'inserts']));
@@ -75,12 +75,12 @@ describe('the built server', () => {
     expect(source).toContain('explain_failure');
   });
 
-  it('T1.2: started as a child process it speaks MCP on stdio, lists the two tools and answers a call, from any folder', async () => {
+  it('T1.2: started as a child process it speaks MCP on stdio, lists its tools and answers a call, from any folder', async () => {
     const transport = new StdioClientTransport({ command: process.execPath, args: [join(out, 'server.js')], cwd: tmpdir(), stderr: 'pipe' });
     const client = new Client({ name: 'test', version: '0.0.0' });
     await client.connect(transport);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['explain_failure', 'solve_level']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['explain_failure', 'lint_spec', 'solve_level']);
     const result = await client.callTool({ name: 'solve_level', arguments: { app: 'midnight-ward', level: 'night4' } });
     expect(JSON.parse(textOf(result))).toMatchObject({ solutions: 7, total: 329 });
     await client.close();

@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { explainFailureHandler, solveLevelHandler } from './handlers';
+import { explainFailureHandler, lintSpecHandler, solveLevelHandler } from './handlers';
 import type { ToolResult } from './handlers';
-import { explainShape, solveShape } from './schemas';
+import { explainShape, lintShape, solveShape } from './schemas';
 
 export const SERVER_NAME = 'haunt-kit';
 
@@ -20,15 +20,24 @@ export const EXPLAIN_DESCRIPTION =
   '`inserts` are EARS rules put into an actor\'s spec at a 1-based line, applied in order. ' +
   'It says "no failure" when nothing fails.';
 
+export const LINT_DESCRIPTION =
+  'Lint a Kiro requirements.md written in EARS and report what is wrong with its acceptance criteria, with source line numbers: ' +
+  'criteria that can never take effect because an earlier one in the same requirement is true whenever they are and says the opposite (shadowed), ' +
+  'criteria for one system whose triggers can hold together and whose responses negate each other (contradiction), ' +
+  'empty, repeated or vague triggers, EARS keywords written wrongly (lower case shall, no system name), and a criterion with no id among siblings that have ids. ' +
+  'Give `path` (a .md file) or `markdown` (the text), one of them. Each finding has a sentence that names the lines. ' +
+  'It is deterministic and approximate by design: a trigger implies another only when it has the same phrase or more AND-conjuncts, and items that follow no EARS form are counted, not judged.';
+
 /** What runs when a tool is called. The built server uses the handlers it was built with; the live server (`live.ts`) loads them again from the source on every call. */
 export interface ToolHandlers {
   solve(args: unknown): ToolResult | Promise<ToolResult>;
   explain(args: unknown): ToolResult | Promise<ToolResult>;
+  lint(args: unknown): ToolResult | Promise<ToolResult>;
 }
 
-const builtIn: ToolHandlers = { solve: solveLevelHandler, explain: explainFailureHandler };
+const builtIn: ToolHandlers = { solve: solveLevelHandler, explain: explainFailureHandler, lint: lintSpecHandler };
 
-/** The server with its two tools. Nothing is connected yet. */
+/** The server with its three tools. Nothing is connected yet. */
 export function createServer(handlers: ToolHandlers = builtIn): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: '0.0.0' });
   const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -41,6 +50,11 @@ export function createServer(handlers: ToolHandlers = builtIn): McpServer {
     'explain_failure',
     { title: 'Explain a failure', description: EXPLAIN_DESCRIPTION, inputSchema: explainShape, annotations: readOnly },
     async (args) => handlers.explain(args),
+  );
+  server.registerTool(
+    'lint_spec',
+    { title: 'Lint a requirements file', description: LINT_DESCRIPTION, inputSchema: lintShape, annotations: readOnly },
+    async (args) => handlers.lint(args),
   );
   return server;
 }

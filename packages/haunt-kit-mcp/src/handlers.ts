@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { lintRequirements } from 'spec-lint/src/lint';
 import type { z } from 'zod';
 import { APPS, isFailure } from './apps';
 import type { AppAdapter, Failure, Payload } from './apps';
-import { explainSchema, solveSchema } from './schemas';
+import { explainSchema, lintSchema, solveSchema } from './schemas';
 
 /** What a tool returns: one text block holding a JSON document, or an error message. */
 export interface ToolResult {
@@ -57,5 +60,31 @@ export function explainFailureHandler(args: unknown): ToolResult {
     if ('error' in found) return failure(found.error);
     const result = found.adapter.explain(level, { inserts: inserts ?? [], items: items ?? [] });
     return isFailure(result) ? failure(result.error) : success(result);
+  });
+}
+
+/**
+ * `lint_spec`: lints a Kiro requirements.md, given as a path or as text, and returns the same findings as `node apps/spec-lint/cli.mjs`.
+ * It reads one file at most and writes nothing.
+ */
+export function lintSpecHandler(args: unknown): ToolResult {
+  return guarded(() => {
+    const parsed = lintSchema.safeParse(args);
+    if (!parsed.success) return failure(describeIssues(parsed.error));
+    const { path, markdown } = parsed.data;
+    if ((path === undefined) === (markdown === undefined)) {
+      return failure(path === undefined ? 'Give either `path` (a requirements.md file) or `markdown` (its text).' : 'Give either `path` or `markdown`, not both.');
+    }
+    let text = markdown ?? '';
+    if (path !== undefined) {
+      if (!/\.md$/i.test(path)) return failure(`"${path}" is not a markdown file: the path must end in .md.`);
+      try {
+        text = readFileSync(resolve(path), 'utf8');
+      } catch (error) {
+        return failure(`Cannot read "${path}": ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    const { summary, ...report } = lintRequirements(text);
+    return success({ summary, ...(path === undefined ? {} : { file: path }), ...report });
   });
 }

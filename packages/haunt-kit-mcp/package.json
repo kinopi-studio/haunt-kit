@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "MCP server for Haunt Kit: solve_level and explain_failure, over stdio.",
+  "description": "MCP server for Haunt Kit: solve_level, explain_failure and lint_spec, over stdio.",
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "test": "vitest run"
@@ -13,6 +13,7 @@
     "haunt-kit": "workspace:*",
     "midnight-ward": "workspace:*",
     "scare-cue": "workspace:*",
+    "spec-lint": "workspace:*",
     "zod": "^3.25.0"
   }
 }

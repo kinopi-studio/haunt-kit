@@ -32,10 +32,18 @@ export const explainShape = {
   items: z.array(item).optional().describe('Midnight Ward only: items placed on the board.'),
 };
 
+/** The arguments of `lint_spec`: exactly one of `path` and `markdown` (the handler checks that, so that the message is ours). */
+export const lintShape = {
+  path: z.string().optional().describe('A requirements file to lint: a path to a .md file, relative to the folder the server runs in (the workspace) or absolute.'),
+  markdown: z.string().optional().describe('The text of a requirements.md to lint, instead of a path.'),
+};
+
 export const solveSchema = z.object(solveShape);
 export const explainSchema = z.object(explainShape);
+export const lintSchema = z.object(lintShape);
 
 export type RawInsert = z.infer<typeof insert>;
 export type RawItem = z.infer<typeof item>;
 export type SolveArgs = z.infer<typeof solveSchema>;
 export type ExplainArgs = z.infer<typeof explainSchema>;
+export type LintArgs = z.infer<typeof lintSchema>;

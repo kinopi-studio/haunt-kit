@@ -1,4 +1,6 @@
 import process from "node:process";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -20889,7 +20891,705 @@ var MOULD = v("mould", "#6f7f45");
 var GOLD = v("gold", "#e8b85a");
 var FONT_RULE = v("font-rule", "\"IM Fell English\", \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif");
 var FONT_MONO = v("font-mono", "\"IBM Plex Mono\", ui-monospace, \"SF Mono\", Menlo, monospace");
-`${FONT_RULE}${PARCH}${PARCH_INK}${TEAL}${PARCH_DIM}${INK}${FONT_MONO}${FONT_RULE}${PARCH_INK}${FONT_MONO}${FONT_MONO}${FONT_MONO}${BLOOD}${AMBER}${AMBER}${MOULD}${GOLD}${BLOOD}${BLOOD}${BLOOD}${PARCH_INK}${AMBER}${AMBER}${BLOOD}${FONT_MONO}${BLOOD}${FONT_MONO}${PARCH}${FONT_MONO}${PARCH}${AMBER}${AMBER}${INK}${AMBER}${AMBER}${AMBER}${PARCH_DIM}${AMBER}`;
+var LABEL_FONT = v("label-font", FONT_MONO);
+var LABEL_CASE = v("label-case", "uppercase");
+var LABEL_TRACK = v("label-track", ".14em");
+var LABEL_SIZE = v("label-size", "11px");
+var LABEL_STYLE = v("label-style", "normal");
+var NOTE_FONT = v("note-font", FONT_MONO);
+var UI_FONT = v("ui-font", FONT_MONO);
+`${FONT_RULE}${PARCH}${PARCH_INK}${TEAL}${PARCH_DIM}${INK}${LABEL_FONT}${LABEL_SIZE}${LABEL_STYLE}${LABEL_TRACK}${LABEL_CASE}${FONT_RULE}${PARCH_INK}${FONT_MONO}${BLOOD}${FONT_MONO}${FONT_MONO}${BLOOD}${AMBER}${AMBER}${MOULD}${GOLD}${BLOOD}${BLOOD}${BLOOD}${PARCH_INK}${AMBER}${AMBER}${BLOOD}${LABEL_FONT}${LABEL_SIZE}${LABEL_STYLE}${v("label-track", ".08em")}${LABEL_CASE}${BLOOD}${NOTE_FONT}${PARCH}${UI_FONT}${PARCH}${AMBER}${AMBER}${INK}${AMBER}${AMBER}${AMBER}${PARCH_DIM}${AMBER}`;
+// ../haunt-kit/src/lint/witness.ts
+/** Items of this type (followed by a condition id) mark the conditions that a witness world assumes true. */
+var WITNESS_PREFIX = "witness:";
+/**
+* The condition ids a lint world assumes true. An app's condition tests read this to say whether the condition
+* follows from the witness; the kit has no idea what the conditions mean.
+*/
+function witnesses(world) {
+	const ids = [];
+	for (const item of world.items) if (item.type.startsWith("witness:")) ids.push(item.type.slice(8));
+	return ids;
+}
+// ../haunt-kit/src/lint/sentences.ts
+/** The sentences of the findings. Every number in them is the line of a rule that was given. */
+function shadowedSentence(line, by, same) {
+	return same ? `Line ${line} adds nothing: line ${by} always applies and already says the same.` : `Line ${line} never takes effect: line ${by} is true whenever line ${line} is, and says the opposite.`;
+}
+function contradictionSentence(line, other, lowerImpliesUpper, upperImpliesLower) {
+	const head = `Line ${line} contradicts line ${other}: `;
+	if (lowerImpliesUpper && upperImpliesLower) return `${head}the two apply under the same trigger, and they say opposite things.`;
+	return lowerImpliesUpper ? `${head}whenever line ${line} applies, line ${other} applies too, and they say opposite things.` : `${head}whenever line ${other} applies, line ${line} applies too, and they say opposite things.`;
+}
+function repeatedSentence(line, other) {
+	return `Line ${line} repeats the trigger of line ${other}.`;
+}
+// ../haunt-kit/src/lint/rules.ts
+var KIND = "a";
+var OPPOSED = /* @__PURE__ */ new Set(["negates", "excludes"]);
+/**
+* Whether `upper` and `lower` are both true in a world where only `witness`'s trigger is assumed to hold.
+* The two rules are put in an actor's spec, in that order, and the kit engine takes one turn: the first true
+* line fires, and a true line below it is recorded as shadowed. That is the rule of the game, and it is the test here.
+*/
+function bothTrue(upper, lower, witness, registry) {
+	const cond = witness.rule.cond;
+	const turn = tick(createWorld({
+		grid: parseGrid(["a"], { a: { actor: KIND } }),
+		spec: {
+			actors: { [KIND]: [upper.rule, lower.rule] },
+			events: [],
+			safety: []
+		},
+		registry,
+		horizon: 1,
+		items: cond === "always" ? [] : [{
+			type: `${WITNESS_PREFIX}${cond}`,
+			pos: {
+				x: 0,
+				y: 0
+			}
+		}]
+	}), registry)?.turns[0];
+	return turn !== void 0 && turn.fired === 0 && turn.shadowed.includes(1);
+}
+/**
+* Finds the rules that can never take effect, the rules that contradict each other, and the triggers that are repeated.
+* `rules` is in source order. The result is in the order of the lower rule of each finding, and a rule is shadowed at most once.
+* It changes none of its inputs.
+*/
+function lintRules(rules, registry, semantics) {
+	const findings = [];
+	const byActor = /* @__PURE__ */ new Map();
+	rules.forEach((r, i) => byActor.set(r.actor, [...byActor.get(r.actor) ?? [], i]));
+	for (const indexes of byActor.values()) {
+		const taken = /* @__PURE__ */ new Set();
+		for (let b = 0; b < indexes.length; b++) {
+			const lower = rules[indexes[b]];
+			const here = [];
+			for (let a = 0; a < b; a++) {
+				const upper = rules[indexes[a]];
+				if (upper.group !== lower.group) continue;
+				const conflict = semantics.conflict(upper.rule.act, lower.rule.act);
+				const unconditionalSame = conflict === "same" && upper.rule.cond === "always" && lower.rule.cond !== "always";
+				if (!OPPOSED.has(conflict) && !unconditionalSame) continue;
+				if (!bothTrue(upper, lower, lower, registry)) continue;
+				taken.add(`${a}:${b}`);
+				here.push({
+					kind: "shadowed",
+					severity: "error",
+					line: lower.line,
+					otherLine: upper.line,
+					actor: lower.actor,
+					group: lower.group,
+					sentence: shadowedSentence(lower.line, upper.line, conflict === "same")
+				});
+				break;
+			}
+			for (let a = 0; a < b; a++) {
+				const upper = rules[indexes[a]];
+				if (taken.has(`${a}:${b}`)) continue;
+				if (here.length > 0 && upper.group === lower.group) continue;
+				if (!OPPOSED.has(semantics.conflict(upper.rule.act, lower.rule.act))) continue;
+				const lowerImpliesUpper = bothTrue(upper, lower, lower, registry);
+				const upperImpliesLower = bothTrue(upper, lower, upper, registry);
+				if (!lowerImpliesUpper && !upperImpliesLower) continue;
+				taken.add(`${a}:${b}`);
+				here.push({
+					kind: "contradiction",
+					severity: "error",
+					line: lower.line,
+					otherLine: upper.line,
+					actor: lower.actor,
+					group: lower.group,
+					sentence: contradictionSentence(lower.line, upper.line, lowerImpliesUpper, upperImpliesLower)
+				});
+			}
+			if (lower.rule.cond !== "always" && !here.some((f) => f.kind === "shadowed")) for (let a = 0; a < b; a++) {
+				const upper = rules[indexes[a]];
+				if (upper.group !== lower.group || upper.rule.cond !== lower.rule.cond || taken.has(`${a}:${b}`)) continue;
+				here.push({
+					kind: "repeated-trigger",
+					severity: "warning",
+					line: lower.line,
+					otherLine: upper.line,
+					actor: lower.actor,
+					group: lower.group,
+					sentence: repeatedSentence(lower.line, upper.line)
+				});
+				break;
+			}
+			findings.push(...here);
+		}
+	}
+	return findings;
+}
+// ../../apps/spec-lint/src/text.ts
+/** Words that carry no meaning when two phrases are compared. */
+var ARTICLES = /* @__PURE__ */ new Set([
+	"the",
+	"a",
+	"an"
+]);
+/**
+* Lower case, with markup, quotes and punctuation removed, the articles `the`, `a` and `an` dropped and the spaces collapsed.
+* Two phrases that read the same to a person compare equal after this.
+*/
+function normalizeText(text) {
+	return text.toLowerCase().replace(/[`*_"\u201C\u201D]/g, "").replace(/[,;:!?()[\]]/g, " ").split(/\s+/).map((word) => word.replace(/^[.']+|[.']+$/g, "")).filter((word) => word !== "" && !ARTICLES.has(word)).join(" ");
+}
+var SPAN = /`[^`]*`|"[^"]*"|\u201C[^\u201D]*\u201D/g;
+/** The text with every code span and quotation overwritten by `x`, so that a search for words does not look inside them. Same length. */
+function maskSpans(text) {
+	return text.replace(SPAN, (span) => "x".repeat(span.length));
+}
+// ../../apps/spec-lint/src/read.ts
+var ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+var HEADING = /^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$/;
+var FENCE = /^\s*(```|~~~)/;
+var AC_LINE = /^[\s*_]*acceptance criteria[\s*_:]*$/i;
+var NO_HEADING = "(no heading)";
+/** Ids: `**R1.1**`, `**R1.1:**`, `[R1.1]`, or `R1.1:` at the start of the item. */
+var ID_FORMS = [
+	/^\*\*\[?([A-Za-z][\w-]*\d[\w.-]*?)\]?:?\*\*:?\s*/,
+	/^\[([A-Za-z][\w-]*\d[\w.-]*)\]:?\s*/,
+	/^([A-Z][A-Z0-9_-]*\d[\w-]*(?:\.\d+)*):\s+/
+];
+var CLAUSE_START = /(^|[,;]\s*)(when|if|while|where)\b/gi;
+var VAGUE = /* @__PURE__ */ new Set([
+	"always",
+	"at all times",
+	"true"
+]);
+var stripMarkup = (text) => text.replace(/[`*_#]/g, "").replace(/\s+/g, " ").trim();
+/** Walks the lines once and returns the list items with the section they sit in. */
+function listItems(source) {
+	const items = [];
+	let requirement = NO_HEADING;
+	let inAcceptance = false;
+	let fence = null;
+	let open = null;
+	source.split(/\r\n|\r|\n/).forEach((raw, index) => {
+		const line = index + 1;
+		const fenced = FENCE.exec(raw);
+		if (fenced) {
+			if (fence === null) fence = fenced[1];
+			else if (fenced[1] === fence) fence = null;
+			open = null;
+			return;
+		}
+		if (fence !== null) return;
+		if (raw.trim() === "") {
+			open = null;
+			return;
+		}
+		const heading = HEADING.exec(raw);
+		if (heading) {
+			open = null;
+			const title = stripMarkup(heading[1]);
+			if (/^acceptance criteria\b/i.test(title)) inAcceptance = true;
+			else {
+				requirement = title === "" ? NO_HEADING : title;
+				inAcceptance = false;
+			}
+			return;
+		}
+		const entry = ITEM.exec(raw);
+		if (entry) {
+			const item = {
+				line,
+				text: entry[3].trim(),
+				inAcceptance,
+				requirement
+			};
+			items.push(item);
+			open = {
+				item,
+				indent: entry[1].length
+			};
+			return;
+		}
+		const indent = raw.length - raw.trimStart().length;
+		if (open && indent > open.indent) {
+			open.item.text += ` ${raw.trim()}`;
+			return;
+		}
+		open = null;
+		if (AC_LINE.test(raw)) inAcceptance = true;
+	});
+	return items;
+}
+function takeId(text) {
+	for (const form of ID_FORMS) {
+		const match = form.exec(text);
+		if (match) return {
+			id: match[1],
+			rest: text.slice(match[0].length)
+		};
+	}
+	return {
+		id: null,
+		rest: text
+	};
+}
+var startsLikeSentence = (text) => /^(?:when|if|while|where|the)\b/i.test(text);
+/** A system is a short name: no comma, at most six words. */
+var isSystemName = (name) => name !== "" && !/[,;]/.test(name) && name.split(" ").length <= 6;
+/**
+* Splits a head (what stands before SHALL) into its clauses and its system. Returns `null` when the head follows no EARS form:
+* it must be `THE <system>`, or clauses (WHEN, IF, WHILE, WHERE) and then `THE <system>` after a comma or THEN.
+*/
+function readHead(source) {
+	const head = source.trim();
+	const starts = [...maskSpans(head).matchAll(CLAUSE_START)].map((m) => ({
+		word: m[2],
+		sep: m.index,
+		end: m.index + m[0].length
+	}));
+	const none = {
+		clauses: [],
+		empty: [],
+		lowerStart: null
+	};
+	if (starts.length === 0 || starts[0].sep !== 0) {
+		if (/^(?:the)?$/i.test(head)) return {
+			...none,
+			system: null
+		};
+		const bare = /^the\s+(.+)$/i.exec(head);
+		const name = bare ? normalizeText(bare[1]) : "";
+		return isSystemName(name) ? {
+			...none,
+			system: name
+		} : null;
+	}
+	const clauses = [];
+	const empty = [];
+	let system = null;
+	for (let i = 0; i < starts.length; i++) {
+		const start = starts[i];
+		const keyword = start.word.toUpperCase();
+		let text = head.slice(start.end, starts[i + 1]?.sep ?? head.length);
+		if (i === starts.length - 1) {
+			const tail = maskSpans(text);
+			const hit = /,\s*(?:then\s+)?the\s+([^,]+)$/i.exec(tail) ?? /\bthen\s+the\s+([^,]+)$/i.exec(tail);
+			if (hit) {
+				const name = normalizeText(text.slice(hit.index + hit[0].length - hit[1].length));
+				if (!isSystemName(name)) return null;
+				system = name;
+				text = text.slice(0, hit.index);
+			} else if (tail.trim() === "" || /(?:,|\bthen|\bthe)\s*$/i.test(tail)) text = text.replace(/(?:,\s*)?(?:\bthen\s*)?(?:\bthe\s*)?$/i, "");
+			else return null;
+		}
+		text = text.replace(/[,;\s]+$/, "").replace(/\s+then$/i, "").trim();
+		if (text === "") empty.push(keyword);
+		clauses.push({
+			keyword,
+			text
+		});
+	}
+	const lead = head.slice(0, starts[0].end);
+	return {
+		clauses,
+		system,
+		empty,
+		lowerStart: lead === lead.toUpperCase() ? null : lead
+	};
+}
+/** Reads a requirements file. Never throws, and gives the same result for the same text. */
+function readRequirements(source) {
+	const criteria = [];
+	const skipped = [];
+	const findings = [];
+	const identified = [];
+	for (const item of listItems(source)) {
+		const { id, rest } = takeId(item.text);
+		const masked = maskSpans(rest);
+		if (!/\bshall\b/i.test(masked)) continue;
+		if (!item.inAcceptance && !startsLikeSentence(rest)) continue;
+		const words = [...masked.matchAll(/\bshall\b/gi)];
+		const split = words[0];
+		const head = rest.slice(0, split.index);
+		const after = rest.slice(split.index + split[0].length);
+		const negated = /^\s+not\b/i.test(maskSpans(after));
+		const response = after.replace(/^\s+not\b/i, "").replace(/\s*\.\s*$/, "").trim();
+		const read = readHead(head);
+		if (!read) {
+			skipped.push({
+				line: item.line,
+				id,
+				requirement: item.requirement,
+				text: rest
+			});
+			identified.push({
+				line: item.line,
+				id,
+				requirement: item.requirement,
+				system: ""
+			});
+			continue;
+		}
+		const add = (kind, sentence) => {
+			findings.push({
+				kind,
+				severity: "warning",
+				line: item.line,
+				system: read.system ?? "",
+				requirement: item.requirement,
+				sentence
+			});
+		};
+		const lower = [...read.lowerStart ? [read.lowerStart] : [], ...words.filter((w) => w[0] !== "SHALL").map((w) => w[0])];
+		if (lower.length > 0) {
+			const once = [...new Set(lower)];
+			const how = once.every((w) => w === w.toLowerCase()) ? "in lower case" : "without capitals";
+			add("lowercase-keyword", `Line ${item.line} writes ${once.map((w) => `"${w}"`).join(" and ")} ${how}: EARS keywords are written in capitals (${once.map((w) => w.toUpperCase()).join(", ")}).`);
+		}
+		if (read.system === null) add("missing-system", `Line ${item.line} names no system: write THE <system> before SHALL.`);
+		for (const keyword of read.empty) add("empty-trigger", `Line ${item.line} has an empty ${keyword} clause: say what has to be true before the system acts.`);
+		for (const clause of read.clauses) if (clause.text !== "" && VAGUE.has(normalizeText(clause.text))) add("vague-trigger", `Line ${item.line} says ${clause.keyword} ${clause.text}: a trigger that is always true is no trigger, so write the criterion without the clause.`);
+		if (read.system !== null) criteria.push({
+			line: item.line,
+			id,
+			requirement: item.requirement,
+			system: read.system,
+			clauses: read.clauses.filter((c) => c.text !== ""),
+			negated,
+			response,
+			text: rest
+		});
+		identified.push({
+			line: item.line,
+			id,
+			requirement: item.requirement,
+			system: read.system ?? ""
+		});
+	}
+	const byRequirement = /* @__PURE__ */ new Map();
+	for (const entry of identified) byRequirement.set(entry.requirement, [...byRequirement.get(entry.requirement) ?? [], entry]);
+	for (const entries of byRequirement.values()) {
+		if (!entries.some((e) => e.id !== null)) continue;
+		entries.forEach((entry, i) => {
+			if (entry.id !== null) return;
+			const above = entries.slice(0, i).reverse().find((e) => e.id !== null);
+			const below = entries.slice(i + 1).find((e) => e.id !== null);
+			const near = [above ? `${above.id} above` : "", below ? `${below.id} below` : ""].filter(Boolean).join(", ");
+			findings.push({
+				kind: "missing-id",
+				severity: "warning",
+				line: entry.line,
+				system: entry.system,
+				requirement: entry.requirement,
+				sentence: `Line ${entry.line} has no id, and its neighbours do (${near}): give it one so that a test can name it.`
+			});
+		});
+	}
+	return {
+		criteria,
+		skipped,
+		findings
+	};
+}
+// ../../apps/spec-lint/src/vocab.ts
+/** Splits at `and` outside code and quotes. A text with `or` stays whole: it is one atom that only matches itself. */
+function atomsOf(text) {
+	const masked = maskSpans(text);
+	const parts = /\bor\b/i.test(masked) ? [text] : splitAt(text, masked, /\s+and\s+/gi);
+	return [...new Set(parts.map(normalizeText).filter((atom) => atom !== ""))];
+}
+function splitAt(text, masked, separator) {
+	const parts = [];
+	let from = 0;
+	for (const match of masked.matchAll(separator)) {
+		parts.push(text.slice(from, match.index));
+		from = match.index + match[0].length;
+	}
+	parts.push(text.slice(from));
+	return parts;
+}
+/** The trigger of a criterion's clauses, or `null` when it has none (it is unconditional). */
+function triggerOf(clauses) {
+	if (clauses.length === 0) return null;
+	const atoms = [...new Set(clauses.flatMap((c) => atomsOf(c.text)))].sort();
+	if (atoms.length === 0) return null;
+	return {
+		kind: clauses.some((c) => c.keyword === "WHEN" || c.keyword === "IF") ? "event" : "state",
+		atoms
+	};
+}
+/**
+* Whether `a` implies `b`: whenever `a` is true, `b` is. `null` is the unconditional trigger.
+* - Anything implies the unconditional trigger, and the unconditional trigger implies only itself.
+* - A state `b` follows from `a` when every atom of `b` is an atom of `a` (the same phrase, fewer conjuncts, or an event inside the state).
+* - An event `b` follows from `a` only when `a` is an event too, with every atom of `b` among its atoms.
+* No synonyms, no negation, no numbers, no reading of `or`.
+*/
+function impliesTrigger(a, b) {
+	if (b === null) return true;
+	if (a === null) return false;
+	if (b.kind === "event" && a.kind !== "event") return false;
+	return b.atoms.every((atom) => a.atoms.includes(atom));
+}
+/** Pairs of opposite words, with their inflected forms. A word may be in two pairs (`hidden`). */
+var OPPOSITES = [
+	[[
+		"enable",
+		"enables",
+		"enabled",
+		"enabling"
+	], [
+		"disable",
+		"disables",
+		"disabled",
+		"disabling"
+	]],
+	[[
+		"show",
+		"shows",
+		"shown",
+		"showing"
+	], [
+		"hide",
+		"hides",
+		"hidden",
+		"hiding"
+	]],
+	[[
+		"open",
+		"opens",
+		"opened",
+		"opening"
+	], [
+		"close",
+		"closes",
+		"closed",
+		"closing"
+	]],
+	[["on"], ["off"]],
+	[["visible"], ["hidden"]],
+	[[
+		"lock",
+		"locks",
+		"locked",
+		"locking"
+	], [
+		"unlock",
+		"unlocks",
+		"unlocked",
+		"unlocking"
+	]],
+	[[
+		"start",
+		"starts",
+		"started",
+		"starting"
+	], [
+		"stop",
+		"stops",
+		"stopped",
+		"stopping"
+	]],
+	[[
+		"allow",
+		"allows",
+		"allowed",
+		"allowing"
+	], [
+		"deny",
+		"denies",
+		"denied",
+		"denying"
+	]],
+	[[
+		"accept",
+		"accepts",
+		"accepted",
+		"accepting"
+	], [
+		"reject",
+		"rejects",
+		"rejected",
+		"rejecting"
+	]],
+	[[
+		"grant",
+		"grants",
+		"granted",
+		"granting"
+	], [
+		"revoke",
+		"revokes",
+		"revoked",
+		"revoking"
+	]],
+	[[
+		"increase",
+		"increases",
+		"increased",
+		"increasing"
+	], [
+		"decrease",
+		"decreases",
+		"decreased",
+		"decreasing"
+	]],
+	[[
+		"add",
+		"adds",
+		"added",
+		"adding"
+	], [
+		"remove",
+		"removes",
+		"removed",
+		"removing"
+	]]
+];
+var areOpposites = (x, y) => OPPOSITES.some(([left, right]) => left.includes(x) && right.includes(y) || left.includes(y) && right.includes(x));
+function responseOf(negated, text) {
+	return {
+		negated,
+		words: normalizeText(text).split(" ").filter((w) => w !== "")
+	};
+}
+/**
+* How two responses relate. `negates`: the same words, one SHALL and one SHALL NOT. `excludes`: both SHALL, the same words except one
+* word and its opposite. `same`: the same words and the same polarity. Otherwise `null`.
+*/
+function conflictOf(a, b) {
+	if (a.words.length === 0 || b.words.length === 0) return null;
+	if (a.words.length === b.words.length && a.words.every((w, i) => w === b.words[i])) return a.negated === b.negated ? "same" : "negates";
+	if (a.negated || b.negated || a.words.length !== b.words.length) return null;
+	const differ = a.words.flatMap((w, i) => w === b.words[i] ? [] : [i]);
+	return differ.length === 1 && areOpposites(a.words[differ[0]], b.words[differ[0]]) ? "excludes" : null;
+}
+/** The words of a phrase that a registry pattern accepts: lower case letters, digits, apostrophes and hyphens. */
+var slug = (text) => text.toLowerCase().split(/\s+/).map((w) => w.replace(/[^a-z0-9'-]/g, "").replace(/^[^a-z0-9]+/, "")).filter((w) => w !== "").join(" ");
+/**
+* Registers the triggers and the responses of `criteria` in a new kit Registry and returns it with the lint rules and the semantics.
+* Equal phrases share one id. A condition's test says "true when the witness's trigger implies mine" (the kit's witness world).
+*/
+function createVocabulary(criteria) {
+	const registry = new Registry();
+	const triggers = /* @__PURE__ */ new Map();
+	const triggerById = /* @__PURE__ */ new Map();
+	const responses = /* @__PURE__ */ new Map();
+	const responseById = /* @__PURE__ */ new Map();
+	const patterns = /* @__PURE__ */ new Set();
+	const pattern = (text, id) => {
+		const base = slug(text) || "phrase";
+		const out = patterns.has(base) ? `${base} ${id}` : base;
+		patterns.add(out);
+		return out;
+	};
+	return {
+		registry,
+		semantics: { conflict: (a, b) => {
+			const x = responseById.get(a);
+			const y = responseById.get(b);
+			return x && y ? conflictOf(x, y) : null;
+		} },
+		rules: criteria.map((criterion) => {
+			const trigger = triggerOf(criterion.clauses);
+			let cond = ALWAYS;
+			if (trigger) {
+				const key = `${trigger.kind}\n${trigger.atoms.join("\n")}`;
+				let known = triggers.get(key);
+				if (!known) {
+					const id = `t${triggers.size + 1}`;
+					known = {
+						id,
+						trigger
+					};
+					triggers.set(key, known);
+					triggerById.set(id, trigger);
+					registry.addCondition({
+						id,
+						pattern: pattern(trigger.atoms.join(" and "), id),
+						test: (ctx) => witnesses(ctx.world).some((w) => impliesTrigger(triggerById.get(w) ?? null, trigger))
+					});
+				}
+				cond = known.id;
+			}
+			const response = responseOf(criterion.negated, criterion.response);
+			const rkey = `${response.negated ? "not " : ""}${response.words.join(" ")}`;
+			let act = responses.get(rkey);
+			if (!act) {
+				const id = `r${responses.size + 1}`;
+				act = {
+					id,
+					response
+				};
+				responses.set(rkey, act);
+				responseById.set(id, response);
+				registry.addAction({
+					id,
+					pattern: pattern(rkey, id),
+					run: () => {}
+				});
+			}
+			const rule = {
+				kw: cond === "always" ? "" : "WHEN",
+				cond,
+				act: act.id
+			};
+			return {
+				line: criterion.line,
+				actor: criterion.system,
+				group: criterion.requirement,
+				rule
+			};
+		})
+	};
+}
+// ../../apps/spec-lint/src/lint.ts
+/** The order kinds are listed in when two findings are about the same line. */
+var KIND_ORDER = [
+	"shadowed",
+	"contradiction",
+	"repeated-trigger",
+	"empty-trigger",
+	"vague-trigger",
+	"lowercase-keyword",
+	"missing-system",
+	"missing-id"
+];
+var plural$2 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+/**
+* Lints a requirements file: reads it, registers its phrases in a kit Registry, lets the kit find the shadowed rules, the contradictions and the
+* repeated triggers, and adds the faults found while reading. Never throws. The same text gives the same report.
+*/
+function lintRequirements(text) {
+	const reading = readRequirements(text);
+	const vocabulary = createVocabulary(reading.criteria);
+	const findings = [...lintRules(vocabulary.rules, vocabulary.registry, vocabulary.semantics).map((f) => ({
+		kind: f.kind,
+		severity: f.severity,
+		line: f.line,
+		otherLine: f.otherLine,
+		system: f.actor,
+		requirement: f.group,
+		sentence: f.sentence
+	})), ...reading.findings].sort((a, b) => a.line - b.line || KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || (a.otherLine ?? 0) - (b.otherLine ?? 0));
+	const byKind = {};
+	for (const f of findings) byKind[f.kind] = (byKind[f.kind] ?? 0) + 1;
+	const criteria = reading.criteria.length;
+	const skipped = reading.skipped.length;
+	const requirements = (/* @__PURE__ */ new Set([...reading.criteria.map((c) => c.requirement), ...reading.skipped.map((s) => s.requirement)])).size;
+	const kinds = KIND_ORDER.filter((k) => byKind[k]).map((k) => `${byKind[k]} ${k}`);
+	let summary = criteria === 0 && skipped === 0 ? "No criteria found: there is nothing to check." : findings.length === 0 ? `No findings in ${plural$2(criteria, "criterion").replace("criterions", "criteria")}.` : `${plural$2(findings.length, "finding")} in ${criteria === 1 ? "1 criterion" : `${criteria} criteria`}: ${kinds.join(", ")}.`;
+	if (skipped > 0) summary += ` ${plural$2(skipped, "item")} with SHALL follow${skipped === 1 ? "s" : ""} no EARS form and ${skipped === 1 ? "was" : "were"} not read.`;
+	return {
+		summary,
+		criteria,
+		skipped,
+		skippedLines: reading.skipped.map((s) => s.line),
+		systems: new Set(reading.criteria.map((c) => c.system)).size,
+		requirements,
+		byKind,
+		findings
+	};
+}
 // ../../apps/midnight-ward/src/content.ts
 var KIND_WORD = {
 	girl: "girl",
@@ -22021,8 +22721,14 @@ var explainShape = {
 	inserts: arrayType(insert).optional().describe("Rules to insert, applied in order, each at its line of the spec as it stands then."),
 	items: arrayType(item).optional().describe("Midnight Ward only: items placed on the board.")
 };
+/** The arguments of `lint_spec`: exactly one of `path` and `markdown` (the handler checks that, so that the message is ours). */
+var lintShape = {
+	path: stringType().optional().describe("A requirements file to lint: a path to a .md file, relative to the folder the server runs in (the workspace) or absolute."),
+	markdown: stringType().optional().describe("The text of a requirements.md to lint, instead of a path.")
+};
 var solveSchema = objectType(solveShape);
 var explainSchema = objectType(explainShape);
+var lintSchema = objectType(lintShape);
 // src/handlers.ts
 var failure = (message) => ({
 	content: [{
@@ -22080,15 +22786,44 @@ function explainFailureHandler(args) {
 		return isFailure(result) ? failure(result.error) : success(result);
 	});
 }
+/**
+* `lint_spec`: lints a Kiro requirements.md, given as a path or as text, and returns the same findings as `node apps/spec-lint/cli.mjs`.
+* It reads one file at most and writes nothing.
+*/
+function lintSpecHandler(args) {
+	return guarded(() => {
+		const parsed = lintSchema.safeParse(args);
+		if (!parsed.success) return failure(describeIssues(parsed.error));
+		const { path, markdown } = parsed.data;
+		if (path === void 0 === (markdown === void 0)) return failure(path === void 0 ? "Give either `path` (a requirements.md file) or `markdown` (its text)." : "Give either `path` or `markdown`, not both.");
+		let text = markdown ?? "";
+		if (path !== void 0) {
+			if (!/\.md$/i.test(path)) return failure(`"${path}" is not a markdown file: the path must end in .md.`);
+			try {
+				text = readFileSync(resolve(path), "utf8");
+			} catch (error) {
+				return failure(`Cannot read "${path}": ${error instanceof Error ? error.message : String(error)}`);
+			}
+		}
+		const { summary, ...report } = lintRequirements(text);
+		return success({
+			summary,
+			...path === void 0 ? {} : { file: path },
+			...report
+		});
+	});
+}
 // src/server.ts
 var SERVER_NAME = "haunt-kit";
 var SOLVE_DESCRIPTION = "Say how a Haunt Kit level stands, by running the solver. For midnight-ward (levels prologue, night1, night2, night3, night4) it returns how many of all possible setups (items and cards) survive the night, the solve rate, and how the night ends with an empty board. For scare-cue (level garage) it checks every walk a visitor can take against the safety rules S1 and S2, and returns safe with the number of paths and the percentage that still get a scare, or unsafe with the failed rules, their bells and the shortest failing walk. For scare-cue, `inserts` adds rules to the props before the check. Call this first, and again after a repair.";
 var EXPLAIN_DESCRIPTION = "Replay the shortest failing trace of a Haunt Kit level and explain it in plain English with line numbers: which bell, which actor, which line of its spec ran, and which of your inserted rules never fired because a line above them was true first. With no `inserts` (and, for midnight-ward, no `items`) it explains how the level fails as written. `inserts` are EARS rules put into an actor's spec at a 1-based line, applied in order. It says \"no failure\" when nothing fails.";
+var LINT_DESCRIPTION = "Lint a Kiro requirements.md written in EARS and report what is wrong with its acceptance criteria, with source line numbers: criteria that can never take effect because an earlier one in the same requirement is true whenever they are and says the opposite (shadowed), criteria for one system whose triggers can hold together and whose responses negate each other (contradiction), empty, repeated or vague triggers, EARS keywords written wrongly (lower case shall, no system name), and a criterion with no id among siblings that have ids. Give `path` (a .md file) or `markdown` (the text), one of them. Each finding has a sentence that names the lines. It is deterministic and approximate by design: a trigger implies another only when it has the same phrase or more AND-conjuncts, and items that follow no EARS form are counted, not judged.";
 var builtIn = {
 	solve: solveLevelHandler,
-	explain: explainFailureHandler
+	explain: explainFailureHandler,
+	lint: lintSpecHandler
 };
-/** The server with its two tools. Nothing is connected yet. */
+/** The server with its three tools. Nothing is connected yet. */
 function createServer(handlers = builtIn) {
 	const server = new McpServer({
 		name: SERVER_NAME,
@@ -22112,6 +22847,12 @@ function createServer(handlers = builtIn) {
 		inputSchema: explainShape,
 		annotations: readOnly
 	}, async (args) => handlers.explain(args));
+	server.registerTool("lint_spec", {
+		title: "Lint a requirements file",
+		description: LINT_DESCRIPTION,
+		inputSchema: lintShape,
+		annotations: readOnly
+	}, async (args) => handlers.lint(args));
 	return server;
 }
 // src/main.ts

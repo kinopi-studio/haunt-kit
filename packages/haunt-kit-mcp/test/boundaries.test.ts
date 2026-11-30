@@ -15,7 +15,7 @@ const files = walk(join(pkg, 'src')).map((f) => [relative(pkg, f), readFileSync(
 /** Source text without comments, so that a scan reads code and strings only. */
 const bare = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-const ALLOWED = [/^haunt-kit$/, /^midnight-ward\/src\/[a-z-]+$/, /^scare-cue\/src\/[a-z/-]+$/, /^@modelcontextprotocol\/sdk\/(server\/(mcp|stdio)\.js)$/, /^zod$/];
+const ALLOWED = [/^haunt-kit$/, /^midnight-ward\/src\/[a-z-]+$/, /^scare-cue\/src\/[a-z/-]+$/, /^spec-lint\/src\/[a-z-]+$/, /^node:(fs|path)$/, /^@modelcontextprotocol\/sdk\/(server\/(mcp|stdio)\.js)$/, /^zod$/];
 
 describe('boundaries', () => {
   it('T1.4: the server imports the kit, the apps\' sources, the SDK and zod, and nothing from reference/', () => {
@@ -54,9 +54,9 @@ describe('boundaries', () => {
     expect(main).toContain('StdioServerTransport');
   });
 
-  it('T1.3: the server registers two tools and no more', () => {
+  it('T1.3: the server registers its three tools (the two of this spec and lint_spec of spec-lint) and no more', () => {
     const server = files.find(([f]) => f === 'src/server.ts')![1];
-    expect([...server.matchAll(/registerTool\(\s*'([^']+)'/g)].map((m) => m[1])).toEqual(['solve_level', 'explain_failure']);
+    expect([...server.matchAll(/registerTool\(\s*'([^']+)'/g)].map((m) => m[1])).toEqual(['solve_level', 'explain_failure', 'lint_spec']);
     expect(server).not.toMatch(/registerResource|registerPrompt|\.tool\(|\.resource\(|\.prompt\(/);
   });
 
