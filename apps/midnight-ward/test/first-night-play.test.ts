@@ -6,7 +6,9 @@ import { glowTiles, strongTile } from '../src/glow';
 import type { Trail } from '../src/intent';
 import { LEVELS, PROLOGUE } from '../src/levels';
 import { floorTiles, freshPlan, placeItem } from '../src/plan';
-import { WHISPER_MS } from '../src/screens/play';
+import { WHISPER_MS, reachOf } from '../src/screens/play';
+import { NIGHT_1, NIGHT_3, buildWorld } from '../src/levels';
+import { toInserts, toPlacement, insertCard } from '../src/plan';
 import { mountPlay } from '../src/screens/play';
 import type { Screen } from '../src/app';
 import { testServices } from './fixtures/services';
@@ -193,5 +195,52 @@ describe('first-night: affordances', () => {
     const css = readFileSync(join(import.meta.dirname, '../src/styles.css'), 'utf8');
     expect(/\n\.whisper \{([^}]*)\}/.exec(css)![1]).toContain('pointer-events: none');
     expect(/\n\.carry \{([^}]*)\}/.exec(css)![1]).toContain('pointer-events: none');
+  });
+});
+
+describe('first-night: what a word reaches', () => {
+  const ranges = (): { x: number; y: number; r: number; tone: string }[] =>
+    scene.calls.filter((c) => c[0] === 'setMarks').map((c) => c[1] as Record<string, unknown>).filter((m) => 'ranges' in m).at(-1)!.ranges as never;
+
+  it('F5.4: `near` in a bell line draws the 2-step diamond round the bell, and leaving takes it away', () => {
+    open('night1');
+    q('[data-tool="bell"]').click();
+    tapTile(4, 3);
+    q('[data-card="0"]').click();
+    q('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]').click();
+    const word = q('.hk-spec[data-actor="wisp"] .hk-term');
+    expect(word.textContent).toBe('near');
+    expect(word.tabIndex).toBe(0);
+    word.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(ranges()).toEqual([{ x: 4, y: 3, r: 2, tone: 'bell' }]);
+    word.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+    expect(ranges()).toEqual([]);
+    word.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(ranges()).toHaveLength(1);
+    word.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    expect(ranges()).toEqual([]);
+  });
+
+  it('F5.4: a candle line draws round each lit candle, the girl line draws 3 steps round the girl, and a bell not yet placed draws nothing', () => {
+    open('night1');
+    q('[data-card="0"]').click();
+    q('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]').click();
+    q('.hk-spec[data-actor="wisp"] .hk-term').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(ranges()).toEqual([]);
+
+    const world = buildWorld(NIGHT_3, [{ type: 'candle', pos: { x: 7, y: 2 }, state: { lit: true } }]);
+    const wisp = world.actors.find((a) => a.id === 'wisp')!;
+    expect(wisp.lines.map((l) => l.rule.cond)).toContain('candle_near');
+    const line = wisp.lines.find((l) => l.rule.cond === 'candle_near')!;
+    expect(reachOf(world, line.id, 'wisp')).toEqual([{ x: 7, y: 2, r: 2, tone: 'candle' }]);
+    const girlWorld = buildWorld(NIGHT_1);
+    const withCard = buildWorld(NIGHT_1, [], [{ actor: 'wisp', at: 0, rule: { kw: 'IF', cond: 'girl_near', act: 'stay' } }]);
+    const added = withCard.actors.find((a) => a.id === 'wisp')!.lines[0]!;
+    expect(reachOf(withCard, added.id, 'wisp')).toEqual([{ x: 4, y: 4, r: 3, tone: 'ghost' }]);
+    expect(reachOf(girlWorld, -1, 'wisp')).toEqual([]);
+    // The plan of the screen and the reach agree on where the items are.
+    const plan = insertCard(NIGHT_1, { items: [{ type: 'bell', x: 2, y: 2 }], lists: { girl: [{ t: 'base', i: 0 }], wisp: [{ t: 'base', i: 0 }], 'wisp-2': [{ t: 'base', i: 0 }] } }, 0, 'wisp', 0)!;
+    const placed = buildWorld(NIGHT_1, toPlacement(NIGHT_1, plan), toInserts(NIGHT_1, plan));
+    expect(reachOf(placed, placed.actors.find((a) => a.id === 'wisp')!.lines[0]!.id, 'wisp')).toEqual([{ x: 2, y: 2, r: 2, tone: 'bell' }]);
   });
 });

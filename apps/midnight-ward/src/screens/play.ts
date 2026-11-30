@@ -1,5 +1,5 @@
 import { ReplayBar, SpecBook, bookState, printRule } from 'haunt-kit';
-import type { BookView, Registry, ReplayAction, ReplayState, World } from 'haunt-kit';
+import type { BookView, Registry, ReplayAction, ReplayState, TermRef, World } from 'haunt-kit';
 import type { FxApi, Mount, Screen, Services } from '../app';
 import { coachStep, hasCoach } from '../coach';
 import type { CoachTarget } from '../coach';
@@ -30,11 +30,12 @@ import {
   usedCards,
 } from '../plan';
 import type { Plan, Selection } from '../plan';
+import type { RangeMark } from '../render/floor';
 import type { Hit, SceneApi } from '../render/scene';
 import type { Tile } from '../render/surface';
 import { burnCue, burnPlan, nightCues, stepSeconds } from '../night-sound';
 import { panOf } from '../sound/mixer';
-import { createRegistry } from '../vocab';
+import { NEAR, createRegistry } from '../vocab';
 import { dawnText, lossText, solveCounts } from '../wording';
 import type { PlacedItem } from '../vocab';
 import { bookViewOf } from './book-view';
@@ -145,7 +146,7 @@ class PlayScreen implements Screen {
       onSlot: (actor, at) => this.insert(actor, at),
       onRemove: (lineId) => this.removeLine(lineId),
       onActorFocus: (id) => this.setFocus(id),
-    }, { glyphs: { slot: GLYPH.caret, slotText: 'insert here', remove: GLYPH.close, tally: tallyMarks } });
+    }, { terms: { words: ['near', 'adjacent'], onTerm: (term) => this.showReach(term) }, glyphs: { slot: GLYPH.caret, slotText: 'insert here', remove: GLYPH.close, tally: tallyMarks } });
     this.scene = services.makeScene(this.els.canvas, this.preview);
     this.scene.setGirlLabel('girl');
     this.fxCanvas = el(this.doc, 'canvas', 'fx-layer');
@@ -590,6 +591,11 @@ class PlayScreen implements Screen {
       strong: null,
     });
     this.updateCarry();
+  }
+
+  /** Draws what a word of a rule reaches on the board while the pointer or the focus is on it (F5.4). */
+  private showReach(term: TermRef | null): void {
+    this.scene.setMarks({ ranges: term ? reachOf(this.preview, term.lineId, term.actor) : [] });
   }
 
   private setFocus(id: string | null): void {
@@ -1251,3 +1257,27 @@ export const mountPlay: Mount = (root, services, _go, route) => {
   if (!level) throw new Error('no such level');
   return new PlayScreen(root, services, level);
 };
+
+/**
+ * The range a condition word draws: the diamond round each thing the line's condition is about, as far as the vocabulary says it
+ * reaches (`NEAR`). It reads the line's own rule in the world on show, so a rewritten or inserted line draws its own.
+ */
+export function reachOf(world: World, lineId: number, actorId: string): RangeMark[] {
+  const line = world.actors.flatMap((a) => a.lines).find((l) => l.id === lineId);
+  const items = (type: string, lit = false) => world.items.filter((i) => i.type === type && (!lit || i.state.lit === true));
+  const around = (things: { x: number; y: number }[], r: number, tone: RangeMark['tone']): RangeMark[] => things.map((p) => ({ x: p.x, y: p.y, r, tone }));
+  switch (line?.rule.cond) {
+    case 'bell_near':
+      return around(items('bell').map((i) => i.pos), NEAR.bell, 'bell');
+    case 'candle_near':
+      return around(items('candle', true).map((i) => i.pos), NEAR.candle, 'candle');
+    case 'salt_adjacent':
+      return around(items('salt').map((i) => i.pos), NEAR.salt, 'bell');
+    case 'girl_near':
+      return around(world.actors.filter((a) => a.kind === 'girl').map((a) => a.pos), NEAR.girl, 'ghost');
+    case 'ghost_near':
+      return around(world.actors.filter((a) => a.kind !== 'girl' && a.id !== actorId).map((a) => a.pos), NEAR.ghost, 'ghost');
+    default:
+      return [];
+  }
+}

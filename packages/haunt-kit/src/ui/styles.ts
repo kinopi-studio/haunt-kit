@@ -52,6 +52,9 @@ export const SPEC_BOOK_CSS = `
 }
 .hk-ln { font-family: ${FONT_MONO}; font-size: 11px; color: #7d6742; padding-top: 3px; text-align: right; }
 .hk-txt { position: relative; overflow-wrap: anywhere; }
+.hk-term { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; border-radius: 2px; }
+.hk-term:hover, .hk-term:focus-visible { background: rgba(242, 165, 65, .28); }
+.hk-term:focus-visible { outline: 2px solid #f2a541; outline-offset: 1px; }
 .hk-tally { font-family: ${FONT_MONO}; font-size: 11px; color: #7d6742; padding-top: 3px; }
 .hk-glyph { font-family: ${FONT_MONO}; font-size: 12px; padding-top: 2px; text-align: center; }
 .hk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

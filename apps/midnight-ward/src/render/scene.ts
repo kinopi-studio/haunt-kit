@@ -61,6 +61,8 @@ export interface SceneMarks {
   /** The tiles an item may go to, and the strongest of them (while an item is selected, and in the guide's tile step). */
   glow: readonly Tile[];
   strong: Tile | null;
+  /** The reach of a word of a rule that the player is pointing at (`near`): drawn in any phase. */
+  ranges: readonly RangeMark[];
 }
 
 export interface Hit {
@@ -143,7 +145,7 @@ export class Scene {
   private chips = new Map<string, number>();
   private numerals: Record<string, string> = {};
   private girlLabel = '';
-  private marks: SceneMarks = { coach: null, cursor: null, hover: null, preview: null, focus: null, trails: [], glow: [], strong: null };
+  private marks: SceneMarks = { coach: null, cursor: null, hover: null, preview: null, focus: null, trails: [], glow: [], strong: null, ranges: [] };
   private phase: ScenePhase = 'plan';
   private darkness = DARKNESS.plan;
   private phaseSince = 0;
@@ -455,6 +457,7 @@ export class Scene {
       const p = this.marks.preview;
       if (p && (p.type === 'bell' || p.type === 'candle')) ranges.push({ x: p.x, y: p.y, r: p.type === 'bell' ? NEAR.bell : NEAR.candle, tone: p.type === 'bell' ? 'bell' : 'candle' });
     }
+    ranges.push(...this.marks.ranges);
     const focus = this.actors.find((a) => a.id === this.marks.focus && a.kind !== 'girl');
     if (focus) ranges.push({ x: Math.round(focus.x), y: Math.round(focus.y), r: NEAR.girl, tone: 'ghost' });
     return ranges;

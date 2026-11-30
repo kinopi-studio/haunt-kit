@@ -25,8 +25,26 @@ export interface BookGlyphs {
   tally?: (count: number) => string;
 }
 
+/** A word of a rule that the pointer or the keyboard has come to: which word, on which actor's page and line. */
+export interface TermRef {
+  word: string;
+  actor: string;
+  lineId: number;
+}
+
+/**
+ * Words of a rule that can be pointed at (`near`, `adjacent`). Each occurrence in a line is wrapped in a focusable `span.hk-term`
+ * (the text of the line does not change), and `onTerm` is called with the word when the pointer or the focus comes to it, and with
+ * `null` when it leaves. The book draws nothing for it: the app decides what a word reaches.
+ */
+export interface BookTerms {
+  words: readonly string[];
+  onTerm: (term: TermRef | null) => void;
+}
+
 export interface SpecBookOptions {
   glyphs?: BookGlyphs;
+  terms?: BookTerms;
 }
 
 export interface SlotRef {
@@ -66,6 +84,10 @@ export class SpecBook {
     installSpecBookStyles(this.doc);
     root.classList.add('hk-book');
     root.addEventListener('click', this.onClick);
+    if (options.terms) {
+      for (const type of ['mouseover', 'focusin'] as const) root.addEventListener(type, this.onTermIn);
+      for (const type of ['mouseout', 'focusout'] as const) root.addEventListener(type, this.onTermOut);
+    }
   }
 
   update(view: BookView): void {
@@ -131,6 +153,8 @@ export class SpecBook {
 
   destroy(): void {
     this.element.removeEventListener('click', this.onClick);
+    for (const type of ['mouseover', 'focusin'] as const) this.element.removeEventListener(type, this.onTermIn);
+    for (const type of ['mouseout', 'focusout'] as const) this.element.removeEventListener(type, this.onTermOut);
     this.element.replaceChildren();
     this.element.classList.remove('hk-book', 'hk-animate');
     this.lineEls.clear();
@@ -150,6 +174,40 @@ export class SpecBook {
     const remove = target?.closest<HTMLElement>('.hk-rm');
     if (remove && this.element.contains(remove)) this.handlers.onRemove?.(Number(remove.dataset.line));
   };
+
+  private readonly onTermIn = (event: Event): void => {
+    const term = (event.target as Element | null)?.closest<HTMLElement>('.hk-term');
+    const line = term?.closest<HTMLElement>('[data-line]');
+    if (!term || !line || !this.element.contains(term)) return;
+    this.options.terms?.onTerm({ word: term.dataset.term ?? '', actor: line.dataset.actor ?? '', lineId: Number(line.dataset.line) });
+  };
+
+  private readonly onTermOut = (event: Event): void => {
+    const term = (event.target as Element | null)?.closest<HTMLElement>('.hk-term');
+    if (term && this.element.contains(term)) this.options.terms?.onTerm(null);
+  };
+
+  /** Sets the text of a line. With `terms`, each listed word becomes a focusable span; the text content is the same. */
+  private setRuleText(item: HTMLElement, text: string): void {
+    const terms = this.options.terms;
+    if (!terms || terms.words.length === 0) return this.setText(item, '.hk-txt', text);
+    const target = item.querySelector<HTMLElement>('.hk-txt')!;
+    if (target.dataset.text === text) return;
+    target.dataset.text = text;
+    const pattern = new RegExp(`\\b(${terms.words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'gi');
+    const parts: (string | HTMLElement)[] = [];
+    let last = 0;
+    for (const match of text.matchAll(pattern)) {
+      parts.push(text.slice(last, match.index));
+      const span = h(this.doc, 'span', 'hk-term', match[0]);
+      span.tabIndex = 0;
+      span.dataset.term = match[0].toLowerCase();
+      parts.push(span);
+      last = match.index + match[0].length;
+    }
+    parts.push(text.slice(last));
+    target.replaceChildren(...parts.filter((p) => p !== ''));
+  }
 
   private rebuild(actors: ActorModel[]): void {
     this.lineEls.clear();
@@ -223,7 +281,7 @@ export class SpecBook {
     item.dataset.mark = row.mark;
     item.style.setProperty('--hk-delay', `${(order * LINE_DELAY).toFixed(2)}s`);
     this.setText(item, '.hk-ln', String(row.number));
-    this.setText(item, '.hk-txt', row.text);
+    this.setRuleText(item, row.text);
     const tally = this.options.glyphs?.tally;
     if (tally) this.patchTally(item, row.count, tally);
     else this.setText(item, '.hk-tally', row.tally);

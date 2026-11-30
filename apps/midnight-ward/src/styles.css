@@ -596,6 +596,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .play .hk-slot { font-size: 15px; color: #47290a; display: flex; align-items: center; justify-content: center; }
 .play .hk-slot svg, .play .hk-rm svg { width: 18px; height: 18px; display: block; }
 .play .hk-slot-text { font-style: italic; margin-left: var(--s2); }
+.play .hk-term { text-decoration-color: var(--ink-label); }
 .play .hk-tally svg { display: block; width: auto; height: 14px; }
 .play .hk-note-hint { font-size: 14px; font-style: italic; color: var(--ink-label); }
 

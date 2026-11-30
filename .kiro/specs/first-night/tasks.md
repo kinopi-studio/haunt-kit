@@ -26,7 +26,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: every free tile glows with an item selected, the carry follows a mouse and not a touch, every slot of every page has a caret and `insert here`, each wrong tap gives its whisper, the whisper goes away.
   - _Requirements: F5.1, F5.2, F5.3_
 
-- [ ] 6.1 Hover a condition word, see its range
+- [x] 6.1 Hover a condition word, see its range
   - `packages/haunt-kit/src/ui/book.ts` (optional `terms`), `render/scene.ts` (`marks.range`), `screens/play.ts`.
   - Tests: kit: without the option the DOM is as before, with it the words are focusable spans and `textContent` is unchanged, enter, leave, focus and blur; app: the diamond for bell, candle and girl.
   - _Requirements: F5.4_
