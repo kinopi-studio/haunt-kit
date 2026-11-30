@@ -35,7 +35,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: findings compared line by line, and the three fast-check properties.
   - _Requirements: L13.1, L13.2, L13.3, L13.4_
 
-- [ ] 4.1 The command line
+- [x] 4.1 The command line
   - `src/cli.ts` (`main(argv, io)`), `src/format.ts` (the text report), `cli.mjs`.
   - Tests: the text form, exit codes, `--json`, stdin, a missing file, equal output twice, and `node apps/spec-lint/cli.mjs` started as a child process on a fixture.
   - _Requirements: L7.4, L9.1, L9.2, L9.3, L9.4_
