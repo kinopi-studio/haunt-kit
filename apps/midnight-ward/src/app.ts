@@ -118,6 +118,9 @@ export interface Screens {
   nights: Mount;
   night: Mount;
   ending: Mount;
+  /** The editor (`#/draw`) and a drawn night in play (`#/drawn/<code>`). A host without them shows the title for those routes. */
+  draw?: Mount;
+  drawn?: Mount;
 }
 
 /**
@@ -156,8 +159,19 @@ export class Router {
     this.current?.destroy();
     this.current = null;
     this.root.replaceChildren();
+    const { screens } = this;
     const mount =
-      route.screen === 'title' ? this.screens.title : route.screen === 'nights' ? this.screens.nights : route.screen === 'ending' ? this.screens.ending : this.screens.night;
+      route.screen === 'title'
+        ? screens.title
+        : route.screen === 'nights'
+          ? screens.nights
+          : route.screen === 'ending'
+            ? screens.ending
+            : route.screen === 'draw'
+              ? (screens.draw ?? screens.title)
+              : route.screen === 'drawn'
+                ? (screens.drawn ?? screens.title)
+                : screens.night;
     this.current = mount(this.root, this.services, this.go, route);
     // Moving from one screen to another turns a page.
     if (this.shown) this.services.sfx.page();

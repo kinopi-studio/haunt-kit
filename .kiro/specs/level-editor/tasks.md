@@ -10,7 +10,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the limits, every template line is in a spec file, every card of every level is in the set, the spec text is accepted by the parser with the vocabulary of `vocab.ts`, the problems are sentences, all six nights and six challenges are expressible with the same rows, items, cards and rules, and the same solver counts.
   - _Requirements: E1.1, E1.2, E1.3, E1.4, E1.5, E1.6, E1.7_
 
-- [ ] 3.1 The share code
+- [x] 3.1 The share code
   - `share.ts`: `encodeDrawing`, `decodeDrawing`, the links, and the `draw` and `drawn` routes.
   - Tests: round trip (fast-check), one code for one drawing, at most 40 characters, the version, every kind of invalid code is rejected with a reason, decoding never throws (fast-check on random strings and on mutated codes), the built-in nights play identically after a round trip, the routes.
   - _Requirements: E2.1, E2.2, E2.3, E2.4, E2.5, E2.6_
