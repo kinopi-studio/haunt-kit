@@ -25,7 +25,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the interning, atoms with and without `or`, the table of L2.3 case by case, the conflicts of L2.4 for every pair and inflection, the condition test against a witness.
   - _Requirements: L2.1, L2.2, L2.3, L2.4, L2.5_
 
-- [ ] 3.3 The linter
+- [x] 3.3 The linter
   - `src/lint.ts`: reader, vocabulary and the kit's `lintRules` into one report with the numbers of the run, the sort and the sentences.
   - Tests: the sentences of the design, shadowed and contradiction cases, the cases that must stay quiet, sorting, numbers, determinism.
   - _Requirements: L3.1, L3.2, L3.4, L3.5, L4.1, L4.2, L4.3, L7.1, L7.2, L7.3_
