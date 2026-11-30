@@ -20,12 +20,12 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: never fired and shadowed written lines, the Clean spec seal, the loss text, the hint of every plan of `night4-challenge-ink` points at a card, a slot, a tile or the ring, and for a blank card names the words.
   - _Requirements: W4.6, W4.7_
 
-- [ ] 5.1 The card being inked
+- [x] 5.1 The card being inked
   - `forge.ts`, `screens/ink.ts`, the blank card in the tray, the slips, the quill, the book's ink, the styles.
   - Tests: the model of a slip, a tap on a word, the number slip, `Escape` and a tap outside, the quill and the keyboard, a placed card rewritten at once, the book's class, the Interface rules and the style rules (no select, no box, targets, contrast of the ink, reduced motion).
   - _Requirements: W4.1, W4.2, W4.3, W4.4, W4.5, W4.9_
 
-- [ ] 6.1 The first time
+- [x] 6.1 The first time
   - The guide's `ink` step.
   - Tests: it is on once, it points at a word, it waits for a tap, it is skippable, remembered and brought back, the dim and the pointer events.
   - _Requirements: W4.8_

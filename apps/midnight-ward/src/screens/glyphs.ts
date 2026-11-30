@@ -30,6 +30,8 @@ export const GLYPH = {
   ghostAsk: glyph('<path d="M3.5 20.5V12.3c0-3.5 2.2-6 5.5-6s5.5 2.5 5.5 6v8.2l-1.9-1.6-1.8 1.6-1.9-1.6-1.9 1.6-1.9-1.6z"/><path d="M6.9 12v1.2M11.1 12v1.2"/><path d="M16.2 5.4a2.3 2.3 0 1 1 3.5 2c-.8.5-1.2.9-1.2 1.8M18.5 12v.1"/>'),
   /** A four-pointed star: the challenge of a night. */
   challenge: glyph('<path d="M12 3.6l2.2 6.2 6.2 2.2-6.2 2.2L12 20.4l-2.2-6.2L3.6 12l6.2-2.2z"/>'),
+  /** A quill: write a line on a blank card, and the level written in ink. */
+  quill: glyph('<path d="M19.6 4.4c-6.2.1-11 3.6-12.1 9.7l-.9 4.3 4.3-.9c6-1.2 9.6-5.9 9.7-12.1z"/><path d="M4.5 19.5 14 10M9.6 15.4l3.6-.7"/>'),
   /** A padlock: a challenge that is not open yet. */
   lock: glyph('<rect x="6.5" y="11" width="11" height="8.4" rx="1.4"/><path d="M9 11V8.4a3 3 0 0 1 6 0V11M12 14.4v1.8"/>'),
   /** A tick: a card that is in a spec, the seal Clean spec, a night that is cleared. */

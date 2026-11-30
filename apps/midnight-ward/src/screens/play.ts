@@ -5,8 +5,10 @@ import { coachStep, hasCoach } from '../coach';
 import { GOAL, JOURNAL, levelInfo, makeNames, nightTitle, playLesson } from '../content';
 import type { Names } from '../content';
 import { glowTiles } from '../glow';
-import { cardsStep, guideStep, hasGuide } from '../guide';
+import { INK_GUIDE, cardsStep, guideStep, hasGuide, inkStep } from '../guide';
 import type { GuideAim, GuideSpot } from '../guide';
+import { chooseWord, partsOf, pieces, slipOf } from '../forge';
+import type { Part } from '../forge';
 import { footprints, trailLimit } from '../intent';
 import type { Trail } from '../intent';
 import { buildWorld } from '../levels';
@@ -15,6 +17,8 @@ import { runNight } from '../night';
 import type { NightRun } from '../night';
 import { THREAD_MS } from '../render/fx';
 import {
+  blankCount,
+  cardCount,
   floorTiles,
   freshPlan,
   insertCard,
@@ -83,6 +87,8 @@ class PlayScreen implements Screen {
   private hintStep = 0;
   private hintKey = '';
   private hint: Hint | null = null;
+  /** The slip of words that is open under a blank card: which card, and which part (`all` from the quill). */
+  private slip: { card: number; part: Part | 'all' } | null = null;
   private phase: 'plan' | 'night' = 'plan';
   private run: NightRun | null = null;
   private cursor = 0;
@@ -127,6 +133,9 @@ class PlayScreen implements Screen {
   private preview: World;
   /** Where each ghost will walk with the plan on the board (F4). Recomputed by the engine at every change of the plan. */
   private trails: Trail[] = [];
+  /** The guide's step for a blank card (W4.8): on until the player has opened a slip of words, or skipped it. */
+  private inkOn: boolean;
+  private inkTouched = false;
   private whisperTimer: ReturnType<typeof setTimeout> | null = null;
   /** The guided first night (first-night F2): on until it is finished or skipped, and what the player has done in it. */
   private guideOn: boolean;
@@ -155,6 +164,7 @@ class PlayScreen implements Screen {
     // A player who has cleared the night, or finished its coach before the guide existed, is not guided again.
     const seen = services.progress.guideDone(level.id) || services.progress.coachDone(level.id) || services.progress.isCleared(level.id);
     this.guideOn = hasGuide(level) && !seen;
+    this.inkOn = blankCount(level) > 0 && !services.progress.guideDone(INK_GUIDE);
     this.preview = this.buildPreview();
     this.names = makeNames(levelActors(level));
     const tiles = floorTiles(level);
@@ -382,6 +392,11 @@ class PlayScreen implements Screen {
       this.cleanups.push(() => target.removeEventListener(type, handler as EventListener));
     };
 
+    // A tap outside the slip, the words and the quill closes the slip, and writes nothing.
+    on<PointerEvent>(this.doc, 'pointerdown', (e) => {
+      if (!this.slip || (e.target as Element).closest?.('.ink-slip, .card.blank .word, .quill')) return;
+      this.closeSlip(false);
+    });
     on(this.els.ring, 'click', () => this.ring());
     on(this.els.ask, 'click', () => this.askGhost());
     on(coachHide(this.els.coach), 'click', () => this.setCoach(false));
@@ -610,14 +625,139 @@ class PlayScreen implements Screen {
       this.dragSource(button, () => this.beginCardDrag(index));
       tray.append(button);
     });
+    if (this.phase !== 'plan') this.slip = null;
+    for (let index = level.cards.length; index < cardCount(level); index++) tray.append(this.blankCard(index));
     if (tray.children.length === 0) tray.append(el(doc, 'span', 'tray-empty', 'Nothing to place.'));
     // How to place a card is said once, for assistive technology, and every card points at it. It is not drawn: a picture of it was not
     // clear without its caption, the tutorial says it, and once a card is in hand the open lines of the spec pages say it.
-    if (level.cards.length > 0) {
+    if (cardCount(level) > 0) {
       const how = el(doc, 'span', 'sr-only', 'tap a card, then choose a line');
       how.id = 'how-to-place';
       tray.append(how);
     }
+  }
+
+  // ---- a blank card ----
+
+  /**
+   * A blank card: a card as the others, whose sentence is set in the player's ink with each choosable phrase a word that can be tapped, and a
+   * quill beside it that opens the same choices for the keyboard. A button cannot hold buttons, so the words are spans and a tap on one is read by the
+   * card's own click handler. A card in a spec stays writable: its line is rewritten at once.
+   */
+  private blankCard(index: number): HTMLElement {
+    const { doc, level, plan, selection } = this;
+    const inSpec = usedCards(plan).has(index);
+    const wrap = el(doc, 'div', 'card-wrap');
+    const card = el(doc, 'button', `card blank${inSpec ? ' used' : ''}`);
+    card.type = 'button';
+    card.dataset.card = String(index);
+    card.setAttribute('aria-roledescription', 'blank card');
+    card.setAttribute('aria-describedby', 'how-to-place');
+    const sentence = el(doc, 'span', 'sentence');
+    for (const piece of pieces(level, plan, index)) {
+      if (piece.kind === 'text') sentence.append(doc.createTextNode(piece.text));
+      else {
+        const word = el(doc, 'span', `word${piece.part === 'n' ? ' num' : ''}`, piece.text);
+        word.dataset.part = piece.part!;
+        sentence.append(word);
+      }
+    }
+    card.setAttribute('aria-label', `Blank card, ${sentence.textContent}${inSpec ? ' In a spec.' : ''}`);
+    if (inSpec) {
+      const tag = setIcon(el(doc, 'span', 'tag'), GLYPH.tick, 'in a spec');
+      delete tag.dataset.tip;
+      card.append(tag);
+    }
+    card.append(sentence);
+    card.setAttribute('aria-pressed', String(selection?.kind === 'card' && selection.card === index));
+    card.disabled = this.phase !== 'plan';
+    card.addEventListener('click', (e) => {
+      // A press on the card takes the pointer (the card can be dragged), so the click lands on the card and not on the word: read the word under the pointer.
+      const under = e.clientX > 0 || e.clientY > 0 ? this.doc.elementFromPoint?.(e.clientX, e.clientY) : null;
+      const word = ((e.target as Element).closest?.('.word') ?? under?.closest?.('.word') ?? null) as HTMLElement | null;
+      if (word && card.contains(word)) this.openSlip(index, word.dataset.part as Part, false);
+      else if (!inSpec) this.toggleCard(index);
+    });
+    if (!inSpec) this.dragSource(card, () => this.beginCardDrag(index));
+    const quill = setIcon(el(doc, 'button', 'ink quill'), GLYPH.quill, 'Write the line', 'down end');
+    quill.type = 'button';
+    quill.dataset.quill = String(index);
+    quill.disabled = this.phase !== 'plan';
+    quill.addEventListener('click', () => this.openSlip(index, 'all', true));
+    wrap.append(card, quill);
+    if (this.slip?.card === index) wrap.append(this.slipView(index, this.slip.part));
+    return wrap;
+  }
+
+  /** The slip of words under a card: the parts it shows, each a small serif title and the words of the offer for that place. */
+  private slipView(card: number, which: Part | 'all'): HTMLElement {
+    const { doc, level, plan } = this;
+    const box = el(doc, 'div', 'slip ink-slip');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Write the line');
+    const NAME: Record<Part, string> = { cond: 'Condition', n: 'Number', act: 'Action' };
+    for (const part of which === 'all' ? partsOf(level, plan, card) : [which]) {
+      const slip = slipOf(level, plan, card, part);
+      if (!slip) continue;
+      const section = el(doc, 'div', 'slip-part');
+      section.dataset.part = part;
+      const words = el(doc, 'div', 'slip-words');
+      for (const word of slip.words) {
+        const pen = el(doc, 'button', 'nib');
+        // A figure is a number, so it is set in the monospace of the numbers.
+        if (part === 'n') pen.append(el(doc, 'span', 'num', word.text));
+        else pen.textContent = word.text;
+        pen.type = 'button';
+        pen.dataset.part = part;
+        pen.dataset.key = word.key;
+        pen.setAttribute('aria-pressed', String(word.on));
+        pen.setAttribute('aria-label', `${NAME[part]}: ${word.text}`);
+        pen.addEventListener('click', () => this.writeWord(card, part, word.key));
+        words.append(pen);
+      }
+      section.append(el(doc, 'span', 'slip-title', slip.title), words);
+      box.append(section);
+    }
+    box.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.closeSlip(true);
+    });
+    return box;
+  }
+
+  /** Opens the slip of a part under its card (a second tap on the same word closes it). `focus` puts the keyboard in it, as the quill does. */
+  private openSlip(card: number, part: Part | 'all', focus: boolean): void {
+    this.services.sfx.unlock();
+    if (this.phase !== 'plan') return;
+    this.inkTouched = true;
+    const same = this.slip?.card === card && this.slip.part === part;
+    this.slip = same ? null : { card, part };
+    this.refresh();
+    if (this.slip && focus) this.root.querySelector<HTMLElement>('.ink-slip .nib[aria-pressed="true"], .ink-slip .nib')?.focus();
+  }
+
+  /** Closes the slip without writing anything. After the keyboard (`Escape`), the focus goes back to the quill. */
+  private closeSlip(returnFocus: boolean): void {
+    const card = this.slip?.card;
+    this.slip = null;
+    this.renderTray();
+    if (returnFocus && card !== undefined) this.root.querySelector<HTMLElement>(`[data-quill="${card}"]`)?.focus();
+  }
+
+  /** The player chose a word: the card says it, and where it is in a spec its line is rewritten at once. */
+  private writeWord(card: number, part: Part, key: string): void {
+    const next = chooseWord(this.level, this.plan, card, part, key);
+    if (!next) return;
+    const open = this.slip;
+    this.plan = next;
+    // From the quill the slip stays and the choice goes on; from a word it closes, unless the new condition takes a number: that is the next word.
+    this.slip = open?.part === 'all' ? open : part === 'cond' && partsOf(this.level, next, card).includes('n') ? { card, part: 'n' } : null;
+    this.services.sfx.pickCard();
+    this.announce(`The card now says ${pieces(this.level, next, card).map((p) => p.text).join('')}`);
+    this.refresh();
+    if (this.slip) this.root.querySelector<HTMLElement>(`.ink-slip .nib[data-part="${open?.part === 'all' ? part : 'n'}"][aria-pressed="true"]`)?.focus();
   }
 
   private bookView(): BookView {
@@ -746,7 +886,7 @@ class PlayScreen implements Screen {
     if (this.phase !== 'plan') return;
     if (this.selection?.kind === 'card') this.whisper('A card goes into a spec. Tap a line in a spec page.');
     else if (this.selection === null) {
-      const left = itemTypes(this.level).some((t) => remaining(this.level, this.plan, t) > 0) || usedCards(this.plan).size < this.level.cards.length;
+      const left = itemTypes(this.level).some((t) => remaining(this.level, this.plan, t) > 0) || usedCards(this.plan).size < cardCount(this.level);
       this.whisper(left ? 'Pick something from the tray first.' : 'Everything is placed. Ring midnight when you are ready.');
     }
   }
@@ -1003,7 +1143,23 @@ class PlayScreen implements Screen {
 
   // ---- the coach ----
 
+  /** The slip of the blank card's step is over: remembered under the id `ink`, and it comes back with `Show tutorial`. */
+  private endInk(): void {
+    this.inkOn = false;
+    this.services.progress.markGuideDone(INK_GUIDE);
+  }
+
   private setCoach(on: boolean): void {
+    if (blankCount(this.level) > 0 && !hasCoach(this.level)) {
+      if (on) {
+        this.services.progress.resetGuide(INK_GUIDE);
+        this.inkOn = true;
+        this.inkTouched = false;
+      } else this.endInk();
+      this.renderCoach();
+      this.syncScene();
+      return;
+    }
     this.coachOn = on;
     if (on) this.services.progress.resetCoach(this.level.id);
     else this.services.progress.markCoachDone(this.level.id);
@@ -1028,6 +1184,10 @@ class PlayScreen implements Screen {
 
   /** `I know how to play`: the guide is over, remembered, and the coach of the level goes with it. */
   private skipGuide(): void {
+    if (this.guideId === 'ink') {
+      this.setCoach(false);
+      return;
+    }
     this.endGuide();
     this.setCoach(false);
   }
@@ -1053,6 +1213,8 @@ class PlayScreen implements Screen {
         return `[data-tool="${target.type}"]`;
       case 'card':
         return `[data-card="${target.index}"]`;
+      case 'blank':
+        return `[data-card="${target.card}"]`;
       case 'slot':
         return `.hk-spec[data-actor="${target.actor}"] .hk-slot[data-at="${target.at}"]`;
       case 'remove':
@@ -1077,7 +1239,9 @@ class PlayScreen implements Screen {
   private renderCoach(): void {
     const { coach, coachToggle } = this.els;
     const coached = hasCoach(this.level);
-    coachToggle.hidden = !coached || this.coachOn;
+    const inked = blankCount(this.level) > 0 && !coached;
+    if (this.inkOn && this.inkTouched) this.endInk();
+    coachToggle.hidden = inked ? this.inkOn : !coached || this.coachOn;
     for (const old of this.root.querySelectorAll('.pulse')) old.classList.remove('pulse');
     this.coachTile = null;
     const run = this.run;
@@ -1095,7 +1259,9 @@ class PlayScreen implements Screen {
           })
         : null;
     if (this.guideOn && this.level.id === 'night1' && usedCards(this.plan).size > 0) this.endGuide();
-    const guide = !this.guideOn
+    const guide = this.inkOn && inked
+      ? inkStep(this.level, { phase, touched: this.inkTouched })
+      : !this.guideOn
       ? null
       : this.level.id === 'prologue'
         ? guideStep(this.level, { phase, plan: this.plan, selection: this.selection, read: this.guideRead, losses: this.guideLosses })
@@ -1203,7 +1369,11 @@ class PlayScreen implements Screen {
     // A page is aimed at on its title row, at the right end where there is only paper: the ring never sits on the rule it points at.
     else if (aimRect && step.aim?.kind === 'page') point = { x: aimRect.left + aimRect.width - 40, y: aimRect.top + 26 };
     // A card is aimed at on its right end, past the words of the rule.
-    else if (aimRect && step.aim?.kind === 'card') point = { x: aimRect.left + aimRect.width - 36, y: aimRect.top + aimRect.height / 2 };
+    else if (aimRect && step.aim?.kind === 'blank') {
+      // The first word of the blank card: the arrow points at what to tap.
+      const word = this.rectOf(aimEl?.querySelector('.word') ?? null);
+      point = word ? { x: word.left + word.width / 2, y: word.top + word.height / 2 } : { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
+    } else if (aimRect && step.aim?.kind === 'card') point = { x: aimRect.left + aimRect.width - 36, y: aimRect.top + aimRect.height / 2 };
     else if (aimRect) point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
     const spots: Record<NonNullable<GuideSpot>, Rect | null> = {
       aim: aimRect,

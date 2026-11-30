@@ -522,6 +522,35 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .drag-ghost { position: fixed; z-index: 40; pointer-events: none; opacity: .92; transform: translate(-50%, -60%) rotate(-2deg); box-shadow: 0 12px 28px rgba(0, 0, 0, .6); }
 .tray-empty { font-style: italic; font-size: 15px; color: var(--ink-quiet); align-self: center; }
 
+/* A blank card (rule-forge): a card whose phrases are words in the player's ink. A tap on a word opens a slip of the words it may be, and the quill beside
+   the card opens the same slip for the keyboard. The words have an ink underline, no box. */
+:root { --ink-written: #27407a; }
+.card-wrap { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s1); }
+.card-wrap .card { flex: 1 1 0; min-width: 0; }
+.card.blank .word {
+  display: inline-block; padding: 6px 2px; margin: -6px 0; font-style: italic; color: var(--ink-written); cursor: pointer;
+  background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 calc(100% - 5px); background-size: 100% 1px;
+  transition: background-size .12s, color .12s;
+}
+.card.blank .word:hover { background-size: 100% 2px; color: #1b2c5c; }
+.card.blank.used { opacity: .8; }
+.card.blank.used .word { cursor: pointer; }
+.quill { flex: 0 0 auto; align-self: center; min-width: 44px; min-height: 44px; justify-content: center; }
+.quill svg { width: 24px; height: 24px; }
+.ink-slip { flex: 1 0 100%; --tilt: .3deg; padding: 10px 14px 12px; margin-top: 2px; z-index: 3; }
+.ink-slip .slip-part + .slip-part { margin-top: var(--s1); }
+.ink-slip .slip-title { display: block; font-style: italic; font-size: 14px; color: var(--ink-label); }
+.ink-slip .slip-words { display: flex; flex-wrap: wrap; gap: 0 var(--s2); }
+.nib {
+  font: inherit; font-size: 16px; line-height: 1.2; color: var(--ink-written); background: none; border: 0; border-radius: 2px; margin: 0; padding: 8px 4px; min-height: 36px; cursor: pointer; text-align: left;
+  background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 4px calc(100% - 6px); background-size: 0 1px; transition: background-size .15s;
+}
+.nib:hover, .nib:focus-visible { background-size: calc(100% - 8px) 1px; color: #1b2c5c; }
+.nib:focus-visible { background-color: rgba(39, 64, 122, .1); outline: 2px solid var(--amber); outline-offset: 1px; }
+.nib[aria-pressed="true"] { font-style: italic; background-size: calc(100% - 8px) 2px; }
+.nib[aria-pressed="true"]::before { content: ""; display: inline-block; width: 7px; height: 9px; margin-right: 5px; background: currentColor; clip-path: polygon(50% 0, 100% 40%, 85% 100%, 15% 100%, 0 40%); }
+.nib .num { font-size: 15px; display: inline-block; min-width: 28px; text-align: center; }
+
 /* Verdict */
 /* The outcome of a night is an entry in a ledger: ruled paper, written in ink. The text sits on the ruled lines of the paper (23 px apart). */
 .verdict {
@@ -618,6 +647,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 }
 
 @media (pointer: coarse) {
+  .nib { min-height: 44px; }
   .btn, .tool, .card { min-height: 44px; }
   .toggle { width: 44px; height: 44px; }
   .ink { min-height: 44px; }
@@ -721,6 +751,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .tile:active { transform: none; }
   .play .hk-spec, .play .hk-spec:hover { transition: none; transform: none; }
   .play .hk-animate .hk-mark-ash { animation: none; }
+  .card.blank .word, .nib { transition: none; }
 }
 
 /* Rhythm: titles and sublines are balanced, so that no line is left with one word; body text is set so that the last line is not short. */

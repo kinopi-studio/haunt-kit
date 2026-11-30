@@ -2,7 +2,7 @@ import { HINTS } from './coach';
 import type { CoachStep, CoachTarget } from './coach';
 import { strongTile } from './glow';
 import type { LevelDef } from './levels';
-import { usedCards } from './plan';
+import { blankCount, usedCards } from './plan';
 import type { Plan, Selection } from './plan';
 import type { SealId } from './seals';
 import { SEAL_IDS } from './seals';
@@ -13,12 +13,12 @@ import { SEAL_IDS } from './seals';
  */
 
 /** What a step points at. A page is a spec page of an actor; the rest is what the coach points at. */
-export type GuideAim = CoachTarget | { kind: 'page'; actor: string };
+export type GuideAim = CoachTarget | { kind: 'page'; actor: string } | { kind: 'blank'; card: number };
 
 /** What is lit while everything else dims: the aim itself, the whole board, the outcome in the side column, or the spec book. */
 export type GuideSpot = 'aim' | 'board' | 'verdict' | 'book' | null;
 
-export type GuideId = 'spec' | 'ring' | 'watch' | 'lost' | 'lost-again' | 'salt' | 'tile' | 'again' | 'dawn' | 'cards' | 'cards-slots';
+export type GuideId = 'spec' | 'ring' | 'watch' | 'lost' | 'lost-again' | 'salt' | 'tile' | 'again' | 'dawn' | 'cards' | 'cards-slots' | 'ink';
 
 export interface GuideStep {
   id: GuideId;
@@ -67,6 +67,7 @@ export const SAY = {
   again: 'Ring midnight again.',
   ringFirst: 'Ring midnight and watch.',
   dawn: `Dawn. The three seals, left to right: ${joinSeals()}.`,
+  ink: 'Write the line yourself. Tap a word to change it.',
   cards: 'A card is a new line. Tap a card, then tap where it goes in a spec. Lines higher up win.',
 } as const;
 
@@ -115,4 +116,16 @@ export function cardsStep(level: LevelDef, input: Pick<GuideInput, 'phase' | 'pl
   }
   if (coach?.id.startsWith('card-') && coach.target?.kind === 'card') return step('cards', SAY.cards, coach.target, 'aim');
   return null;
+}
+
+/** The id under which the one step of the blank card is remembered in `mw.guide`. */
+export const INK_GUIDE = 'ink';
+
+/**
+ * The one step of a blank card (rule-forge W4.8): the first time a level has one, it lights the blank card and points at its first word, and
+ * waits until the player has tapped a word (or the quill). `touched` is that tap. It is a function of the level, the phase and the tap only.
+ */
+export function inkStep(level: LevelDef, input: Pick<GuideInput, 'phase'> & { touched: boolean }): GuideStep | null {
+  if (blankCount(level) === 0 || input.phase !== 'plan' || input.touched) return null;
+  return step('ink', SAY.ink, { kind: 'blank', card: level.cards.length }, 'aim');
 }
