@@ -6,7 +6,7 @@
 
 ## The run
 
-17 specs, 569 criteria read, 236 items with SHALL that follow no EARS form and were not read, 1 finding.
+18 specs, 582 criteria read, 261 items with SHALL that follow no EARS form and were not read, 1 finding.
 
 | spec | criteria read | not read | findings |
 |---|---:|---:|---:|
@@ -20,6 +20,7 @@
 | `midnight-ward` | 58 | 16 | 0 |
 | `night-five` | 18 | 20 | 0 |
 | `rule-engine` | 53 | 1 | 0 |
+| `rule-forge` | 13 | 25 | 0 |
 | `scare-cue` | 45 | 7 | 1 |
 | `solver` | 53 | 1 | 0 |
 | `sound-pass` | 26 | 14 | 0 |
@@ -50,6 +51,6 @@ Two small changes to the reader came from reading the skipped items of the old s
 
 ## What the report does not say
 
-- **236 items were not read.** They contain SHALL and follow no form that the linter reads, so it did not judge them. The most common openings are `EVERY ...` (28), `A ...` (21), `THE ...` with a subject that is not a short name (20), `ON ...` (19), `FOR ...` (16), `AT ...` (10) and `WHEN ...` with a subject that is not `THE <system>` (10). (The openings are counted on the 194 of the 15 specs of that run; the `night-five` and `level-editor` specs added 42 more that were not counted by opening.) This is where the old specs depart from plain EARS, and the linter reports the number on every run instead of guessing.
+- **261 items were not read.** They contain SHALL and follow no form that the linter reads, so it did not judge them. The most common openings are `EVERY ...` (28), `A ...` (21), `THE ...` with a subject that is not a short name (20), `ON ...` (19), `FOR ...` (16), `AT ...` (10) and `WHEN ...` with a subject that is not `THE <system>` (10). (The openings are counted on the 194 of the 15 specs of that run; the `night-five` and `level-editor` specs added 42 more that were not counted by opening.) This is where the old specs depart from plain EARS, and the linter reports the number on every run instead of guessing.
 - **No shadowed criterion and no contradiction was found in the criteria that were read.** That is a result of an approximation (one trigger implies another only for the same phrase or more AND-conjuncts, and responses conflict only for SHALL against SHALL NOT of the same words or one word and its opposite), and not a proof that the old specs are consistent. The old specs are mostly lists of independent obligations for different systems, which is why the approximation stays quiet on them. The fixtures in `apps/spec-lint/test/fixtures` are where the linter is shown to find shadowed criteria and contradictions.
 - **The numbers are counts of this run.** Run `node scripts/spec-lint-report.mjs` after a change to a `requirements.md`; `pnpm verify` prints the same totals in its `spec-lint` row.

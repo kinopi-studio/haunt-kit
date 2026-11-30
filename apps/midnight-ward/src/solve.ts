@@ -1,11 +1,16 @@
-import { boardChoices, findSolutions, parseGrid, run } from 'haunt-kit';
-import type { BoardChoice, ChoiceGenerator, Registry, SolutionSummary, WorldStatus } from 'haunt-kit';
+import { blankRules, boardChoices, findSolutions, parseGrid, run } from 'haunt-kit';
+import type { BoardChoice, ChoiceGenerator, Registry, Rule, SolutionSummary, WorldStatus } from 'haunt-kit';
 import { buildWorld } from './levels';
 import type { LevelDef } from './levels';
 import { LEGEND, createRegistry, makeItem } from './vocab';
 
 /** The property a night must keep: no ghost on the girl's tile. */
 export const GIRL_SAFE = 'girl_safe';
+
+/** The rules each blank card of a level may hold, as the kit lists them for this registry. A level with no blank card has none. */
+export function blankRulesOf(level: LevelDef, registry: Registry): Rule[][] {
+  return (level.blanks ?? []).map((spec) => blankRules(spec, registry));
+}
 
 /**
  * Every choice a player has on a level: where the items go and which cards go to which spec at which line.
@@ -17,6 +22,7 @@ export function levelChoices(level: LevelDef, registry: Registry = createRegistr
     tiles: parseGrid(level.rows, LEGEND).free,
     items: level.items.map((type) => ({ type, make: (pos) => makeItem(type, pos.x, pos.y) })),
     cards: level.cards,
+    blanks: blankRulesOf(level, registry),
   });
 }
 

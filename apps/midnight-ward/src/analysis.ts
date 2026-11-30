@@ -4,6 +4,7 @@ import { checkDrawing, levelOf } from './drawing';
 import type { Drawing } from './drawing';
 import type { LevelDef } from './levels';
 import { forgetSetups, levelSetups, setupBudget } from './pieces';
+import { cardCount, isBlankCard } from './plan';
 import { encodeDrawing } from './share';
 import { emptyBoard } from './solve';
 import { createRegistry } from './vocab';
@@ -54,7 +55,7 @@ export function analyse(drawing: Drawing, cap: number = SETUP_CAP): Analysis {
   if (budget.over) return { kind: 'over', cap };
   const { setups, minimum } = levelSetups(level);
   const solutions = setups.filter((s) => s.items.length === level.items.length).length;
-  const unusedCards = level.cards.flatMap((_, card) => (setups.some((s) => s.cards.some((c) => c.card === card)) ? [] : [card]));
+  const unusedCards = Array.from({ length: cardCount(level) }, (_, card) => card).flatMap((_, card) => (setups.some((s) => s.cards.some((c) => c.card === card)) ? [] : [card]));
   return { kind: 'counted', level, code, solutions, total: budget.full, minimum, empty: emptyBoard(level), unusedCards };
 }
 
@@ -141,7 +142,8 @@ export function verdictOf(a: Extract<Analysis, { kind: 'counted' }>): Verdict {
   const unused = a.unusedCards;
   if (unused.length === 0) lines.push({ id: 'cards', ok: true, text: 'Every card is used' });
   else {
-    const first = `\u201c${printRule('ghost', a.level.cards[unused[0]!]!, registry)}\u201d`;
+    const card = unused[0]!;
+    const first = isBlankCard(a.level, card) ? 'the blank card' : `\u201c${printRule('ghost', a.level.cards[card]!, registry)}\u201d`;
     const more = unused.length > 1 ? ` and ${unused.length - 1} more ${unused.length === 2 ? 'card' : 'cards'} are` : ' is';
     lines.push({ id: 'cards', ok: false, text: `The card ${first}${more} used by no surviving setup.` });
   }

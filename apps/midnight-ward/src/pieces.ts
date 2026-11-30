@@ -1,10 +1,10 @@
 import { boardChoices, listSolutions, parseGrid } from 'haunt-kit';
-import type { BoardChoice } from 'haunt-kit';
+import type { BoardChoice, Rule } from 'haunt-kit';
 import { buildWorld } from './levels';
 import type { LevelDef } from './levels';
-import { freshPlan, insertCard, placeItem, usedCards } from './plan';
+import { cardRule, freshPlan, insertCard, isBlankCard, offeredRules, placeItem, usedCards, writeCard } from './plan';
 import type { Plan } from './plan';
-import { GIRL_SAFE, solveLevel } from './solve';
+import { GIRL_SAFE, blankRulesOf, solveLevel } from './solve';
 import type { Standing } from './solve';
 import { LEGEND, createRegistry, makeItem } from './vocab';
 import type { PlacedItem } from './vocab';
@@ -12,8 +12,11 @@ import type { PlacedItem } from './vocab';
 /** A surviving setup in the terms of the plan: items on tiles and cards at lines. */
 export interface Setup {
   items: { type: PlacedItem; x: number; y: number }[];
-  /** `at` is the card's final 0-based line in the actor's list once every card is in. */
-  cards: { card: number; actor: string; at: number }[];
+  /**
+   * `at` is the card's final 0-based line in the actor's list once every card is in. `rule` is set for a blank card only: the line written on it.
+   * Card `i` of a level is its printed card `i`, and from `level.cards.length` on, its blank cards.
+   */
+  cards: { card: number; actor: string; at: number; rule?: Rule }[];
   pieces: number;
 }
 
@@ -39,18 +42,25 @@ function itemSubsets(level: LevelDef): PlacedItem[][] {
 function planOf(level: LevelDef, items: Setup['items'], choice: BoardChoice): Plan {
   let plan = freshPlan(level);
   for (const item of items) plan = placeItem(level, plan, item.type, item.x, item.y) ?? plan;
+  const offered = offeredRules(level);
   choice.cards.forEach((card, index) => {
-    if (card) plan = insertCard(level, plan, index, card.actor, card.at) ?? plan;
+    if (!card) return;
+    if (isBlankCard(level, index)) {
+      const j = index - level.cards.length;
+      plan = { ...plan, inks: (plan.inks ?? []).map((ink, k) => (k === j ? offered[j]![card.written ?? 0]! : ink)) };
+    }
+    plan = insertCard(level, plan, index, card.actor, card.at) ?? plan;
   });
   return plan;
 }
 
 /** Where each card of a plan is, by its final line. */
-function cardsOf(plan: Plan): Setup['cards'] {
+function cardsOf(level: LevelDef, plan: Plan): Setup['cards'] {
   const cards: Setup['cards'] = [];
   for (const [actor, list] of Object.entries(plan.lists)) {
     list.forEach((entry, at) => {
-      if (entry.t === 'card') cards.push({ card: entry.c, actor, at });
+      if (entry.t !== 'card') return;
+      cards.push(isBlankCard(level, entry.c) ? { card: entry.c, actor, at, rule: cardRule(level, plan, entry.c) } : { card: entry.c, actor, at });
     });
   }
   return cards.sort((a, b) => a.card - b.card);
@@ -98,6 +108,7 @@ export function setupBudget(level: LevelDef, cap: number): Budget {
       tiles: free,
       items: items.map((type) => ({ type, make: (pos) => makeItem(type, pos.x, pos.y) })),
       cards: level.cards,
+      blanks: blankRulesOf(level, registry),
     });
     let here = 0;
     for (const _choice of generator.choices()) {
@@ -128,11 +139,12 @@ export function levelSetups(level: LevelDef): LevelSetups {
       tiles: free,
       items: items.map((type) => ({ type, make: (pos) => makeItem(type, pos.x, pos.y) })),
       cards: level.cards,
+      blanks: blankRulesOf(level, registry),
     });
     for (const choice of listSolutions(generator, registry, GIRL_SAFE).all) {
       const placed = choice.tiles.map((tile, k) => ({ type: items[k]!, x: free[tile]!.x, y: free[tile]!.y }));
       const plan = planOf(level, placed, choice);
-      setups.push({ items: placed, cards: cardsOf(plan), pieces: piecesOfPlan(plan) });
+      setups.push({ items: placed, cards: cardsOf(level, plan), pieces: piecesOfPlan(plan) });
     }
   }
   const result = { setups, minimum: setups.length > 0 ? Math.min(...setups.map((s) => s.pieces)) : 0 };
@@ -151,7 +163,10 @@ export function planOfSetup(level: LevelDef, setup: Setup): Plan {
   for (const item of setup.items) plan = placeItem(level, plan, item.type, item.x, item.y) ?? plan;
   // Cards go in by ascending final line within an actor, so that each ends at its position.
   const ordered = [...setup.cards].sort((a, b) => (a.actor === b.actor ? a.at - b.at : 0));
-  for (const card of ordered) plan = insertCard(level, plan, card.card, card.actor, card.at) ?? plan;
+  for (const card of ordered) {
+    if (card.rule) plan = writeCard(level, plan, card.card, card.rule) ?? plan;
+    plan = insertCard(level, plan, card.card, card.actor, card.at) ?? plan;
+  }
   return plan;
 }
 

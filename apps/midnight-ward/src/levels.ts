@@ -1,5 +1,5 @@
 import { createWorld, insertLine, loadSpec, parseGrid } from 'haunt-kit';
-import type { ItemInit, Registry, Rule, World } from 'haunt-kit';
+import type { BlankSpec, ItemInit, Registry, Rule, World } from 'haunt-kit';
 import night1Spec from '../specs/night-1.md?raw';
 import night2Spec from '../specs/night-2.md?raw';
 import night3Spec from '../specs/night-3.md?raw';
@@ -20,8 +20,15 @@ export interface LevelDef {
   items: PlacedItem[];
   /** Cards the player may insert into a spec, each once at most. A card is a rule without an actor. */
   cards: Rule[];
-  /** Set on a challenge only: the night it varies, its short title and the one sentence that says its constraint. */
+  /**
+   * Blank cards: the cards the player writes. Each entry says which words that card offers (`BlankSpec`: registered conditions, the numbers
+   * they take, and registered actions). Blank card `j` is card `cards.length + j` in every list of cards. Only the levels of `levels-ink.ts` have any.
+   */
+  blanks?: BlankSpec[];
+  /** Set on a challenge, and on a level written in ink: the night or challenge it varies, its short title and the one sentence that says its constraint. */
   challenge?: { of: string; title: string; rule: string };
+  /** True on a night or a challenge written in ink (`levels-ink.ts`). Its `challenge` field says what it varies, as a challenge does. */
+  ink?: true;
   /** Set on a night that a player drew (level-editor): its share code. Such a night is not in `LEVELS` and keeps nothing in `Progress`. */
   drawn?: { code: string };
 }
@@ -105,6 +112,8 @@ export interface CardInsert {
   actor: string;
   at: number;
   rule: Rule;
+  /** True for the line of a blank card: a card that the player wrote. */
+  written?: boolean;
 }
 
 /**
@@ -129,6 +138,6 @@ export function buildWorld(
     turnOrder: TURN_ORDER,
     items: placement,
   });
-  for (const card of cards) insertLine(world, card.actor, card.at, card.rule, 'card');
+  for (const card of cards) insertLine(world, card.actor, card.at, card.rule, 'card', card.written === true);
   return world;
 }

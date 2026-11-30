@@ -1,8 +1,8 @@
-import { parseGrid } from 'haunt-kit';
+import { blankRules, parseGrid } from 'haunt-kit';
 import type { ItemInit, Rule } from 'haunt-kit';
 import { buildWorld } from './levels';
 import type { CardInsert, LevelDef } from './levels';
-import { LEGEND, makeItem } from './vocab';
+import { LEGEND, createRegistry, makeItem } from './vocab';
 import type { PlacedItem } from './vocab';
 
 /** One item the player has put on a tile. */
@@ -22,6 +22,8 @@ export type ListEntry = { t: 'base'; i: number } | { t: 'card'; c: number };
 export interface Plan {
   items: PlacedPiece[];
   lists: Record<string, ListEntry[]>;
+  /** What is written on each blank card of the level, by blank index. Absent on a level with no blank card. */
+  inks?: Rule[];
 }
 
 /** What the player has picked up from the tray and not yet put down. */
@@ -57,11 +59,56 @@ export function floorTiles(level: LevelDef): readonly { x: number; y: number }[]
   return layoutOf(level).free;
 }
 
-/** Nothing placed, no card inserted. */
+const offers = new WeakMap<LevelDef, Rule[][]>();
+
+/**
+ * The rules each blank card of a level may hold, by blank index, from the kit (`blankRules`) with the night's own registry. The first of each
+ * is what the card says before the player writes on it.
+ */
+export function offeredRules(level: LevelDef): readonly (readonly Rule[])[] {
+  let found = offers.get(level);
+  if (!found) {
+    const registry = createRegistry();
+    found = (level.blanks ?? []).map((spec) => blankRules(spec, registry));
+    offers.set(level, found);
+  }
+  return found;
+}
+
+/** How many blank cards the level gives, and how many cards in all (printed, then blank). */
+export const blankCount = (level: LevelDef): number => level.blanks?.length ?? 0;
+export const cardCount = (level: LevelDef): number => level.cards.length + blankCount(level);
+
+/** True for a card that the player writes. */
+export const isBlankCard = (level: LevelDef, card: number): boolean => card >= level.cards.length && card < cardCount(level);
+
+/** The rule a card holds in a plan: its printed rule, or what the player has written on it (the first offered rule until then). */
+export function cardRule(level: LevelDef, plan: Plan, card: number): Rule {
+  if (card < level.cards.length) return level.cards[card]!;
+  const j = card - level.cards.length;
+  return plan.inks?.[j] ?? offeredRules(level)[j]![0]!;
+}
+
+/** The same rule, by value: the kit's rules are plain data. */
+export const sameRule = (a: Rule, b: Rule): boolean => a.kw === b.kw && a.cond === b.cond && a.act === b.act && a.n === b.n;
+
+/** Writes a rule on a blank card. Returns `null` for a card that is not blank, or a rule that the card does not offer. */
+export function writeCard(level: LevelDef, plan: Plan, card: number, rule: Rule): Plan | null {
+  if (!isBlankCard(level, card)) return null;
+  const j = card - level.cards.length;
+  const offered = offeredRules(level)[j]!.find((r) => sameRule(r, rule));
+  if (!offered) return null;
+  const inks = Array.from({ length: blankCount(level) }, (_, k) => (k === j ? offered : cardRule(level, plan, level.cards.length + k)));
+  return { ...plan, inks };
+}
+
+/** Nothing placed, no card inserted, and every blank card still saying its first words. */
 export function freshPlan(level: LevelDef): Plan {
   const lists: Plan['lists'] = {};
   for (const actor of layoutOf(level).actors) lists[actor.id] = Array.from({ length: actor.lines }, (_, i) => ({ t: 'base', i }));
-  return { items: [], lists };
+  const plan: Plan = { items: [], lists };
+  if (blankCount(level) > 0) plan.inks = offeredRules(level).map((rules) => rules[0]!);
+  return plan;
 }
 
 /** How many items of a type the player may still place. */
@@ -126,7 +173,7 @@ export function cardPlace(plan: Plan, card: number): { actor: string; at: number
  */
 export function insertCard(level: LevelDef, plan: Plan, card: number, actor: string, at: number): Plan | null {
   const list = plan.lists[actor];
-  if (!list || !Number.isInteger(card) || card < 0 || card >= level.cards.length) return null;
+  if (!list || !Number.isInteger(card) || card < 0 || card >= cardCount(level)) return null;
   if (!Number.isInteger(at) || at < 0 || at > list.length) return null;
   if (usedCards(plan).has(card)) return null;
   return { ...plan, lists: { ...plan.lists, [actor]: [...list.slice(0, at), { t: 'card', c: card }, ...list.slice(at)] } };
@@ -160,7 +207,10 @@ export function toInserts(level: LevelDef, plan: Plan): CardInsert[] {
   const inserts: CardInsert[] = [];
   for (const [actor, list] of Object.entries(plan.lists)) {
     list.forEach((entry, at) => {
-      if (entry.t === 'card') inserts.push({ actor, at, rule: level.cards[entry.c] as Rule });
+      if (entry.t !== 'card') return;
+      const insert: CardInsert = { actor, at, rule: cardRule(level, plan, entry.c) };
+      if (isBlankCard(level, entry.c)) insert.written = true;
+      inserts.push(insert);
     });
   }
   return inserts;

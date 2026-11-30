@@ -1,7 +1,7 @@
 import { buildWorld } from './levels';
 import type { LevelDef } from './levels';
 import type { Rule } from 'haunt-kit';
-import { itemTypes, levelActors, pieceAt, remaining, usedCards } from './plan';
+import { cardRule, itemTypes, levelActors, pieceAt, remaining, usedCards } from './plan';
 import type { ListEntry, Plan, Selection } from './plan';
 import type { PlacedItem } from './vocab';
 
@@ -118,7 +118,7 @@ const step = (id: string, text: string, target: CoachTarget | null): CoachStep =
 function shadowingAbove(level: LevelDef, plan: Plan, actor: string, at: number): Rule | null {
   const base = buildWorld(level).actors.find((a) => a.id === actor)?.lines ?? [];
   const list = plan.lists[actor] ?? [];
-  const ruleOf = (entry: ListEntry): Rule | undefined => (entry.t === 'base' ? base[entry.i]?.rule : level.cards[entry.c]);
+  const ruleOf = (entry: ListEntry): Rule | undefined => (entry.t === 'base' ? base[entry.i]?.rule : cardRule(level, plan, entry.c));
   const own = ruleOf(list[at]!);
   for (const entry of list.slice(0, at)) {
     const above = ruleOf(entry);

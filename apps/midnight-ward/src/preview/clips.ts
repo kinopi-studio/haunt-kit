@@ -6,7 +6,7 @@ import type { Sfx } from '../audio';
 import { NIGHT_1, NIGHT_2, NIGHT_3, NIGHT_4 } from '../levels';
 import type { LevelDef } from '../levels';
 import { runNight } from '../night';
-import { floorTiles, freshPlan, insertCard, placeItem } from '../plan';
+import { floorTiles, freshPlan, insertCard, isBlankCard, offeredRules, placeItem, writeCard } from '../plan';
 import type { Plan } from '../plan';
 import type { NightRun } from '../night';
 import { burnCue, dawnBurns, nightCues, stepSeconds } from '../night-sound';
@@ -47,7 +47,9 @@ export function planOfChoice(level: LevelDef, choice: BoardChoice): Plan {
     plan = placeItem(level, plan, type, tile.x, tile.y) ?? plan;
   });
   choice.cards.forEach((place, c) => {
-    if (place) plan = insertCard(level, plan, c, place.actor, place.at) ?? plan;
+    if (!place) return;
+    if (isBlankCard(level, c)) plan = writeCard(level, plan, c, offeredRules(level)[c - level.cards.length]![place.written ?? 0]!) ?? plan;
+    plan = insertCard(level, plan, c, place.actor, place.at) ?? plan;
   });
   return plan;
 }

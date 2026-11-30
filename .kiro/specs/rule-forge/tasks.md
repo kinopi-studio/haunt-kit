@@ -10,7 +10,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the offer is checked against the registry, the choices and rules, print and parse round trip for both apps' registries and random offers, the solver's count equals a hand-written brute force on a toy level, `written` survives clones and recordings, a level with no blank card is unchanged, the kit files hold no game word.
   - _Requirements: W1.1, W1.2, W1.3, W1.4, W2.1, W2.2, W2.3, W2.5_
 
-- [ ] 3.1 Two levels in ink, and the plan that holds words
+- [x] 3.1 Two levels in ink, and the plan that holds words
   - `levels-ink.ts`, `Plan.inks`, `cardRule`, `writeCard`, `Setup.cards[].rule`, the blanks in `solve.ts` and `pieces.ts`, the hint, the coach, the analysis and the wording, the verify rows and checks, the README table and the lists that pin the rows.
   - Tests: the two levels differ from their bases only where they say, the offers are registered and small, the solver's counts equal a brute force on `night4-challenge-ink`, the targets (a solution, the empty board loses, the printed line survives, another survives, one never does), every surviving setup makes a plan that wins, the fewest pieces count a blank card as one, the verify rows and failures, time.
   - _Requirements: W2.2, W2.4, W3.1, W3.2, W3.3, W3.4, W3.5_

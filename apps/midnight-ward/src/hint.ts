@@ -5,7 +5,7 @@ import type { LevelDef } from './levels';
 import { runNight } from './night';
 import { levelSetups } from './pieces';
 import type { Setup } from './pieces';
-import { cardPlace, levelActors, pieceAt } from './plan';
+import { cardPlace, cardRule, isBlankCard, levelActors, pieceAt, sameRule } from './plan';
 import type { Plan } from './plan';
 import { ITEM_LABEL } from './screens/icons';
 import { createRegistry } from './vocab';
@@ -32,22 +32,27 @@ export interface Hint {
 
 const same = (a: Setup['items'][number], b: Setup['items'][number]): boolean => a.type === b.type && a.x === b.x && a.y === b.y;
 
-/** The pieces of a plan in the terms of a setup, with each card at its final line. */
-function setupOfPlan(plan: Plan): Pick<Setup, 'items' | 'cards'> {
+/** The pieces of a plan in the terms of a setup, with each card at its final line and a blank card with the words written on it. */
+function setupOfPlan(level: LevelDef, plan: Plan): Pick<Setup, 'items' | 'cards'> {
   const cards: Setup['cards'] = [];
   for (const [actor, list] of Object.entries(plan.lists)) {
     list.forEach((entry, at) => {
-      if (entry.t === 'card') cards.push({ card: entry.c, actor, at });
+      if (entry.t !== 'card') return;
+      cards.push(isBlankCard(level, entry.c) ? { card: entry.c, actor, at, rule: cardRule(level, plan, entry.c) } : { card: entry.c, actor, at });
     });
   }
   return { items: plan.items.map((p) => ({ ...p })), cards: cards.sort((a, b) => a.card - b.card) };
 }
 
-/** How many pieces two setups share: items on the same tile, and cards in the same spec at the same line. */
+/** The same card in the same place: a blank card must also hold the same words. */
+const sameCard = (x: Setup['cards'][number], y: Setup['cards'][number]): boolean =>
+  y.card === x.card && y.actor === x.actor && y.at === x.at && (x.rule === undefined || y.rule === undefined || sameRule(x.rule, y.rule));
+
+/** How many pieces two setups share: items on the same tile, and cards in the same spec at the same line (with the same words, for a blank card). */
 function shared(a: Pick<Setup, 'items' | 'cards'>, b: Pick<Setup, 'items' | 'cards'>): number {
   return (
     a.items.filter((x) => b.items.some((y) => same(x, y))).length +
-    a.cards.filter((x) => b.cards.some((y) => y.card === x.card && y.actor === x.actor && y.at === x.at)).length
+    a.cards.filter((x) => b.cards.some((y) => sameCard(x, y))).length
   );
 }
 
@@ -56,7 +61,7 @@ function shared(a: Pick<Setup, 'items' | 'cards'>, b: Pick<Setup, 'items' | 'car
  * fewest pieces of its own, then the first the solver found.
  */
 export function closestSetup(level: LevelDef, plan: Plan): Setup | null {
-  const mine = setupOfPlan(plan);
+  const mine = setupOfPlan(level, plan);
   let best: Setup | null = null;
   let bestShared = -1;
   for (const setup of levelSetups(level).setups) {
@@ -110,7 +115,7 @@ export function hintFor(level: LevelDef, plan: Plan, step: number, registry: Reg
 
   const best = closestSetup(level, plan);
   if (!best) return { step: 3, text: 'The solver finds no setup that keeps her safe on this night.', target: null };
-  const mine = setupOfPlan(plan);
+  const mine = setupOfPlan(level, plan);
 
   // A piece of the board that the setup does not use gets in the way first: take it back.
   const extraItem = mine.items.find((p) => !best.items.some((s) => same(p, s)) && !best.items.some((s) => s.type === p.type && !mine.items.some((m) => same(m, s))));
@@ -133,13 +138,21 @@ export function hintFor(level: LevelDef, plan: Plan, step: number, registry: Reg
     };
   }
 
-  const missingCard = best.cards.find((s) => !mine.cards.some((c) => c.card === s.card && c.actor === s.actor && c.at === s.at));
+  const missingCard = best.cards.find((s) => !mine.cards.some((c) => sameCard(s, c)));
   if (missingCard) {
-    const rule = level.cards[missingCard.card]!;
+    const rule = missingCard.rule ?? level.cards[missingCard.card]!;
     const placed = cardPlace(plan, missingCard.card);
+    const where = `line ${missingCard.at + 1} of ${names.title(missingCard.actor)}`;
+    const quoted = `\u201c${printRule('ghost', rule, registry)}\u201d`;
+    // A blank card is written before it is placed: the words come first, the line after.
+    const blankText = isBlankCard(level, missingCard.card)
+      ? sameRule(cardRule(level, plan, missingCard.card), rule)
+        ? `${placed ? 'Move' : 'Take'} the blank card ${placed ? 'to' : 'and put it at'} ${where}. A surviving setup has it there.`
+        : `Write ${quoted} on the blank card and put it at ${where}. A surviving setup has it there.`
+      : null;
     return {
       step: 3,
-      text: `${placed ? 'Move' : 'Take'} the card \u201c${printRule('ghost', rule, registry)}\u201d ${placed ? 'to' : 'and put it at'} line ${missingCard.at + 1} of ${names.title(missingCard.actor)}. A surviving setup has it there.`,
+      text: blankText ?? `${placed ? 'Move' : 'Take'} the card ${quoted} ${placed ? 'to' : 'and put it at'} ${where}. A surviving setup has it there.`,
       target: { kind: 'card', index: missingCard.card, actor: missingCard.actor, at: missingCard.at },
     };
   }

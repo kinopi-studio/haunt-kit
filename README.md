@@ -46,7 +46,7 @@ Each night has three wax seals: **Survive** (she is asleep at dawn), **Lean** (y
 
 **Spec Lint** is the third app, and the use the first two were pointing at: the same faults, in a real `requirements.md`. It reads the EARS acceptance criteria (`WHEN ... THE <system> SHALL ...`, `WHEN ... THEN the system SHALL ...`, `IF ... THEN ...`, `WHILE`, `WHERE`, and `THE <system> SHALL ...`), groups them by requirement and by system, and reports with the line numbers of the file: a criterion that can never take effect because an earlier one in its requirement is true whenever it is and says the opposite (`Line 14 never takes effect: line 12 is true whenever line 14 is, and says the opposite.`), two criteria for one system that apply together and say opposite things, an empty, repeated or vague trigger, `shall` or a keyword in lower case, a missing system name, and a criterion with no id among siblings that have ids. It is deterministic and has no language model. The search is the kit's: the criteria of a system are put in an actor's spec in a one-tile world, the trigger of one is assumed true, and the engine takes a turn, so the first true line wins as it does in the game. The app adds only the vocabulary (phrases as conditions and actions in a kit registry), the reading of markdown, the command line and the page. It is also the MCP tool `lint_spec` and a hook that lints a `requirements.md` when it is saved.
 
-What it approximates, and says so: one trigger implies another only when it is the same phrase or has more AND-conjuncts (a WHILE state is implied by an event inside it), and two responses conflict only for SHALL against SHALL NOT of the same words, or the same words with one word and its opposite (show and hide, enabled and disabled, open and close, on and off, and a few more). It does not read synonyms, negated triggers, numbers or `or`. Items with SHALL that follow no EARS form (`EVERY frame the scene SHALL ...`) are counted and not judged. Run on this repository's own 17 specs it reads 569 criteria, does not read 236 items, and finds 1 real remark and no contradiction (`docs/spec-lint-report.md` judges each finding, including three false positives of the first run that led to a tighter reader). A clean result is not a proof of consistency.
+What it approximates, and says so: one trigger implies another only when it is the same phrase or has more AND-conjuncts (a WHILE state is implied by an event inside it), and two responses conflict only for SHALL against SHALL NOT of the same words, or the same words with one word and its opposite (show and hide, enabled and disabled, open and close, on and off, and a few more). It does not read synonyms, negated triggers, numbers or `or`. Items with SHALL that follow no EARS form (`EVERY frame the scene SHALL ...`) are counted and not judged. Run on this repository's own 18 specs it reads 582 criteria, does not read 261 items, and finds 1 real remark and no contradiction (`docs/spec-lint-report.md` judges each finding, including three false positives of the first run that led to a tighter reader). A clean result is not a proof of consistency.
 
 ```
 node apps/spec-lint/cli.mjs .kiro/specs/solver/requirements.md     # text report, exit 1 when there is a finding
@@ -56,33 +56,37 @@ node apps/spec-lint/cli.mjs --json file.md                          # one JSON d
 All numbers on the screens come from real runs of the solver. `pnpm verify` prints them (the last row is the linter on this repository's specs, a count and not an expectation; the second block is the fewest pieces of any setup that survives, which is what the Lean seal asks for; Nights II and III are tuned so that under 15% of setups survive):
 
 ```
-midnight-ward  Prologue              solutions       4 of 29       empty board: violated
-midnight-ward  Night I               solutions       12 of 2,145   empty board: violated
-midnight-ward  Night II              solutions       10 of 1,599   empty board: violated
-midnight-ward  Night III             solutions       237 of 4,251  empty board: violated
-midnight-ward  Night IV              solutions       7 of 329      empty board: violated
-midnight-ward  Night V               solutions       9 of 9,196    empty board: violated
-midnight-ward  Prologue              fewest pieces   1             4 surviving setups, with every number of items
-midnight-ward  Night I               fewest pieces   3             12 surviving setups, with every number of items
-midnight-ward  Night II              fewest pieces   3             10 surviving setups, with every number of items
-midnight-ward  Night III             fewest pieces   2             237 surviving setups, with every number of items
-midnight-ward  Night IV              fewest pieces   2             7 surviving setups, with every number of items
-midnight-ward  Night V               fewest pieces   3             9 surviving setups, with every number of items
-midnight-ward  Prologue challenge    solutions       1 of 28       empty board: violated
-midnight-ward  Prologue challenge    fewest pieces   1             1 surviving setups, with every number of items
-midnight-ward  Night I challenge     solutions       30 of 36,518  empty board: violated
-midnight-ward  Night I challenge     fewest pieces   4             30 surviving setups, with every number of items
-midnight-ward  Night II challenge    solutions       4 of 36,518   empty board: violated
-midnight-ward  Night II challenge    fewest pieces   4             4 surviving setups, with every number of items
-midnight-ward  Night III challenge   solutions       3 of 5,109    empty board: violated
-midnight-ward  Night III challenge   fewest pieces   3             3 surviving setups, with every number of items
-midnight-ward  Night IV challenge    solutions       2 of 506      empty board: violated
-midnight-ward  Night IV challenge    fewest pieces   2             2 surviving setups, with every number of items
-midnight-ward  Night V challenge     solutions       2 of 9,196    empty board: violated
-midnight-ward  Night V challenge     fewest pieces   3             2 surviving setups, with every number of items
-scare-cue      Default rules         counterexample  unsafe        S2 at bell 2, S1 at bell 5
-scare-cue      Both fixes at line 1  counterexample  safe          4,008,562 paths, 92% still scared, 163 states
-spec-lint      .kiro/specs           findings        1             569 criteria read in 17 specs, 236 items not read
+midnight-ward  Prologue                   solutions       4 of 29       empty board: violated
+midnight-ward  Night I                    solutions       12 of 2,145   empty board: violated
+midnight-ward  Night II                   solutions       10 of 1,599   empty board: violated
+midnight-ward  Night III                  solutions       237 of 4,251  empty board: violated
+midnight-ward  Night IV                   solutions       7 of 329      empty board: violated
+midnight-ward  Night V                    solutions       9 of 9,196    empty board: violated
+midnight-ward  Prologue                   fewest pieces   1             4 surviving setups, with every number of items
+midnight-ward  Night I                    fewest pieces   3             12 surviving setups, with every number of items
+midnight-ward  Night II                   fewest pieces   3             10 surviving setups, with every number of items
+midnight-ward  Night III                  fewest pieces   2             237 surviving setups, with every number of items
+midnight-ward  Night IV                   fewest pieces   2             7 surviving setups, with every number of items
+midnight-ward  Night V                    fewest pieces   3             9 surviving setups, with every number of items
+midnight-ward  Prologue challenge         solutions       1 of 28       empty board: violated
+midnight-ward  Prologue challenge         fewest pieces   1             1 surviving setups, with every number of items
+midnight-ward  Night I challenge          solutions       30 of 36,518  empty board: violated
+midnight-ward  Night I challenge          fewest pieces   4             30 surviving setups, with every number of items
+midnight-ward  Night II challenge         solutions       4 of 36,518   empty board: violated
+midnight-ward  Night II challenge         fewest pieces   4             4 surviving setups, with every number of items
+midnight-ward  Night III challenge        solutions       3 of 5,109    empty board: violated
+midnight-ward  Night III challenge        fewest pieces   3             3 surviving setups, with every number of items
+midnight-ward  Night IV challenge         solutions       2 of 506      empty board: violated
+midnight-ward  Night IV challenge         fewest pieces   2             2 surviving setups, with every number of items
+midnight-ward  Night V challenge          solutions       2 of 9,196    empty board: violated
+midnight-ward  Night V challenge          fewest pieces   3             2 surviving setups, with every number of items
+midnight-ward  Night V in ink             solutions       27 of 34,936  empty board: violated
+midnight-ward  Night V in ink             fewest pieces   3             27 surviving setups, 2 of 4 written lines survive
+midnight-ward  Night IV challenge in ink  solutions       5 of 3,726    empty board: violated
+midnight-ward  Night IV challenge in ink  fewest pieces   2             5 surviving setups, 2 of 8 written lines survive
+scare-cue      Default rules              counterexample  unsafe        S2 at bell 2, S1 at bell 5
+scare-cue      Both fixes at line 1       counterexample  safe          4,008,562 paths, 92% still scared, 163 states
+spec-lint      .kiro/specs                findings        1             582 criteria read in 18 specs, 261 items not read
 ```
 
 ## Screenshots

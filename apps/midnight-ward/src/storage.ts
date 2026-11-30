@@ -147,9 +147,9 @@ export class Progress {
     this.add(CHALLENGES, id);
   }
 
-  /** A challenge opens once its night has been survived. */
+  /** A challenge opens once its night has been survived. A level written in ink opens once its night, or its challenge, has been. */
   challengeOpen(nightId: string): boolean {
-    return this.isCleared(nightId);
+    return this.isCleared(nightId) || this.challengeBeaten(nightId);
   }
 
   /** True once the guided first night of a level has been finished or skipped. */

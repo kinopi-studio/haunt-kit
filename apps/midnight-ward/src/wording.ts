@@ -3,7 +3,7 @@ import type { Finding, Recording, Registry } from 'haunt-kit';
 import { makeNames } from './content';
 import type { LevelDef } from './levels';
 import type { NightRun } from './night';
-import { usedCards } from './plan';
+import { cardCount, usedCards } from './plan';
 import { solveLevel } from './solve';
 
 /** How many sentences follow the first one in the explanation of a loss. */
@@ -67,7 +67,7 @@ export function lossSentences(recording: Recording, registry: Registry): string[
 export function lossText(night: NightRun): LossText {
   const { recording, registry, level, plan } = night;
   const sentences = lossSentences(recording, registry);
-  const inHand = level.cards.length - usedCards(plan).size;
+  const inHand = cardCount(level) - usedCards(plan).size;
   if (inHand > 0) sentences.push(`${plural(inHand, 'A card is', `${inHand} cards are`)} still in your hand.`);
   return { headline: 'She is gone.', sentences };
 }

@@ -58,6 +58,10 @@ describe('the art pass keeps its limits', () => {
       'midnight-ward Night IV challenge fewest pieces 2 2 surviving setups, with every number of items',
       'midnight-ward Night V challenge solutions 2 of 9,196 empty board: violated',
       'midnight-ward Night V challenge fewest pieces 3 2 surviving setups, with every number of items',
+      'midnight-ward Night V in ink solutions 27 of 34,936 empty board: violated',
+      'midnight-ward Night V in ink fewest pieces 3 27 surviving setups, 2 of 4 written lines survive',
+      'midnight-ward Night IV challenge in ink solutions 5 of 3,726 empty board: violated',
+      'midnight-ward Night IV challenge in ink fewest pieces 2 5 surviving setups, 2 of 8 written lines survive',
       'scare-cue Default rules counterexample unsafe S2 at bell 2, S1 at bell 5',
       'scare-cue Both fixes at line 1 counterexample safe 4,008,562 paths, 92% still scared, 163 states',
     ]);

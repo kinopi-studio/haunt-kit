@@ -1487,7 +1487,7 @@ export function mountLevel(root: HTMLElement, services: Services, level: LevelDe
 }
 
 export const mountPlay: Mount = (root, services, go, route) => {
-  const level = [...services.levels, ...services.challenges].find((l) => route.screen === 'night' && l.id === route.id);
+  const level = [...services.levels, ...services.challenges, ...(services.inks ?? [])].find((l) => route.screen === 'night' && l.id === route.id);
   if (!level) throw new Error('no such level');
   // A challenge is locked until its night has been survived: the address shows the level select instead.
   if (level.challenge && !services.progress.challengeOpen(level.challenge.of)) {

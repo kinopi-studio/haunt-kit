@@ -6,6 +6,7 @@ import { TitleScene } from './render/title';
 import { LEVELS } from './levels';
 import type { LevelDef } from './levels';
 import { CHALLENGES } from './levels-challenges';
+import { INK_LEVELS } from './levels-ink';
 import { reducedMotion } from './motion';
 import { TITLE, hashFor, parseRoute } from './route';
 import type { Route } from './route';
@@ -20,6 +21,8 @@ export interface Services {
   levels: readonly LevelDef[];
   /** The challenges of the nights, each a level of its own. They are not in `levels`: the nights are the story, the challenges come after. */
   challenges: readonly LevelDef[];
+  /** The levels with a blank card (`levels-ink.ts`): a night or a challenge written in ink. Optional, so that a host without them still works. */
+  inks?: readonly LevelDef[];
   reduced: () => boolean;
   makeScene: (canvas: HTMLCanvasElement, world: World) => SceneApi;
   /** The picture on the title screen: its own composition, not the board. */
@@ -72,6 +75,7 @@ export function createServices(options: ServiceOptions = {}): Services {
     progress,
     levels: LEVELS,
     challenges: CHALLENGES,
+    inks: INK_LEVELS,
     reduced,
     makeScene:
       options.makeScene ??
@@ -145,7 +149,7 @@ export class Router {
   ) {}
 
   get route(): Route {
-    return parseRoute(this.host.getHash(), [...this.services.levels, ...this.services.challenges].map((l) => l.id));
+    return parseRoute(this.host.getHash(), [...this.services.levels, ...this.services.challenges, ...(this.services.inks ?? [])].map((l) => l.id));
   }
 
   start(): void {
