@@ -1,0 +1,104 @@
+/* Spec Lint. The palette of game-feel.md (ink, parchment, amber, teal) and the spec book of the kit. The book brings its own styles from
+   haunt-kit; this file sets its --hk-* variables and styles the rest of the page. Words are IM Fell English; mono is only for the line
+   numbers (the kit's .hk-ln). Blood red is used only for a contradiction, which is a failure. */
+
+:root {
+  --ink: #0d0b0a;
+  --ink-2: #171310;
+  --parchment: #e8d9b5;
+  --parchment-dim: #b7a782;
+  --parchment-ink: #2a2118;
+  --amber: #f2a541;
+  --teal: #7fd1c7;
+  --mould: #a7b97a;
+  --font-rule: "IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 32px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body {
+  margin: 0; background: var(--ink); color: var(--parchment); font-family: var(--font-rule); font-size: 17px; line-height: 1.4;
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, p { margin: 0; }
+button { font: inherit; }
+a:focus-visible, button:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* The page: one column on a phone, and on a laptop one screen whose two columns scroll by themselves. */
+.sl-app {
+  --hk-label-font: var(--font-rule); --hk-label-case: none; --hk-label-track: 0; --hk-label-size: 15px; --hk-label-style: italic;
+  --hk-note-font: var(--font-rule); --hk-ui-font: var(--font-rule);
+  max-width: 1280px; margin: 0 auto; padding: var(--s3); display: grid; gap: var(--s3); grid-template-rows: auto auto minmax(0, 1fr);
+}
+.sl-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); }
+.sl-top h1 { font-weight: 400; font-size: clamp(30px, 6vw, 42px); line-height: 1.1; }
+.sl-tag { font-style: italic; color: var(--parchment-dim); font-size: 18px; text-wrap: balance; }
+.sl-links { margin-left: auto; display: flex; gap: var(--s2); }
+.sl-lede { max-width: 62rem; color: var(--parchment); text-wrap: pretty; }
+
+/* The secondary actions are ink: no box. The word is the control, and an underline grows from the left. */
+.ink {
+  font: inherit; color: var(--parchment); background: none; border: 0; border-radius: 3px; margin: 0; padding: var(--s1) 6px; min-height: 36px; min-width: 36px;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; position: relative;
+  background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 6px calc(100% - 6px); background-size: 0 1px;
+  transition: background-size .22s ease-out, color .15s, background-color .15s;
+}
+.ink:hover, .ink:focus-visible { background-size: calc(100% - 12px) 1px; color: #fff3d2; }
+.ink:focus-visible { background-color: rgba(242, 165, 65, .1); }
+.ink:active { color: var(--parchment-dim); transform: translateY(1px); transition-duration: .05s; }
+@media (pointer: coarse) { .ink { min-height: 44px; min-width: 44px; } }
+
+.sl-work { display: grid; gap: var(--s3); grid-template-columns: 1fr; min-height: 0; }
+.sl-left, .sl-right { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; min-height: 0; }
+.sl-label { font-style: italic; color: var(--parchment-dim); font-size: 18px; }
+.sl-source {
+  width: 100%; height: 16rem; resize: vertical; margin: 0; padding: 14px 16px; border: 0; border-radius: 2px;
+  background: var(--parchment); color: var(--parchment-ink); font: 16px/1.45 var(--font-rule);
+  box-shadow: 0 1px 0 #6b5a3e, 0 8px 24px rgba(0, 0, 0, .45); tab-size: 2;
+}
+.sl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.sl-private { margin-left: auto; font-style: italic; color: var(--parchment-dim); font-size: 15px; }
+
+/* What the run found, in one sentence, with its text mark. */
+.sl-summary { display: flex; gap: var(--s2); align-items: baseline; font-size: 20px; line-height: 1.3; text-wrap: pretty; }
+.sl-glyph { flex: none; width: 1.2em; text-align: center; font-size: 22px; }
+.sl-summary[data-state="bad"] .sl-glyph { color: #e0705f; }
+.sl-summary[data-state="warn"] .sl-glyph { color: var(--amber); }
+.sl-summary[data-state="good"] .sl-glyph { color: var(--mould); }
+.sl-key { display: flex; flex-wrap: wrap; gap: 0 var(--s3); font-style: italic; font-size: 15px; color: var(--parchment-dim); }
+.sl-book { min-width: 0; padding: 2px 2px var(--s2); }
+
+/* The kit's book, in this page: line numbers are the numbers of the file, so the column is wider; a line with no finding is quiet,
+   a line with a form fault is amber ink with no strike, and an item that was not read is dimmed. */
+.sl-book .hk-line { grid-template-columns: 40px minmax(0, 1fr) 0 16px auto; column-gap: 6px; }
+.sl-book .hk-mark-gold { background: none; box-shadow: none; color: var(--parchment-ink); }
+.sl-book .hk-mark-gold .hk-glyph { color: #4a5530; }
+.sl-book .hk-mark-false { opacity: 1; background: rgba(176, 112, 32, .16); box-shadow: inset 2px 0 0 #b07020; }
+.sl-book .hk-mark-false .hk-txt { text-decoration: none; }
+.sl-book .hk-mark-false .hk-find { color: #6b3f0e; }
+.sl-book .hk-mark-idle { opacity: .72; }
+.sl-book .hk-find { margin-top: 2px; }
+.sl-book .hk-title { font-size: 21px; }
+.sl-book .hk-head { flex-wrap: wrap; }
+
+@media (min-width: 900px) {
+  html, body { height: 100%; }
+  .sl-app { height: 100dvh; min-height: 0; }
+  .sl-work { grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); }
+  .sl-source { flex: 1 1 auto; height: auto; min-height: 0; resize: none; }
+  .sl-right { overflow: hidden; }
+  .sl-book { overflow: auto; flex: 1 1 auto; overscroll-behavior: contain; scrollbar-color: #6b5a3e var(--ink); scrollbar-width: thin; }
+}
+@media (max-width: 899px) {
+  .sl-links { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink { transition: none; }
+  .ink:active { transform: none; }
+}

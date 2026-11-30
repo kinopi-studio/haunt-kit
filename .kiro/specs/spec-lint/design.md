@@ -109,7 +109,7 @@ The prompt tells the agent to run `node apps/spec-lint/cli.mjs <saved file>` in 
 
 ## The page (L14)
 
-`apps/spec-lint/index.html`, `src/main.ts` and `src/app.ts` follow Scare Cue's shape: Vite, Canvas-free plain DOM, relative base. The page is one column on a phone and two columns on a laptop: the text area on the left, the spec book on the right, and a summary line above the book (`3 findings in 14 criteria`). The text area is a labelled `textarea`. The linting runs on `input` after a 120 ms debounce, which for 500 lines costs a few milliseconds. The look is the ink pact (parchment pages, IM Fell English for words, IBM Plex Mono only for line numbers), with a ✓ ✗ ◐ mark per line, an ink link to Midnight Ward and one to Scare Cue, and no key: value labels.
+`apps/spec-lint/index.html`, `src/main.ts` and `src/app.ts` follow Scare Cue's shape: Vite, Canvas-free plain DOM, relative base. The page is one column on a phone and two columns on a laptop: the text area on the left, the spec book on the right, and a summary line above the book (`3 findings in 14 criteria`). The text area is a labelled `textarea`. The linting runs on every `input` event, with no debounce: for 500 lines the reading, the linting and the layout of the book cost a few milliseconds. The look is the ink pact (parchment pages, IM Fell English for words, IBM Plex Mono only for line numbers), with a ✓ ✗ ◐ mark per line, an ink link to Midnight Ward and one to Scare Cue, and no key: value labels.
 
 ## Pages and verify (L15)
 

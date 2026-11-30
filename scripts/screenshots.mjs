@@ -1,8 +1,8 @@
-// pnpm screenshots: builds nothing, serves the two built apps with `vite preview`, drives them with Playwright at
+// pnpm screenshots: builds nothing, serves the three built apps with `vite preview`, drives them with Playwright at
 // 1920x1080, 1280x720 and 375x812, saves screenshots under docs/screenshots/ and checks the layout rules of the
 // ui-polish spec (what must be visible without scrolling). Run `pnpm build` first.
 //
-//   node scripts/screenshots.mjs [--out docs/screenshots] [--only midnight-ward|scare-cue]
+//   node scripts/screenshots.mjs [--out docs/screenshots] [--only midnight-ward|scare-cue|spec-lint]
 //
 // Playwright finds its own browser. To use another Chromium (for example one that is already on the machine), set
 // PLAYWRIGHT_CHROMIUM_PATH to its executable.
@@ -668,6 +668,58 @@ async function scareCue(browser, base) {
   }
 }
 
+async function specLint(browser, base) {
+  console.log('Spec Lint');
+  for (const view of VIEWPORTS) {
+    const { page, context, errors } = await open(browser, view, `${base}/`);
+    await page.waitForSelector('.sl-book .hk-line');
+    await page.waitForTimeout(500);
+    await shot(page, 'spec-lint-sample', view);
+    // Every part of the page is in the window on a laptop. On a phone the page is one column and scrolls.
+    if (view.desktop) {
+      for (const [label, selector] of [['text area', '.sl-source'], ['summary', '.sl-summary'], ['book', '.sl-book'], ['first line', '.sl-book .hk-spec:first-child .hk-lines > li:first-child']]) {
+        await mustBeVisible(page, `sample: ${label}`, selector, view);
+      }
+      await noPageScroll(page, 'sample', view);
+    } else {
+      await noPageScroll(page, 'sample', view);
+      await shot(page, 'spec-lint-sample-full', view, { fullPage: true });
+    }
+    // The sample's findings are beside their lines, and no note or line sticks out of its page.
+    const found = await page.evaluate(() => {
+      const book = document.querySelector('.sl-book').getBoundingClientRect();
+      const notes = [...document.querySelectorAll('.sl-book .hk-find')];
+      const sticks = [...document.querySelectorAll('.sl-book .hk-spec, .sl-book .hk-line, .sl-book .hk-find')].filter((n) => {
+        const r = n.getBoundingClientRect();
+        return r.right > book.right + 1 || r.left < book.left - 1;
+      }).length;
+      return { notes: notes.length, sticks, glyphs: [...document.querySelectorAll('.sl-book .hk-glyph')].map((g) => g.textContent).filter(Boolean).length };
+    });
+    if (found.notes < 8) fail(`${view.name}: spec lint: the sample shows ${found.notes} findings beside its lines, expected 8 or more`);
+    if (found.sticks > 0) fail(`${view.name}: spec lint: ${found.sticks} part(s) of the book stick out of it`);
+    if (found.glyphs < 8) fail(`${view.name}: spec lint: the lines carry ${found.glyphs} text marks`);
+    // The book scrolls inside its column on a laptop; its last line is reachable.
+    if (view.desktop) {
+      await page.$eval('.sl-book', (b) => { b.scrollTop = b.scrollHeight; });
+      const last = await page.evaluate(() => {
+        const book = document.querySelector('.sl-book').getBoundingClientRect();
+        const line = [...document.querySelectorAll('.sl-book .hk-line')].at(-1).getBoundingClientRect();
+        return line.bottom <= book.bottom + 1 && line.top >= book.top - 1;
+      });
+      if (!last) fail(`${view.name}: spec lint: the last line is not reachable by scrolling the book`);
+      await page.$eval('.sl-book', (b) => { b.scrollTop = 0; });
+    }
+    // Typing lints again: a clean file says so, with the mark.
+    await page.fill('.sl-source', '### R\n- **R1** WHEN a user logs in, THE app SHALL show the menu.\n- **R2** THE app SHALL be fast.\n');
+    await page.waitForTimeout(100);
+    const clean = await page.$eval('.sl-summary', (n) => n.textContent);
+    if (clean !== '\u2713No findings in 2 criteria.') fail(`${view.name}: spec lint: a clean file says "${clean}"`);
+    await noPageScroll(page, 'clean file', view);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+}
+
 /** On a phone the tutorial bar is fixed to the bottom. The Check button, scrolled to, must not lie under it. */
 async function coverCheck(page, label, view) {
   await page.locator('.sc-check').scrollIntoViewIfNeeded();
@@ -700,6 +752,7 @@ function cachedChromium() {
 const sites = [
   { id: 'midnight-ward', dir: 'apps/midnight-ward', port: 4181, run: midnightWard },
   { id: 'scare-cue', dir: 'apps/scare-cue', port: 4182, run: scareCue },
+  { id: 'spec-lint', dir: 'apps/spec-lint', port: 4183, run: specLint },
 ];
 
 const servers = [];

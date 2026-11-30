@@ -55,7 +55,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the generated part of the report is current, every finding is judged, a test per false positive.
   - _Requirements: L12.1, L12.2, L12.3_
 
-- [ ] 7.1 The web page
+- [x] 7.1 The web page
   - `src/app.ts`, `src/main.ts`, `src/sample.ts`, `src/styles.css`, `index.html`.
   - Tests: the sample's findings are on the page beside their lines, the page lints again on input, the marks and glyphs, no network call, no storage, the banned tells, a 500-line file in time, and the fit at 1280x720, 1920x1080 and 375 px in the screenshots script.
   - _Requirements: L14.1, L14.2, L14.3, L14.4_

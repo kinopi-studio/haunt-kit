@@ -1,6 +1,6 @@
 import { lintRules } from 'haunt-kit';
 import { readRequirements } from './read';
-import type { Finding, FindingKind } from './types';
+import type { Finding, FindingKind, Reading } from './types';
 import { createVocabulary } from './vocab';
 
 /** The order kinds are listed in when two findings are about the same line. */
@@ -39,6 +39,11 @@ const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' 
  * repeated triggers, and adds the faults found while reading. Never throws. The same text gives the same report.
  */
 export function lintRequirements(text: string): Report {
+  return analyse(text).report;
+}
+
+/** The same, with what was read as well: the page shows the criteria beside their findings. */
+export function analyse(text: string): { reading: Reading; report: Report } {
   const reading = readRequirements(text);
   const vocabulary = createVocabulary(reading.criteria);
   const found: Finding[] = lintRules(vocabulary.rules, vocabulary.registry, vocabulary.semantics).map((f) => ({
@@ -68,7 +73,7 @@ export function lintRequirements(text: string): Report {
         : `${plural(findings.length, 'finding')} in ${criteria === 1 ? '1 criterion' : `${criteria} criteria`}: ${kinds.join(', ')}.`;
   if (skipped > 0) summary += ` ${plural(skipped, 'item')} with SHALL follow${skipped === 1 ? 's' : ''} no EARS form and ${skipped === 1 ? 'was' : 'were'} not read.`;
 
-  return {
+  const report: Report = {
     summary,
     criteria,
     skipped,
@@ -78,4 +83,5 @@ export function lintRequirements(text: string): Report {
     byKind,
     findings,
   };
+  return { reading, report };
 }
