@@ -334,7 +334,8 @@ describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
     play();
     expect(host.querySelector('.clock-label')).toBeNull();
     expect(host.querySelectorAll('.clock .pip')).toHaveLength(12);
-    expect(host.querySelector('.clock')!.firstElementChild!.classList.contains('pips')).toBe(true);
+    // The goal line (F1.1) is written before the bells; it is a sentence, not a caption on the track (`Bell`).
+    expect([...host.querySelector('.clock')!.children].slice(0, 2).map((e) => e.className)).toEqual(['goal', 'pips']);
     expect(rule('.pip svg')).toContain('fill: none');
     expect(rule('.pip.on svg')).toContain('fill: var(--amber)');
   });

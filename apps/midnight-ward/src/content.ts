@@ -38,6 +38,23 @@ export const LEVEL_INFO: Record<string, LevelInfo> = {
   },
 };
 
+/** The goal of every night, written at the top of the board beside the twelve bells (F1.1). */
+export const GOAL = 'Keep her safe until the twelfth bell.';
+
+/**
+ * What the line under the heading says on the first two nights: the loss and the loop (F1.2). The other nights keep their lesson.
+ * The level select still shows the lesson, which says what the night teaches.
+ */
+export const PLAY_LESSON: Record<string, string> = {
+  prologue: 'If a ghost reaches her, she is gone. Plan, ring midnight, watch, fix it and ring again.',
+  night1: 'If a ghost reaches her, she is gone. Plan, ring midnight, watch, fix it and ring again.',
+};
+
+/** The line under the heading of the play screen. */
+export function playLesson(level: LevelDef): string {
+  return PLAY_LESSON[level.id] ?? levelInfo(level).lesson;
+}
+
 export function levelInfo(level: LevelDef): LevelInfo {
   return LEVEL_INFO[level.id] ?? { numeral: level.name, concept: '', lesson: '' };
 }

@@ -6,7 +6,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `.kiro/specs/first-night/requirements.md`, `design.md`, `tasks.md`.
   - _Requirements: all_
 
-- [ ] 2.1 The goal line and the loop line
+- [x] 2.1 The goal line and the loop line
   - `content.ts` (`GOAL`, `PLAY_LESSON`), `screens/play.ts` (the clock row holds the goal and the bells), `styles.css` (a row that wraps).
   - Tests: the goal is on every night in every phase, the bells stay, the Prologue and Night I lessons say the loop, the others keep their lesson, no monospace.
   - _Requirements: F1.1, F1.2, F1.3, F1.4_

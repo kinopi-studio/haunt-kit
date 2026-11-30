@@ -3,7 +3,7 @@ import type { BookView, Registry, ReplayAction, ReplayState, World } from 'haunt
 import type { FxApi, Mount, Screen, Services } from '../app';
 import { coachStep, hasCoach } from '../coach';
 import type { CoachTarget } from '../coach';
-import { JOURNAL, levelInfo, makeNames } from '../content';
+import { GOAL, JOURNAL, levelInfo, makeNames, playLesson } from '../content';
 import type { Names } from '../content';
 import { buildWorld } from '../levels';
 import type { LevelDef } from '../levels';
@@ -186,8 +186,8 @@ class PlayScreen implements Screen {
     tools.append(toggle, ...mute.buttons);
     bar.append(back, heading, tools);
 
-    const lesson = el(doc, 'p', 'lesson', info.lesson);
-    lesson.title = info.lesson;
+    const lesson = el(doc, 'p', 'lesson', playLesson(level));
+    lesson.title = playLesson(level);
 
     // The tutorial is a slip of paper tucked under the board, with a little cross to fold it away. It has no bar and no tag line.
     const coach = el(doc, 'section', 'coach slip');
@@ -219,7 +219,8 @@ class PlayScreen implements Screen {
     const clockIcon = el(doc, 'span', 'clock-icon');
     clockIcon.setAttribute('aria-hidden', 'true');
     const clockState = el(doc, 'span', 'clock-state sr-only');
-    clock.append(pips, clockIcon, clockState);
+    // The goal is written beside the bells, so that it is on the page in every phase of every night (F1.1).
+    clock.append(el(doc, 'span', 'goal', GOAL), pips, clockIcon, clockState);
     this.els.clock = clock;
     this.els.clockIcon = clockIcon;
     this.els.clockState = clockState;

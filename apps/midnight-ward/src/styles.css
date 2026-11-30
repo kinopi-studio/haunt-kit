@@ -370,7 +370,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 
 .stage { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s3); align-items: start; }
 .room { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); min-width: 0; }
-.clock { display: flex; align-items: center; gap: var(--s2); width: min(var(--board-w, 100%), 100%); margin-inline: auto; font-style: italic; font-size: 16px; color: var(--ink-quiet); }
+.clock { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); width: min(var(--board-w, 100%), 100%); margin-inline: auto; font-style: italic; font-size: 16px; color: var(--ink-quiet); }
+.goal { font-style: italic; font-size: 17px; line-height: 1.2; color: var(--parchment); text-wrap: balance; }
 .pips { display: flex; gap: 2px; }
 /* The track of twelve bells: dark until it rings, amber when it has, and the one that has just rung swings once. */
 .pip { display: inline-grid; place-items: center; width: 16px; height: 20px; transition: filter .2s; }
