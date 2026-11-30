@@ -40,7 +40,7 @@ import type { Hint } from '../hint';
 import { minimumPieces } from '../pieces';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
 import { appendNumbered, el, numbered, piecesBadge, sealRow, sealWax, setIcon, soundButtons } from './dom';
-import { GLYPH, pips } from './glyphs';
+import { GLYPH, pips, tallyMarks } from './glyphs';
 import { makeDraggable } from './drag';
 import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
@@ -132,7 +132,7 @@ class PlayScreen implements Screen {
       onSlot: (actor, at) => this.insert(actor, at),
       onRemove: (lineId) => this.removeLine(lineId),
       onActorFocus: (id) => this.setFocus(id),
-    });
+    }, { glyphs: { slot: GLYPH.plus, remove: GLYPH.close, tally: tallyMarks } });
     this.scene = services.makeScene(this.els.canvas, this.preview);
     this.scene.setGirlLabel('girl');
     this.fxCanvas = el(this.doc, 'canvas', 'fx-layer');
@@ -142,6 +142,7 @@ class PlayScreen implements Screen {
     this.fx.resize();
     this.bar = new ReplayBar(this.els.bar, {
       tickWord: 'Bell',
+      glyphs: { start: GLYPH.toStart, back: GLYPH.stepBack, play: GLYPH.play, pause: GLYPH.pause, replay: GLYPH.replay, step: GLYPH.stepForward, end: GLYPH.toEnd },
       intervalMs: (speed) => stepSeconds(speed, services.reduced()) * 1000,
       onChange: (state, action) => this.onReplay(state, action),
     });
@@ -232,7 +233,8 @@ class PlayScreen implements Screen {
       'aria-label',
       'The ward. Use the arrow keys to move over the floor. Enter puts down the selected item, or picks up the item on the tile. Escape lets go.',
     );
-    const dawn = el(doc, 'div', 'dawn-card', 'Dawn');
+    const dawn = el(doc, 'div', 'dawn-card');
+    dawn.innerHTML = SEAL_ICONS.survive;
     dawn.hidden = true;
     dawn.setAttribute('aria-hidden', 'true');
     box.append(canvas, dawn);
@@ -275,7 +277,7 @@ class PlayScreen implements Screen {
     const dock = el(doc, 'div', 'dock');
     dock.dataset.phase = 'plan';
     const plan = el(doc, 'div', 'dock-plan');
-    const clear = el(doc, 'button', 'ink', 'Clear board');
+    const clear = setIcon(el(doc, 'button', 'ink'), GLYPH.broom, 'Clear board');
     clear.type = 'button';
     clear.id = 'clear';
     this.els.clear = clear;
@@ -285,6 +287,7 @@ class PlayScreen implements Screen {
     ring.id = 'ring';
     this.els.ring = ring;
     const ask = el(doc, 'button', 'ink ask');
+    ask.dataset.tipPos = 'start';
     ask.type = 'button';
     ask.id = 'ask';
     this.els.ask = ask;
@@ -292,7 +295,7 @@ class PlayScreen implements Screen {
     const night = el(doc, 'div', 'dock-night');
     const barRoot = el(doc, 'div');
     this.els.bar = barRoot;
-    const toPlan = el(doc, 'button', 'ink', 'Back to planning');
+    const toPlan = setIcon(el(doc, 'button', 'ink'), GLYPH.pencil, 'Back to planning', 'end');
     toPlan.type = 'button';
     toPlan.id = 'back-to-plan';
     this.els.back = toPlan;
@@ -746,7 +749,7 @@ class PlayScreen implements Screen {
     for (const line of lines) paper.append(el(doc, 'p', 'journal-line', line));
     const turn = el(doc, 'button', 'btn primary journal-turn', 'Turn the page');
     turn.type = 'button';
-    const skip = el(doc, 'button', 'ink journal-skip', 'Skip');
+    const skip = setIcon(el(doc, 'button', 'ink journal-skip'), GLYPH.close, 'Skip');
     skip.type = 'button';
     const actions = el(doc, 'div', 'journal-actions');
     actions.append(skip, turn);
@@ -811,10 +814,14 @@ class PlayScreen implements Screen {
     ask.hidden = false;
     const done = this.hintStep >= MAX_HINTS && !!given;
     ask.disabled = this.phase !== 'plan' || done;
-    ask.textContent = done ? 'No more hints' : this.hintStep > 0 ? `Ask the ghost again (${this.hintStep} of ${MAX_HINTS})` : 'Ask the ghost';
+    // The ghost with a question, and three pips for the hints it has given: solid for a hint given, an outline for one still to come.
+    const name = done ? 'No more hints' : this.hintStep > 0 ? `Ask the ghost again, ${this.hintStep} of ${MAX_HINTS} hints given` : 'Ask the ghost';
+    setIcon(ask, `${GLYPH.ghostAsk}${pips(MAX_HINTS, this.hintStep)}`, name);
     if (!given || this.phase !== 'plan') return;
-    this.els.hintTag.replaceChildren();
-    appendNumbered(this.els.hintTag, `Hint ${given.step} of ${MAX_HINTS}`);
+    // The heading of the hint: the ghost and a pip for each hint given. Its name says which one it is.
+    this.els.hintTag.innerHTML = `${GLYPH.ghost}${pips(MAX_HINTS, given.step)}`;
+    this.els.hintTag.setAttribute('role', 'img');
+    this.els.hintTag.setAttribute('aria-label', `Hint ${given.step} of ${MAX_HINTS}`);
     this.els.hintText.textContent = given.text;
     const target = given.target;
     let selector: string | null = null;

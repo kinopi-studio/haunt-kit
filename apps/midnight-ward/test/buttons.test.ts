@@ -77,16 +77,16 @@ describe('buttons', () => {
     expect(css).toContain('.dock .hk-replay .hk-play {');
   });
 
-  it('A7.4: the buttons keep their size: 36 px, 44 px on a coarse pointer, and every one still says what it does in words', () => {
+  it('A7.4: the buttons keep their size: 36 px, 44 px on a coarse pointer, and every one still says what it does in words (an icon button in its name)', () => {
     expect(css).toMatch(/\.btn \{[^}]*min-height: 36px/);
     expect(css).toMatch(/\.ink \{[^}]*min-height: 36px/);
     expect(css).toContain('.btn, .tool, .card { min-height: 44px; }');
     expect(css).toContain('.ink { min-height: 44px; }');
     const { services } = testServices();
     screen = mountPlay(root, services, () => {}, { screen: 'night', id: 'night1' });
-    const words = [...root.querySelectorAll('.dock .btn, .dock .ink')].map((b) => b.textContent);
+    const words = [...root.querySelectorAll('.dock .btn, .dock .ink')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
     expect(words).toEqual(['Ask the ghost', 'Clear board', 'Ring midnight', 'Back to planning']);
-    for (const button of root.querySelectorAll('.btn')) expect((button.textContent ?? '').trim().length, button.className).toBeGreaterThan(0);
+    for (const button of root.querySelectorAll('.btn')) expect((button.getAttribute('aria-label') ?? button.textContent ?? '').trim().length, button.className).toBeGreaterThan(0);
   });
 
   it('A8.5: the sound button is the same on the title, the level select and the play screen', () => {

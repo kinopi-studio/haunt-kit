@@ -87,7 +87,7 @@ describe('play screen: ringing the night', () => {
     q('#ring').click();
     for (const selector of ['.hk-play', '.hk-start', '.hk-back', '.hk-step', '.hk-end', '.hk-scrub', '.hk-speed']) expect(q(selector), selector).not.toBeNull();
     q('.hk-play').click();
-    expect(q('.hk-play').textContent).toBe('Play');
+    expect(q('.hk-play').getAttribute('aria-label')).toBe('Play');
     const at = clock();
     vi.advanceTimersByTime(5000);
     expect(clock()).toBe(at);
@@ -123,9 +123,9 @@ describe('play screen: ringing the night', () => {
     q('#ring').click();
     expect(lineEl('wisp', 0).classList.contains('hk-mark-lit')).toBe(true);
     expect(lineEl('wisp', 0).querySelector('.hk-glyph')!.textContent).toBe('\u2713');
-    expect(lineEl('wisp', 0).querySelector('.hk-tally')!.textContent).toBe('\u00D71');
+    expect(lineEl('wisp', 0).querySelector('.hk-tally')!.getAttribute('aria-label')).toBe('fired 1 time');
     q('.hk-step').click();
-    expect(lineEl('wisp', 0).querySelector('.hk-tally')!.textContent).toBe('\u00D72');
+    expect(lineEl('wisp', 0).querySelector('.hk-tally')!.getAttribute('aria-label')).toBe('fired 2 times');
     q('.hk-start').click();
     expect(lineEl('wisp', 0).classList.contains('hk-mark-idle')).toBe(true);
     expect(lineEl('wisp', 0).querySelector('.hk-tally')!.textContent).toBe('');
@@ -465,8 +465,8 @@ describe('play screen: winning', () => {
     tapTile(4, 3);
     q('#ring').click();
     finish();
-    expect(lineEl('girl', 0).querySelector('.hk-tally')!.textContent).toBe('\u00D712');
-    expect(lineEl('wisp', 0).querySelector('.hk-tally')!.textContent).toBe('\u00D712');
+    expect(lineEl('girl', 0).querySelector('.hk-tally')!.getAttribute('aria-label')).toBe('fired 12 times');
+    expect(lineEl('wisp', 0).querySelector('.hk-tally')!.getAttribute('aria-label')).toBe('fired 12 times');
   });
 });
 

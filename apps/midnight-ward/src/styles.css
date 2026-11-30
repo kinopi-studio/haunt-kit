@@ -359,7 +359,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 /* The ghost's hint: a slip like the tutorial's, written in teal ink, because it is the ghost that speaks. It is the only text of it. */
 .hint { --tilt: .5deg; display: grid; gap: 2px; padding: 10px 18px 12px; color: var(--ink-teal-paper); font-style: italic; }
 .hint[hidden] { display: none; }
-.hint .tag { font-size: 15px; color: var(--ink-teal-paper); opacity: .9; }
+.hint .tag { display: inline-flex; align-items: center; gap: var(--s2); color: var(--ink-teal-paper); }
+.hint .tag svg { width: 22px; height: 22px; display: block; }
+.hint .tag .pips-row { width: auto; height: 8px; }
 .hint .text { margin: 0; font-size: 17px; line-height: 1.3; text-wrap: pretty; }
 .pulse { outline: 2px solid var(--amber) !important; outline-offset: 3px; animation: pulse 1.1s ease-in-out infinite; }
 @keyframes pulse { 50% { outline-color: rgba(242, 165, 65, .15); } }
@@ -397,6 +399,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .canvas-box canvas { display: block; max-width: 100%; touch-action: manipulation; cursor: pointer; }
 .dawn-card { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: clamp(40px, 9vw, 80px); font-style: italic; color: var(--gold); text-shadow: 0 0 30px rgba(232, 184, 90, .6); animation: dawn-in 2.6s ease-out both; }
 .dawn-card[hidden] { display: none; }
+/* The dawn is a large sunrise, drawn with a line of 3 px at any size. */
+.dawn-card svg { width: clamp(90px, 14vw, 170px); height: auto; filter: drop-shadow(0 0 18px rgba(232, 184, 90, .6)); }
+.dawn-card svg * { vector-effect: non-scaling-stroke; stroke-width: 3px; }
 @keyframes dawn-in { 0% { opacity: 0; transform: scale(.96); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
 
 /* Tray */
@@ -482,7 +487,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .dock .hk-replay .hk-play { font-size: 20px; padding-inline: 10px; color: #fff3d2; background-image: linear-gradient(var(--amber), var(--amber)); background-size: calc(100% - 12px) 2px; background-position: 6px calc(100% - 6px); }
 .dock .hk-replay .hk-speed { font-family: var(--font-mono); font-size: 13px; }
 .dock .hk-replay .hk-speed[aria-pressed="true"] { color: var(--amber); }
-.dock .hk-position { font-family: var(--font-mono); font-size: 12px; color: var(--ink-quiet); }
+/* The replay controls are icons: 20 px, in the ink of the button. The position (Bell 4 of 12) is read, not drawn: the bells above the board say it. */
+.dock .hk-replay button svg { width: 20px; height: 20px; display: block; }
 /* The scrubber is a thin line with an amber thumb. */
 .dock .hk-scrub { -webkit-appearance: none; appearance: none; background: transparent; height: 36px; accent-color: var(--amber); }
 .dock .hk-scrub::-webkit-slider-runnable-track { height: 2px; background: rgba(201, 184, 143, .6); border-radius: 1px; }
@@ -495,6 +501,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .dock-plan .ask { margin: 0 auto 0 -6px; color: var(--ink-teal); }
 .dock-plan { gap: var(--s3); }
 .ink.ask:hover:not(:disabled), .ink.ask:focus-visible { color: #cdf3ec; }
+.ink.ask svg { width: 24px; height: 24px; }
+.ink.ask .pips-row { width: auto; height: 8px; }
 
 /* Desktop: the play screen is one page that fills the window. The board takes the height the other parts leave, the
    side column holds the tray, the outcome and the spec pages, and nothing needs the page to scroll. */
@@ -521,7 +529,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   /* The book scrolls here, and says so: while pages lie below the edge a fade and a small `more` mark sit on it (G13.1).
      The cue is the last thing in the book, pulled up over its end and held at the bottom of the visible part; play.ts sets data-more. */
   .side .book[data-more="true"]::after {
-    content: "more \25BE" / ""; display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box;
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23f2a541' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") / ""; display: flex; align-items: flex-end; justify-content: flex-end; box-sizing: border-box;
     position: sticky; bottom: 0; height: 44px; margin-top: -44px; padding: 0 12px 4px; pointer-events: none;
     font-style: italic; font-size: 16px; color: var(--amber);
     background: linear-gradient(to bottom, rgba(13, 11, 10, 0), rgba(13, 11, 10, .88) 78%);
@@ -570,7 +578,11 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .play { --hk-label-font: var(--font-rule); --hk-label-case: none; --hk-label-track: 0; --hk-label-size: 16px; --hk-label-style: italic; --hk-note-font: var(--font-rule); --hk-ui-font: var(--font-rule); }
 .play .hk-head { gap: var(--s2); }
 .play .hk-badge { margin-left: 0; }
-.play .hk-slot { font-size: 15px; color: #47290a; }
+/* The page is a spec page by its look (ruled paper, SHALL lines): `her spec` and `its spec` are read, not drawn. */
+.play .hk-badge { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.play .hk-slot { font-size: 15px; color: #47290a; display: flex; align-items: center; justify-content: center; }
+.play .hk-slot svg, .play .hk-rm svg { width: 18px; height: 18px; display: block; }
+.play .hk-tally svg { display: block; margin-top: 2px; }
 .play .hk-note-hint { font-size: 14px; font-style: italic; color: var(--ink-label); }
 
 /* Paper on the desk: the pages of the spec book are cut paper with the same grain, stains, ruled lines and uneven edge as the cards.
@@ -588,7 +600,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .play .hk-notes { border-top-color: rgba(42, 33, 24, .3); }
 .play .hk-note { color: var(--ink-label); }
 .play .hk-note-rewrite { color: #7a160e; }
-.play .hk-rm { color: #4e2108; }
+.play .hk-rm { color: #4e2108; display: inline-grid; place-items: center; }
 /* The states of a line on paper. Each keeps its text mark (\2713 \2717 \25D0). They stay readable: ink on paper, never faded below AA. */
 .play .hk-mark-false { opacity: .94; color: var(--mk-false); }
 .play .hk-mark-skipped, .play .hk-mark-idle.hk-ever { opacity: .95; color: var(--mk-skipped); }

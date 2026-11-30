@@ -187,20 +187,20 @@ describe('the hint on the play screen', () => {
 
   it('G6.1: Ask the ghost gives one more hint each time, up to three, and then says there are no more', () => {
     open('night2');
-    expect(q('#ask').textContent).toBe('Ask the ghost');
+    expect(q('#ask').getAttribute('aria-label')).toBe('Ask the ghost');
     expect(q('.hint').hidden).toBe(true);
     const seen: string[] = [];
     for (let i = 1; i <= 3; i++) {
       q('#ask').click();
       expect(q('.hint').hidden).toBe(false);
-      expect(q('.hint .tag').textContent).toBe(`Hint ${i} of 3`);
+      expect(q('.hint .tag').getAttribute('aria-label')).toBe(`Hint ${i} of 3`);
       seen.push(q('.hint .text').textContent!);
     }
     expect(new Set(seen).size).toBe(3);
     expect(seen[0]).toBe(hintFor(NIGHT_2, freshPlan(NIGHT_2), 1).text);
     expect(seen[2]).toBe(hintFor(NIGHT_2, freshPlan(NIGHT_2), 3).text);
     expect(q<HTMLButtonElement>('#ask').disabled).toBe(true);
-    expect(q('#ask').textContent).toBe('No more hints');
+    expect(q('#ask').getAttribute('aria-label')).toBe('No more hints');
     expect(q('.hint').getAttribute('role')).toBe('status');
     expect(q('#live').textContent).toContain('Hint 3 of 3');
   });
@@ -220,7 +220,7 @@ describe('the hint on the play screen', () => {
     expect(q('.hint').hidden).toBe(true);
     expect(q<HTMLButtonElement>('#ask').disabled).toBe(false);
     q('#ask').click();
-    expect(q('.hint .tag').textContent).toBe('Hint 1 of 3');
+    expect(q('.hint .tag').getAttribute('aria-label')).toBe('Hint 1 of 3');
     expect(q('.hint .text').textContent).toBe(hintFor(NIGHT_2, runPlanOf(), 1).text);
   });
   const runPlanOf = (): Plan => must(placeItem(NIGHT_2, freshPlan(NIGHT_2), 'bell', 6, 6));

@@ -8,6 +8,7 @@ import type { Plan } from '../src/plan';
 import { mountEnding } from '../src/screens/ending';
 import { mountLevels } from '../src/screens/levels';
 import { mountPlay } from '../src/screens/play';
+import { mountTitle } from '../src/screens/title';
 import { GLYPH, STROKE, glyph, pieceRow, pips, tallyMarks } from '../src/screens/glyphs';
 import { ICONS, SEAL_ICONS, SEAL_MARK } from '../src/screens/icons';
 import { musicButton, muteButton } from '../src/screens/dom';
@@ -431,5 +432,319 @@ describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
     host.querySelectorAll<HTMLButtonElement>('.card:not(.used)')[0]!.click();
     host.querySelectorAll<HTMLButtonElement>('.hk-slot')[1]!.click();
     expect(note()).toBeNull();
+  });
+});
+
+describe('ui-craft icons: the dock, the hint, the replay bar, the book, the diary and the dawn', () => {
+  let host: HTMLElement;
+  let screen: Screen | null = null;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+  });
+  afterEach(() => {
+    screen?.destroy();
+    screen = null;
+    vi.useRealTimers();
+  });
+  const play = (id = 'night1', options: { journal?: boolean } = {}) => {
+    const rig = testServices(options);
+    screen = mountPlay(host, rig.services, () => {}, { screen: 'night', id });
+    return { rig, scene: rig.scenes.at(-1)! };
+  };
+
+  it('U13.6: Clear board is a broom and Back to planning a pencil, each named in words with a caption, and each still does what it did', () => {
+    const { scene } = play();
+    const clear = host.querySelector<HTMLButtonElement>('#clear')!;
+    const back = host.querySelector<HTMLButtonElement>('#back-to-plan')!;
+    for (const [button, name] of [[clear, 'Clear board'], [back, 'Back to planning']] as const) {
+      expect(button.textContent).toBe('');
+      expect(button.querySelector('svg')).not.toBeNull();
+      expect(button.getAttribute('aria-label')).toBe(name);
+      expect(button.dataset.tip).toBe(name);
+    }
+    host.querySelector<HTMLElement>('[data-tool="bell"]')!.click();
+    scene.hitResult = { tile: { x: 4, y: 3 }, item: null, actor: null };
+    host.querySelector('canvas')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(host.querySelector('[data-tool="bell"]')!.getAttribute('aria-label')).toBe('Bell, 0 left');
+    clear.click();
+    expect(host.querySelector('[data-tool="bell"]')!.getAttribute('aria-label')).toBe('Bell, 1 left');
+  });
+
+  it('U13.6: Ask the ghost is the ghost with a question and three pips for the hints given, named in words in every state', () => {
+    play('night2');
+    const ask = host.querySelector<HTMLButtonElement>('#ask')!;
+    expect(ask.textContent).toBe('');
+    expect(ask.getAttribute('aria-label')).toBe('Ask the ghost');
+    expect(ask.querySelectorAll('circle.on')).toHaveLength(0);
+    expect(ask.querySelectorAll('circle.off')).toHaveLength(3);
+    ask.click();
+    expect(ask.getAttribute('aria-label')).toBe('Ask the ghost again, 1 of 3 hints given');
+    expect(ask.dataset.tip).toBe(ask.getAttribute('aria-label'));
+    expect(ask.querySelectorAll('circle.on')).toHaveLength(1);
+    ask.click();
+    ask.click();
+    expect(ask.getAttribute('aria-label')).toBe('No more hints');
+    expect(ask.disabled).toBe(true);
+    expect(ask.querySelectorAll('circle.on')).toHaveLength(3);
+  });
+
+  it('U13.6: Ring midnight keeps its words: the bell on its seal would be read as the bell item of the tray', () => {
+    play();
+    const ring = host.querySelector('#ring')!;
+    expect(ring.textContent).toBe('Ring midnight');
+    expect(ring.className).toContain('btn primary');
+  });
+
+  it('U13.7: the heading of a hint is the ghost and a pip for each hint given, named Hint 2 of 3, and the hint\'s own words stay', () => {
+    play('night2');
+    host.querySelector<HTMLElement>('#ask')!.click();
+    host.querySelector<HTMLElement>('#ask')!.click();
+    const tag = host.querySelector('.hint .tag')!;
+    expect(tag.getAttribute('role')).toBe('img');
+    expect(tag.getAttribute('aria-label')).toBe('Hint 2 of 3');
+    expect(tag.textContent).toBe('');
+    expect(tag.querySelectorAll('circle.on')).toHaveLength(2);
+    expect(tag.querySelectorAll('circle.off')).toHaveLength(1);
+    expect(host.querySelector('.hint .text')!.textContent!.length).toBeGreaterThan(20);
+  });
+
+  it('U13.8: the dawn flash over the board is a large sunrise and no word, and it is still hidden from assistive technology', () => {
+    play();
+    const dawn = host.querySelector('.dawn-card')!;
+    expect(dawn.textContent).toBe('');
+    expect(dawn.querySelector('svg')).not.toBeNull();
+    expect(dawn.getAttribute('aria-hidden')).toBe('true');
+    expect(css).toMatch(/\.dawn-card svg \* \{ vector-effect: non-scaling-stroke; stroke-width: 3px; \}/);
+  });
+
+  it('U14.2: the replay controls of Midnight Ward are icons named Go to the start, Step back, Play, Pause, Replay, Step forward and Go to the end', () => {
+    play();
+    host.querySelector<HTMLElement>('#ring')!.click();
+    const names = (): (string | null)[] => ['.hk-start', '.hk-back', '.hk-play', '.hk-step', '.hk-end'].map((s) => host.querySelector(s)!.getAttribute('aria-label'));
+    expect(names()).toEqual(['Go to the start', 'Step back', 'Pause', 'Step forward', 'Go to the end']);
+    for (const s of ['.hk-start', '.hk-back', '.hk-play', '.hk-step', '.hk-end']) {
+      expect(host.querySelector(s)!.textContent, s).toBe('');
+      expect(host.querySelector(`${s} svg`), s).not.toBeNull();
+      expect((host.querySelector(s) as HTMLElement).dataset.tip, s).toBe(host.querySelector(s)!.getAttribute('aria-label'));
+    }
+    host.querySelector<HTMLElement>('.hk-play')!.click();
+    expect(host.querySelector('.hk-play')!.getAttribute('aria-label')).toBe('Play');
+    vi.advanceTimersByTime(30000);
+    host.querySelector<HTMLElement>('.hk-end')!.click();
+    expect(host.querySelector('.hk-play')!.getAttribute('aria-label')).toBe('Replay');
+  });
+
+  it('U14.2: the position is read and not drawn, and the speed is the number', () => {
+    play();
+    host.querySelector<HTMLElement>('#ring')!.click();
+    const position = host.querySelector('.hk-position')!;
+    expect(position.textContent).toMatch(/^Bell \d+ of \d+$/);
+    expect(position.classList.contains('hk-sr')).toBe(true);
+    expect(host.querySelector('.hk-speed')!.textContent).toBe('\u00D71');
+    expect(rule('.dock .hk-replay .hk-speed')).toContain('font-family: var(--font-mono)');
+    expect(css).not.toContain('.dock .hk-position');
+  });
+
+  it('U14.3: the open line of a spec page is a plus, the remove control of a card a cross, and the page badge is read and not drawn', () => {
+    play();
+    host.querySelector<HTMLElement>('.card')!.click();
+    const slots = [...host.querySelectorAll<HTMLElement>('.hk-slot')];
+    expect(slots.length).toBeGreaterThan(2);
+    for (const slot of slots) {
+      expect(slot.textContent).toBe('');
+      expect(slot.querySelector('svg')).not.toBeNull();
+      expect(slot.getAttribute('aria-label')).toMatch(/^Insert at line \d+$/);
+    }
+    slots[0]!.click();
+    const remove = host.querySelector<HTMLElement>('.hk-rm')!;
+    expect(remove.textContent).toBe('');
+    expect(remove.querySelector('svg')).not.toBeNull();
+    expect(remove.getAttribute('aria-label')).toMatch(/^Remove the card on line \d+$/);
+    expect(remove.dataset.tip).toBe(remove.getAttribute('aria-label'));
+    const badge = host.querySelector('.hk-spec .hk-badge')!;
+    expect(badge.textContent).toBe('her spec');
+    expect(css).toMatch(/\.play \.hk-badge \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\)/);
+  });
+
+  it('U14.3: a line that fired shows tally marks named fired N times, and none before it fires', () => {
+    play();
+    expect(host.querySelector('.hk-tally')!.getAttribute('aria-label')).toBeNull();
+    host.querySelector<HTMLElement>('#ring')!.click();
+    vi.advanceTimersByTime(700 * 3);
+    const fired = [...host.querySelectorAll<HTMLElement>('.hk-tally')].filter((t) => t.hasAttribute('aria-label'));
+    expect(fired.length).toBeGreaterThan(0);
+    for (const tally of fired) {
+      expect(tally.textContent).toBe('');
+      expect(tally.getAttribute('aria-label')).toMatch(/^fired \d+ times?$/);
+      expect(tally.querySelector('svg.tally-row')).not.toBeNull();
+    }
+  });
+
+  it('U14.4: the cue that the book has more pages is a chevron and no word', () => {
+    const at = css.indexOf('.side .book[data-more="true"]::after {');
+    expect(at).toBeGreaterThan(-1);
+    const cue = css.slice(at, css.indexOf('}', at));
+    expect(cue).toMatch(/content: url\("data:image\/svg\+xml/);
+    expect(cue).toContain("stroke-width='1.8'");
+    expect(cue.slice(cue.indexOf('content:'), cue.indexOf(';', cue.indexOf('content:')))).not.toMatch(/more/);
+  });
+
+  it('U15.1: the Skip of the diary is a cross named Skip with a caption, and it turns the page as before', () => {
+    play('night1', { journal: true });
+    const skip = host.querySelector<HTMLButtonElement>('.journal-skip')!;
+    expect(skip.textContent).toBe('');
+    expect(skip.querySelector('svg')).not.toBeNull();
+    expect(skip.getAttribute('aria-label')).toBe('Skip');
+    expect(skip.dataset.tip).toBe('Skip');
+    expect(host.querySelector('.journal-turn')!.textContent).toBe('Turn the page');
+    expect(host.querySelector('.journal-label')!.textContent).toBe('Her diary, Night I');
+    skip.click();
+    expect(host.querySelector('.journal')).toBeNull();
+  });
+});
+
+// ---- U16.1: what stays a word, and what must not come back ----
+
+/** The words a reader can see: text nodes that are not hidden (`aria-hidden`, `hidden`, visually hidden text, the page badge, a hidden label). */
+function visibleWords(root: Element, apart = ''): string[] {
+  const hiddenBy = `[aria-hidden="true"], [hidden], .sr-only, .hk-sr, .hk-badge, .unseen${apart ? `, ${apart}` : ''}`;
+  const words: string[] = [];
+  const walk = (node: Node): void => {
+    if (node.nodeType === 3) {
+      const text = node.textContent!.replace(/\s+/g, ' ').trim();
+      if (text && !node.parentElement!.closest(hiddenBy)) words.push(text);
+    } else for (const child of node.childNodes) walk(child);
+  };
+  walk(root);
+  return words;
+}
+
+/** Labels that an icon says now. A visible text that is exactly one of them, or has the shape of one, has come back. */
+const REMOVED_EXACT = [
+  'Survive', 'Lean', 'Clean spec', 'Cleared', 'Not yet cleared', '\u2713 Cleared', 'Before', 'hinted', 'Bell', 'Planning', 'Dawn', 'Skip',
+  'Show tutorial', 'Clear board', 'Back to planning', 'Ask the ghost', 'No more hints', 'Replay', 'Play', 'Pause', 'Nights', 'Title', 'her spec', 'its spec',
+  'in a spec', 'more', 'tap a card, then choose a line', 'now choose a line', '\u00D7', '\u00AB', '\u2039', '\u203A', '\u00BB', '\u2039 Title', '\u2039 Nights', '\u2039 The nights',
+];
+const REMOVED_SHAPE = [/^\d+ left$/, /^as few as \d/, /^Bell \d+ of \d+$/, /^\u00D7\d+$/, /^Hint \d of 3$/, /^Caught at bell/, /^(Survive|Lean|Clean spec) missed/, /^Insert at line/, /^Ask the ghost again/, /^fewest pieces/];
+
+describe('ui-craft icons: a label that a picture says does not come back', () => {
+  let host: HTMLElement;
+  let screen: Screen | null = null;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+  });
+  afterEach(() => {
+    screen?.destroy();
+    screen = null;
+    vi.useRealTimers();
+  });
+
+  const check = (name: string, extra: string[] = []): string[] => {
+    // The speed of the replay (`×1`) is a number, one of the words that stay (U1.1); it is checked apart.
+    const words = visibleWords(host, '.hk-speed');
+    for (const word of words) {
+      expect(REMOVED_EXACT.filter((w) => !extra.includes(w)), `${name}: "${word}" is a label an icon says`).not.toContain(word);
+      for (const shape of REMOVED_SHAPE) expect(word, `${name}: "${word}" is a label an icon says`).not.toMatch(shape);
+    }
+    return words;
+  };
+  const progress = (rig: ReturnType<typeof testServices>): void => {
+    for (const id of ['prologue', 'night1', 'night2', 'night3', 'night4']) rig.services.progress.markCleared(id);
+    rig.services.progress.earnSeals('night1', ['survive', 'clean']);
+    rig.services.progress.markHinted('night2');
+  };
+  const open = (id: string, rig = testServices()) => {
+    screen = mountPlay(host, rig.services, () => {}, { screen: 'night', id });
+    return { rig, scene: rig.scenes.at(-1)! };
+  };
+
+  it('U16.1: the title keeps its menu, its tagline, its blurb and its credit as words', () => {
+    const rig = testServices();
+    progress(rig);
+    screen = mountTitle(host, rig.services, () => {}, { screen: 'title' });
+    const words = visibleWords(host);
+    for (const kept of ['Midnight Ward', 'A ghost that obeys its spec.', 'Begin', 'Continue', 'The nights', 'A Haunt Kit game']) expect(words, kept).toContain(kept);
+    // Only the menu word `The nights` is allowed here: it is a way in, not a back link.
+    check('title', ['The nights']);
+  });
+
+  it('U16.1: the level select keeps its heading, the names and the lessons, and says its seals, states, pieces and hints without a word', () => {
+    const rig = testServices();
+    progress(rig);
+    screen = mountLevels(host, rig.services, () => {}, { screen: 'nights' });
+    const words = check('level select');
+    for (const kept of ['Choose a night', 'Prologue', 'Night', 'Rule order', 'Boundaries', 'Side effects']) expect(words, kept).toContain(kept);
+    expect(words.filter((w) => w === 'Before')).toHaveLength(0);
+  });
+
+  it('U16.1: the play screen while planning keeps the name of the night, its lesson, the rule text, the tutorial and Ring midnight', () => {
+    open('night1');
+    const words = check('planning');
+    for (const kept of ['Night I', 'Rule order', 'Ring midnight']) expect(words, kept).toContain(kept);
+    expect(words.some((w) => /^IF the bell is near, THEN THE ghost SHALL stay still\.$/.test(w))).toBe(true);
+    expect(words.some((w) => /Both wisps always move toward the girl/.test(w))).toBe(true);
+    expect(words.some((w) => /^The girl$|^Wisp I$/.test(w))).toBe(true);
+  });
+
+  it('U16.1: the hint keeps its words, and the replay, the loss and the dawn keep their explanations and their primary actions', () => {
+    const { scene } = open('night2');
+    host.querySelector<HTMLElement>('#ask')!.click();
+    expect(check('hint').some((w) => w.length > 25 && !/SHALL/.test(w))).toBe(true);
+    screen!.destroy();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+    open('night1');
+    host.querySelector<HTMLElement>('#ring')!.click();
+    vi.advanceTimersByTime(1500);
+    check('replay');
+    vi.advanceTimersByTime(20000);
+    const loss = check('loss');
+    expect(loss).toContain('She is gone.');
+    expect(loss).toContain('Try again');
+    expect(loss.some((w) => /^Bell \d+\. /.test(w))).toBe(true);
+    void scene;
+    screen!.destroy();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+    const won = open('night3');
+    const minimum = minimumPieces(NIGHT_3);
+    applyPlan(host, planOfSetup(NIGHT_3, levelSetups(NIGHT_3).setups.find((s) => s.pieces > minimum)!), won.scene);
+    host.querySelector<HTMLElement>('#ring')!.click();
+    vi.advanceTimersByTime(20000);
+    const dawn = check('dawn');
+    expect(dawn).toContain('Dawn. She is still asleep.');
+    expect(dawn.some((w) => /possible setups survive this night/.test(w))).toBe(true);
+    // The reason a seal was missed stays a sentence (U12.5).
+    expect(dawn.some((w) => /^You used \d+ pieces; \d+ is possible\.$/.test(w))).toBe(true);
+    expect(dawn.some((w) => /^Go to |^Read the last page$/.test(w))).toBe(true);
+  });
+
+  it('U16.1: the diary keeps its title, its lines and Turn the page, and the ending keeps its heading, its ideas and its two ways on', () => {
+    const rig = testServices({ journal: true });
+    open('night3', rig);
+    const diary = check('diary');
+    for (const kept of ['Her diary, Night III', 'Turn the page']) expect(diary, kept).toContain(kept);
+    screen!.destroy();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+    const end = testServices();
+    progress(end);
+    screen = mountEnding(host, end.services, () => {}, { screen: 'ending' });
+    const words = check('ending');
+    for (const kept of ['Dawn, and the nights after', 'Now check a real haunted house', 'Read the code on GitHub', 'Prologue']) expect(words, kept).toContain(kept);
+    expect(words.filter((w) => /^\d$/.test(w))).toEqual([]);
+  });
+
+  it('U16.1: every label that stays is listed in the design with the reason, and every label that went is listed with its icon', () => {
+    const design = read('.kiro/specs/ui-craft/design.md');
+    const audit = design.slice(design.indexOf('### Label audit'));
+    for (const removed of ['Survive', 'Cleared', 'as few as 3 pieces', 'hinted', 'Show tutorial', 'Ask the ghost', 'Bell 1 left', 'Planning', 'Skip']) expect(audit, removed).toContain(removed);
+    for (const kept of ['Ring midnight', 'Try again', 'Go to Night III', 'Turn the page', 'Now check a real haunted house', 'Her diary, Night III', 'Begin']) expect(audit, kept).toContain(kept);
+    expect(audit.match(/\| R[:|]/g)?.length ?? 0).toBeGreaterThan(10);
+    expect(audit.match(/\| K[:|]/g)?.length ?? 0).toBeGreaterThan(8);
   });
 });

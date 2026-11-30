@@ -82,9 +82,10 @@ describe('G13.1: the spec book says when pages lie below its edge', () => {
     expect(book.dataset.more, 'after a resize').toBe('false');
   });
 
-  it('G13.1: the cue is a fade and the word more on the book, only while data-more is true, only where the book scrolls, and it does not catch the pointer', () => {
+  it('G13.1: the cue is a fade and a chevron (U14.4: not the word more) on the book, only while data-more is true, only where the book scrolls, and it does not catch the pointer', () => {
     const cue = rule('.side .book[data-more="true"]::after');
-    expect(cue).toMatch(/content:\s*"more /);
+    expect(cue).toMatch(/content:\s*url\("data:image\/svg\+xml/);
+    expect(cue).not.toMatch(/more /);
     expect(cue).toContain('linear-gradient');
     expect(cue).toMatch(/position:\s*sticky;\s*bottom:\s*0/);
     expect(cue).toContain('pointer-events: none');

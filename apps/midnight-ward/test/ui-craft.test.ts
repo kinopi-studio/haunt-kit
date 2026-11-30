@@ -367,13 +367,15 @@ describe('ui-craft: slips, the hint and the tray', () => {
     screen.destroy();
   });
 
-  it('U4.4: the hint is a slip in teal ink above the tray, its heading is italic and keeps the figures in monospace', () => {
+  it('U4.4: the hint is a slip in teal ink above the tray, its heading is the ghost and a pip for each hint given', () => {
     const { root, screen } = open('night2');
     expect(root.querySelector('.hint')!.classList.contains('slip')).toBe(true);
     expect(root.querySelector('.hint')!.nextElementSibling!.className).toBe('tray');
     root.querySelector<HTMLButtonElement>('#ask')!.click();
-    expect(root.querySelector('.hint .tag')!.textContent).toBe('Hint 1 of 3');
-    expect([...root.querySelectorAll('.hint .tag .num')].map((n) => n.textContent)).toEqual(['1', '3']);
+    // The heading is the ghost and three pips (U13.7), named Hint 1 of 3.
+    expect(root.querySelector('.hint .tag')!.getAttribute('aria-label')).toBe('Hint 1 of 3');
+    expect(root.querySelectorAll('.hint .tag circle.on')).toHaveLength(1);
+    expect(root.querySelectorAll('.hint .tag circle.off')).toHaveLength(2);
     const hint = rule('.hint');
     expect(hint).toContain('color: var(--ink-teal-paper)');
     expect(hint).toMatch(/font-style: italic/);
@@ -682,9 +684,9 @@ const visible = [...sourceFiles('apps/midnight-ward/src/screens'), ...['content.
 describe('ui-craft: the banned tells', () => {
   const rules = (): { selector: string; body: string }[] => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.replace(/\/\*[\s\S]*?\*\//g, '').trim(), body: m[2]! }));
 
-  it('U1.1: the monospace face is used only by the number rules: .num, the replay speed and position (and the kit\'s own line numbers and tallies)', () => {
+  it('U1.1: the monospace face is used only by the number rules: .num and the replay speed (and the kit\'s own line numbers)', () => {
     const using = rules().filter((r) => /--font-mono|IBM Plex Mono|monospace/.test(r.body));
-    const allowed = ['.num', '.dock .hk-replay .hk-speed', '.dock .hk-position'];
+    const allowed = ['.num', '.dock .hk-replay .hk-speed'];
     expect(using.map((r) => r.selector).filter((s) => !s.startsWith(':root') && !allowed.includes(s))).toEqual([]);
     expect(using.map((r) => r.selector)).toEqual(expect.arrayContaining(allowed));
   });

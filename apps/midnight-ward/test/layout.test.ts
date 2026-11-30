@@ -82,7 +82,7 @@ describe('the play screen on a desktop window', () => {
     expect(root.querySelectorAll('.tray .tool').length).toBe(1);
     expect(root.querySelectorAll('.tray .card').length).toBe(2);
     expect(root.querySelectorAll('.hk-spec').length).toBe(3);
-    expect(q('.dock #clear').textContent).toBe('Clear board');
+    expect(q('.dock #clear').getAttribute('aria-label')).toBe('Clear board');
     expect(q('.dock #ring').textContent).toBe('Ring midnight');
   });
 

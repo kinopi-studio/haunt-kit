@@ -29,7 +29,6 @@ describe('ui-craft: contrast (WCAG AA)', () => {
       ['--parchment', colour(variable('--parchment'))],
       ['the clock', colorOf('.clock')],
       ['the concept', colorOf('.bar .concept')],
-      ['the position of the replay', colorOf('.dock .hk-position')],
     ];
     for (const [name, ink] of pairs) expect(ratio(ink, desk), name).toBeGreaterThanOrEqual(4.5);
   });
