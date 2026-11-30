@@ -7,7 +7,7 @@ export const SERVER_NAME = 'haunt-kit';
 
 export const SOLVE_DESCRIPTION =
   'Say how a Haunt Kit level stands, by running the solver. ' +
-  'For midnight-ward (levels prologue, night1, night2, night3, night4, night5) it returns how many of all possible setups (items and cards) survive the night, ' +
+  'For midnight-ward (levels prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge) it returns how many of all possible setups (items and cards) survive the night, ' +
   'the solve rate, and how the night ends with an empty board. ' +
   'For scare-cue (level garage) it checks every walk a visitor can take against the safety rules S1 and S2, and returns safe with the number of paths ' +
   'and the percentage that still get a scare, or unsafe with the failed rules, their bells and the shortest failing walk. ' +

@@ -47,7 +47,7 @@ describe('handlers', () => {
     for (const handler of [solveLevelHandler, explainFailureHandler]) {
       const result = handler({ app: 'midnight-ward', level: 'night9' });
       expect(result.isError).toBe(true);
-      expect(message(result)).toBe('Unknown level "night9" for midnight-ward. Valid levels: prologue, night1, night2, night3, night4, night5.');
+      expect(message(result)).toBe('Unknown level "night9" for midnight-ward. Valid levels: prologue, night1, night2, night3, night4, night5, prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge.');
       expect(message(handler({ app: 'scare-cue', level: 'prologue' }))).toBe('Unknown level "prologue" for scare-cue. Valid levels: garage.');
     }
   });

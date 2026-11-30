@@ -30,7 +30,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: names and captions of the three states, links and focus, the Interface rules (no caption word, no `key: value`), a target of at least 36 px in the style rules.
   - _Requirements: N4.2, N4.3, N4.4, N4.8_
 
-- [ ] 5.1 The MCP tools and the agent file know the new levels
+- [x] 5.1 The MCP tools and the agent file know the new levels
   - The level lists in `schemas.ts` and `server.ts`, the adapter finds challenges, the power's built server, the agent's prompt and its test.
   - Tests: `solve_level` and `explain_failure` for `night5` and a challenge, the descriptions, the agent file.
   - _Requirements: N2.8, N5.3_

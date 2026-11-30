@@ -51,7 +51,7 @@ describe('server in memory', () => {
     const { client, close } = await connect();
     const bad = await client.callTool({ name: 'solve_level', arguments: { app: 'midnight-ward', level: 'night9' } });
     expect(bad.isError).toBe(true);
-    expect(textOf(bad)).toBe('Unknown level "night9" for midnight-ward. Valid levels: prologue, night1, night2, night3, night4, night5.');
+    expect(textOf(bad)).toBe('Unknown level "night9" for midnight-ward. Valid levels: prologue, night1, night2, night3, night4, night5, prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge.');
     const good = await client.callTool({ name: 'solve_level', arguments: { app: 'midnight-ward', level: 'prologue' } });
     expect(good.isError).toBeFalsy();
     await close();

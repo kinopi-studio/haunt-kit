@@ -11,7 +11,7 @@ Character and prop specs are game content. Each rule is one EARS sentence, and t
 - Ubiquitous: `THE <actor> SHALL <action>.`
 - Event: `WHEN <condition>, THE <actor> SHALL <action>.`
 - Unwanted: `IF <condition>, THEN THE <actor> SHALL <action>.`
-- Scheduled rewrite (Night IV only; Night II uses the plain event form with `the clock has struck n`): `WHEN the clock strikes <n>, THE <actor> SHALL write "<rule>" at line <k>.`
+- Scheduled rewrite (Nights IV and V only; Night II uses the plain event form with `the clock has struck n`): `WHEN the clock strikes <n>, THE <actor> SHALL write "<rule>" at line <k>.`
 
 ## Semantics
 - Rules are read top to bottom, and the **first true rule wins**. Order is meaning.
@@ -22,7 +22,7 @@ Character and prop specs are game content. Each rule is one EARS sentence, and t
 ## Midnight Ward vocabulary
 - Conditions: always, the girl is near, the bell is near, a lit candle is near, it is dark, salt is adjacent, a ghost is near, the clock strikes n, the clock has struck n.
 - Actions: move toward/away from the girl, stay still, move toward/away from the candle, snuff the candle, walk toward the window, walk back to bed.
-- Nights II and III use only these words. `the clock has struck n` is true from bell n on (it never turns false again), `the clock strikes n` only at bell n. `snuff the candle` puts out the nearest lit candle within 2 steps, and `a lit candle is near` is then false for every actor.
+- Nights II, III and V and every challenge use only these words. `the clock has struck n` is true from bell n on (it never turns false again), `the clock strikes n` only at bell n. `snuff the candle` puts out the nearest lit candle within 2 steps, and `a lit candle is near` is then false for every actor.
 - Cards are rules without an actor: `THE ghost SHALL ...` in the tray. A card goes into any spec at any line.
 
 ## Scare Cue vocabulary

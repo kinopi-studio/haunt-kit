@@ -21829,147 +21829,154 @@ function createRegistry$1() {
 		}
 	});
 }
+// ../../apps/midnight-ward/src/levels.ts
+var PROLOGUE = {
+	id: "prologue",
+	name: "Prologue",
+	rows: [
+		"#########",
+		"#B..#...#",
+		"#...#...#",
+		"#.......#",
+		"#...#...#",
+		"#...#..w#",
+		"#########"
+	],
+	specText: prologue_default,
+	items: ["salt"],
+	cards: []
+};
+var NIGHT_1 = {
+	id: "night1",
+	name: "Night I",
+	rows: [
+		"#########",
+		"#w......#",
+		"#.......#",
+		"#.......#",
+		"#...B...#",
+		"#.......#",
+		"#......w#",
+		"#########"
+	],
+	specText: night_1_default,
+	items: ["bell"],
+	cards: [{
+		kw: "IF",
+		cond: "bell_near",
+		act: "stay"
+	}, {
+		kw: "IF",
+		cond: "bell_near",
+		act: "stay"
+	}]
+};
+var NIGHT_2 = {
+	id: "night2",
+	name: "Night II",
+	rows: [
+		"#########",
+		"#....W..#",
+		"#....s..#",
+		"#.......#",
+		"#.......#",
+		"#....B..#",
+		"#.......#",
+		"#########"
+	],
+	specText: night_2_default,
+	items: ["bell"],
+	cards: [{
+		kw: "WHEN",
+		cond: "tick_after",
+		act: "toward_bed",
+		n: 5
+	}, {
+		kw: "IF",
+		cond: "bell_near",
+		act: "stay"
+	}]
+};
+var NIGHT_3 = {
+	id: "night3",
+	name: "Night III",
+	rows: [
+		"#########",
+		"#n......#",
+		"#.....w.#",
+		"#.......#",
+		"#.......#",
+		"#.......#",
+		"#...B...#",
+		"#########"
+	],
+	specText: night_3_default,
+	items: ["candle"],
+	cards: [{
+		kw: "IF",
+		cond: "candle_near",
+		act: "stay"
+	}, {
+		kw: "IF",
+		cond: "candle_near",
+		act: "toward_girl"
+	}]
+};
+var NIGHT_4 = {
+	id: "night4",
+	name: "Night IV",
+	rows: [
+		"#########",
+		"#...B...#",
+		"#.......#",
+		"#.......#",
+		"#...w...#",
+		"#.......#",
+		"#.......#",
+		"#.......#",
+		"#########"
+	],
+	specText: night_4_default,
+	items: ["bell"],
+	cards: [{
+		kw: "IF",
+		cond: "bell_near",
+		act: "away_girl"
+	}]
+};
+var NIGHT_5 = {
+	id: "night5",
+	name: "Night V",
+	rows: [
+		"#########",
+		"#...B...#",
+		"#s......#",
+		"#.c..w..#",
+		"#.......#",
+		"#.......#",
+		"#.......#",
+		"#.....n.#",
+		"#########"
+	],
+	specText: night_5_default,
+	items: ["bell"],
+	cards: [{
+		kw: "IF",
+		cond: "bell_near",
+		act: "away_girl"
+	}, {
+		kw: "IF",
+		cond: "candle_near",
+		act: "stay"
+	}]
+};
 var LEVELS = [
-	{
-		id: "prologue",
-		name: "Prologue",
-		rows: [
-			"#########",
-			"#B..#...#",
-			"#...#...#",
-			"#.......#",
-			"#...#...#",
-			"#...#..w#",
-			"#########"
-		],
-		specText: prologue_default,
-		items: ["salt"],
-		cards: []
-	},
-	{
-		id: "night1",
-		name: "Night I",
-		rows: [
-			"#########",
-			"#w......#",
-			"#.......#",
-			"#.......#",
-			"#...B...#",
-			"#.......#",
-			"#......w#",
-			"#########"
-		],
-		specText: night_1_default,
-		items: ["bell"],
-		cards: [{
-			kw: "IF",
-			cond: "bell_near",
-			act: "stay"
-		}, {
-			kw: "IF",
-			cond: "bell_near",
-			act: "stay"
-		}]
-	},
-	{
-		id: "night2",
-		name: "Night II",
-		rows: [
-			"#########",
-			"#....W..#",
-			"#....s..#",
-			"#.......#",
-			"#.......#",
-			"#....B..#",
-			"#.......#",
-			"#########"
-		],
-		specText: night_2_default,
-		items: ["bell"],
-		cards: [{
-			kw: "WHEN",
-			cond: "tick_after",
-			act: "toward_bed",
-			n: 5
-		}, {
-			kw: "IF",
-			cond: "bell_near",
-			act: "stay"
-		}]
-	},
-	{
-		id: "night3",
-		name: "Night III",
-		rows: [
-			"#########",
-			"#n......#",
-			"#.....w.#",
-			"#.......#",
-			"#.......#",
-			"#.......#",
-			"#...B...#",
-			"#########"
-		],
-		specText: night_3_default,
-		items: ["candle"],
-		cards: [{
-			kw: "IF",
-			cond: "candle_near",
-			act: "stay"
-		}, {
-			kw: "IF",
-			cond: "candle_near",
-			act: "toward_girl"
-		}]
-	},
-	{
-		id: "night4",
-		name: "Night IV",
-		rows: [
-			"#########",
-			"#...B...#",
-			"#.......#",
-			"#.......#",
-			"#...w...#",
-			"#.......#",
-			"#.......#",
-			"#.......#",
-			"#########"
-		],
-		specText: night_4_default,
-		items: ["bell"],
-		cards: [{
-			kw: "IF",
-			cond: "bell_near",
-			act: "away_girl"
-		}]
-	},
-	{
-		id: "night5",
-		name: "Night V",
-		rows: [
-			"#########",
-			"#...B...#",
-			"#s......#",
-			"#.c..w..#",
-			"#.......#",
-			"#.......#",
-			"#.......#",
-			"#.....n.#",
-			"#########"
-		],
-		specText: night_5_default,
-		items: ["bell"],
-		cards: [{
-			kw: "IF",
-			cond: "bell_near",
-			act: "away_girl"
-		}, {
-			kw: "IF",
-			cond: "candle_near",
-			act: "stay"
-		}]
-	}
+	PROLOGUE,
+	NIGHT_1,
+	NIGHT_2,
+	NIGHT_3,
+	NIGHT_4,
+	NIGHT_5
 ];
 /**
 * Builds a level's world: the map, the specs, the placed items, and the cards inserted in the given order.
@@ -21989,6 +21996,55 @@ function buildWorld(level, placement = [], cards = [], registry = createRegistry
 	for (const card of cards) insertLine(world, card.actor, card.at, card.rule, "card");
 	return world;
 }
+// ../../apps/midnight-ward/src/levels-challenges.ts
+/**
+* A challenge is its night with one constraint, written as data: a ghost more or nearer (a letter on the map), one more line already in
+* a ghost's spec, or a card more for it. It is built from the night, so its room cannot drift from the night's. Each has the numbers
+* that `pnpm verify` prints: at least one setup survives, the empty board loses, and it is harder than its night (`isHarder`).
+*/
+/** The map with one tile changed. */
+function setTile(rows, x, y, tile) {
+	return rows.map((row, j) => j === y ? row.slice(0, x) + tile + row.slice(x + 1) : row);
+}
+/** The spec with a line written as the first line of the section whose heading is `heading`. */
+function withFirstLine(spec, heading, line) {
+	const lines = spec.split("\n");
+	const at = lines.indexOf(heading);
+	if (at < 0) throw new Error(`the spec has no section "${heading}"`);
+	let first = at + 1;
+	while (lines[first] === "") first++;
+	lines.splice(first, 0, line);
+	return lines.join("\n");
+}
+var challengeId = (nightId) => `${nightId}-challenge`;
+function challenge(base, title, rule, change) {
+	return {
+		...base,
+		id: challengeId(base.id),
+		name: `${base.name} challenge`,
+		...change,
+		challenge: {
+			of: base.id,
+			title,
+			rule
+		}
+	};
+}
+var CHALLENGES = [
+	challenge(PROLOGUE, "A second wisp waits in the doorway", "A second wisp already stands in the gap of the wall, where the salt cannot go. Read where each wisp would walk.", { rows: setTile(PROLOGUE.rows, 4, 3, "w") }),
+	challenge(NIGHT_1, "A third wisp", "A third wisp walks in from the north-east. You have a third card, and each wisp has a spec of its own.", {
+		rows: setTile(NIGHT_1.rows, 7, 1, "w"),
+		cards: [...NIGHT_1.cards, NIGHT_1.cards[0]]
+	}),
+	challenge(NIGHT_2, "A second shade sleeps beside her bed", "A second shade sleeps beside her bed, awake from the first bell. You have a third card, and one bell must be heard by both shades.", {
+		rows: setTile(NIGHT_2.rows, 4, 5, "s"),
+		cards: [...NIGHT_2.cards, NIGHT_2.cards[1]]
+	}),
+	challenge(NIGHT_3, "The wisp stops listening at bell 3", "The wisp has one more line in its spec: from the third bell it walks to her whatever it sees. A line that comes later cannot hold it.", { specText: withFirstLine(NIGHT_3.specText, "## The wisp", "WHEN the clock has struck 3, THE wisp SHALL move toward the girl.") }),
+	challenge(NIGHT_4, "A second wisp", "A second wisp comes from the left, with the same spec as the first. You still have one bell and one card.", { rows: setTile(NIGHT_4.rows, 1, 3, "w") }),
+	challenge(NIGHT_5, "The wisp wakes beside her bed", "The wisp starts one step from her bed, not three. The same cards, and the same clock.", { rows: setTile(setTile(NIGHT_5.rows, 5, 3, "."), 4, 2, "w") })
+];
+[...LEVELS, ...CHALLENGES];
 // ../../apps/midnight-ward/src/plan.ts
 var layouts = /* @__PURE__ */ new WeakMap();
 function layoutOf(level) {
@@ -22569,7 +22625,7 @@ function resolveInserts(world, registry, inserts) {
 // src/apps.ts
 var isFailure = (x) => "error" in x;
 var fmt = (n) => n.toLocaleString("en-US");
-var nightOf = (id) => LEVELS.find((l) => l.id === id);
+var nightOf = (id) => [...LEVELS, ...CHALLENGES].find((l) => l.id === id);
 /** Places the items the caller gave with the game's own plan model, so the rules of the board are the game's. */
 function place(level, items) {
 	let plan = freshPlan(level);
@@ -22586,7 +22642,7 @@ function place(level, items) {
 }
 var midnightWard = {
 	id: "midnight-ward",
-	levels: LEVELS.map((l) => l.id),
+	levels: [...LEVELS, ...CHALLENGES].map((l) => l.id),
 	solve(levelId, args) {
 		const level = nightOf(levelId);
 		if (args.inserts.length > 0) return { error: "solve_level for midnight-ward takes no inserts: the solver already tries every card at every line. Use explain_failure to try a rule." };
@@ -22739,7 +22795,7 @@ var APPS = [midnightWard, {
 	}
 }];
 var app = stringType().describe(`The app: ${["midnight-ward", "scare-cue"].join(" or ")}.`);
-var level = stringType().describe("The level id. midnight-ward: prologue, night1, night2, night3, night4, night5. scare-cue: garage.");
+var level = stringType().describe("The level id. midnight-ward: prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge. scare-cue: garage.");
 var insert = objectType({
 	actor: stringType().describe("The id of the actor whose spec gets the rule, for example wisp, wisp-2 or jump-scare."),
 	line: numberType().int().min(1).describe("The 1-based line of the actor's spec the rule takes. 1 to the length of the spec plus 1."),
@@ -22857,7 +22913,7 @@ function lintSpecHandler(args) {
 }
 // src/server.ts
 var SERVER_NAME = "haunt-kit";
-var SOLVE_DESCRIPTION = "Say how a Haunt Kit level stands, by running the solver. For midnight-ward (levels prologue, night1, night2, night3, night4, night5) it returns how many of all possible setups (items and cards) survive the night, the solve rate, and how the night ends with an empty board. For scare-cue (level garage) it checks every walk a visitor can take against the safety rules S1 and S2, and returns safe with the number of paths and the percentage that still get a scare, or unsafe with the failed rules, their bells and the shortest failing walk. For scare-cue, `inserts` adds rules to the props before the check. Call this first, and again after a repair.";
+var SOLVE_DESCRIPTION = "Say how a Haunt Kit level stands, by running the solver. For midnight-ward (levels prologue, night1, night2, night3, night4, night5, and the challenge of each night: prologue-challenge, night1-challenge, night2-challenge, night3-challenge, night4-challenge, night5-challenge) it returns how many of all possible setups (items and cards) survive the night, the solve rate, and how the night ends with an empty board. For scare-cue (level garage) it checks every walk a visitor can take against the safety rules S1 and S2, and returns safe with the number of paths and the percentage that still get a scare, or unsafe with the failed rules, their bells and the shortest failing walk. For scare-cue, `inserts` adds rules to the props before the check. Call this first, and again after a repair.";
 var EXPLAIN_DESCRIPTION = "Replay the shortest failing trace of a Haunt Kit level and explain it in plain English with line numbers: which bell, which actor, which line of its spec ran, and which of your inserted rules never fired because a line above them was true first. With no `inserts` (and, for midnight-ward, no `items`) it explains how the level fails as written. `inserts` are EARS rules put into an actor's spec at a 1-based line, applied in order. It says \"no failure\" when nothing fails.";
 var LINT_DESCRIPTION = "Lint a Kiro requirements.md written in EARS and report what is wrong with its acceptance criteria, with source line numbers: criteria that can never take effect because an earlier one in the same requirement is true whenever they are and says the opposite (shadowed), criteria for one system whose triggers can hold together and whose responses negate each other (contradiction), empty, repeated or vague triggers, EARS keywords written wrongly (lower case shall, no system name), and a criterion with no id among siblings that have ids. Give `path` (a .md file) or `markdown` (the text), one of them. Each finding has a sentence that names the lines. It is deterministic and approximate by design: a trigger implies another only when it has the same phrase or more AND-conjuncts, and items that follow no EARS form are counted, not judged.";
 var builtIn = {

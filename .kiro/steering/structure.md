@@ -11,7 +11,7 @@ inclusion: always
 powers/haunt-kit/ the kit as an installable Kiro power: plugin.json, mcp.json, skills/, server/
 packages/haunt-kit/        the skeleton: grammar, world, engine, registry, solver, trace, ui (spec book component)
 packages/haunt-kit-mcp/    MCP server: solve_level, explain_failure
-apps/midnight-ward/        game (five nights); character specs live in apps/midnight-ward/specs/
+apps/midnight-ward/        game (five nights, Night V and a challenge for each; the challenges are data in src/levels-challenges.ts); character specs live in apps/midnight-ward/specs/
 apps/scare-cue/            tool; prop specs live in apps/scare-cue/specs/
 reference/prototype/       design reference only, do not import
 docs/devlog.md             daily notes, written by hand

@@ -9,7 +9,7 @@ Haunt Kit is an entry for Kiroween 2026 (Skeleton Crew category): one reusable s
 
 ## What it is
 - `packages/haunt-kit` is the skeleton. Characters and props are driven by EARS rules. The rule engine, the exhaustive solver and the tests all read the same spec files.
-- `apps/midnight-ward` is a horror puzzle game of five nights: a prologue (condition and action), Night I (rule order and shadowing), Night II (boundaries: the clock and "near"), Night III (side effects) and Night IV (contradiction plus self-rewrite). Each night has three wax seals (Survive, Lean, Clean spec), an optional three-step hint ("Ask the ghost"), a page of the girl's diary, and after Night IV an ending page.
+- `apps/midnight-ward` is a horror puzzle game of five nights: a prologue (condition and action), Night I (rule order and shadowing), Night II (boundaries: the clock and "near"), Night III (side effects) and Night IV (contradiction plus self-rewrite), then a last night, Night V (the whole spec: order, a boundary, a side effect and a self-rewrite in one room). Each night has three wax seals (Survive, Lean, Clean spec), an optional three-step hint ("Ask the ghost"), a page of the girl's diary, a challenge (the same room with one constraint, unlocked once the night is survived), and after Night V an ending page.
 - `apps/scare-cue` is a tool for home haunters. The user composes prop rules, one level checks every visitor path against safety rules, replays the first counterexample as CCTV footage, and prints a plain-text safety report.
 
 ## Audience
@@ -19,14 +19,14 @@ Developers starting out with Kiro specs. They cannot yet spot contradicting or s
 Potential Impact, Technological Implementation, Design (a finished, polished product, not a proof of concept), Innovation, Presentation (the demo video).
 
 Judges may only watch the video, so **anything that does not appear in the video counts for little**. Prioritise in this order:
-1. The five nights of Midnight Ward, with Night I and Night IV polished to 100% and the seals, the hint and the ending working on all of them.
+1. The five nights of Midnight Ward and its last night, with Night I and Night IV polished to 100% and the seals, the hint and the ending working on all of them. The challenges only need to work and be shown for a few seconds.
 2. Proof that it is a kit: Scare Cue runs on the same `packages/haunt-kit`, with only its own vocabulary file.
 3. The Kiro loop: a spec edit triggers a hook, the agent uses the MCP server, and the level is repaired.
 4. Everything else only needs to work and be shown for a few seconds.
 
 ## Non-goals
 No accounts, leaderboards, level sharing, language switch, backend, or analytics. The UI is in English only.
-Out of scope for this submission: a Night V, director mode, a public-spec linter, camera choreography.
+Out of scope for this submission: a Night VI, director mode, a public-spec linter, camera choreography.
 
 ## Honesty rules
 - Every number shown (solve counts, coverage, playtest results) must come from a real run. Never invent one.
