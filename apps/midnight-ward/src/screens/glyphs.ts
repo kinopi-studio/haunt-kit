@@ -20,10 +20,10 @@ export const GLYPH = {
   close: glyph('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
   /** A slip of paper with a folded corner and a question mark: the tutorial. */
   tutorial: glyph('<path d="M6 4.5h8.2l3.8 3.8v11.2H6z"/><path d="M14.2 4.5v3.8H18"/><path d="M10 11.6a2 2 0 1 1 3.1 1.6c-.7.4-1.1.8-1.1 1.6M12 17v.1"/>'),
-  /** A broom: sweep the board clean. */
-  broom: glyph('<path d="M19.5 3.5 13.2 10.5"/><path d="M9.5 10.8l4.4 3.3c.4.3.5.8.2 1.2L11.6 19.5H4c1.7-1.2 3.1-3.5 3.6-6.2z"/><path d="M9.3 16.3l1.1 1.6M6.6 17.6l.8 1.3"/>'),
-  /** A pencil: planning. */
-  pencil: glyph('<path d="M5 19.5l.9-3.9L16.6 4.9a1.9 1.9 0 0 1 2.7 0l.2.2a1.9 1.9 0 0 1 0 2.7L8.9 18.6z"/><path d="M14.8 6.7l2.5 2.5"/>'),
+  /** An eraser: wipe the board, every item and card goes back to the tray. */
+  eraser: glyph('<path d="M14.8 4.6l4.6 4.6c.6.6.6 1.6 0 2.2L11.6 19.2H6.8L4.5 16.9c-.6-.6-.6-1.6 0-2.2l8.1-8.1c.6-.6 1.6-.6 2.2 0z"/><path d="M9.6 8.9l6.1 6.1M11.6 19.2h8.4"/>'),
+  /** A turn back: go back to planning. */
+  undo: glyph('<path d="M9.5 6.5 4.5 11l5 4.5"/><path d="M4.5 11H15a4.5 4.5 0 0 1 0 9h-4"/>'),
   /** The ghost: a hood, two hollow eyes and a hem of three points. Its voice is the hint, and a night that was hinted is marked with it. */
   ghost: glyph('<path d="M5.5 20V10.3C5.5 6.4 8.1 3.6 12 3.6s6.5 2.8 6.5 6.7V20l-2.2-1.8-2.1 1.8-2.2-1.8-2.2 1.8-2.1-1.8z"/><path d="M9.4 10.2v1.4M14.6 10.2v1.4"/>'),
   /** The ghost with a question mark: asking it for a hint. */
@@ -34,10 +34,6 @@ export const GLYPH = {
   piece: glyph('<path d="M6 9h3.2a2.1 2.1 0 1 1 4.2 0H17v3.3a2.1 2.1 0 1 1 0 4.2V19.5H6z"/>'),
   /** A plus: an open line in a spec page, where a card can be written. */
   plus: glyph('<path d="M12 6.5v11M6.5 12h11"/>'),
-  /** A chevron down: there is more below. */
-  more: glyph('<path d="M7 10l5 5 5-5"/>'),
-  /** A card and an arrow to a ruled line: pick up a card, then choose the line it goes on. */
-  tapCard: glyph('<path d="M3 6.5h7.5v11H3z"/><path d="M12.5 12h3.2M14.3 10.2l1.8 1.8-1.8 1.8"/><path d="M17.8 8.5h3.2M17.8 12h3.2M17.8 15.5h3.2"/>'),
   play: glyph('<path d="M8 5.5v13L18.5 12z"/>'),
   pause: glyph('<path d="M9 6v12M15 6v12"/>'),
   /** A circular arrow: play the night again. */

@@ -106,17 +106,16 @@ The dock: `Ask the ghost` (ink, teal) at the left; `Clear board` (ink) and `Ring
 | arrow left | back | the back links |
 | cross | fold away, dismiss, remove | the tutorial slip, the diary's Skip, the remove control of a card |
 | slip with `?` | the tutorial | `Show tutorial` |
-| broom | sweep the board | `Clear board` |
-| pencil | planning | the clock while planning, `Back to planning` |
-| ghost | the ghost's voice | the hint heading, `hinted`, the clock when she was caught |
+| eraser | wipe the board | `Clear board` |
+| turn-back arrow | go back and change | `Back to planning` |
+| ghost | the ghost's voice | the hint heading, `hinted` |
 | ghost with `?` | ask the ghost | `Ask the ghost` |
-| sunrise | she lives to see the dawn | the seal Survive, the clock at dawn, the dawn flash |
+| sunrise | she lives to see the dawn | the seal Survive, the end of the clock at dawn, the dawn flash |
 | feather | few pieces | the seal Lean |
 | tick | done | the seal Clean spec, a night cleared, a card in a spec |
 | piece | one piece of a setup | `as few as N pieces` |
 | plus | an open line | the slot of a spec page |
-| card to lines | pick a card, then a line | the line under the tray |
-| chevron down | more below | the spec book's cue |
+| chevron down | more below | the spec book's cue (a drawing in the stylesheet) |
 | play, pause, replay, step, to start, to end | the replay controls | the replay bar |
 | pips | a count by shape | items left, hints given |
 | tally marks | a count of times | `×5` on a line that fired |
@@ -127,7 +126,7 @@ The dock: `Ask the ghost` (ink, teal) at the left; `Clear board` (ink) and `Ring
 
 ### Accessible names
 
-An icon-only control carries `aria-label`. A status or a group that is not a control (the seals, the pieces, `hinted`, the clock) carries visually hidden text or `role="img"` with `aria-label`. The old words stay in the document for assistive technology wherever a test or a screen reader needs them (`Cleared`, `Planning`, `Bell 4 of 12`).
+An icon-only control carries `aria-label`. The tray's explanation of how to place a card is hidden text that each card names with `aria-describedby`. A status or a group that is not a control (the seals, the pieces, `hinted`, the clock) carries visually hidden text or `role="img"` with `aria-label`. The old words stay in the document for assistive technology wherever a test or a screen reader needs them (`Cleared`, `Planning`, `Bell 4 of 12`).
 
 ### Kit options
 
@@ -156,13 +155,13 @@ Every secondary label of every Midnight Ward screen, and what was decided (R = r
 | Play, planning | `Show tutorial` | R: slip with `?` |
 | Play, planning | the tutorial text and its `×` | K text; `×` is the cross icon |
 | Play, planning | `Bell` before the twelve bells | R: dropped, the bells say it |
-| Play, planning | `Planning` | R: pencil |
+| Play, planning | `Planning` | R: dropped, twelve outline bells say it (the words are hidden text) |
 | Play, planning | `Bell 1 left` in the tray | R: bell icon and one pip |
-| Play, planning | `tap a card, then choose a line` | R: card-to-line icon |
+| Play, planning | `tap a card, then choose a line` | R: dropped. A card-to-line icon was not clear without its caption; the tutorial and the open lines say it, and assistive technology reads it once |
 | Play, planning | `in a spec` on a card | R: tick |
 | Play, planning | `her spec`, `its spec` | R: visually hidden, the page is a spec page |
 | Play, planning | `Insert at line 2` in a slot | R: plus |
-| Play, planning | `Ask the ghost`, `Clear board` | R: ghost with `?` and pips, broom |
+| Play, planning | `Ask the ghost`, `Clear board` | R: ghost with `?` and pips, eraser |
 | Play, planning | `Ring midnight` | K: the bell on its seal would be read as the bell item |
 | Play, planning | the board's chips `girl`, `I`, `II` | K: they tie a figure on the board to the page that names it |
 | Hint | `Hint 2 of 3` | R: ghost icon and three pips |
@@ -170,9 +169,9 @@ Every secondary label of every Midnight Ward screen, and what was decided (R = r
 | Replay | `«`, `‹`, `Play`, `›`, `»`, `Replay`, `Pause` | R: replay icons |
 | Replay | `×1` | K: a number |
 | Replay | `×3` on a line | R: tally marks |
-| Replay | `Back to planning` | R: pencil |
+| Replay | `Back to planning` | R: turn-back arrow |
 | Loss | `She is gone.`, the explanation | K |
-| Loss | `Caught at bell 7` | R: ghost and a crossed bell |
+| Loss | `Caught at bell 7` | R: the bell she was caught at, crossed through |
 | Loss | `Try again` | K: primary |
 | Dawn | `Dawn`, the flash over the board | R: sunrise |
 | Dawn | the headline and the sentences | K: the dawn message |
@@ -187,3 +186,11 @@ Every secondary label of every Midnight Ward screen, and what was decided (R = r
 | Ending | the number before an idea | R: dropped, the list is ordered and the night is named |
 | Ending | the night of an idea | K |
 | Ending | `Now check a real haunted house`, `Read the code on GitHub` | K: where they go is the meaning |
+
+### Screenshot review
+
+Every Midnight Ward screenshot was retaken (`pnpm screenshots`, 1920x1080, 1280x720 and 375x812) and looked at three times, each time with two questions: **is any text label still saying what an icon already says**, and **is any icon unclear without its caption**. What each pass found:
+
+- **Pass 1.** The 1280x720 fit check failed on the dawn: the tally marks were 16 px tall and made every line of a spec page 7 px taller than the mono text they replaced, so the third page ran under the window's edge. Fixed: 14 px marks with no extra margin (a line is 26.8 px again). The look found four icons that were unclear without their caption: the pencil beside the clock while planning, the card-to-line picture under the tray, the broom for `Clear board` (it read as a paint brush) and the pencil for `Back to planning`. The pencil and the ghost at the end of the clock repeated what the bells and the ledger already say. Fixed: the clock shows a sunrise at dawn and a crossed bell for a loss and nothing else; the line under the tray is not drawn (it is read once by assistive technology, and the tutorial and the open lines say it); `Clear board` is an eraser; `Back to planning` is a turn-back arrow. The bell of the tray carried a caption that said only `Bell` beside a single pip, which now says `Bell, 1 left`, and the ghost of `Ask the ghost` was enlarged to 28 px.
+- **Pass 2.** A disabled control dimmed its caption with itself, so `No more hints` was hard to read: the dimming now applies to the picture and not to the caption. A caption on the tick of a placed card was dim for the same reason (the card is dimmed as a whole), so that tick keeps its name and has no caption. On the 375 px layout the turn-back arrow stood alone on a row under the replay bar; it now shares the row.
+- **Pass 3.** No label that an icon says, and no icon unclear without its caption, was found on any of the screens (title, level select with and without progress, the five nights while planning, the hint, the replay, the loss, the dawn with and without missed seals, the diary and the ending). The fit checks passed at all three sizes.

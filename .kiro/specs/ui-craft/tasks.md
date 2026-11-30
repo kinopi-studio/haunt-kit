@@ -70,15 +70,15 @@ Same rules as above. Where a test pinned a removed visible text (`Cleared`, `as 
   - _Requirements: U14.1_
 
 - [x] 14.1 The bar, the clock, the tray and the cards
-  - `screens/play.ts`, `levels.ts`, `ending.ts`, `styles.css`: back arrows, the tutorial icons, the clock, items with pips, the tick on a placed card, the card-to-line icon.
+  - `screens/play.ts`, `levels.ts`, `ending.ts`, `styles.css`: back arrows, the tutorial icons, the clock, items with pips, the tick on a placed card (the line of words under the tray is said once to assistive technology, U13.5).
   - Tests: names, captions, the hidden state text, pips by shape, selection and drag unchanged.
   - _Requirements: U13.1, U13.2, U13.3, U13.4, U13.5_
 
 - [x] 15.1 The dock, the hint, the replay bar, the book, the diary and the dawn
-  - `screens/play.ts`, `styles.css`: broom, pencil, ghost with pips, the hint heading, the replay glyphs and book glyphs wired, the chevron, the diary's Skip, the dawn flash.
+  - `screens/play.ts`, `styles.css`: eraser, turn-back arrow, ghost with pips, the hint heading, the replay glyphs and book glyphs wired, the chevron, the diary's Skip, the dawn flash.
   - Tests: names and states of the dock buttons, the hint heading, the replay bar and book glyphs in Midnight Ward, `Skip`, the dawn icon, the visible-text test of every screen (U16.1).
   - _Requirements: U13.6, U13.7, U13.8, U14.2, U14.3, U14.4, U15.1, U16.1_
 
-- [ ] 16.1 Look at it, ask the two questions, fix it
+- [x] 16.1 Look at it, ask the two questions, fix it
   - `pnpm build`, `pnpm screenshots` three times at the three sizes; for each screenshot ask: does a label still say what an icon says, is an icon unclear without its caption; fix; update `game-feel.md`, the manifest and the audit table; `pnpm build`, `pnpm test`, `pnpm verify` and `pnpm perf` pass.
   - _Requirements: U16.2_

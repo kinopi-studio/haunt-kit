@@ -43,7 +43,7 @@ describe('play screen: the tray and the book', () => {
     const tool = q('[data-tool="bell"]');
     // An item is its picture and a pip (no words): its name says what and how many, and its caption names it.
     expect(tool.getAttribute('aria-label')).toBe('Bell, 1 left');
-    expect(tool.dataset.tip).toBe('Bell');
+    expect(tool.dataset.tip).toBe('Bell, 1 left');
     expect(tool.textContent).toBe('');
     const cards = qa('.card');
     expect(cards).toHaveLength(2);

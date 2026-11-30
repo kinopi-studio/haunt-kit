@@ -339,39 +339,37 @@ describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
     expect(rule('.pip.on svg')).toContain('fill: var(--amber)');
   });
 
-  it('U13.3: the state is a picture and hidden text: a pencil while planning, nothing but the bells during the night', () => {
+  it('U13.3: the state is hidden text, and a picture only where it adds something: no icon while planning or during the night', () => {
     play();
     const icon = host.querySelector<HTMLElement>('.clock-icon')!;
     const state = host.querySelector('.clock-state')!;
     expect(icon.getAttribute('aria-hidden')).toBe('true');
-    expect(icon.classList.contains('plan')).toBe(true);
-    expect(icon.querySelector('svg')).not.toBeNull();
-    expect(icon.dataset.tip).toBe('Planning');
+    expect(icon.innerHTML).toBe('');
     expect(state.textContent).toBe('Planning');
     expect(state.classList.contains('sr-only')).toBe(true);
     host.querySelector<HTMLElement>('#ring')!.click();
     vi.advanceTimersByTime(1500);
     expect(state.textContent).toMatch(/^Bell \d of 12$/);
-    expect(icon.classList.contains('night')).toBe(true);
     expect(icon.innerHTML).toBe('');
     expect(icon.dataset.tip).toBeUndefined();
   });
 
-  it('U13.3: when she is caught the clock shows the ghost, crosses through the bell she was caught at, and says Caught at bell N in hidden text', () => {
+  it('U13.3: when she is caught the bell she was caught at is crossed through and carries the caption Caught at bell N, and the words are hidden text', () => {
     play();
     host.querySelector<HTMLElement>('#ring')!.click();
     vi.advanceTimersByTime(20000);
-    const icon = host.querySelector<HTMLElement>('.clock-icon')!;
-    expect(icon.classList.contains('lost')).toBe(true);
-    expect(icon.dataset.tip).toMatch(/^Caught at bell \d+$/);
-    expect(host.querySelector('.clock-state')!.textContent).toBe(icon.dataset.tip);
-    const struck = [...host.querySelectorAll('.pip.struck')];
+    const state = host.querySelector('.clock-state')!;
+    expect(state.textContent).toMatch(/^Caught at bell \d+$/);
+    const struck = [...host.querySelectorAll<HTMLElement>('.pip.struck')];
     expect(struck).toHaveLength(1);
     expect(struck[0]!.classList.contains('on')).toBe(true);
+    expect(struck[0]!.dataset.tip).toBe(state.textContent);
+    expect(host.querySelectorAll('.pip[data-tip]')).toHaveLength(1);
+    expect(host.querySelector('.clock-icon')!.innerHTML).toBe('');
     expect(rule('.pip.struck::after')).toContain('transform: rotate(38deg)');
   });
 
-  it('U13.3: at dawn the clock shows the sunrise and says Dawn in hidden text', () => {
+  it('U13.3: at dawn the sunrise ends the track, with the caption Dawn, and says Dawn in hidden text', () => {
     const { scene } = play();
     const setup = levelSetups(NIGHT_1).setups[0]!;
     applyPlan(host, planOfSetup(NIGHT_1, setup), scene);
@@ -383,6 +381,7 @@ describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
     expect(host.querySelector('.clock-state')!.textContent).toBe('Dawn');
     expect(host.querySelector('.pip.struck')).toBeNull();
     expect(icon.querySelector('svg')).not.toBeNull();
+    expect(host.querySelectorAll('.pip[data-tip]')).toHaveLength(0);
   });
 
   it('U13.4: an item is its picture and pips and no word: its name says what and how many, and it differs by shape when placed', () => {
@@ -390,7 +389,7 @@ describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
     const bell = host.querySelector<HTMLButtonElement>('[data-tool="bell"]')!;
     expect(bell.textContent).toBe('');
     expect(bell.getAttribute('aria-label')).toBe('Bell, 1 left');
-    expect(bell.dataset.tip).toBe('Bell');
+    expect(bell.dataset.tip).toBe('Bell, 1 left');
     expect(bell.querySelector('.count')!.getAttribute('aria-hidden')).toBe('true');
     expect(bell.querySelectorAll('.count circle.on')).toHaveLength(1);
     expect(bell.querySelectorAll('.count circle.off')).toHaveLength(0);
@@ -414,24 +413,25 @@ describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
     expect(host.querySelector('[data-tool="candle"]')!.getAttribute('aria-label')).toBe('Candle, 1 left');
   });
 
-  it('U13.5: a card in a spec carries a tick named in a spec, and the line of words under the tray is a card-to-line picture that goes once a card is in hand', () => {
+  it('U13.5: a card in a spec carries a tick named in a spec, and the line of words under the tray is gone: it is said once to assistive technology', () => {
     play();
-    const note = (): HTMLElement | null => host.querySelector('.tray-note');
-    expect(note()!.getAttribute('role')).toBe('img');
-    expect(note()!.getAttribute('aria-label')).toBe('tap a card, then choose a line');
-    expect(note()!.dataset.tip).toBe('tap a card, then choose a line');
-    expect(note()!.textContent).toBe('');
+    expect(host.querySelector('.tray-note')).toBeNull();
+    const how = host.querySelector<HTMLElement>('#how-to-place')!;
+    expect(how.classList.contains('sr-only')).toBe(true);
+    expect(how.textContent).toBe('tap a card, then choose a line');
+    for (const card of host.querySelectorAll('.card')) expect(card.getAttribute('aria-describedby')).toBe('how-to-place');
     host.querySelector<HTMLButtonElement>('.card')!.click();
-    expect(note()).toBeNull();
     host.querySelector<HTMLButtonElement>('.hk-slot')!.click();
-    expect(note()).not.toBeNull();
     const used = host.querySelector('.card.used .tag')!;
     expect(used.getAttribute('aria-label')).toBe('in a spec');
     expect(used.querySelector('svg')).not.toBeNull();
-    // With every card placed there is nothing left to explain.
-    host.querySelectorAll<HTMLButtonElement>('.card:not(.used)')[0]!.click();
-    host.querySelectorAll<HTMLButtonElement>('.hk-slot')[1]!.click();
-    expect(note()).toBeNull();
+    expect(used.textContent).toBe('');
+    // A level with no card has nothing to explain.
+    screen!.destroy();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+    play('prologue');
+    expect(host.querySelector('#how-to-place')).toBeNull();
   });
 });
 
@@ -746,5 +746,30 @@ describe('ui-craft icons: a label that a picture says does not come back', () =>
     for (const kept of ['Ring midnight', 'Try again', 'Go to Night III', 'Turn the page', 'Now check a real haunted house', 'Her diary, Night III', 'Begin']) expect(audit, kept).toContain(kept);
     expect(audit.match(/\| R[:|]/g)?.length ?? 0).toBeGreaterThan(10);
     expect(audit.match(/\| K[:|]/g)?.length ?? 0).toBeGreaterThan(8);
+  });
+});
+
+describe('ui-craft icons: the evidence', () => {
+  it('U16.2: the design records three looks at the screenshots with the two questions, and what each found and fixed', () => {
+    const design = read('.kiro/specs/ui-craft/design.md');
+    const review = design.slice(design.indexOf('### Screenshot review'));
+    expect(review).toContain('is any text label still saying what an icon already says');
+    expect(review).toContain('is any icon unclear without its caption');
+    for (const pass of ['Pass 1', 'Pass 2', 'Pass 3']) expect(review, pass).toContain(`**${pass}.**`);
+    expect(review).toContain('Fixed');
+  });
+
+  it('U16.2: the screenshots of Midnight Ward exist at the three sizes, the manifest was made on a clean tree with no problem, and the checks that guard the fit are in the script', () => {
+    const manifest = JSON.parse(read('docs/screenshots/manifest.json')) as { dirty: boolean; problems: number; files: string[]; viewports: string[] };
+    expect(manifest.viewports).toEqual(['1920x1080', '1280x720', '375x812']);
+    expect([manifest.dirty, manifest.problems]).toEqual([false, 0]);
+    for (const size of manifest.viewports) {
+      for (const name of ['night1-plan', 'night1-replay', 'night1-loss', 'journal-night3', 'ending']) expect(manifest.files, `${name} ${size}`).toContain(`midnight-ward-${name}-${size}.png`);
+    }
+    for (const size of ['1920x1080', '1280x720']) {
+      for (const name of ['title', 'nights', 'nights-progress', 'night1-win', 'night2-dawn', 'night2-hint', 'night3-plan']) expect(manifest.files, `${name} ${size}`).toContain(`midnight-ward-${name}-${size}.png`);
+    }
+    const script = read('scripts/screenshots.mjs');
+    for (const check of ['sealsClear', 'mustBeVisible', 'noPageScroll', 'frameHugsCanvas', 'folio-stamp', 'width: 375, height: 812', 'width: 1280, height: 720', 'width: 1920, height: 1080']) expect(script, check).toContain(check);
   });
 });

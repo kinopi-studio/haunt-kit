@@ -393,17 +393,17 @@ describe('ui-craft: slips, the hint and the tray', () => {
     screen.destroy();
   });
 
-  it('U1.6: a card carries only its rule; the one line under the tray says how to place it, and follows the selection', () => {
+  it('U1.6: a card carries only its rule; how to place it is said once for assistive technology, and the open lines show it when a card is in hand', () => {
     const { root, screen } = open();
     const card = root.querySelector<HTMLButtonElement>('.card')!;
     expect(card.querySelector('.tag')).toBeNull();
     expect(card.textContent).toMatch(/^IF the bell is near/);
     expect(card.getAttribute('aria-roledescription')).toBe('card');
-    // The one line under the tray is a picture (U13.5): a card and a line, named in words. Once a card is in hand the open lines say it.
-    const note = () => root.querySelector('.tray .tray-note')?.getAttribute('aria-label');
-    expect(note()).toBe('tap a card, then choose a line');
+    // The line under the tray is not drawn any more (U13.5): it is said once for assistive technology, and the open lines say it when a card is in hand.
+    expect(root.querySelector('.tray .tray-note')).toBeNull();
+    expect(root.querySelector('.tray #how-to-place')!.textContent).toBe('tap a card, then choose a line');
     card.click();
-    expect(note()).toBeUndefined();
+    expect(root.querySelectorAll('.hk-slot').length).toBeGreaterThan(0);
     expect(css).not.toMatch(/tap, then pick/i);
     screen.destroy();
   });

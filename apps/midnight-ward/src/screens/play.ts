@@ -277,7 +277,7 @@ class PlayScreen implements Screen {
     const dock = el(doc, 'div', 'dock');
     dock.dataset.phase = 'plan';
     const plan = el(doc, 'div', 'dock-plan');
-    const clear = setIcon(el(doc, 'button', 'ink'), GLYPH.broom, 'Clear board');
+    const clear = setIcon(el(doc, 'button', 'ink'), GLYPH.eraser, 'Clear board');
     clear.type = 'button';
     clear.id = 'clear';
     this.els.clear = clear;
@@ -295,7 +295,7 @@ class PlayScreen implements Screen {
     const night = el(doc, 'div', 'dock-night');
     const barRoot = el(doc, 'div');
     this.els.bar = barRoot;
-    const toPlan = setIcon(el(doc, 'button', 'ink'), GLYPH.pencil, 'Back to planning', 'end');
+    const toPlan = setIcon(el(doc, 'button', 'ink'), GLYPH.undo, 'Back to planning', 'end');
     toPlan.type = 'button';
     toPlan.id = 'back-to-plan';
     this.els.back = toPlan;
@@ -452,14 +452,19 @@ class PlayScreen implements Screen {
       this.phase === 'plan' || !run ? 'Planning' : atEnd ? (run.outcome === 'won' ? 'Dawn' : `Caught at bell ${run.bells}`) : `Bell ${this.cursor} of ${BELLS}`;
     this.els.clockState.replaceChildren();
     appendNumbered(this.els.clockState, state);
-    // The state as a picture: a pencil while planning, the sunrise at dawn, the ghost when she was caught. A night in progress is the bells.
-    const mood = this.phase === 'plan' || !run ? 'plan' : atEnd ? (run.outcome === 'won' ? 'won' : 'lost') : 'night';
+    // The state as a picture only where a picture adds something: the sunrise ends the track when the dawn has come. Planning is twelve
+    // outline bells, and a night lost is the bell she was caught at, crossed through (it carries the caption). The words are hidden text.
+    const dawn = atEnd && run?.outcome === 'won';
     const icon = this.els.clockIcon;
-    icon.className = `clock-icon ${mood}`;
-    icon.innerHTML = mood === 'plan' ? GLYPH.pencil : mood === 'won' ? SEAL_ICONS.survive : mood === 'lost' ? GLYPH.ghost : '';
-    if (mood === 'night') delete icon.dataset.tip;
-    else icon.dataset.tip = state;
+    icon.className = `clock-icon${dawn ? ' won' : ''}`;
+    icon.innerHTML = dawn ? SEAL_ICONS.survive : '';
+    if (dawn) icon.dataset.tip = state;
+    else delete icon.dataset.tip;
     icon.dataset.tipPos = 'end';
+    this.els.pips.forEach((pip, i) => {
+      if (pip.classList.contains('struck') && i === lit - 1) pip.dataset.tip = state;
+      else delete pip.dataset.tip;
+    });
     this.els.dock.dataset.phase = this.phase;
     this.els.page.dataset.phase = this.phase;
   }
@@ -482,7 +487,7 @@ class PlayScreen implements Screen {
       count.innerHTML = pips(total, left);
       button.append(count);
       button.setAttribute('aria-label', `${name}, ${left} left`);
-      button.dataset.tip = name;
+      button.dataset.tip = `${name}, ${left} left`;
       button.setAttribute('aria-pressed', String(selection?.kind === 'item' && selection.type === type));
       button.disabled = left <= 0 || this.phase !== 'plan';
       button.addEventListener('click', () => this.toggleItem(type));
@@ -497,7 +502,13 @@ class PlayScreen implements Screen {
       button.dataset.card = String(index);
       // A card carries only its rule. `in a spec` says it is placed; how to place one is the single line under the tray.
       button.setAttribute('aria-roledescription', 'card');
-      if (inSpec) button.append(setIcon(el(doc, 'span', 'tag'), GLYPH.tick, 'in a spec'));
+      button.setAttribute('aria-describedby', 'how-to-place');
+      if (inSpec) {
+        // The card is dimmed (it is placed), so a caption would be dim too: the tick is named, and the dimmed card says the rest.
+        const tag = setIcon(el(doc, 'span', 'tag'), GLYPH.tick, 'in a spec');
+        delete tag.dataset.tip;
+        button.append(tag);
+      }
       button.append(el(doc, 'span', 'sentence', printRule('ghost', rule, this.registry)));
       button.setAttribute('aria-pressed', String(selection?.kind === 'card' && selection.card === index));
       button.disabled = inSpec || this.phase !== 'plan';
@@ -506,13 +517,12 @@ class PlayScreen implements Screen {
       tray.append(button);
     });
     if (tray.children.length === 0) tray.append(el(doc, 'span', 'tray-empty', 'Nothing to place.'));
-    // One small picture says how to place a card (a card, then a line), while a card is waiting in the tray and none is in hand. Once a
-    // card is in hand the open lines of the spec pages say it.
-    const waiting = this.phase === 'plan' && level.cards.some((_, index) => !used.has(index)) && selection?.kind !== 'card';
-    if (waiting) {
-      const note = setIcon(el(doc, 'span', 'tray-note'), GLYPH.tapCard, 'tap a card, then choose a line', 'start');
-      note.setAttribute('role', 'img');
-      tray.append(note);
+    // How to place a card is said once, for assistive technology, and every card points at it. It is not drawn: a picture of it was not
+    // clear without its caption, the tutorial says it, and once a card is in hand the open lines of the spec pages say it.
+    if (level.cards.length > 0) {
+      const how = el(doc, 'span', 'sr-only', 'tap a card, then choose a line');
+      how.id = 'how-to-place';
+      tray.append(how);
     }
   }
 
