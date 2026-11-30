@@ -63,6 +63,8 @@ export const SPEC_BOOK_CSS = `
 .hk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hk-rm { border: 0; background: none; color: #6b3a1a; cursor: pointer; font: inherit; font-size: 16px; min-width: 36px; min-height: 36px; margin: -8px -4px -8px 0; }
 .hk-origin-card { background: rgba(242, 165, 65, .18); box-shadow: inset 2px 0 0 #b07020; }
+.hk-written .hk-txt { font-style: italic; }
+.hk-written.hk-mark-idle .hk-txt, .hk-written.hk-mark-false .hk-txt, .hk-written.hk-mark-skipped .hk-txt { color: ${v('written', '#27407a')}; }
 .hk-origin-rewrite { background: rgba(140, 28, 19, .1); box-shadow: inset 2px 0 0 ${BLOOD}; }
 .hk-mark-lit { background: rgba(13, 11, 10, .9); color: ${AMBER}; box-shadow: none; }
 .hk-mark-lit .hk-ln, .hk-mark-lit .hk-tally { color: ${AMBER}; }

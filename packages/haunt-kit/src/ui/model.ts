@@ -7,6 +7,8 @@ export interface BookLineView {
   /** The printed EARS sentence. The book does not parse or print rules. */
   text: string;
   origin: LineOrigin;
+  /** True for a line that the player wrote word by word. It gets the class `hk-written`, so that an app may set it in the player's ink. */
+  written?: boolean;
   /** A number to show in the margin in place of the position in the page (for example the line of a source file). */
   number?: number;
   /** A small sentence under the line (for example what a check found about it). */
@@ -87,6 +89,7 @@ export interface LineRow {
   /** The sentence under the line, or an empty string. */
   note: string;
   origin: LineOrigin;
+  written: boolean;
   mark: LineMark;
   glyph: string;
   /** What the mark means, for readers who cannot see its colour. */
@@ -140,6 +143,7 @@ export function bookModel(view: BookView): BookModel {
           text: line.text,
           note: line.note ?? '',
           origin: line.origin,
+          written: line.written === true,
           mark,
           glyph: MARK_GLYPH[mark],
           markLabel: MARK_LABEL[mark],
@@ -148,7 +152,7 @@ export function bookModel(view: BookView): BookModel {
           count,
           removable: view.removable === true && line.origin === 'card',
           bleed,
-          classes: ['hk-line', `hk-origin-${line.origin}`, `hk-mark-${mark}`, ...(count > 0 ? ['hk-ever'] : []), ...(bleed ? ['hk-bleed'] : [])],
+          classes: ['hk-line', `hk-origin-${line.origin}`, ...(line.written ? ['hk-written'] : []), `hk-mark-${mark}`, ...(count > 0 ? ['hk-ever'] : []), ...(bleed ? ['hk-bleed'] : [])],
         });
       });
       slot(actor.lines.length);

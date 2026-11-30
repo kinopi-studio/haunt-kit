@@ -5,7 +5,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 - [x] 1.1 The spec
   - `requirements.md`, `design.md` and `tasks.md` of `.kiro/specs/rule-forge`, and the count of specs in the lists that pin it.
 
-- [ ] 2.1 The kit writes and solves a blank card
+- [x] 2.1 The kit writes and solves a blank card
   - `grammar/compose.ts`, `blanks` in `boardChoices`, the `written` flag of a line (`Line`, `insertLine`, `cloneWorld`, the book's class and ink).
   - Tests: the offer is checked against the registry, the choices and rules, print and parse round trip for both apps' registries and random offers, the solver's count equals a hand-written brute force on a toy level, `written` survives clones and recordings, a level with no blank card is unchanged, the kit files hold no game word.
   - _Requirements: W1.1, W1.2, W1.3, W1.4, W2.1, W2.2, W2.3, W2.5_

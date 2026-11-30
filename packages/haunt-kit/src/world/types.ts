@@ -19,6 +19,8 @@ export interface Line {
   id: number;
   rule: Rule;
   origin: LineOrigin;
+  /** True for a line that a player composed word by word (a blank card). Such a line is otherwise a card: its origin is `card`. */
+  written?: boolean;
 }
 
 export interface Actor {

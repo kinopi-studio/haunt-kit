@@ -134,11 +134,12 @@ export function addItem(world: World, init: ItemInit): Item {
  * Inserts a rule into an actor's spec. `index` is 0-based; an index past the end appends. Lines at and
  * below the index shift down by one. The new line gets a fresh id.
  */
-export function insertLine(world: World, actorId: string, index: number, rule: Rule, origin: LineOrigin): Line {
+export function insertLine(world: World, actorId: string, index: number, rule: Rule, origin: LineOrigin, written = false): Line {
   const actor = world.actors.find((a) => a.id === actorId);
   if (!actor) throw new Error(`no actor "${actorId}"`);
   if (!Number.isInteger(index) || index < 0) throw new RangeError(`line index must be a non-negative integer, got ${index}`);
   const line: Line = { id: world.nextLineId++, rule: copyRule(rule), origin };
+  if (written) line.written = true;
   actor.lines.splice(Math.min(index, actor.lines.length), 0, line);
   return line;
 }
@@ -152,7 +153,7 @@ export function cloneWorld(world: World): World {
       id: a.id,
       kind: a.kind,
       pos: copyPos(a.pos),
-      lines: a.lines.map((l) => ({ id: l.id, rule: copyRule(l.rule), origin: l.origin })),
+      lines: a.lines.map((l) => (l.written ? { id: l.id, rule: copyRule(l.rule), origin: l.origin, written: true } : { id: l.id, rule: copyRule(l.rule), origin: l.origin })),
     })),
     items: world.items.map(makeItem),
     events: world.events.map((e) => ({ ...e, rule: copyRule(e.rule) })),

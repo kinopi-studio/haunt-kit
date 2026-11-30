@@ -32,7 +32,7 @@ describe('pnpm verify and Night V', () => {
   });
 
   it('N3.4: pnpm verify prints the two rows of every challenge, and fails for a challenge with no solution, a won empty board or no added difficulty', () => {
-    const report = verify({ levels: [], scareCue: [], specLint: false });
+    const report = verify({ levels: [], inks: [], scareCue: [], specLint: false });
     expect(report.failures).toEqual([]);
     expect(report.rows.map((r) => `${r.level} ${r.mode}`)).toEqual(CHALLENGES.flatMap((c) => [`${c.name} solutions`, `${c.name} fewest pieces`]));
     expect(CHALLENGES.map((c) => c.name)).toEqual(['Prologue challenge', 'Night I challenge', 'Night II challenge', 'Night III challenge', 'Night IV challenge', 'Night V challenge']);

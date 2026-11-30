@@ -19,6 +19,12 @@ export interface BoardOptions {
   items: ItemToken[];
   /** Cards. Each is left out or inserted once, as a line of one actor. */
   cards: Rule[];
+  /**
+   * Blank cards, the cards a player writes. Each is a list of the rules the player may write on it (`blankRules`). The card is left out, or
+   * inserted once with one of its rules. They come after `cards` in the list of cards of a choice, so that card `cards.length + j` is blank card `j`.
+   * A blank card left out is one choice, not one for each rule it could have had.
+   */
+  blanks?: Rule[][];
   /** Ids of the actors that may receive cards. Default: every actor of `base`. */
   actors?: string[];
 }
@@ -27,8 +33,11 @@ export interface BoardOptions {
 export interface BoardChoice {
   /** For each item token, the index into `tiles` where it goes. */
   tiles: number[];
-  /** For each card, `null` when unused, else the actor and the 0-based line index at the moment of insertion. */
-  cards: ({ actor: string; at: number } | null)[];
+  /**
+   * For each card (the printed ones, then the blank ones), `null` when unused, else the actor and the 0-based line index at the moment of
+   * insertion. A blank card that is used also has `written`: the index of the rule written on it, into its list of `blanks`.
+   */
+  cards: ({ actor: string; at: number; written?: number } | null)[];
 }
 
 /** Every way to place the tokens: each on its own tile, same-type tokens as a set. */
@@ -64,9 +73,10 @@ function* placements(tileCount: number, items: ItemToken[]): Generator<number[]>
  * Every way to insert the cards, in card order. A card is unused, or goes into one actor at an index from
  * 0 to the number of lines the actor has at that moment, counting the cards already inserted into it.
  */
-function* arrangements(lines: Map<string, number>, actors: string[], cardCount: number): Generator<BoardChoice['cards']> {
+function* arrangements(lines: Map<string, number>, actors: string[], printed: number, written: number[]): Generator<BoardChoice['cards']> {
   const chosen: BoardChoice['cards'] = [];
   const extra = new Map<string, number>();
+  const cardCount = printed + written.length;
   function* arrange(i: number): Generator<BoardChoice['cards']> {
     if (i === cardCount) {
       yield chosen.slice();
@@ -78,10 +88,19 @@ function* arrangements(lines: Map<string, number>, actors: string[], cardCount: 
     for (const actor of actors) {
       const top = lines.get(actor)! + (extra.get(actor) ?? 0);
       extra.set(actor, (extra.get(actor) ?? 0) + 1);
+      const ways = i < printed ? 0 : written[i - printed]!;
       for (let at = 0; at <= top; at++) {
-        chosen.push({ actor, at });
-        yield* arrange(i + 1);
-        chosen.pop();
+        if (ways === 0) {
+          chosen.push({ actor, at });
+          yield* arrange(i + 1);
+          chosen.pop();
+        } else {
+          for (let w = 0; w < ways; w++) {
+            chosen.push({ actor, at, written: w });
+            yield* arrange(i + 1);
+            chosen.pop();
+          }
+        }
       }
       extra.set(actor, extra.get(actor)! - 1);
     }
@@ -95,6 +114,8 @@ function* arrangements(lines: Map<string, number>, actors: string[], cardCount: 
  */
 export function boardChoices(options: BoardOptions): ChoiceGenerator<BoardChoice> {
   const { base, tiles, items, cards } = options;
+  const blanks = options.blanks ?? [];
+  const ways = blanks.map((b) => b.length);
   if (base.status !== 'running') throw new SolverError(`the base world is "${base.status}", not "running"`);
   const actors = options.actors ?? base.actors.map((a) => a.id);
   const lines = new Map<string, number>();
@@ -107,14 +128,16 @@ export function boardChoices(options: BoardOptions): ChoiceGenerator<BoardChoice
   return {
     *choices() {
       for (const tileIndexes of placements(tiles.length, items)) {
-        for (const cardChoices of arrangements(lines, actors, cards.length)) yield { tiles: tileIndexes, cards: cardChoices };
+        for (const cardChoices of arrangements(lines, actors, cards.length, ways)) yield { tiles: tileIndexes, cards: cardChoices };
       }
     },
     build(choice) {
       const world = cloneWorld(base);
       choice.tiles.forEach((tile, k) => addItem(world, items[k]!.make(tiles[tile]!)));
       choice.cards.forEach((card, i) => {
-        if (card) insertLine(world, card.actor, card.at, cards[i]!, 'card');
+        if (!card) return;
+        if (i < cards.length) insertLine(world, card.actor, card.at, cards[i]!, 'card');
+        else insertLine(world, card.actor, card.at, blanks[i - cards.length]![card.written ?? 0]!, 'card', true);
       });
       return world;
     },
