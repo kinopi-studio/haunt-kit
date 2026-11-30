@@ -21,7 +21,7 @@
   --paper: #e8d9b5;
   --paper-hi: #f1e6c8;
   --ink-paper: #2a2118;
-  --ink-label: #4a3820;
+  --ink-label: #3d2d19;
   --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.32  0 0 0 0 0.22  0 0 0 0 0.1  0 0 0 0.30 -0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
   --paper-stain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.38  0 0 0 0 0.15  0 0 0 0.28 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
   --paper-surface:
@@ -51,6 +51,8 @@
   --ink-quiet: #c9b88f;
   --ink-teal: #9fe0d6;
   --ink-teal-paper: #093631;
+  /* The red ink of a loss written on paper: darker than the struck line (--mk-struck) so that the headline has 4.5 to 1 on the darkest paper. */
+  --ink-blood-paper: #62100a;
   /* The spacing scale: inside a group, between neighbours, between groups, between regions. */
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 32px;
   color-scheme: dark;
@@ -187,7 +189,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .menu-item:hover::before, .menu-item:focus-visible::before { opacity: 1; animation: menu-flicker 2.4s ease-in-out infinite; }
 .menu-item:active { color: #c98a36; transform: translateY(1px); }
 @keyframes menu-flicker { 0%, 100% { transform: scale(1) rotate(0); } 18% { transform: scale(.94, 1.06) rotate(-3deg); } 41% { transform: scale(1.04, .95) rotate(2deg); } 66% { transform: scale(.96, 1.04) rotate(-1.5deg); } 84% { transform: scale(1.02, .98) rotate(2.5deg); } }
-.credit { position: absolute; left: clamp(24px, 6vw, 110px); bottom: var(--s3); z-index: 2; font-style: italic; font-size: 15px; color: #b7a782; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.credit { position: absolute; left: clamp(24px, 6vw, 110px); bottom: var(--s3); z-index: 2; font-style: italic; font-size: 15px; color: var(--ink-quiet); text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
 @media (max-aspect-ratio: 21/20) {
   .title-card { align-self: start; justify-self: center; margin: 6vh 20px 0; justify-items: center; text-align: center; max-width: 92vw; }
   .title h1 { font-size: clamp(46px, 15vw, 96px); margin-left: 0; }
@@ -271,7 +273,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .folio .seal .seal-name { align-self: auto; }
 .folio .seal .seal-mark { display: none; }
 .verdict .seal { color: var(--ink-paper); }
-.verdict .seals { gap: 6px 14px; }
+.verdict .seals { gap: var(--s1) var(--s3); }
 .verdict .seal .wax { width: 30px; height: 30px; }
 .verdict .seal-summary { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .verdict .seal-line { font-size: 15px; line-height: 23px; color: var(--ink-paper); text-wrap: pretty; }
@@ -281,8 +283,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .verdict .pieces { margin: 0; font-style: italic; font-size: 15px; color: var(--ink-label); }
 
 /* Play screen */
-.play { max-width: 1180px; margin: 0 auto; padding: 14px 16px 0; display: grid; gap: 12px; }
-.bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.play { max-width: 1180px; margin: 0 auto; padding: var(--s3) var(--s3) 0; display: grid; gap: var(--s2); }
+.bar { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 .bar .heading { display: grid; gap: 0; flex: 1; min-width: 150px; }
 .bar .numeral { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; }
 .bar .concept { font-style: italic; font-size: 18px; color: var(--ink-quiet); }
@@ -348,8 +350,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .pulse { outline: 2px solid var(--amber) !important; outline-offset: 3px; animation: pulse 1.1s ease-in-out infinite; }
 @keyframes pulse { 50% { outline-color: rgba(242, 165, 65, .15); } }
 
-.stage { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
-.room { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.stage { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s3); align-items: start; }
+.room { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); min-width: 0; }
 .clock { display: flex; align-items: center; gap: var(--s2); width: min(var(--board-w, 100%), 100%); margin-inline: auto; font-style: italic; font-size: 16px; color: var(--ink-quiet); }
 .pips { display: flex; gap: 2px; }
 /* The track of twelve bells: dark until it rings, amber when it has, and the one that has just rung swings once. */
@@ -378,7 +380,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 @keyframes dawn-in { 0% { opacity: 0; transform: scale(.96); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
 
 /* Tray */
-.tray { display: flex; flex-wrap: wrap; gap: 12px 8px; align-items: stretch; min-height: 48px; }
+.tray { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: stretch; min-height: 48px; }
 /* An item is an object on the desk: its drawing and its name, no box. The one in your hand has an amber line under it and a glow. */
 .tool {
   display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: var(--s1) 10px; touch-action: none; user-select: none; -webkit-user-select: none;
@@ -428,16 +430,16 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .verdict:empty { display: none; }
 .verdict p { margin: 0; text-wrap: pretty; }
 .verdict .head { font-size: 28px; line-height: 46px; text-wrap: balance; }
-.verdict.lost .head { color: var(--mk-struck); }
+.verdict.lost .head { color: var(--ink-blood-paper); }
 .verdict.won .head { color: var(--mk-gold); }
 .verdict .actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
 
-.side { display: grid; gap: 12px; min-width: 0; align-content: start; }
+.side { display: grid; gap: var(--s2); min-width: 0; align-content: start; }
 .book { min-width: 0; }
 
 /* Dock: the controls that must always be reachable */
 .dock { position: sticky; bottom: 0; z-index: 20; margin: 0 -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, rgba(13, 11, 10, 0), var(--ink) 22%); }
-.dock-inner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.dock-inner { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; justify-content: flex-end; }
 .dock .hk-replay { flex: 1 1 320px; }
 .dock .btn.primary { min-width: 160px; }
 /* The replay controls are ink: glyphs and words, no boxes. Replay and Pause is the word with the amber underline. */
@@ -462,7 +464,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .dock .hk-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--amber); border: 0; box-shadow: 0 0 0 2px rgba(13, 11, 10, .85), 0 0 8px rgba(242, 165, 65, .5); }
 .dock .hk-scrub::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--amber); border: 0; box-shadow: 0 0 0 2px rgba(13, 11, 10, .85), 0 0 8px rgba(242, 165, 65, .5); }
 .dock[data-phase="plan"] .dock-night, .dock:not([data-phase="plan"]) .dock-plan { display: none; }
-.dock-plan, .dock-night { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; justify-content: flex-end; }
+.dock-plan, .dock-night { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; width: 100%; justify-content: flex-end; }
 /* Ask the ghost is the left of the bar, apart from the two buttons that act on the board (G13.2). */
 .dock-plan .ask { margin: 0 auto 0 -6px; color: var(--ink-teal); }
 .dock-plan { gap: var(--s3); }
@@ -471,21 +473,21 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 /* Desktop: the play screen is one page that fills the window. The board takes the height the other parts leave, the
    side column holds the tray, the outcome and the spec pages, and nothing needs the page to scroll. */
 @media (min-width: 861px) {
-  .play { max-width: 1560px; height: 100vh; height: 100dvh; min-height: 600px; padding: 8px 16px 0; gap: 8px; display: flex; flex-direction: column; overflow: hidden; }
+  .play { max-width: 1560px; height: 100vh; height: 100dvh; min-height: 600px; padding: var(--s2) var(--s3) 0; gap: var(--s2); display: flex; flex-direction: column; overflow: hidden; }
   .play > * { flex: none; }
-  .bar { flex-wrap: nowrap; gap: 12px; }
-  .bar .heading { flex: 1; display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .bar { flex-wrap: nowrap; gap: var(--s3); }
+  .bar .heading { flex: 1; display: flex; align-items: baseline; gap: var(--s2); min-width: 0; }
   .bar .numeral { font-size: 28px; line-height: 1.1; white-space: nowrap; }
   .bar-tools { flex-wrap: nowrap; }
   .coach .text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
   .lesson { font-size: 16px; line-height: 1.35; max-width: none; padding-block: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .stage { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 520px); grid-template-rows: minmax(0, 1fr); gap: 16px; align-items: stretch; }
-  .room { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .stage { flex: 1 1 0; min-height: 0; grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 520px); grid-template-rows: minmax(0, 1fr); gap: var(--s3); align-items: stretch; }
+  .room { display: flex; flex-direction: column; gap: var(--s1); min-height: 0; }
   .room > * { flex: none; }
   .room .board-slot { flex: 1 1 0; min-height: 0; }
-  .side { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .side { display: flex; flex-direction: column; gap: var(--s2); min-height: 0; }
   .side > * { flex: none; }
-  .side .book { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 6px 8px 2px; gap: 8px; align-content: start; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .side .book { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 6px 8px 2px; gap: var(--s2); align-content: start; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .book .hk-spec { padding: 8px 14px 6px; }
   .book .hk-head { margin-bottom: 2px; }
   .book .hk-title { font-size: 18px; }
@@ -498,7 +500,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
     font-style: italic; font-size: 16px; color: var(--amber);
     background: linear-gradient(to bottom, rgba(13, 11, 10, 0), rgba(13, 11, 10, .88) 78%);
   }
-  .tray { gap: 6px; min-height: 0; }
+  .tray { gap: var(--s1); min-height: 0; }
   .tool { min-height: 40px; padding-block: 4px; }
   .card { flex: 1 1 200px; max-width: none; min-height: 0; padding: 5px 10px; font-size: 14px; line-height: 1.25; }
   .card .tag { font-size: 12px; margin-bottom: 0; }
@@ -520,7 +522,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 }
 
 @media (max-width: 860px) {
-  .stage { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .stage { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
   .verdict { scroll-margin-bottom: 230px; }
   .lesson { font-size: 16px; }
   .dock-plan, .dock-night { justify-content: stretch; }
@@ -529,7 +531,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 }
 @media (max-width: 420px) {
   .dock .hk-start, .dock .hk-end { display: none; }
-  .dock .hk-replay { gap: 6px; }
+  .dock .hk-replay { gap: var(--s1); }
   .dock-night { gap: 6px; }
   .dock-night > .btn { flex: 1 1 100%; }
   .play { padding-inline: 12px; }
@@ -542,8 +544,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .play { --hk-label-font: var(--font-rule); --hk-label-case: none; --hk-label-track: 0; --hk-label-size: 16px; --hk-label-style: italic; --hk-note-font: var(--font-rule); --hk-ui-font: var(--font-rule); }
 .play .hk-head { gap: var(--s2); }
 .play .hk-badge { margin-left: 0; }
-.play .hk-slot { font-size: 15px; color: #5a3606; }
-.play .hk-note-hint { font-size: 14px; font-style: italic; color: #4a3a22; }
+.play .hk-slot { font-size: 15px; color: #47290a; }
+.play .hk-note-hint { font-size: 14px; font-style: italic; color: var(--ink-label); }
 
 /* Paper on the desk: the pages of the spec book are cut paper with the same grain, stains, ruled lines and uneven edge as the cards.
    The kit's own styles stay as they are (Scare Cue uses them); these rules are more specific and only change the look. */
@@ -556,12 +558,11 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .play .hk-spec::after { background: linear-gradient(135deg, #cdb98a 0 46%, #8a7448 49%, rgba(13, 11, 10, .85) 53%); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
 .play .hk-title { color: var(--ink-paper); }
 .play .hk-head, .play .hk-ln, .play .hk-tally { color: var(--ink-label); }
-.play .hk-slot { color: #5a3606; border-color: #7a4f1a; }
+.play .hk-slot { color: #47290a; border-color: #7a4f1a; }
 .play .hk-notes { border-top-color: rgba(42, 33, 24, .3); }
-.play .hk-note { color: #4a3a22; }
-.play .hk-note-hint { color: #5c4527; }
+.play .hk-note { color: var(--ink-label); }
 .play .hk-note-rewrite { color: #7a160e; }
-.play .hk-rm { color: #5a2a0e; }
+.play .hk-rm { color: #4e2108; }
 /* The states of a line on paper. Each keeps its text mark (\2713 \2717 \25D0). They stay readable: ink on paper, never faded below AA. */
 .play .hk-mark-false { opacity: .94; color: var(--mk-false); }
 .play .hk-mark-skipped, .play .hk-mark-idle.hk-ever { opacity: .95; color: var(--mk-skipped); }
@@ -589,6 +590,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .journal { animation: none; }
   .folio, .btn, .pip, .ink, .toggle, .toggle .caption, .menu-item { transition: none; }
   .menu-item:hover::before, .menu-item:focus-visible::before { animation: none; }
+  .dock .hk-replay button, .coach .fold, .tool, .tool svg, .menu-item::before { transition: none; }
+  .tool.pulse { animation: none; }
   .seal-wax { transition: none; }
   .folio:hover, .folio:focus-visible { transform: none; }
   .card, .card:hover:not(:disabled), .card:focus-visible { transition: none; }
@@ -596,6 +599,10 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .play .hk-spec, .play .hk-spec:hover { transition: none; transform: none; }
   .play .hk-animate .hk-mark-ash { animation: none; }
 }
+
+/* Rhythm: titles and sublines are balanced, so that no line is left with one word; body text is set so that the last line is not short. */
+h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .folio-concept { text-wrap: balance; }
+.lesson, .folio-lesson, .idea-line, .journal-line, .coach .text, .hint .text, .verdict p, .tray-note, .card .sentence { text-wrap: pretty; }
 
 /* Ink threads and ash fly over the whole page. */
 .fx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }

@@ -177,7 +177,7 @@ describe('G13.3: the seal captions of the level select', () => {
 
   it('G13.3: the dawn keeps its tick beside the name, with room (the rule that hides it is for the folio only)', () => {
     expect(css).not.toMatch(/\n\.seal \.seal-mark \{[^}]*display:\s*none/);
-    expect(css).toMatch(/\n\.verdict \.seals \{ gap: 6px 14px; \}/);
+    expect(css).toMatch(/\n\.verdict \.seals \{ gap: var\(--s1\) var\(--s3\); \}/);
   });
 
   it('G13.3: the browser check measures the captions of the level select and fails when one touches its tick or the next seal', () => {

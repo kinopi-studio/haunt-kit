@@ -374,6 +374,8 @@ class PlayScreen implements Screen {
       const observer = new ResizeObserver(() => this.fit());
       observer.observe(this.els.box);
       observer.observe(this.els.bookBox);
+      // The clock and the tutorial slip follow the frame of the board, which the scene sizes after the layout has settled.
+      observer.observe(this.els.canvas);
       this.cleanups.push(() => observer.disconnect());
     }
     const view = this.doc.defaultView;

@@ -402,11 +402,11 @@ describe('ui-craft: ledger entries and the diary', () => {
   });
 
   it('U4.6: the headline of a loss is blood red ink with no filled box, and the dawn headline is dark gold ink; blood stays failure-only', () => {
-    expect(rule('.verdict.lost .head')).toBe(`\n.verdict.lost .head { color: var(--mk-struck); `);
+    expect(rule('.verdict.lost .head')).toBe(`\n.verdict.lost .head { color: var(--ink-blood-paper); `);
     expect(rule('.verdict.lost .head')).not.toMatch(/background/);
     expect(rule('.verdict.won .head')).toContain('color: var(--mk-gold)');
     expect(css).not.toMatch(/\.verdict\.lost \.head \{[^}]*background: var\(--blood\)/);
-    const blocks = css.split('}').filter((b) => /var\(--blood\)|var\(--mk-struck\)|#8c1c13/.test(b) && /\.verdict/.test(b));
+    const blocks = css.split('}').filter((b) => /var\(--blood\)|var\(--mk-struck\)|var\(--ink-blood-paper\)|#8c1c13/.test(b) && /\.verdict/.test(b));
     for (const b of blocks) expect(b).toMatch(/lost/);
   });
 
@@ -494,5 +494,102 @@ describe('ui-craft: the level select and the ending', () => {
     const actions = [...host.querySelectorAll('.ending-actions a')].map((a) => a.className);
     expect(actions).toEqual(['btn primary big', 'ink']);
     expect(host.querySelectorAll('a.btn')).toHaveLength(1);
+  });
+});
+
+describe('ui-craft: rhythm and craft', () => {
+  const rule = (selector: string, source = css): string => {
+    const at = source.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return source.slice(at, source.indexOf('}', at));
+  };
+  const calm = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+
+  it('U6.1: titles and sublines are balanced and body text is pretty', () => {
+    const balance = css.split('\n').find((l) => l.startsWith('h1, h2, h3,') && l.includes('text-wrap'))!;
+    expect(balance).toContain('text-wrap: balance');
+    for (const selector of ['.tagline', '.nights-sub', '.ending-sub', '.verdict .head']) expect(balance, selector).toContain(selector);
+    const pretty = css.split('\n').find((l) => l.startsWith('.lesson, .folio-lesson'))!;
+    expect(pretty).toContain('text-wrap: pretty');
+    for (const selector of ['.lesson', '.coach .text', '.hint .text', '.verdict p', '.card .sentence']) expect(pretty, selector).toContain(selector);
+    expect(rule('.blurb')).toContain('text-wrap: balance');
+  });
+
+  it('U6.2: the gaps and the padding of the play screen are on the 4, 8, 16, 32 scale (or 0)', () => {
+    const selectors = ['.play', '.bar', '.stage', '.room', '.tray', '.side', '.dock-inner', '.dock-plan, .dock-night', '.bar-tools'];
+    for (const selector of selectors) {
+      const block = rule(selector);
+      for (const [, value] of block.matchAll(/(?<![-\w])(?:gap|padding): ([^;]+);/g)) {
+        for (const part of value!.split(/\s+/)) expect(part, `${selector}: ${value}`).toMatch(/^(0|var\(--s[1-4]\)|calc\(.*\)|auto|0px)$/);
+      }
+    }
+    const desktop = css.slice(css.indexOf('@media (min-width: 861px)'));
+    for (const [, value] of desktop.matchAll(/\n  \.(?:play|bar|stage|room|side|tray)[^{]*\{[^}]*?(?<![-\w])gap: ([^;]+);/g)) {
+      for (const part of value!.split(/\s+/)) expect(part, `desktop gap ${value}`).toMatch(/^var\(--s[1-4]\)$/);
+    }
+  });
+
+  it('U6.2: the two settings and the replay glyphs sit 4 px apart, and the groups of the dock 16 px apart', () => {
+    expect(rule('.bar-tools')).toContain('gap: var(--s1)');
+    expect(css).toContain('.dock .hk-replay { gap: var(--s1); color: var(--ink-bright); }');
+    expect(rule('.dock-plan')).toContain('gap: var(--s3)');
+  });
+
+  it('U6.3: the title words, the tagline and the blurb share one left edge, and the heading is set out by .04em to line up with them by eye', () => {
+    expect(rule('.title-card')).toContain('justify-items: start');
+    expect(rule('.menu')).toContain('justify-items: start');
+    expect(rule('.menu-item')).toMatch(/padding: 2px 0/);
+    expect(rule('.title h1')).toContain('margin-left: -.04em');
+  });
+
+  it('U6.3: the clock and the tutorial slip are as wide as the frame of the board: fit() sets --board-w from the canvas', () => {
+    const play = read('apps/midnight-ward/src/screens/play.ts');
+    expect(play).toContain("setProperty('--board-w'");
+    expect(rule('.clock')).toContain('width: min(var(--board-w, 100%), 100%)');
+    expect(rule('.coach')).toContain('width: min(var(--board-w, 100%), 640px, 100%)');
+    const screenshots = read('scripts/screenshots.mjs');
+    expect(screenshots).toContain('async function leftEdges');
+  });
+
+  it('U5.3: pressing an ink, a wax, a menu or a tray control moves it down 1 px', () => {
+    for (const selector of ['.ink:active:not(:disabled)', '.btn:active:not(:disabled)', '.menu-item:active', '.toggle:active', '.tool:active:not(:disabled)', '.coach .fold:active', '.dock .hk-replay button:active:not(:disabled)']) {
+      expect(rule(selector), selector).toContain('translateY(1px)');
+    }
+  });
+
+  it('U8.1: every rule that has a transition or an animation is turned off under prefers-reduced-motion', () => {
+    const outside = css.slice(0, css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+    const moving = [...outside.matchAll(/([^{}@]+)\{[^{}]*\b(?:transition|animation):[^{}]*\}/g)].map((m) => m[1]!.trim().replace(/^\/\*[\s\S]*?\*\/\s*/, ''));
+    expect(moving.length).toBeGreaterThan(10);
+    // Each selector has its words in the calm block, or its parent rule does (a hover state shares the rule of the base).
+    const bare = (selector: string): string => selector.replace(/:(?:hover|focus-visible|active|not\([^)]*\)|disabled)/g, '').replace(/\s+/g, ' ').trim();
+    const missing = moving
+      .flatMap((selector) => selector.split(','))
+      .map((part) => bare(part))
+      .filter((part) => part !== '' && !calm.includes(part) && !['.pip', '.journal', '.dawn-card', '.pulse'].some((name) => part.startsWith(name)))
+      .filter((part) => !/^(@keyframes|\d+%|from|to)/.test(part));
+    expect(missing).toEqual([]);
+    expect(calm).toContain('.menu-item:hover::before, .menu-item:focus-visible::before { animation: none; }');
+    expect(calm).toContain('.tool.pulse { animation: none; }');
+  });
+
+  it('U8.2: every control keeps a target of at least 36 px, and 44 px for a coarse pointer', () => {
+    for (const selector of ['.ink', '.btn']) expect(rule(selector), selector).toMatch(/min-height: 36px/);
+    expect(rule('.toggle')).toMatch(/width: 40px; height: 40px/);
+    expect(rule('.tool')).toMatch(/min-height: 44px/);
+    expect(rule('.menu-item')).toMatch(/min-height: 40px/);
+    expect(rule('.coach .fold')).toMatch(/width: 36px; height: 36px/);
+    const coarse = css.slice(css.indexOf('@media (pointer: coarse)'));
+    expect(coarse.slice(0, coarse.indexOf('\n}'))).toMatch(/\.toggle \{ width: 44px; height: 44px; \}[\s\S]*\.ink \{ min-height: 44px; \}/);
+  });
+
+  it('U8.2: the sticky dock of the phone layout leaves room for the tutorial and the tray: the page ends with the dock\'s height of space', () => {
+    expect(css).toMatch(/\.dock \{[^}]*position: sticky;[^}]*bottom: 0/);
+    expect(read('scripts/screenshots.mjs')).toContain('the sticky dock covers');
+    expect(read('scripts/screenshots.mjs')).toContain('async function dockCovers');
+  });
+
+  it('U8.4: the paper of a slip, a ledger entry and a card is the one paper surface; no other background paints paper', () => {
+    for (const selector of ['.slip::before', '.verdict', '.card', '.folio', '.idea', '.journal-page']) expect(rule(selector), selector).toContain('var(--paper-surface)');
   });
 });

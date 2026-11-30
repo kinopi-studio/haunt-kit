@@ -57,6 +57,57 @@ async function mustBeVisible(page, label, selector, view, min = 1) {
 }
 
 /** A10.1: the diorama frame is exactly as big as the canvas in it, so no bar of empty glass is left inside it. */
+/**
+ * U6.3: the interface keeps a few left edges. The back link, the lesson line and Ask the ghost share the page's edge (an ink button's
+ * text starts 6 px inside its box, which the page pulls back with a negative margin), and the clock and the tutorial slip share the
+ * left and right edges of the board's frame (the canvas box with its 10 px of frame).
+ */
+async function leftEdges(page, label, view) {
+  const m = await page.evaluate(() => {
+    const box = (selector) => { const e = document.querySelector(selector); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { left: r.left, right: r.right }; };
+    return { back: box('.bar .back'), lesson: box('.lesson'), ask: box('#ask'), clock: box('.clock'), coach: box('.coach:not([hidden])'), frame: box('.canvas-box'), room: box('.room') };
+  });
+  const near = (a, b, what) => { if (a !== null && b !== null && Math.abs(a - b) > 2.5) fail(`${view.name}: ${label}: ${what} (${a.toFixed(1)} against ${b.toFixed(1)})`); };
+  if (m.back && m.lesson) near(m.back.left + 6, m.lesson.left, 'the back link does not start at the left edge of the lesson line');
+  if (m.ask && m.lesson && !m.ask.hidden) near(m.ask.left + 6, m.lesson.left, 'Ask the ghost does not start at the left edge of the lesson line');
+  if (m.clock && m.frame) {
+    // The frame's 10 px ring may reach out of the room on a phone; the clock never does.
+    near(m.clock.left, Math.max(m.frame.left - 10, m.room.left), 'the clock does not start at the left edge of the board');
+    near(m.clock.right, Math.min(m.frame.right + 10, m.room.right), 'the clock does not end at the right edge of the board');
+  }
+  if (m.coach && m.clock) {
+    // As wide as the board up to 640 px; a wider board has the slip centred under it.
+    const clockWidth = m.clock.right - m.clock.left;
+    const slipWidth = m.coach.right - m.coach.left;
+    if (clockWidth <= 640) {
+      near(m.coach.left, m.clock.left, 'the tutorial slip does not start at the left edge of the clock');
+      near(slipWidth, clockWidth, 'the tutorial slip is not as wide as the board');
+    } else {
+      near(slipWidth, 640, 'the tutorial slip is not 640 px wide under a wide board');
+      near(m.coach.left - m.clock.left, (clockWidth - slipWidth) / 2, 'the tutorial slip is not centred under a wide board');
+    }
+  }
+}
+
+/** U8.2: with the page scrolled to its end, the sticky dock does not cover a tool, a card, the tutorial, a spec page or the outcome. */
+async function dockCovers(page, label, view) {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(150);
+  const covered = await page.evaluate(() => {
+    const dock = document.querySelector('.dock');
+    if (!dock) return null;
+    const d = dock.getBoundingClientRect();
+    const found = [];
+    for (const e of document.querySelectorAll('.tool, .card, .coach:not([hidden]), .hk-spec, .verdict')) {
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && r.bottom > d.top + 2 && r.top < d.bottom - 2) found.push(`${e.className.toString().split(' ')[0] || e.tagName} at ${Math.round(r.top)}..${Math.round(r.bottom)}`);
+    }
+    return { dock: [Math.round(d.top), Math.round(d.bottom)], found };
+  });
+  if (covered && covered.found.length > 0) fail(`${view.name}: ${label}: the sticky dock covers ${covered.found.join(', ')} (the dock is at ${covered.dock.join('..')})`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 async function frameHugsCanvas(page, label, view) {
   const frame = (await rects(page, '.canvas-box'))[0];
   const canvas = (await rects(page, 'canvas#room'))[0];
@@ -167,9 +218,14 @@ async function midnightWard(browser, base) {
         await noPageScroll(page, 'plan', view);
         await frameHugsCanvas(page, 'plan', view);
         await ringSameOnEveryNight(page, 'night1', view);
+        await leftEdges(page, 'plan', view);
         const hidden = await page.locator('.hk-spec').count();
         if (hidden < 2) fail(`${view.name}: plan shows fewer than 2 spec pages`);
-      } else await noPageScroll(page, 'plan', view);
+      } else {
+        await noPageScroll(page, 'plan', view);
+        await leftEdges(page, 'plan', view);
+        await dockCovers(page, 'plan', view);
+      }
       if (!view.desktop) await shot(page, 'midnight-ward-night1-plan-full', view, { fullPage: true });
 
       // The sound toggle.

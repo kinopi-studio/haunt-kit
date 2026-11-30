@@ -37,7 +37,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: folio text and states, no kicker, the links.
   - _Requirements: U7.1, U7.3, U7.4_
 
-- [ ] 8.1 Rhythm, craft and contrast
+- [x] 8.1 Rhythm, craft and contrast
   - `styles.css`: `text-wrap`, the spacing scale on the play screen, the left edges, pressed and hover states, reduced motion, the 375 px layout.
   - Tests: contrast of every ink on its surface computed from the stylesheet colours; the reduced-motion block; the targets.
   - _Requirements: U6.1, U6.2, U6.3, U8.1, U8.2, U8.3, U8.4_

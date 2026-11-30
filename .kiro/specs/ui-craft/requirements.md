@@ -96,7 +96,7 @@ Requirement ids (`U1.1`, `U1.2`, ...) are scoped by the spec folder (the `spec-b
 
 - **U6.1** THE headings and sublines (`h1`, `h2`, the tagline, the sublines, the headline of a ledger entry) SHALL use `text-wrap: balance`. The body text (lessons, sentences, notes, blurbs, slips) SHALL use `text-wrap: pretty`.
 - **U6.2** THE play screen SHALL use a spacing scale of 4, 8, 16 and 32 px. Controls of one group (the two settings, the replay glyphs) SHALL be 4 to 8 px apart, and groups SHALL be at least 16 px apart.
-- **U6.3** ON the play screen, THE heading, the lesson line and the back link SHALL share the left edge of the page, and the clock and the tutorial slip SHALL share the left and right edges of the board's frame, within 2 px at 1920x1080 and 1280x720. THE left edge of the title menu words SHALL be the left edge of the heading `Midnight Ward` within 2 px.
+- **U6.3** ON the play screen, THE heading, the lesson line and the back link SHALL share the left edge of the page, and the clock SHALL share the left and right edges of the board's frame, and the tutorial slip SHALL be as wide as the board up to 640 px (centred under a wider board), within 2 px at 1920x1080 and 1280x720. THE left edge of the title menu words SHALL be the left edge of the heading `Midnight Ward` within 2 px.
 - **U6.4** THE one-sentence lesson SHALL be one italic line with no left border.
 
 ### Requirement 7: The level select and the ending
