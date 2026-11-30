@@ -297,7 +297,7 @@ describe('A10.5: the level select keeps each drawing in its own area and the gro
     const { services } = testServices();
     mountLevels(host, services, () => {}, { screen: 'nights' });
     for (const page of host.querySelectorAll('a.folio')) {
-      const order = [...page.children].map((c) => c.className).filter((c) => c !== 'folio-stamp');
+      const order = [...page.children].map((c) => c.className.split(' ')[0]).filter((c) => c !== 'folio-stamp');
       expect(order.slice(-7), page.getAttribute('href')!).toEqual(['folio-mark', 'folio-label', 'folio-numeral', 'folio-concept', 'folio-lesson', 'folio-state', 'folio-foot']);
     }
   });

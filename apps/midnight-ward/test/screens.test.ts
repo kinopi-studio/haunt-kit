@@ -114,12 +114,12 @@ describe('level select', () => {
     }
   });
 
-  it('M2.2 / M2.4: a cleared level has a ✓ mark in words, and the others do not', () => {
+  it('M2.2 / M2.4: a cleared level says Cleared (a stamp, and words for assistive technology), and the others do not', () => {
     const { services } = testServices();
     services.progress.markCleared('night1');
     mountLevels(root, services, () => {}, { screen: 'nights' });
     const states = [...root.querySelectorAll('.folio-state')].map((s) => s.textContent);
-    expect(states).toEqual(['Not yet cleared', '\u2713 Cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared']);
+    expect(states).toEqual(['Not yet cleared', 'Cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared']);
     expect(root.querySelectorAll('.folio.cleared')).toHaveLength(1);
   });
 

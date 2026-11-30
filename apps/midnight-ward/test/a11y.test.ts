@@ -29,9 +29,10 @@ describe('accessibility and small screens', () => {
     for (const mark of coloured) expect(MARK_GLYPH[mark], mark).not.toBe('');
     expect(new Set(coloured.map((m) => MARK_GLYPH[m]))).toEqual(new Set(['\u2713', '\u2717', '\u25D0']));
     expect(SPEC_BOOK_CSS).toContain('hk-sr');
-    // The level select says Cleared in words next to the gold, and the clock says Dawn or Caught in words.
+    // The level select says Cleared in a stamp with a tick (and in words for assistive technology), and the clock says Dawn or Caught.
     const levels = readFileSync(join(root, 'src/screens/levels.ts'), 'utf8');
-    expect(levels).toContain('\\u2713 Cleared');
+    expect(levels).toContain("'Cleared'");
+    expect(levels).toContain('GLYPH.tick');
     const play = readFileSync(join(root, 'src/screens/play.ts'), 'utf8');
     expect(play).toContain("'Dawn'");
     expect(play).toContain('Caught at bell');

@@ -206,12 +206,13 @@ describe('the seals on the screens', () => {
     const seals = [...verdict.querySelectorAll<HTMLElement>('.seal')];
     expect(seals.map((s) => s.dataset.seal)).toEqual(['survive', 'lean', 'clean']);
     expect(seals.map((s) => s.classList.contains('earned'))).toEqual([true, false, true]);
-    expect(seals.map((s) => s.querySelector('.seal-name')!.textContent)).toEqual(['Survive', 'Lean', 'Clean spec']);
-    expect(seals.map((s) => s.querySelector('.seal-mark')!.textContent)).toEqual(['\u2713', '\u2013', '\u2713']);
+    expect(seals.map((s) => s.querySelector('.sr-only')!.textContent)).toEqual(['Survive seal, earned', 'Lean seal, not earned', 'Clean spec seal, earned']);
     expect(verdict.querySelector('.seal-summary')!.textContent).toBe('Tonight you earned the Survive and Clean spec seals.');
     const missed = [...verdict.querySelectorAll('.seal-missed')].map((p) => p.textContent);
-    expect(missed).toEqual([`Lean missed. You used 3 pieces; ${minimumPieces(NIGHT_3)} is possible.`]);
-    expect(verdict.querySelector('.pieces')!.textContent).toBe(`as few as ${minimumPieces(NIGHT_3)} pieces`);
+    expect(missed).toEqual([`Lean seal missed. You used 3 pieces; ${minimumPieces(NIGHT_3)} is possible.`]);
+    const pieces = verdict.querySelector('.pieces')!;
+    expect(pieces.getAttribute('aria-label')).toBe(`fewest pieces: ${minimumPieces(NIGHT_3)}`);
+    expect(pieces.querySelectorAll('.piece')).toHaveLength(minimumPieces(NIGHT_3));
     expect(root.querySelector('#live')!.textContent).toContain('Tonight you earned the Survive and Clean spec seals.');
   });
 
@@ -244,8 +245,11 @@ describe('the seals on the screens', () => {
     expect(folios).toHaveLength(LEVELS.length);
     folios.forEach((folio, i) => {
       const level = LEVELS[i]!;
-      expect([...folio.querySelectorAll('.seal-name')].map((n) => n.textContent)).toEqual(SEAL_IDS.map((id) => SEAL_LABEL[id]));
-      expect(folio.querySelector('.folio-pieces')!.textContent).toBe(`as few as ${minimumPieces(level)} ${minimumPieces(level) === 1 ? 'piece' : 'pieces'}`);
+      expect([...folio.querySelectorAll('.seal .sr-only')].map((n) => n.textContent?.replace(/ seal, .*/, ''))).toEqual(SEAL_IDS.map((id) => SEAL_LABEL[id]));
+      const pieces = folio.querySelector('.folio-pieces')!;
+      expect(pieces.getAttribute('aria-label')).toBe(`fewest pieces: ${minimumPieces(level)}`);
+      expect(pieces.getAttribute('data-tip')).toBe(`as few as ${minimumPieces(level)} ${minimumPieces(level) === 1 ? 'piece' : 'pieces'}`);
+      expect(pieces.querySelectorAll('.piece')).toHaveLength(minimumPieces(level));
       expect(folio.getAttribute('aria-disabled')).toBeNull();
     });
     const night1 = folios[1]!;
@@ -279,6 +283,7 @@ describe('the seals on the screens', () => {
     screen = mountLevels(root, rig.services, () => {}, { screen: 'nights' });
     const hinted = [...root.querySelectorAll<HTMLElement>('a.folio')].filter((f) => f.querySelector('.folio-hinted'));
     expect(hinted.map((f) => f.dataset.level)).toEqual(['night3']);
-    expect(hinted[0]!.querySelector('.folio-hinted')!.textContent).toBe('hinted');
+    expect(hinted[0]!.querySelector('.folio-hinted')!.getAttribute('aria-label')).toBe('hinted');
+    expect(hinted[0]!.querySelector('.folio-hinted svg')).not.toBeNull();
   });
 });

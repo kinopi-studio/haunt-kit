@@ -49,14 +49,14 @@ export const mountEnding: Mount = (root, services, go) => {
 
   const list = el(doc, 'ol', 'ideas');
   const levels = new Map(services.levels.map((l) => [l.id, l]));
-  IDEAS.forEach(({ id, idea, line }, index) => {
+  IDEAS.forEach(({ id, idea, line }) => {
     const item = el(doc, 'li', 'idea');
     item.dataset.level = id;
     const level = levels.get(id);
     const numeral = level ? (id === 'prologue' ? 'Prologue' : `Night ${levelInfo(level).numeral}`) : id;
     const head = el(doc, 'div', 'idea-head');
-    head.append(el(doc, 'span', 'idea-no', `${index + 1}`), el(doc, 'h3', '', idea), el(doc, 'span', 'idea-night', numeral));
-    item.append(head, el(doc, 'p', 'idea-line', line), sealRow(doc, progress.sealsFor(id), 'small'));
+    head.append(el(doc, 'h3', '', idea), el(doc, 'span', 'idea-night', numeral));
+    item.append(head, el(doc, 'p', 'idea-line', line), sealRow(doc, progress.sealsFor(id), 'small', true));
     list.append(item);
   });
   stage.append(intro, list);

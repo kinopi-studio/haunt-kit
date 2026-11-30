@@ -2,7 +2,8 @@ import { levelInfo } from '../content';
 import { hashFor } from '../route';
 import type { Mount } from '../app';
 import { minimumPieces } from '../pieces';
-import { el, numbered, sealRow, soundButtons } from './dom';
+import { el, hintedMark, piecesBadge, sealRow, soundButtons } from './dom';
+import { GLYPH } from './glyphs';
 import { PAGE_MARKS } from './icons';
 
 /** The level select: one folio for each night. None is locked, and a cleared night says so in words as well as in gold. */
@@ -30,28 +31,30 @@ export const mountLevels: Mount = (root, services, go) => {
     const folio = el(doc, 'a', `folio${cleared ? ' cleared' : ''}`);
     folio.setAttribute('href', hashFor({ screen: 'night', id: level.id }));
     folio.dataset.level = level.id;
-    const stamp = el(doc, 'span', 'folio-stamp', '\u2713');
-    stamp.setAttribute('aria-hidden', 'true');
+    // The state of the night is a stamp in the corner: gold wax with a tick when cleared, an empty dashed seal when not. The words are for assistive technology.
+    const stamp = el(doc, 'span', `folio-stamp${cleared ? '' : ' empty'}`);
+    stamp.dataset.tip = cleared ? 'Cleared' : 'Not yet cleared';
+    stamp.dataset.tipPos = 'down end';
+    stamp.innerHTML = cleared ? GLYPH.tick : '';
     const mark = el(doc, 'span', 'folio-mark');
     mark.setAttribute('aria-hidden', 'true');
     mark.innerHTML = PAGE_MARKS[level.id] ?? '';
+    // The prologue's small label (`Before`) is not drawn: the page says `Prologue`. Its row stays, so that the numerals line up.
+    const label = el(doc, 'span', `folio-label${level.id === 'prologue' ? ' unseen' : ''}`, level.id === 'prologue' ? 'Before' : 'Night');
     folio.append(
-      ...(cleared ? [stamp] : []),
+      stamp,
       mark,
-      el(doc, 'span', 'folio-label', level.id === 'prologue' ? 'Before' : 'Night'),
+      label,
       el(doc, 'span', 'folio-numeral', info.numeral),
       el(doc, 'span', 'folio-concept', info.concept),
       el(doc, 'span', 'folio-lesson', info.lesson),
-      el(doc, 'span', 'folio-state', cleared ? '\u2713 Cleared' : 'Not yet cleared'),
+      el(doc, 'span', 'folio-state sr-only', cleared ? 'Cleared' : 'Not yet cleared'),
     );
-    // The seals of the night, the fewest pieces the solver found for it, and a note when the hint was used.
+    // The seals of the night, the fewest pieces the solver found for it, and a ghost when the hint was used.
     const foot = el(doc, 'span', 'folio-foot');
-    const hinted = services.progress.hinted(level.id);
-    foot.append(
-      sealRow(doc, services.progress.sealsFor(level.id)),
-      numbered(doc, 'span', 'folio-pieces', `as few as ${minimumPieces(level)} ${minimumPieces(level) === 1 ? 'piece' : 'pieces'}`),
-      ...(hinted ? [el(doc, 'span', 'folio-hinted', 'hinted')] : []),
-    );
+    const fewest = el(doc, 'span', 'folio-counts');
+    fewest.append(piecesBadge(doc, minimumPieces(level), 'folio-pieces'), ...(services.progress.hinted(level.id) ? [hintedMark(doc)] : []));
+    foot.append(sealRow(doc, services.progress.sealsFor(level.id)), fewest);
     folio.append(foot);
     item.append(folio);
     list.append(item);

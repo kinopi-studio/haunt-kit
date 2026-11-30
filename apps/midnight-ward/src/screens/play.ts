@@ -39,9 +39,9 @@ import { MAX_HINTS, hintFor } from '../hint';
 import type { Hint } from '../hint';
 import { minimumPieces } from '../pieces';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
-import { appendNumbered, el, numbered, sealRow, sealWax, soundButtons } from './dom';
+import { appendNumbered, el, numbered, piecesBadge, sealRow, sealWax, soundButtons } from './dom';
 import { makeDraggable } from './drag';
-import { BELL_PIP, ICONS, ITEM_LABEL } from './icons';
+import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
 const BELLS = 12;
 
@@ -1052,7 +1052,7 @@ class PlayScreen implements Screen {
     this.services.progress.earnSeals(this.level.id, earned);
     // The seals and the fewest pieces share one row, to keep the dawn short enough for the spec pages under it.
     const block = el(doc, 'div', 'seal-block');
-    block.append(sealRow(doc, earned), numbered(doc, 'p', 'pieces', `as few as ${minimum} ${minimum === 1 ? 'piece' : 'pieces'}`));
+    block.append(sealRow(doc, earned, '', true), piecesBadge(doc, minimum));
     box.append(block);
     const words = earned.map((id) => SEAL_LABEL[id]);
     const joined = words.length <= 1 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
@@ -1061,7 +1061,10 @@ class PlayScreen implements Screen {
       if (report[id].earned) continue;
       const line = el(doc, 'p', 'seal-line seal-missed');
       line.dataset.seal = id;
-      line.append(el(doc, 'span', 'seal-word', `${SEAL_LABEL[id]} missed.`), doc.createTextNode(` ${report[id].why}`));
+      // The seal is the lead of the reason: a small dashed seal with its mark; its words are for assistive technology.
+      const mini = el(doc, 'span', 'seal-word');
+      mini.innerHTML = SEAL_ICONS[id];
+      line.append(mini, el(doc, 'span', 'sr-only', `${SEAL_LABEL[id]} seal missed. `), doc.createTextNode(report[id].why));
       box.append(line);
     }
   }

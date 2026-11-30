@@ -1,11 +1,17 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LEVELS, NIGHT_3 } from '../src/levels';
+import { levelSetups, minimumPieces, planOfSetup } from '../src/pieces';
+import { mountEnding } from '../src/screens/ending';
+import { mountLevels } from '../src/screens/levels';
+import { mountPlay } from '../src/screens/play';
 import { GLYPH, STROKE, glyph, pieceRow, pips, tallyMarks } from '../src/screens/glyphs';
 import { ICONS, SEAL_ICONS, SEAL_MARK } from '../src/screens/icons';
 import { musicButton, muteButton } from '../src/screens/dom';
 import { testServices } from './fixtures/services';
+import type { Screen } from '../src/app';
 
 const root = join(import.meta.dirname, '../../..');
 const read = (file: string): string => readFileSync(join(root, file), 'utf8');
@@ -109,5 +115,151 @@ describe('ui-craft icons: the caption', () => {
       expect(button.querySelector('.caption')!.getAttribute('aria-hidden')).toBe('true');
     }
     expect(sound.querySelector('.caption')!.textContent).toBe('sound on');
+  });
+});
+
+describe('ui-craft icons: seals, stamps, pieces and hints without words', () => {
+  let host: HTMLElement;
+  let screen: Screen | null = null;
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+  });
+  afterEach(() => {
+    screen?.destroy();
+    screen = null;
+    vi.useRealTimers();
+  });
+  const nights = (setup?: (p: ReturnType<typeof testServices>) => void) => {
+    const rig = testServices();
+    setup?.(rig);
+    screen = mountLevels(host, rig.services, () => {}, { screen: 'nights' });
+    return rig;
+  };
+
+  it('U12.1: a seal is wax and a mark with no caption word: its text is the hidden name, such as Lean seal, earned', () => {
+    nights((r) => r.services.progress.earnSeals('night1', ['survive', 'clean']));
+    const folio = host.querySelectorAll('a.folio')[1]!;
+    const seals = [...folio.querySelectorAll<HTMLElement>('.seal')];
+    expect(seals.map((s) => s.textContent)).toEqual(['Survive seal, earned', 'Lean seal, not earned', 'Clean spec seal, earned']);
+    expect(seals.map((s) => s.dataset.tip)).toEqual(['Survive seal, earned', 'Lean seal, not earned', 'Clean spec seal, earned']);
+    for (const seal of seals) {
+      expect(seal.querySelector('.wax')!.getAttribute('aria-hidden')).toBe('true');
+      expect(seal.querySelector('.wax svg')).not.toBeNull();
+      expect(seal.querySelector('.sr-only')).not.toBeNull();
+    }
+    expect(folio.querySelector('.seals')!.getAttribute('data-tip')).toBe('2 of 3 seals');
+  });
+
+  it('U12.1: the caption shows on hover, and on focus of the page (a folio) or of the row (the dawn and the ending, where the row is not inside a link)', () => {
+    expect(css).toContain('.seals .seal[data-tip]::after, .seals[data-tip]::after { left: 0; translate: 0 0; }');
+    expect(css).toContain('.folio:focus-visible .seals[data-tip]::after, .seals[data-tip]:focus-visible::after { opacity: 1; transform: none; }');
+    nights();
+    expect(host.querySelector('.folio .seals')!.hasAttribute('tabindex')).toBe(false);
+    screen!.destroy();
+    document.body.innerHTML = '<div id="app"></div>';
+    host = document.getElementById('app')!;
+    const rig = testServices();
+    rig.services.progress.markCleared('night4');
+    screen = mountEnding(host, rig.services, () => {}, { screen: 'ending' });
+    const rows = [...host.querySelectorAll<HTMLElement>('.idea .seals')];
+    expect(rows).toHaveLength(5);
+    for (const row of rows) expect(row.getAttribute('tabindex')).toBe('0');
+    expect(css).toMatch(/\.folio:focus-visible, \.seals:focus-visible \{ outline: 2px solid var\(--amber\)/);
+  });
+
+  it('U12.2: a night cleared is a stamped wax tick and a night not cleared an empty dashed seal, and the words Cleared and Not yet cleared are in the page', () => {
+    nights((r) => r.services.progress.markCleared('night1'));
+    const stamps = [...host.querySelectorAll<HTMLElement>('.folio-stamp')];
+    expect(stamps.map((s) => s.classList.contains('empty'))).toEqual([true, false, true, true, true]);
+    expect(stamps[1]!.querySelector('svg')).not.toBeNull();
+    expect(stamps[0]!.querySelector('svg')).toBeNull();
+    expect(rule('.folio-stamp.empty')).toMatch(/border: 2px dashed/);
+    expect([...host.querySelectorAll('.folio-state')].map((s) => s.textContent)).toEqual(['Not yet cleared', 'Cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared']);
+    for (const state of host.querySelectorAll('.folio-state')) expect(state.classList.contains('sr-only')).toBe(true);
+  });
+
+  it('U12.2: the small label Before of the prologue is not drawn, and its row stays so that the numerals line up', () => {
+    nights();
+    const labels = [...host.querySelectorAll<HTMLElement>('.folio-label')];
+    expect(labels.map((l) => l.classList.contains('unseen'))).toEqual([true, false, false, false, false]);
+    expect(labels[1]!.textContent).toBe('Night');
+    expect(rule('.folio-label.unseen')).toContain('visibility: hidden');
+  });
+
+  it('U12.3: the fewest pieces are that many small piece icons in one element named fewest pieces: N, with the caption as few as N pieces', () => {
+    nights();
+    const rows = [...host.querySelectorAll<HTMLElement>('.folio-pieces')];
+    expect(rows).toHaveLength(LEVELS.length);
+    rows.forEach((row, i) => {
+      const n = minimumPieces(LEVELS[i]!);
+      expect(row.getAttribute('role')).toBe('img');
+      expect(row.getAttribute('aria-label')).toBe(`fewest pieces: ${n}`);
+      expect(row.dataset.tip).toBe(`as few as ${n} ${n === 1 ? 'piece' : 'pieces'}`);
+      expect(row.querySelectorAll('.piece svg')).toHaveLength(n);
+      expect(row.textContent).toBe('');
+    });
+  });
+
+  it('U12.4: a night that was hinted shows a small ghost named hinted, with the caption hinted, and the others show none', () => {
+    nights((r) => r.services.progress.markHinted('night2'));
+    const ghosts = [...host.querySelectorAll<HTMLElement>('.folio-hinted')];
+    expect(ghosts).toHaveLength(1);
+    expect(ghosts[0]!.closest('a')!.getAttribute('href')).toBe('#/night/night2');
+    expect(ghosts[0]!.getAttribute('aria-label')).toBe('hinted');
+    expect(ghosts[0]!.dataset.tip).toBe('hinted');
+    expect(ghosts[0]!.querySelector('svg')).not.toBeNull();
+    expect(ghosts[0]!.textContent).toBe('');
+  });
+
+  it('U12.5: in the dawn the reason a seal was missed stays a sentence, led by the dashed seal, with the words Lean seal missed. for assistive technology', () => {
+    vi.useFakeTimers();
+    const rig = testServices();
+    screen = mountPlay(host, rig.services, () => {}, { screen: 'night', id: 'night3' });
+    const scene = rig.scenes.at(-1)!;
+    const minimum = minimumPieces(NIGHT_3);
+    const setup = levelSetups(NIGHT_3).setups.find((s) => s.pieces > minimum)!;
+    const plan = planOfSetup(NIGHT_3, setup);
+    for (const piece of plan.items) {
+      host.querySelector<HTMLElement>(`[data-tool="${piece.type}"]`)!.click();
+      scene.hitResult = { tile: { x: piece.x, y: piece.y }, item: null, actor: null };
+      host.querySelector('canvas')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    }
+    for (const [actor, list] of Object.entries(plan.lists)) {
+      list.forEach((entry, at) => {
+        if (entry.t !== 'card') return;
+        host.querySelector<HTMLElement>(`[data-card="${entry.c}"]`)!.click();
+        host.querySelector<HTMLElement>(`.hk-spec[data-actor="${actor}"] .hk-slot[data-at="${at}"]`)!.click();
+      });
+    }
+    host.querySelector<HTMLElement>('#ring')!.click();
+    vi.advanceTimersByTime(20000);
+    const missed = [...host.querySelectorAll<HTMLElement>('.verdict .seal-missed')];
+    expect(missed.length).toBeGreaterThan(0);
+    for (const line of missed) {
+      expect(line.querySelector('.seal-word svg')).not.toBeNull();
+      expect(line.querySelector('.sr-only')!.textContent).toMatch(/ seal missed\. $/);
+      expect(line.querySelector('.seal-word')!.textContent).toBe('');
+      expect(line.textContent!.length).toBeGreaterThan(30);
+    }
+    expect(missed.map((l) => l.dataset.seal)).toContain('lean');
+    const pieces = host.querySelector('.verdict .pieces')!;
+    expect(pieces.getAttribute('aria-label')).toBe(`fewest pieces: ${minimum}`);
+    expect(pieces.querySelectorAll('.piece')).toHaveLength(minimum);
+    expect(host.querySelector('.verdict .seals')!.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('U12.6: the ending shows no number before an idea, and its seals have no caption words', () => {
+    const rig = testServices();
+    rig.services.progress.markCleared('night4');
+    rig.services.progress.earnSeals('night4', ['survive']);
+    screen = mountEnding(host, rig.services, () => {}, { screen: 'ending' });
+    expect(host.querySelector('.idea-no')).toBeNull();
+    const head = host.querySelector('.idea-head')!;
+    expect([...head.children].map((c) => c.tagName)).toEqual(['H3', 'SPAN']);
+    expect(head.querySelector('.idea-night')!.textContent).toBe('Prologue');
+    const last = host.querySelector('.idea[data-level="night4"]')!;
+    expect([...last.querySelectorAll('.seal')].map((s) => s.textContent)).toEqual(['Survive seal, earned', 'Lean seal, not earned', 'Clean spec seal, not earned']);
+    expect(css).not.toMatch(/\.idea-no/);
   });
 });

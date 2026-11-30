@@ -59,7 +59,7 @@ Same rules as above. Where a test pinned a removed visible text (`Cleared`, `as 
   - Tests: `test/ui-craft-icons.test.ts`: one line weight, no emoji, every icon `aria-hidden`, the caption rules, the toggles keep their names and captions.
   - _Requirements: U11.1, U11.2, U11.3, U11.4_
 
-- [ ] 12.1 Seals, stamps, pieces and hints without words
+- [x] 12.1 Seals, stamps, pieces and hints without words
   - `screens/dom.ts` (`sealRow`), `levels.ts`, `play.ts` (the ledger), `ending.ts`, `styles.css`, `scripts/screenshots.mjs` (the checks that read seal captions).
   - Tests: names of seals, the stamp and the empty seal, the hidden `Cleared` and `Before`, the piece icons, the ghost, the missed reason, the ending without numbers.
   - _Requirements: U12.1, U12.2, U12.3, U12.4, U12.5, U12.6_

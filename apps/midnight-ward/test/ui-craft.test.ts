@@ -474,25 +474,22 @@ describe('ui-craft: ledger entries and the diary', () => {
     for (const b of blocks) expect(b).toMatch(/lost/);
   });
 
-  it('U4.6: the seals in the ledger are wax with ink names, in the serif, and the missed ones say so in a sentence (no key: value)', () => {
+  it('U4.6: the seals in the ledger are wax in ink colours, and the missed ones say so in a sentence led by the dashed seal (no key: value)', () => {
     expect(rule('.verdict .seal')).toContain('color: var(--ink-paper)');
-    expect(rule('.seal')).not.toMatch(/font-mono|letter-spacing|uppercase/);
-    expect(rule('.verdict .seal-line .seal-word')).toMatch(/font-style: italic/);
+    expect(rule('.seals .seal')).not.toMatch(/font-mono|letter-spacing|uppercase/);
+    expect(rule('.verdict .seal-line .seal-word')).toMatch(/border: 1\.5px dashed/);
   });
 
-  it('U7.2: the fewest pieces read as few as 3 pieces, with the figure in monospace, in the ledger and in a folio', () => {
-    const { root, screen, rig } = winOnNight1();
-    expect(rig.services).toBeDefined();
-    expect(css).toMatch(/\.verdict \.pieces \{[^}]*font-style: italic/);
-    expect(read('apps/midnight-ward/src/screens/play.ts')).toContain("numbered(doc, 'p', 'pieces', `as few as ${minimum} ${minimum === 1 ? 'piece' : 'pieces'}`)");
-    expect(root.querySelector('.verdict')).not.toBeNull();
+  it('U7.2: the fewest pieces are said as small piece icons, with the caption as few as 3 pieces, in the ledger and in a folio (U12.3 draws them)', () => {
+    const { screen } = winOnNight1();
+    expect(read('apps/midnight-ward/src/screens/play.ts')).toContain('piecesBadge(doc, minimum)');
     screen.destroy();
     document.body.innerHTML = '<div id="app"></div>';
     const host = document.getElementById('app')!;
     mountLevels(host, testServices().services, () => {}, { screen: 'nights' });
     const first = host.querySelector('.folio-pieces')!;
-    expect(first.textContent).toMatch(/^as few as \d+ pieces?$/);
-    expect(first.querySelector('.num')).not.toBeNull();
+    expect(first.getAttribute('data-tip')).toMatch(/^as few as \d+ pieces?$/);
+    expect(first.textContent).toBe('');
   });
 
   it('U4.7: the diary page is titled Her diary, Night I in the small-caps face and its Skip is an ink button', () => {
@@ -518,31 +515,29 @@ describe('ui-craft: the level select and the ending', () => {
 
   it('U7.1: the folio label is small caps in the label face, the state and the hint note are italic, and nothing has a border or an uppercase', () => {
     expect(rule('.folio-label')).toContain('font-family: var(--font-label)');
-    for (const selector of ['.folio-label', '.folio-state', '.folio-hinted', '.folio-pieces']) expect(rule(selector), selector).not.toMatch(/uppercase|letter-spacing|font-mono|border/);
-    for (const selector of ['.folio-state', '.folio-hinted', '.folio-pieces']) expect(rule(selector), selector).toMatch(/font-style: italic/);
+    for (const selector of ['.folio-label.unseen', '.folio-state', '.folio-hinted', '.folio-pieces, .verdict .pieces']) expect(rule(selector), selector).not.toMatch(/uppercase|letter-spacing|font-mono|border/);
+    expect(rule('.folio-state')).toMatch(/font-style: italic/);
   });
 
-  it('U7.1: a folio says Cleared or Not yet cleared in words, and a hinted night says hinted', () => {
+  it('U7.1: a folio says Cleared or Not yet cleared (in words for assistive technology, with a stamp for the eye), and a hinted night says hinted', () => {
     document.body.innerHTML = '<div id="app"></div>';
     const host = document.getElementById('app')!;
     const { services } = testServices();
     services.progress.markCleared('night1');
     mountLevels(host, services, () => {}, { screen: 'nights' });
     const states = [...host.querySelectorAll('.folio-state')].map((s) => s.textContent);
-    expect(states[1]).toBe('\u2713 Cleared');
+    expect(states[1]).toBe('Cleared');
     expect(states[0]).toBe('Not yet cleared');
     expect(host.querySelector('.folio-label')!.textContent).toBe('Before');
   });
 
-  it('U7.3: seal names are at least 12 px serif, and a seal not earned keeps its dashed outline and its words for assistive technology', () => {
-    const size = (selector: string): number => Number(/font-size: (\d+)px/.exec(rule(selector))![1]);
-    expect(size('.seal')).toBeGreaterThanOrEqual(12);
-    expect(css).toMatch(/\.seals\.small \.seal \{[^}]*font-size: 12px/);
+  it('U7.3: a seal not earned keeps its dashed outline and its words for assistive technology (the visible names are gone, U12.1)', () => {
     expect(rule('.seal.missed .wax')).toContain('dashed');
     document.body.innerHTML = '<div id="app"></div>';
     const host = document.getElementById('app')!;
     mountLevels(host, testServices().services, () => {}, { screen: 'nights' });
-    expect(host.querySelector('.seal.missed .sr-only')!.textContent).toBe(' not earned');
+    expect(host.querySelector('.seal.missed .sr-only')!.textContent).toBe('Survive seal, not earned');
+    expect(host.querySelector('.seal-name')).toBeNull();
   });
 
   it('U7.4: the ending has no eyebrow, its idea strips name the night in small caps, and it has one primary action and one ink link', () => {
@@ -712,12 +707,13 @@ describe('ui-craft: the banned tells', () => {
   it('U1.4: no label is written as key: value (Sound: on, fewest pieces: 3)', () => {
     const labels = /(['`"])(?:[A-Za-z][A-Za-z ]{2,30}): (?:on|off|\d|\$\{)/;
     for (const { file, text } of visible) {
-      for (const line of text.split('\n')) {
+      // An accessible name is not a visible label: `fewest pieces: 3` is the name the player's screen reader reads (U11.2).
+      for (const line of text.split('\n').filter((l) => !/aria-label/.test(l))) {
         // The hint of a level and the explanations of a loss are sentences with a quotation or a list; a label has a short word before the colon.
         expect(line, `${file}: ${line.trim()}`).not.toMatch(labels);
       }
     }
-    expect(visible.map((v) => v.text).join('\n')).not.toMatch(/Sound: |Music: |fewest pieces:|Hint: /);
+    expect(visible.map((v) => v.text.split('\n').filter((l) => !/aria-label/.test(l)).join('\n')).join('\n')).not.toMatch(/Sound: |Music: |fewest pieces:|Hint: /);
   });
 
   it('U1.5: no heading is a file path: the badge of a page is her spec or its spec and nothing in the screens says specs/ or .md', () => {

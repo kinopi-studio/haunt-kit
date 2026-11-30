@@ -161,7 +161,7 @@ button { font: inherit; }
 .slip { position: relative; isolation: isolate; color: var(--ink-paper); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); transform: rotate(var(--tilt, -.6deg)); }
 .slip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper-surface); clip-path: var(--deckle); }
 
-button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visible, .seals:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 /* Title: a picture of its own, drawn on a canvas that fills the window, with the name of the game lit by the candle. */
 .title { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; overflow: hidden; isolation: isolate; background: #060403; --glow: 1; }
@@ -238,19 +238,27 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .folio-numeral { font-size: clamp(44px, 6vw, 62px); line-height: 1; }
 .folio-concept { font-style: italic; font-size: 20px; color: #4a2e0f; }
 .folio-lesson { font-size: 16px; color: var(--ink-paper); }
-.folio-foot { grid-row: 7; display: grid; gap: 6px; }
-.folio-pieces { font-style: italic; font-size: 15px; color: var(--ink-label); }
-.folio-hinted { justify-self: start; font-style: italic; font-size: 15px; color: #4a2e0f; }
+.folio-foot { grid-row: 7; display: grid; gap: 8px; }
+.folio-counts { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 22px; }
+/* The fewest pieces are that many small piece icons, and a ghost marks a night the ghost helped with: no words. */
+.folio-pieces, .verdict .pieces { display: inline-flex; align-items: center; gap: 2px; color: var(--ink-label); }
+.piece { display: inline-flex; }
+.piece svg { width: 20px; height: 20px; }
+.folio-hinted { display: inline-flex; color: #4a2e0f; }
+.folio-hinted svg { width: 20px; height: 20px; }
+.folio-label.unseen { visibility: hidden; }
 .folio-state { grid-row: 6; font-style: italic; font-size: 16px; color: var(--ink-label); }
-.folio.cleared .folio-state { color: #3d2900; }
 .folio.cleared::after { content: ""; position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 2px rgba(184, 130, 40, .75); pointer-events: none; }
-/* A cleared night is stamped: a lump of gold-brown wax with a tick pressed into it. Its tick is also written in the line at the foot of the page. */
+/* The state of a night is a stamp in the corner: gold wax with a tick pressed into it when cleared, an empty dashed seal when not.
+   The two differ in shape and not only in colour. The words are in the page for assistive technology (.folio-state). */
 .folio-stamp {
   position: absolute; top: 14px; right: 16px; width: 46px; height: 46px; display: grid; place-items: center; transform: rotate(8deg);
-  font-size: 24px; color: #3c2008; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
+  color: #3c2008; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
   background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
   box-shadow: inset 0 0 0 3px rgba(80, 44, 12, .5), inset 2px 3px 4px rgba(255, 232, 190, .45), 0 3px 4px rgba(0, 0, 0, .45);
 }
+.folio-stamp svg { width: 26px; height: 26px; }
+.folio-stamp.empty { color: var(--ink-label); background: none; box-shadow: none; border: 2px dashed currentColor; opacity: .75; }
 
 /* Five pages in one row on a wide window, a little smaller each. */
 @media (min-width: 1000px) {
@@ -262,35 +270,30 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .folio-mark { width: 64px; height: 64px; }
 }
 
-/* The wax seals: lit wax with a mark pressed into it when earned, an outline when not. The name is always written, and so is a tick. */
+/* The wax seals: lit wax with a mark pressed into it when earned, a dashed outline when not. No caption: the mark says it, the name is
+   hidden text, and a caption shows on hover. The caption of a seal and of the row is drawn from the row (the seals themselves are static),
+   so that it lines up with the row's left edge and cannot run out of the page it sits on. */
 .seals { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
-.seal { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 6px; font-size: 13px; line-height: 1.1; }
-.seal .wax { grid-row: 1 / span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%; }
-.seal .wax svg { width: 17px; height: 17px; }
-.seal .seal-name { align-self: end; }
-.seal .seal-mark { align-self: start; justify-self: start; font-size: 12px; line-height: 1; }
+.seals .seal { position: static; display: grid; place-items: center; }
+.seal .wax { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%; }
+.seal .wax svg { width: 18px; height: 18px; }
 .seal.earned .wax {
   color: #3c2008; background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
   box-shadow: inset 0 0 0 2px rgba(80, 44, 12, .5), inset 1px 2px 3px rgba(255, 232, 190, .45), 0 2px 3px rgba(0, 0, 0, .45);
 }
-.seal.missed .wax { color: currentColor; opacity: .5; border: 1.5px dashed currentColor; background: transparent; }
-.seal.missed { opacity: .8; }
-.folio .seal { color: #3d2900; }
-/* On a folio the state is in the wax (lit and filled, or a dashed outline) and the name sits under it, so no tick runs into the
-   caption (G13.3). The tick stays in the page and so do the words `earned` and `not earned`, for assistive technology. */
-.folio .seal { grid-template-columns: auto; justify-items: center; gap: 3px; }
-.folio .seal .wax { grid-row: auto; }
-.folio .seal .seal-name { align-self: auto; }
-.folio .seal .seal-mark { display: none; }
+.seal.missed .wax { color: currentColor; opacity: .55; border: 1.5px dashed currentColor; background: transparent; }
+.folio .seal, .idea .seal { color: #3d2900; }
 .verdict .seal { color: var(--ink-paper); }
+.seals .seal[data-tip]::after, .seals[data-tip]::after { left: 0; translate: 0 0; }
+.seals[data-tip]:hover::after { opacity: 0; }
+.folio:focus-visible .seals[data-tip]::after, .seals[data-tip]:focus-visible::after { opacity: 1; transform: none; }
 .verdict .seals { gap: var(--s1) var(--s3); }
-.verdict .seal .wax { width: 30px; height: 30px; }
 .verdict .seal-summary { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .verdict .seal-line { font-size: 15px; line-height: 23px; color: var(--ink-paper); text-wrap: pretty; }
-.verdict .seal-line .seal-word { font-style: italic; color: var(--mk-gold); }
-.verdict .seal-line.seal-missed .seal-word { color: var(--ink-label); }
+/* The lead of the reason a seal was missed is the seal itself, a small dashed one with its mark. */
+.verdict .seal-line .seal-word { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: var(--s2); vertical-align: -5px; border: 1.5px dashed currentColor; border-radius: 50%; color: var(--ink-label); }
+.verdict .seal-line .seal-word svg { width: 12px; height: 12px; }
 .verdict .seal-block { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s3); min-height: 46px; }
-.verdict .pieces { margin: 0; font-style: italic; font-size: 15px; color: var(--ink-label); }
 
 /* Play screen */
 .play { max-width: 1180px; margin: 0 auto; padding: var(--s3) var(--s3) 0; display: grid; gap: var(--s2); }
@@ -324,15 +327,13 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .idea:nth-child(odd) { transform: rotate(-.35deg); }
 .idea:nth-child(even) { transform: rotate(.3deg); }
 .idea-head { grid-column: 1; display: flex; align-items: baseline; gap: 10px; }
-.idea-no { font-style: italic; font-size: 16px; color: var(--ink-label); }
 .idea h3 { margin: 0; font-weight: 400; font-size: 22px; line-height: 1.1; }
 .idea-night { margin-left: auto; white-space: nowrap; font-family: var(--font-label); font-size: 16px; color: var(--ink-label); }
 .idea-line { grid-column: 1; margin: 0; font-size: 16px; line-height: 1.3; }
 .idea .seals { grid-column: 2; grid-row: 1 / span 2; align-self: center; flex-wrap: nowrap; }
-.idea .seal { color: #3d2900; }
-.seals.small .seal { grid-template-columns: auto; justify-items: center; gap: 2px; font-size: 12px; }
-.seals.small .seal .wax { grid-row: auto; width: 28px; height: 28px; }
-.seals.small .seal .seal-mark { display: none; }
+.seals.small .seal .wax { width: 30px; height: 30px; }
+/* On an idea strip the caption stands to the left of the seals, over the strip's own paper, so that the strip's edge does not cut it. */
+.idea .seals[data-tip]::after, .idea .seals .seal[data-tip]::after { bottom: auto; top: 50%; left: auto; right: calc(100% + 8px); translate: 0 -50%; }
 @media (max-width: 900px) {
   .ending-stage { grid-template-columns: minmax(0, 1fr); }
   .idea { grid-template-columns: minmax(0, 1fr); }

@@ -127,7 +127,7 @@ async function levelPagesClear(page, view) {
         return { x: r.left, y: r.top, w: r.width, h: r.height };
       };
       const mark = node.querySelector('.folio-mark');
-      const texts = ['.folio-label', '.folio-numeral', '.folio-concept', '.folio-lesson', '.folio-state'].map((s) => {
+      const texts = ['.folio-label:not(.unseen)', '.folio-numeral', '.folio-concept', '.folio-lesson'].map((s) => {
         const n = node.querySelector(s);
         if (!n) return null;
         // The text itself, not the grid cell: a range over its contents.
@@ -291,8 +291,9 @@ async function midnightWard(browser, base) {
           await mustBeVisible(page, 'nights: pages', 'a.folio', view, 5);
           await mustBeVisible(page, 'nights: seals', '.folio .seal', view, 15);
           await mustBeVisible(page, 'nights: fewest pieces', '.folio-pieces', view, 5);
+          await mustBeVisible(page, 'nights: stamps', '.folio-stamp', view, 5);
           await levelPagesClear(page, view);
-          await sealCaptionsClear(page, view);
+          await sealsClear(page, view);
         }
         await noPageScroll(page, name, view);
         for (const e of errors) fail(`${view.name}: console error: ${e}`);
@@ -357,27 +358,23 @@ async function ringSameOnEveryNight(page, id, view) {
   }
 }
 
-/** G13.3: on the level select, the caption of a seal (its name) must not touch the other parts of a seal, nor the next seal. */
-async function sealCaptionsClear(page, view) {
+/** G13.3 and U12.1: on the level select the three seals of a page are drawn apart: no wax touches the next, and none leaves its page. */
+async function sealsClear(page, view) {
   const rows = await page.$$eval('.folio .seals', (lists) =>
-    lists.map((list) =>
-      [...list.querySelectorAll('.seal')].map((li) => {
-        const box = (sel) => { const e = li.querySelector(sel); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, shown: r.width > 0 && r.height > 0 }; };
-        return { name: li.querySelector('.seal-name').textContent, parts: { wax: box('.wax'), name: box('.seal-name'), mark: box('.seal-mark') } };
-      }),
-    ),
+    lists.map((list) => {
+      const folio = list.closest('a.folio').getBoundingClientRect();
+      return [...list.querySelectorAll('.seal')].map((li) => {
+        const r = li.querySelector('.wax').getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height, name: li.querySelector('.sr-only').textContent, inside: r.left >= folio.left && r.right <= folio.right && r.top >= folio.top && r.bottom <= folio.bottom };
+      });
+    }),
   );
-  const touch = (a, b) => a.x < b.x + b.w + 3 && b.x < a.x + a.w + 3 && a.y < b.y + b.h + 3 && b.y < a.y + a.h + 3;
+  const touch = (a, b) => a.x < b.x + b.w + 2 && b.x < a.x + a.w + 2 && a.y < b.y + b.h + 2 && b.y < a.y + a.h + 2;
   for (const row of rows) {
     row.forEach((seal, i) => {
-      const { wax, name, mark } = seal.parts;
-      // A visible mark must keep 3 px from its own name. In the folio the mark is not drawn, the state is in the wax.
-      if (mark.shown && touch(name, mark)) fail(`${view.name}: level select: the caption "${seal.name}" runs into its tick`);
+      if (!seal.inside) fail(`${view.name}: level select: the seal "${seal.name}" is outside its page`);
       const next = row[i + 1];
-      if (next && touch(name, next.parts.name)) fail(`${view.name}: level select: the caption "${seal.name}" runs into "${next.name}"`);
-      if (next && touch(name, next.parts.wax)) fail(`${view.name}: level select: the caption "${seal.name}" runs into the seal of "${next.name}"`);
-      // The folios are tilted by up to 1.8 degrees, so the boxes read here are the bounding boxes of tilted ones: 4 px is slack, more is an overlap.
-      if (wax.y + wax.h > name.y + 4 && wax.x < name.x + name.w && name.x < wax.x + wax.w) fail(`${view.name}: level select: the wax of "${seal.name}" overlaps its caption`);
+      if (next && touch(seal, next)) fail(`${view.name}: level select: the seal "${seal.name}" touches the seal "${next.name}"`);
     });
   }
 }
@@ -519,7 +516,7 @@ async function fullGame(browser, base, view) {
     await mustBeVisible(page, 'nights with progress: seals', '.folio .seal', view, 15);
     await mustBeVisible(page, 'nights with progress: hinted', '.folio-hinted', view);
     await levelPagesClear(page, view);
-    await sealCaptionsClear(page, view);
+    await sealsClear(page, view);
     await noPageScroll(page, 'nights with progress', view);
     const earned = await page.$$eval('.folio .seal.earned', (n) => n.length);
     if (earned !== 9) fail(`${view.name}: the level select shows ${earned} earned seals, expected 9`);

@@ -54,17 +54,19 @@ describe('the level select', () => {
     expect(css).toContain('.folio:focus-visible { box-shadow: inset 0 0 0 3px var(--amber); }');
   });
 
-  it('A8.4: a cleared night has a wax stamp with a tick, and says Cleared in words; the others have neither', () => {
+  it('A8.4: a cleared night has a wax stamp with a tick, and the others an empty dashed seal; both say their state in words for assistive technology', () => {
     const { services } = testServices();
     services.progress.markCleared('night1');
     mountLevels(root, services, () => {}, { screen: 'nights' });
     const pages = [...root.querySelectorAll<HTMLElement>('a.folio')];
-    expect(pages.map((p) => !!p.querySelector('.folio-stamp'))).toEqual([false, true, false, false, false]);
+    expect(pages.map((p) => p.querySelector('.folio-stamp')!.classList.contains('empty'))).toEqual([true, false, true, true, true]);
     const stamp = pages[1]!.querySelector('.folio-stamp')!;
-    expect(stamp.textContent).toBe('\u2713');
-    expect(stamp.getAttribute('aria-hidden')).toBe('true');
-    expect(pages[1]!.querySelector('.folio-state')!.textContent).toBe('\u2713 Cleared');
+    expect(stamp.querySelector('svg')).not.toBeNull();
+    expect(pages[0]!.querySelector('.folio-stamp')!.querySelector('svg')).toBeNull();
+    expect(stamp.getAttribute('data-tip')).toBe('Cleared');
+    expect(pages[1]!.querySelector('.folio-state')!.textContent).toBe('Cleared');
     expect(pages[0]!.querySelector('.folio-state')!.textContent).toBe('Not yet cleared');
+    expect(rule('.folio-stamp.empty')).toContain('dashed');
     // The stamp is wax of the seal's colours, not blood red.
     expect(rule('.folio-stamp')).not.toMatch(/blood|8c1c13/);
     expect(rule('.folio-stamp')).toContain('radial-gradient(circle at 34% 28%');

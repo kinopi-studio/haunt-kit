@@ -1,6 +1,7 @@
 import type { Services } from '../app';
 import { SEAL_IDS, SEAL_LABEL } from '../seals';
 import type { SealId } from '../seals';
+import { GLYPH, pieceRow } from './glyphs';
 import { SEAL_ICONS, SEAL_MARK } from './icons';
 
 /** Creates an element with a class and optional text. */
@@ -35,28 +36,54 @@ export function sealWax(doc: Document): HTMLElement {
   return wax;
 }
 
+/** What a seal is called for a reader who cannot see the wax: `Lean seal, earned`. */
+export const sealName = (id: SealId, earned: boolean): string => `${SEAL_LABEL[id]} seal, ${earned ? 'earned' : 'not earned'}`;
+
 /**
- * The three seals of a night as a row of wax: each is a disc with its mark, its name in words and a text mark (`\u2713` when
- * earned, `\u2013` when not), so that nothing depends on colour. Earned wax is lit, a seal not earned is an outline.
+ * The three seals of a night as a row of wax and nothing else: a disc with its mark pressed in (a sunrise, a feather, a tick). An
+ * earned seal is lit wax and a seal not earned is a dashed outline, so the state does not depend on colour (U11.4). The name is
+ * visually hidden text (`Lean seal, earned`), and the same words are the caption on hover (U12.1). Where the row is not inside a link
+ * (`focusable`), the row takes the focus and its caption says how many were earned (`2 of 3 seals`); on a folio the focus of the page does.
  */
-export function sealRow(doc: Document, earned: readonly string[], className = ''): HTMLElement {
+export function sealRow(doc: Document, earned: readonly string[], className = '', focusable = false): HTMLElement {
   const list = el(doc, 'ul', `seals ${className}`.trim());
   list.setAttribute('aria-label', 'Seals');
+  list.dataset.tip = `${SEAL_IDS.filter((id) => earned.includes(id)).length} of ${SEAL_IDS.length} seals`;
+  if (focusable) list.tabIndex = 0;
   for (const id of SEAL_IDS) {
     const has = earned.includes(id);
     const item = el(doc, 'li', `seal ${has ? 'earned' : 'missed'}`);
     item.dataset.seal = id;
+    item.dataset.tip = sealName(id, has);
     const wax = el(doc, 'span', 'wax');
     wax.setAttribute('aria-hidden', 'true');
     wax.innerHTML = SEAL_ICONS[id as SealId];
-    const name = el(doc, 'span', 'seal-name', SEAL_LABEL[id]);
-    const mark = el(doc, 'span', 'seal-mark', has ? '\u2713' : '\u2013');
-    mark.setAttribute('aria-hidden', 'true');
-    const words = el(doc, 'span', 'sr-only', has ? ' earned' : ' not earned');
-    item.append(wax, name, mark, words);
+    item.append(wax, el(doc, 'span', 'sr-only', sealName(id, has)));
     list.append(item);
   }
   return list;
+}
+
+/** The fewest pieces as that many small piece icons: one element named `fewest pieces: N`, with the caption `as few as N pieces`. */
+export function piecesBadge(doc: Document, count: number, className = 'pieces'): HTMLElement {
+  const badge = el(doc, 'span', className);
+  badge.setAttribute('role', 'img');
+  badge.setAttribute('aria-label', `fewest pieces: ${count}`);
+  badge.dataset.tip = `as few as ${count} ${count === 1 ? 'piece' : 'pieces'}`;
+  badge.dataset.tipPos = 'start';
+  badge.innerHTML = pieceRow(count);
+  return badge;
+}
+
+/** A small ghost: the ghost helped on this night. */
+export function hintedMark(doc: Document, className = 'folio-hinted'): HTMLElement {
+  const mark = el(doc, 'span', className);
+  mark.setAttribute('role', 'img');
+  mark.setAttribute('aria-label', 'hinted');
+  mark.dataset.tip = 'hinted';
+  mark.dataset.tipPos = 'start';
+  mark.innerHTML = GLYPH.ghost;
+  return mark;
 }
 
 /** The stroke that crosses a glyph through when its setting is off: ink on a dark halo, so that it reads on the desk and on the title picture. */

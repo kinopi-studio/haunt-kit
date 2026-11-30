@@ -122,8 +122,8 @@ describe('G13.2: the wax-seal button is the same on every night', () => {
     open('night3');
     const ring = q('#ring');
     expect(ring.classList.contains('seal')).toBe(false);
-    const seal = rule('.seal');
-    expect(seal).toContain('font-size: 13px');
+    // The rules of a row of seals are on `.seal .wax` (a grid of 32 px wax); none of them is a rule of `.btn`.
+    expect(rule('.seals .seal')).toContain('display: grid');
     expect(css).not.toMatch(/\.btn\.seal\b/);
   });
 
@@ -146,7 +146,7 @@ describe('G13.2: the wax-seal button is the same on every night', () => {
   });
 });
 
-describe('G13.3: the seal captions of the level select', () => {
+describe('G13.3: the seals of the level select', () => {
   const mount = async (): Promise<void> => {
     const { mountLevels } = await import('../src/screens/levels');
     const rig = testServices();
@@ -154,34 +154,26 @@ describe('G13.3: the seal captions of the level select', () => {
     screen = mountLevels(root, rig.services, () => {}, { screen: 'nights' });
   };
 
-  it('G13.3: every folio still has the three seals with their names, and the state as text for assistive technology: "earned" or "not earned", and the tick', async () => {
+  it('G13.3: every folio still has the three seals, each named for assistive technology with its state: "Lean seal, not earned" (U12.1: there is no caption word)', async () => {
     await mount();
     const folio = root.querySelectorAll('a.folio')[1]!;
     const seals = [...folio.querySelectorAll('.seal')];
-    expect(seals.map((s) => s.querySelector('.seal-name')!.textContent)).toEqual(['Survive', 'Lean', 'Clean spec']);
-    expect(seals.map((s) => s.querySelector('.sr-only')!.textContent)).toEqual([' earned', ' not earned', ' earned']);
-    expect(seals.map((s) => s.querySelector('.seal-mark')!.textContent)).toEqual(['\u2713', '\u2013', '\u2713']);
+    expect(seals.map((s) => s.querySelector('.sr-only')!.textContent)).toEqual(['Survive seal, earned', 'Lean seal, not earned', 'Clean spec seal, earned']);
     expect(seals.map((s) => s.classList.contains('earned'))).toEqual([true, false, true]);
-    // The tick is not part of what a reader announces (the words are), so a caption and a mark are never read twice.
-    for (const seal of seals) expect(seal.querySelector('.seal-mark')!.getAttribute('aria-hidden')).toBe('true');
+    expect(folio.querySelector('.seal-name, .seal-mark')).toBeNull();
   });
 
-  it('G13.3: in a folio the state is shown by the wax and the name is under it: the visible tick is off and the wax is not beside the name', () => {
-    expect(rule('.folio .seal .seal-mark')).toContain('display: none');
-    expect(css).toMatch(/\n\.folio \.seal \{ grid-template-columns: auto; justify-items: center;/);
-    expect(rule('.folio .seal .wax')).toContain('grid-row: auto');
-    // Earned and missed wax differ by more than colour: filled and lit, or a dashed outline.
+  it('G13.3: the state is shown by the wax: earned and missed wax differ by more than colour, filled and lit, or a dashed outline', () => {
     expect(rule('.seal.missed .wax')).toContain('dashed');
     expect(rule('.seal.earned .wax')).toContain('radial-gradient');
   });
 
-  it('G13.3: the dawn keeps its tick beside the name, with room (the rule that hides it is for the folio only)', () => {
-    expect(css).not.toMatch(/\n\.seal \.seal-mark \{[^}]*display:\s*none/);
+  it('G13.3: the dawn keeps its seals apart, with room', () => {
     expect(css).toMatch(/\n\.verdict \.seals \{ gap: var\(--s1\) var\(--s3\); \}/);
   });
 
-  it('G13.3: the browser check measures the captions of the level select and fails when one touches its tick or the next seal', () => {
-    expect(script.match(/sealCaptionsClear\(page, view\)/g)!.length).toBeGreaterThanOrEqual(2);
-    expect(script).toContain('runs into its tick');
+  it('G13.3: the browser check measures the seals of the level select and fails when one touches the next', () => {
+    expect(script.match(/sealsClear\(page, view\)/g)!.length).toBeGreaterThanOrEqual(2);
+    expect(script).toContain('touches the seal');
   });
 });
