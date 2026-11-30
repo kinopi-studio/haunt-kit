@@ -1,4 +1,5 @@
 import type { Item, World } from 'haunt-kit';
+import type { Trail } from '../intent';
 import { NEAR } from '../vocab';
 import { dollhouseAspect, fitBoard, makeCamera, project, tileAt } from './camera';
 import type { Camera } from './camera';
@@ -55,6 +56,8 @@ export interface SceneMarks {
   preview: { type: string; x: number; y: number } | null;
   /** An actor whose page is being looked at: it is outlined and its reach is shown. */
   focus: string | null;
+  /** The footprints of the ghosts with the plan on the board. Drawn while planning only. */
+  trails: readonly Trail[];
 }
 
 export interface Hit {
@@ -137,7 +140,7 @@ export class Scene {
   private chips = new Map<string, number>();
   private numerals: Record<string, string> = {};
   private girlLabel = '';
-  private marks: SceneMarks = { coach: null, cursor: null, hover: null, preview: null, focus: null };
+  private marks: SceneMarks = { coach: null, cursor: null, hover: null, preview: null, focus: null, trails: [] };
   private phase: ScenePhase = 'plan';
   private darkness = DARKNESS.plan;
   private phaseSince = 0;
@@ -369,6 +372,7 @@ export class Scene {
       coach: this.marks.coach,
       cursor: this.marks.cursor,
       hover: this.marks.hover,
+      trails: this.phase === 'plan' ? this.marks.trails : [],
       pulse: reduced ? 1 : Math.sin(now / 240) * 0.5 + 0.5,
     });
     const ctx = this.ctx;

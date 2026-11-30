@@ -1,6 +1,7 @@
 import { project } from './camera';
 import { interiorSlab } from './geometry';
 import type { SlabRect } from './geometry';
+import type { Trail } from '../intent';
 import type { Camera } from './camera';
 import { AMBER, ROOM, TEAL } from './theme';
 import { FLOOR_T, paintAmbientOcclusion, paintFloorBoards, paintRug, paintWornPath } from './materials';
@@ -31,6 +32,49 @@ export interface FloorInput {
   hover: (Tile & { ok: boolean }) | null;
   /** Pulse of the coach tile, 0 to 1. */
   pulse: number;
+  /** The footprints of the ghosts (F4). Left out, there are none. */
+  trails?: readonly Trail[];
+}
+
+/** The ink of a footprint: the ghost's teal, faint. The bar that ends a blocked trail is parchment. */
+const PRINT = 'rgba(127, 209, 199, ';
+const BAR = 'rgba(232, 217, 181, .6)';
+
+/**
+ * Draws the footprints of the ghosts on the marks texture (F4.1, F4.3). A print is two small ovals, one foot ahead of the other, turned
+ * along the step and fainter by a fifth for each step along the trail. A blocked trail ends with a short bar across its last print.
+ */
+export function drawTrails(ctx: CanvasRenderingContext2D, trails: readonly Trail[], T: number): void {
+  for (const trail of trails) {
+    trail.prints.forEach((p, i) => {
+      const cx = (p.x + 0.5) * T;
+      const cy = (p.y + 0.5) * T;
+      const along = Math.atan2(p.dy, p.dx);
+      ctx.fillStyle = `${PRINT}${Math.max(0.28, 0.62 - 0.12 * i).toFixed(2)})`;
+      for (const side of [-1, 1] as const) {
+        // The left foot is ahead on even prints and the right foot on odd ones.
+        const ahead = (side === (i % 2 === 0 ? -1 : 1) ? 1 : -1) * T * 0.09;
+        const fx = cx + Math.cos(along) * ahead - Math.sin(along) * side * T * 0.1;
+        const fy = cy + Math.sin(along) * ahead + Math.cos(along) * side * T * 0.1;
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, T * 0.13, T * 0.075, along, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    const last = trail.prints.at(-1);
+    if (trail.blocked && last) {
+      const cx = (last.x + 0.5) * T + last.dx * T * 0.36;
+      const cy = (last.y + 0.5) * T + last.dy * T * 0.36;
+      ctx.strokeStyle = BAR;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - last.dy * T * 0.22, cy + last.dx * T * 0.22);
+      ctx.lineTo(cx + last.dy * T * 0.22, cy - last.dx * T * 0.22);
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+  }
 }
 
 const RANGE_TONE: Record<RangeMark['tone'], { fill: string; line: string }> = {
@@ -165,7 +209,8 @@ export class FloorLayer {
       this.baseDrawn = true;
     }
 
-    const any = input.ranges.length > 0 || !!input.coach || !!input.hover || !!input.cursor;
+    const trails = input.trails ?? [];
+    const any = input.ranges.length > 0 || !!input.coach || !!input.hover || !!input.cursor || trails.some((t) => t.prints.length > 0);
     if (!any && !this.marked) return;
     const ctx = ctxOf(this.marks);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -173,6 +218,7 @@ export class FloorLayer {
     ctx.clearRect(0, 0, map.w * T, map.h * T);
     this.marked = any;
     for (const mark of input.ranges) diamond(ctx, map, mark);
+    drawTrails(ctx, trails, T);
 
     if (input.coach) {
       const { x, y } = input.coach;

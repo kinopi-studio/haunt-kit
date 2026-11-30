@@ -5,6 +5,8 @@ import { coachStep, hasCoach } from '../coach';
 import type { CoachTarget } from '../coach';
 import { GOAL, JOURNAL, levelInfo, makeNames, playLesson } from '../content';
 import type { Names } from '../content';
+import { footprints, trailLimit } from '../intent';
+import type { Trail } from '../intent';
 import { buildWorld } from '../levels';
 import type { LevelDef } from '../levels';
 import { runNight } from '../night';
@@ -111,6 +113,8 @@ class PlayScreen implements Screen {
   private readonly book: SpecBook;
   private readonly scene: SceneApi;
   private preview: World;
+  /** Where each ghost will walk with the plan on the board (F4). Recomputed by the engine at every change of the plan. */
+  private trails: Trail[] = [];
 
   constructor(
     private readonly root: HTMLElement,
@@ -430,6 +434,7 @@ class PlayScreen implements Screen {
       return;
     }
     this.preview = this.buildPreview();
+    this.trails = footprints(runNight(this.level, this.plan, this.registry), trailLimit(this.level));
     this.renderTray();
     this.renderBook();
     this.renderClock();
@@ -552,6 +557,7 @@ class PlayScreen implements Screen {
       cursor: this.keyboardOn ? this.keyboard : null,
       focus: this.focus,
       coach: this.hint?.target?.kind === 'tile' ? { x: this.hint.target.x, y: this.hint.target.y } : this.coachTile,
+      trails: this.trails,
     });
   }
 
@@ -992,7 +998,7 @@ class PlayScreen implements Screen {
     this.scene.setPhase(won ? 'dawn' : lost ? 'caught' : 'night');
     this.scene.setNumerals(Object.fromEntries(frame.actors.map((a) => [a.id, this.names.numeral(a.id)])));
     this.scene.setChips(chips);
-    this.scene.setMarks({ hover: null, preview: null, cursor: null, coach: null, focus: this.focus });
+    this.scene.setMarks({ hover: null, preview: null, cursor: null, coach: null, focus: this.focus, trails: [] });
     this.scene.setWorld(frame, { animate: forward, tickMs: (speed === 2 ? 260 : 620) - 60 });
     this.renderTray();
     this.renderClock();

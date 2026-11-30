@@ -16,7 +16,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `walls.test.ts` (slab geometry for interior and outer blocks, the end of a run, collisions untouched).
   - _Requirements: F6.1, F6.2, F6.3_
 
-- [ ] 4.1 Footprints
+- [x] 4.1 Footprints
   - `intent.ts` (new), `render/floor.ts`, `render/scene.ts` (`marks.steps`), `screens/play.ts` (runs the plan on every refresh while planning).
   - Tests: `intent.test.ts`: 3 moves, stop where blocked with the bar, the whole path on the Prologue, updates with the plan, none in the night.
   - _Requirements: F4.1, F4.2, F4.3, F4.4, F4.5, F4.6_
