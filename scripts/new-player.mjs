@@ -8,9 +8,10 @@
 //
 // It prints every step with its sentence and the clicks so far, and exits with an error when it cannot win, or needs more clicks.
 //
-//   node scripts/new-player.mjs [--viewport 1280x720] [--shots docs/screenshots/first-night] [--url http://localhost:4173]
+//   node scripts/new-player.mjs [--viewport 1280x720] [--shots docs/screenshots] [--url http://localhost:4173]
 //
-// `--shots` saves a screenshot of each step, named `first-night-<level>-<step>-<viewport>.png`. `--url` plays a site that is already up
+// `--shots` saves a screenshot of each step, named `first-night-<level>-<step>-<viewport>.png` (`options.keep(level, step)` chooses which,
+// `options.inspect(page, level, step)` is called at each step before the click, for the checks of the screenshots script). `--url` plays a site that is already up
 // instead of building one. Playwright finds its own browser; PLAYWRIGHT_CHROMIUM_PATH names another Chromium.
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -97,7 +98,7 @@ export async function newPlayer(options = {}) {
     };
     const centre = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
     const shot = async (level, step) => {
-      if (!options.shots) return;
+      if (!options.shots || (options.keep && !options.keep(level, step))) return;
       mkdirSync(options.shots, { recursive: true });
       await page.screenshot({ path: join(options.shots, `first-night-${level}-${step}-${label}.png`) });
     };
@@ -111,6 +112,18 @@ export async function newPlayer(options = {}) {
     await page.waitForSelector('a.folio', { timeout: 10000 });
     const first = await page.locator('a.folio').first().boundingBox();
     await clickAt(centre(first).x, centre(first).y);
+
+    /** The aim, once it has stopped moving: the page may still be scrolling to the thing it points at. */
+    const settledAim = async () => {
+      let last = null;
+      for (let i = 0; i < 30; i++) {
+        const box = await page.locator('[data-guide-aim]').boundingBox();
+        if (box && last && Math.abs(box.x - last.x) < 0.5 && Math.abs(box.y - last.y) < 0.5) return box;
+        last = box;
+        await page.waitForTimeout(120);
+      }
+      return last;
+    };
 
     /** Follows the spotlight until the night is won. The dawn step is recorded and not clicked. */
     const follow = async (level) => {
@@ -136,10 +149,11 @@ export async function newPlayer(options = {}) {
           text: (document.querySelector('.coach .text')?.textContent ?? '').trim(),
           dim: document.querySelector('.guide-dim')?.style.display !== 'none',
         }));
-        const aim = await page.locator('[data-guide-aim]').boundingBox();
+        const aim = await settledAim();
         if (won) {
           steps.push({ step: info.step || 'won', text: info.text, click: null, dim: info.dim });
           await shot(level, info.step || 'won');
+          await options.inspect?.(page, level, info.step || 'won');
           return { steps, aim: aim ? centre(aim) : null };
         }
         if (!aim) throw new Error(`${level}: step ${info.step} has no aim`);
@@ -148,6 +162,7 @@ export async function newPlayer(options = {}) {
         previous = key;
         if (stuck >= 2) throw new Error(`${level}: stuck on step ${info.step}: clicking its aim does nothing`);
         await shot(level, info.step);
+        await options.inspect?.(page, level, info.step);
         const at = centre(aim);
         steps.push({ step: info.step, text: info.text, click: { x: Math.round(at.x), y: Math.round(at.y) }, dim: info.dim });
         log(`  ${String(clicks + 1).padStart(2)}. ${info.step.padEnd(11)} ${info.text}`);

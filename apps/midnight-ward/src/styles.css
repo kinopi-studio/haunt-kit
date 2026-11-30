@@ -620,6 +620,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .play .hk-slot svg, .play .hk-rm svg { width: 18px; height: 18px; display: block; }
 .play .hk-slot-text { font-style: italic; margin-left: var(--s2); }
 .play .hk-term { text-decoration-color: var(--ink-label); }
+/* The caption of the remove cross lines up with its right edge: the cross is at the right edge of the page, and a caption centred on it was wider than the window. */
+.play .hk-rm[data-tip]::after { left: auto; right: 0; translate: 0 0; }
 .play .hk-tally svg { display: block; width: auto; height: 14px; }
 .play .hk-note-hint { font-size: 14px; font-style: italic; color: var(--ink-label); }
 

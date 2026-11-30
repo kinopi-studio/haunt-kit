@@ -1133,7 +1133,8 @@ class PlayScreen implements Screen {
         ? { id: step.id, aim, spot: null, dim: false }
         : null;
     if (target && step.id !== this.coachId) {
-      if (guide) this.bringIntoView(target);
+      // Night I's steps keep their sentence in the window too, as the guide's do.
+      if (guide || this.level.id === 'night1') this.bringIntoView(target);
       else if (this.coachId !== '' && target.scrollIntoView) {
         const rect = target.getBoundingClientRect();
         const height = this.doc.defaultView?.innerHeight ?? 800;
@@ -1146,9 +1147,17 @@ class PlayScreen implements Screen {
 
   /**
    * On a stacked screen the thing a step points at may lie below the window or under the sticky dock. The page scrolls just far enough to
-   * show it above the dock, and never so far that the slip with the sentence leaves the window.
+   * show it above the dock. The sentence is on a slip under the board, and the steps of the guide are placed so that the slip stays in the
+   * window too; where it cannot (a slot far down the book), the thing to tap comes first and the live region says the sentence.
    */
   private bringIntoView(target: HTMLElement): void {
+    // On the desktop layout the book scrolls inside its column: bring the thing to the middle of it, at once, before the page is measured.
+    const book = this.els.bookBox;
+    if (book.contains(target) && book.scrollHeight > book.clientHeight + 1 && book.scrollTo) {
+      const b = book.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      if (t.height > 0 && (t.top < b.top || t.bottom > b.bottom)) book.scrollTo({ top: book.scrollTop + (t.top - b.top) - (b.height - t.height) / 2, behavior: 'auto' });
+    }
     const win = this.doc.defaultView;
     if (!win?.scrollBy) return;
     const rect = target.getBoundingClientRect();
@@ -1156,8 +1165,6 @@ class PlayScreen implements Screen {
     const dock = this.els.dock.getBoundingClientRect();
     const floor = dock.height > 0 && dock.top > 0 ? dock.top - 12 : win.innerHeight - 100;
     let by = rect.bottom > floor ? rect.bottom - floor : rect.top < 8 ? rect.top - 8 : 0;
-    const slip = this.els.coach.getBoundingClientRect();
-    if (by > 0 && slip.height > 0) by = Math.min(by, Math.max(0, slip.top - 8));
     if (by !== 0) win.scrollBy({ top: by, behavior: this.services.reduced() ? 'auto' : 'smooth' });
   }
 
@@ -1391,7 +1398,10 @@ class PlayScreen implements Screen {
     this.services.progress.earnSeals(this.level.id, earned);
     // The seals and the fewest pieces share one row, to keep the dawn short enough for the spec pages under it.
     const block = el(doc, 'div', 'seal-block');
-    block.append(sealRow(doc, earned, '', true), piecesBadge(doc, minimum));
+    // The badge is at the right end of the ledger: its caption lines up with its right edge, so that it never reaches past the window.
+    const pieces = piecesBadge(doc, minimum);
+    pieces.dataset.tipPos = 'end';
+    block.append(sealRow(doc, earned, '', true), pieces);
     box.append(block);
     const words = earned.map((id) => SEAL_LABEL[id]);
     const joined = words.length <= 1 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;

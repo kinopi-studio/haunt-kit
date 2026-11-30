@@ -13,6 +13,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { newPlayer } from './new-player.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
@@ -162,6 +163,8 @@ async function noPageScroll(page, label, view) {
 async function open(browser, view, url, { unread = false, storage = {} } = {}) {
   const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, deviceScaleFactor: 1, hasTouch: !view.desktop });
   if (!unread) await context.addInitScript(() => localStorage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4'])));
+  // The guided first night (first-night) is finished for every shot but its own, so that the other screenshots show the screens as they were.
+  await context.addInitScript(() => localStorage.setItem('mw.guide', JSON.stringify(['prologue', 'night1'])));
   // What a player's browser would hold after the nights the shot is about (the keys of src/storage.ts). Each case still starts in a fresh context.
   if (Object.keys(storage).length > 0) await context.addInitScript((entries) => { for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, JSON.stringify(value)); }, storage);
   const page = await context.newPage();
@@ -301,6 +304,7 @@ async function midnightWard(browser, base) {
       }
     }
     await fullGame(browser, base, view);
+    await firstNight(base, view);
     // The other levels: the girl must read in every one.
     for (const id of ['prologue', 'night2', 'night3', 'night4']) {
       const { page, context, errors } = await open(browser, view, `${base}/#/night/${id}`);
@@ -320,6 +324,49 @@ async function midnightWard(browser, base) {
       await context.close();
     }
   }
+}
+
+/** The steps that are saved as screenshots: the whole of the Prologue's guide and the two card steps of Night I. */
+const KEPT_STEPS = (level, step) => level === 'prologue' || (level === 'night1' && ['diary', 'cards', 'cards-slots'].includes(step));
+
+/**
+ * first-night F8.3: a stranger plays through the guide at this size, and at each step the screen is checked: the thing it points at is
+ * in the window and not under the sticky dock, the sentence is in the window, the page does not scroll sideways (or down on desktop), and
+ * the clock and the slip keep the edges of the board. The screenshots of the steps are kept at 1280x720 and 375x812.
+ */
+async function firstNight(base, view) {
+  if (only && only !== 'midnight-ward') return;
+  const keep = view.name !== '1920x1080';
+  const inspect = async (page, level, step) => {
+    const label = `first-night ${level} ${step}`;
+    await noPageScroll(page, label, view);
+    const m = await page.evaluate(() => {
+      const box = (selector) => {
+        const e = document.querySelector(selector);
+        if (!e || e.hidden) return null;
+        const r = e.getBoundingClientRect();
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, height: r.height, width: r.width };
+      };
+      const aim = box('[data-guide-aim]');
+      return { aim, dock: box('.dock'), slip: box('.coach'), ih: innerHeight, iw: innerWidth, arrow: box('.guide-arrow') };
+    });
+    const inside = (r) => r && r.left >= -0.5 && r.top >= -0.5 && r.right <= m.iw + 0.5 && r.bottom <= m.ih + 0.5;
+    if (!inside(m.aim)) fail(`${view.name}: ${label}: the aim is outside the window`);
+    // The guide's own steps keep their sentence in the window. A coach step that points far down the book (a slot of Night I) may not.
+    const guided = level === 'prologue' || ['cards', 'cards-slots'].includes(step);
+    if (guided && m.slip && !inside(m.slip)) fail(`${view.name}: ${label}: the sentence is outside the window (${Math.round(m.slip.top)}..${Math.round(m.slip.bottom)} in ${m.ih})`);
+    if (m.aim && m.dock && m.dock.height > 0 && m.aim.bottom > m.dock.top + 2 && m.aim.top < m.dock.bottom - 2 && step !== 'ring' && step !== 'again') {
+      fail(`${view.name}: ${label}: the dock covers the aim`);
+    }
+    if (view.desktop) {
+      await frameHugsCanvas(page, label, view);
+      // The dock holds Ask the ghost only while planning, and the clock and the slip share the board's edges in every phase.
+      if (await page.evaluate(() => document.querySelector('.play')?.dataset.phase === 'plan')) await leftEdges(page, label, view);
+    }
+  };
+  const report = await newPlayer({ url: base, viewport: { width: view.width, height: view.height }, shots: keep ? outDir : '', keep: KEPT_STEPS, inspect });
+  console.log(`  first night at ${view.name}: the Prologue was won in ${report.prologue.clicks} clicks`);
+  if (report.prologue.clicks > 8) fail(`${view.name}: the Prologue took ${report.prologue.clicks} clicks`);
 }
 
 /**

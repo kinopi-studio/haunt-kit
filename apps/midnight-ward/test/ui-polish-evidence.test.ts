@@ -50,7 +50,8 @@ describe('the screenshot script', () => {
     expect(script).not.toMatch(/storageState/);
     // (G7.2: the only thing it sets is that the diary pages are read, so that a page does not lie over the board of every case.)
     // (G11.3: and, for a shot of a later night, the progress a player's browser would hold: `storage`, never a saved state of the browser.)
-    for (const call of script.match(/addInitScript\([^\n]*/g) ?? []) expect(call).toMatch(/mw\.journal|entries/);
+    // (first-night F8.3: and that the guided first night is finished, so that only its own screenshots show it.)
+    for (const call of script.match(/addInitScript\([^\n]*/g) ?? []) expect(call).toMatch(/mw\.journal|mw\.guide|entries/);
   });
 });
 
