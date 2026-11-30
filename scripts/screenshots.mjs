@@ -148,6 +148,28 @@ async function levelPagesClear(page, view) {
   if (off > view.height * 0.06) fail(`${view.name}: nights: the group is ${off | 0}px off the middle of the window`);
 }
 
+/** N4.2: a challenge seal is whole in the window, at least 36 px, and meets neither the row of the three seals nor the fewest pieces of its page. */
+async function challengeSealsClear(page, view) {
+  const overlap = (a, b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+  const items = await page.$$('.folios > li');
+  for (const li of items) {
+    const found = await li.evaluate((node) => {
+      const box = (n) => {
+        const r = n.getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height };
+      };
+      const seal = node.querySelector('.challenge-seal');
+      return { seal: seal ? box(seal) : null, others: ['.folio .seals', '.folio-pieces', '.folio-hinted', '.folio-stamp'].map((s) => [s, node.querySelector(s) ? box(node.querySelector(s)) : null]) };
+    });
+    if (!found.seal) {
+      fail(`${view.name}: a page has no challenge seal`);
+      continue;
+    }
+    if (found.seal.w < 36 || found.seal.h < 36) fail(`${view.name}: a challenge seal is ${found.seal.w | 0}x${found.seal.h | 0}, under 36 px`);
+    for (const [name, other] of found.others) if (other && overlap(found.seal, other)) fail(`${view.name}: a challenge seal meets ${name}`);
+  }
+}
+
 async function noPageScroll(page, label, view) {
   const size = await page.evaluate(() => ({
     sh: document.documentElement.scrollHeight,
@@ -162,7 +184,7 @@ async function noPageScroll(page, label, view) {
 /** Opens a page. The diary pages count as read, unless `unread` is true (the shot of the diary itself). `storage` seeds localStorage (values as JSON). */
 async function open(browser, view, url, { unread = false, storage = {} } = {}) {
   const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, deviceScaleFactor: 1, hasTouch: !view.desktop });
-  if (!unread) await context.addInitScript(() => localStorage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4'])));
+  if (!unread) await context.addInitScript(() => localStorage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4', 'night5'])));
   // The guided first night (first-night) is finished for every shot but its own, so that the other screenshots show the screens as they were.
   await context.addInitScript(() => localStorage.setItem('mw.guide', JSON.stringify(['prologue', 'night1'])));
   // What a player's browser would hold after the nights the shot is about (the keys of src/storage.ts). Each case still starts in a fresh context.
@@ -291,12 +313,14 @@ async function midnightWard(browser, base) {
         await mustBeVisible(page, `${name}: sound toggle`, '.toggle.mute', view);
         if (name === 'title') await mustBeVisible(page, 'title: Begin', 'button.primary', view);
         else {
-          await mustBeVisible(page, 'nights: pages', 'a.folio', view, 5);
-          await mustBeVisible(page, 'nights: seals', '.folio .seal', view, 15);
-          await mustBeVisible(page, 'nights: fewest pieces', '.folio-pieces', view, 5);
-          await mustBeVisible(page, 'nights: stamps', '.folio-stamp', view, 5);
+          await mustBeVisible(page, 'nights: pages', 'a.folio', view, 6);
+          await mustBeVisible(page, 'nights: seals', '.folio .seal', view, 18);
+          await mustBeVisible(page, 'nights: challenge seals', '.challenge-seal', view, 6);
+          await mustBeVisible(page, 'nights: fewest pieces', '.folio-pieces', view, 6);
+          await mustBeVisible(page, 'nights: stamps', '.folio-stamp', view, 6);
           await levelPagesClear(page, view);
           await sealsClear(page, view);
+          await challengeSealsClear(page, view);
         }
         await noPageScroll(page, name, view);
         for (const e of errors) fail(`${view.name}: console error: ${e}`);
@@ -306,15 +330,15 @@ async function midnightWard(browser, base) {
     await fullGame(browser, base, view);
     await firstNight(base, view);
     // The other levels: the girl must read in every one.
-    for (const id of ['prologue', 'night2', 'night3', 'night4']) {
+    for (const id of ['prologue', 'night2', 'night3', 'night4', 'night5']) {
       const { page, context, errors } = await open(browser, view, `${base}/#/night/${id}`);
       await page.waitForSelector('canvas#room');
       await page.waitForTimeout(700);
       if (view.name !== '375x812') {
         await shot(page, `midnight-ward-${id}-plan`, view);
         if (view.desktop) {
-          // Prologue and Nights II and III have a tutorial; Night IV has none.
-          for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial' || id !== 'night4')) await mustBeVisible(page, `${id}: ${label}`, selector, view);
+          // Prologue and Nights II and III have a tutorial; Nights IV and V have none.
+          for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial' || !['night4', 'night5'].includes(id))) await mustBeVisible(page, `${id}: ${label}`, selector, view);
           await noPageScroll(page, id, view);
           await frameHugsCanvas(page, id, view);
           await ringSameOnEveryNight(page, id, view);
@@ -487,6 +511,21 @@ async function night2Setup(page) {
 }
 
 /** A Night III setup that wins with a piece too many: the candle at the keyboard cursor's first tile, the card above the snuffer's first line, and the wrong card under it (the same condition, so it never fires). */
+/** Night V: the bell on (5, 4), reached from the top left corner of the floor with the keyboard, then the bell card at line 1 of the wisp and the candle card at line 1 of the snuffer. */
+async function night5Setup(page) {
+  await page.click('[data-tool="bell"]');
+  await page.focus('canvas#room');
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowLeft');
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.click('[data-card="0"]');
+  await page.click('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]');
+  await page.click('[data-card="1"]');
+  await page.click('.hk-spec[data-actor="snuffer"] .hk-slot[data-at="0"]');
+}
+
 async function night3WastefulSetup(page) {
   await page.click('[data-tool="candle"]');
   await page.focus('canvas#room');
@@ -543,6 +582,55 @@ async function fullGame(browser, base, view) {
     for (const e of errors) fail(`${view.name}: console error: ${e}`);
     await context.close();
   }
+  // Night V at dawn, and a challenge. The bell goes on (5, 4), which is one of the tiles of the surviving setups, and one card goes into each of two specs.
+  if (view.desktop) {
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night5`);
+    await page.waitForSelector('canvas#room');
+    await page.waitForTimeout(500);
+    await night5Setup(page);
+    await page.click('#ring');
+    await page.waitForSelector('#next', { timeout: 40000 });
+    await page.waitForTimeout(2300);
+    await shot(page, 'midnight-ward-night5-dawn', view);
+    for (const [label, selector, min] of [['board', 'canvas#room', 1], ['spec page', '.hk-spec', 1], ['win headline', '.verdict .head', 1], ['seals', '.verdict .seal', 3], ['fewest pieces', '.verdict .pieces', 1], ['the last page', '#next', 1], ['replay bar', '.hk-replay', 1]]) {
+      await mustBeVisible(page, `Night V dawn: ${label}`, selector, view, min);
+    }
+    if ((await page.textContent('#next')) !== 'Read the last page') fail(`${view.name}: the dawn of Night V offers "${await page.textContent('#next')}"`);
+    const earned = await page.$$eval('.verdict .seal.earned', (n) => n.length);
+    if (earned !== 3) fail(`${view.name}: the dawn of Night V shows ${earned} earned seals, expected 3`);
+    await noPageScroll(page, 'Night V dawn', view);
+    await frameHugsCanvas(page, 'Night V dawn', view);
+    await bookReachable(page, 'Night V dawn', view);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // A challenge, with its night survived: the heading names the night and the challenge, the line under it says the constraint.
+  {
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night3-challenge`, { storage: { 'mw.cleared': ['prologue', 'night1', 'night2', 'night3'] } });
+    await page.waitForSelector('canvas#room');
+    await page.waitForTimeout(700);
+    if (view.name !== '375x812') await shot(page, 'midnight-ward-night3-challenge', view);
+    await mustBeVisible(page, 'challenge: heading', '.bar .heading', view);
+    await mustBeVisible(page, 'challenge: the rule', '.lesson', view);
+    await mustBeVisible(page, 'challenge: Ring midnight', '#ring', view);
+    if (!/^Night III/.test(await page.textContent('.bar .heading .numeral'))) fail(`${view.name}: the challenge heading does not name its night`);
+    if ((await page.locator('.bar .challenge-mark').count()) !== 1) fail(`${view.name}: the challenge heading has no star`);
+    if (view.desktop) {
+      for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial')) await mustBeVisible(page, `challenge: ${label}`, selector, view);
+      await noPageScroll(page, 'challenge', view);
+      await frameHugsCanvas(page, 'challenge', view);
+    } else await noPageScroll(page, 'challenge', view);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // A challenge that is still locked shows the level select.
+  {
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night1-challenge`);
+    await page.waitForSelector('a.folio');
+    if (!/#\/nights$/.test(page.url())) fail(`${view.name}: a locked challenge did not lead to the level select (${page.url()})`);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
   // The third hint on an empty Night II board: a glowing tile, with the ghost's words above the tray.
   if (view.desktop) {
     const { page, context, errors } = await open(browser, view, `${base}/#/night/night2`);
@@ -572,11 +660,11 @@ async function fullGame(browser, base, view) {
     for (const e of errors) fail(`${view.name}: console error: ${e}`);
     await context.close();
   }
-  // The ending, after the five nights.
+  // The ending, after the six nights.
   {
     const storage = {
-      'mw.cleared': ['prologue', 'night1', 'night2', 'night3', 'night4'],
-      'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'lean', 'clean'], night3: ['survive', 'lean'], night4: ['survive'] },
+      'mw.cleared': ['prologue', 'night1', 'night2', 'night3', 'night4', 'night5'],
+      'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'lean', 'clean'], night3: ['survive', 'lean'], night4: ['survive'], night5: ['survive', 'lean', 'clean'] },
     };
     const { page, context, errors } = await open(browser, view, `${base}/#/ending`, { storage });
     await page.waitForSelector('.idea');
@@ -584,10 +672,10 @@ async function fullGame(browser, base, view) {
     await shot(page, 'midnight-ward-ending', view);
     // On a phone the page is one column and scrolls; on a desktop window it is one screen.
     if (view.desktop) {
-      await mustBeVisible(page, 'ending: ideas', '.idea', view, 5);
+      await mustBeVisible(page, 'ending: ideas', '.idea', view, 6);
       await mustBeVisible(page, 'ending: Scare Cue link', 'a[data-link="scare-cue"]', view);
       await mustBeVisible(page, 'ending: repository link', 'a[data-link="repository"]', view);
-      await mustBeVisible(page, 'ending: seals', '.idea .seal', view, 15);
+      await mustBeVisible(page, 'ending: seals', '.idea .seal', view, 18);
     } else await shot(page, 'midnight-ward-ending-full', view, { fullPage: true });
     await noPageScroll(page, 'ending', view);
     for (const e of errors) fail(`${view.name}: console error: ${e}`);
@@ -599,16 +687,22 @@ async function fullGame(browser, base, view) {
       'mw.cleared': ['prologue', 'night1', 'night2'],
       'mw.seals': { prologue: ['survive', 'lean', 'clean'], night1: ['survive', 'lean', 'clean'], night2: ['survive', 'lean', 'clean'] },
       'mw.hinted': ['night2'],
+      'mw.challenges': ['prologue-challenge'],
     };
     const { page, context, errors } = await open(browser, view, `${base}/#/nights`, { storage });
     await page.waitForSelector('a.folio');
     await page.waitForTimeout(700);
     await shot(page, 'midnight-ward-nights-progress', view);
-    await mustBeVisible(page, 'nights with progress: pages', 'a.folio', view, 5);
-    await mustBeVisible(page, 'nights with progress: seals', '.folio .seal', view, 15);
+    await mustBeVisible(page, 'nights with progress: pages', 'a.folio', view, 6);
+    await mustBeVisible(page, 'nights with progress: seals', '.folio .seal', view, 18);
+    await mustBeVisible(page, 'nights with progress: challenge seals', '.challenge-seal', view, 6);
     await mustBeVisible(page, 'nights with progress: hinted', '.folio-hinted', view);
     await levelPagesClear(page, view);
     await sealsClear(page, view);
+    await challengeSealsClear(page, view);
+    // Three nights are survived: the challenge of the first is beaten, those of the other two are open, and the rest are locked.
+    const states = await page.$$eval('.challenge-seal', (n) => n.map((s) => s.className.replace('challenge-seal ', '')));
+    if (states.join() !== 'earned,open,open,locked,locked,locked') fail(`${view.name}: the challenge seals are ${states.join()}, expected earned,open,open,locked,locked,locked`);
     await noPageScroll(page, 'nights with progress', view);
     const earned = await page.$$eval('.folio .seal.earned', (n) => n.length);
     if (earned !== 9) fail(`${view.name}: the level select shows ${earned} earned seals, expected 9`);

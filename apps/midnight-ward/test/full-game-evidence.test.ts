@@ -11,8 +11,8 @@ const NEW_SCENES = ['midnight-ward-night2-plan', 'midnight-ward-night3-plan', 'm
 
 describe('the fit checks and screenshots of the full game', () => {
   it('G11.2: the screenshot script checks Nights II and III with the tutorial visible, and the new screens, at both desktop sizes', () => {
-    expect(script).toContain("for (const id of ['prologue', 'night2', 'night3', 'night4'])");
-    expect(script).toContain("id !== 'night4'");
+    expect(script).toContain("for (const id of ['prologue', 'night2', 'night3', 'night4', 'night5'])");
+    expect(script).toContain("!['night4', 'night5'].includes(id)");
     for (const part of [
       'async function fullGame',
       'dawn with seals: ${label}',
@@ -25,9 +25,9 @@ describe('the fit checks and screenshots of the full game', () => {
       "'.journal-page'",
       "'.journal-turn'",
       "a[data-link=\"scare-cue\"]",
-      "'.idea', view, 5",
-      "'a.folio', view, 5",
-      "'.folio .seal', view, 15",
+      "'.idea', view, 6",
+      "'a.folio', view, 6",
+      "'.folio .seal', view, 18",
       "'#continue'",
       'await fullGame(browser, base, view)',
     ]) {

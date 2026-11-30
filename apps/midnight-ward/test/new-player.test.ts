@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { guideStep } from '../src/guide';
 import type { GuideInput } from '../src/guide';
-import { PROLOGUE } from '../src/levels';
+import { LEVELS, PROLOGUE } from '../src/levels';
 import { runNight } from '../src/night';
 import { freshPlan, placeItem } from '../src/plan';
 
@@ -71,6 +71,13 @@ describe('first-night: a stranger plays', () => {
     expect(clicks).toBeLessThanOrEqual(8);
     // Begin, the first page of the nights, the wisp's page, ring, try again, the salt, a tile, ring again.
     expect(clicks).toBe(8);
+  });
+
+  it('N2.7: with six nights and their challenges in the game, the stranger still wins the Prologue in 8 clicks: the way in is Begin and the first page, and the first page is the Prologue', () => {
+    expect(LEVELS[0]).toBe(PROLOGUE);
+    const { clicks } = stranger();
+    expect(clicks).toBe(8);
+    expect(script).toContain('MAX_PROLOGUE_CLICKS = 8');
   });
 
   it('F8.1: the script knows nothing of the game but where the guide points: no tool, card, slot or button of the play screen is named in it', () => {

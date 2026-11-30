@@ -77,7 +77,7 @@ try {
   }
   const context = await browser.newContext({ viewport: VIEW, deviceScaleFactor: 1 });
   // The diary page before a night has been read, so that it does not lie over the board.
-  await context.addInitScript(() => localStorage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4'])));
+  await context.addInitScript(() => localStorage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4', 'night5'])));
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

@@ -31,7 +31,7 @@ describe('the frame rate and the screenshots of the art pass', () => {
     for (const scene of ['midnight-ward-${name}', 'midnight-ward-night1-plan', 'midnight-ward-night1-replay', 'midnight-ward-night1-loss', 'midnight-ward-night1-win', 'midnight-ward-${id}-plan']) {
       expect(shots, scene).toContain(scene);
     }
-    expect(shots).toContain("['prologue', 'night2', 'night3', 'night4']");
+    expect(shots).toContain("['prologue', 'night2', 'night3', 'night4', 'night5']");
     expect(shots).toContain('/Bell 4 of 12/');
     expect(shots).toContain("waitForSelector('#next'");
     // The win at dawn is shot after the morning has swept in (1.8 s).
