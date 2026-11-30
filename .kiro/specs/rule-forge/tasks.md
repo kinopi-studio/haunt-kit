@@ -15,7 +15,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the two levels differ from their bases only where they say, the offers are registered and small, the solver's counts equal a brute force on `night4-challenge-ink`, the targets (a solution, the empty board loses, the printed line survives, another survives, one never does), every surviving setup makes a plan that wins, the fewest pieces count a blank card as one, the verify rows and failures, time.
   - _Requirements: W2.2, W2.4, W3.1, W3.2, W3.3, W3.4, W3.5_
 
-- [ ] 4.1 The explanation, the marks and the hint for a written line
+- [x] 4.1 The explanation, the marks and the hint for a written line
   - Written lines in the explanation, the seals, the marks and the hint (words to write, then the line).
   - Tests: never fired and shadowed written lines, the Clean spec seal, the loss text, the hint of every plan of `night4-challenge-ink` points at a card, a slot, a tile or the ring, and for a blank card names the words.
   - _Requirements: W4.6, W4.7_

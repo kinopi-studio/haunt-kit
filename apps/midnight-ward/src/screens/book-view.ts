@@ -42,7 +42,7 @@ export function bookViewOf(world: World, registry: Registry, names: Names, optio
       title: names.title(actor.id),
       badge: actor.kind === 'girl' ? 'her spec' : 'its spec',
       tension: girl && actor.id === girl.id ? Math.max(0, Math.min(1, (6 - nearest) / 5)) : 0,
-      lines: actor.lines.map((l) => ({ id: l.id, text: printRule(actor.kind, l.rule as Rule, registry), origin: l.origin })),
+      lines: actor.lines.map((l) => ({ id: l.id, text: printRule(actor.kind, l.rule as Rule, registry), origin: l.origin, ...(l.written ? { written: true } : {}) })),
       notes,
     };
   });
