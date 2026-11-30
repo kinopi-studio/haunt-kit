@@ -60,7 +60,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the sample's findings are on the page beside their lines, the page lints again on input, the marks and glyphs, no network call, no storage, the banned tells, a 500-line file in time, and the fit at 1280x720, 1920x1080 and 375 px in the screenshots script.
   - _Requirements: L14.1, L14.2, L14.3, L14.4_
 
-- [ ] 8.1 Links, site, verify and README
+- [x] 8.1 Links, site, verify and README
   - The ending page and the Scare Cue footer link, `assemble-site.mjs`, the workflow comment, the `verify` row, the README, the boundary and coverage tests.
   - Tests: the links, the site holds `/spec-lint/`, the verify row, the boundary scan of the app, a coverage test for the `L` ids. `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf`, `node scripts/new-player.mjs`, and the screenshots of the pages that changed.
   - _Requirements: L8.2, L15.1, L15.2, L15.3, L15.4, L15.5_

@@ -1,5 +1,5 @@
 {
-  "commit": "8236d5c8b043a0f5a3d3a1b3d8d2cb592e7a831a",
+  "commit": "7cb3210b1468b8fd86f74ee9264299a6c4f5a2a9",
   "dirty": false,
   "viewports": [
     "1920x1080",
@@ -74,6 +74,10 @@
     "scare-cue-failed-check-full-375x812.png",
     "scare-cue-standby-1280x720.png",
     "scare-cue-standby-1920x1080.png",
-    "scare-cue-standby-375x812.png"
+    "scare-cue-standby-375x812.png",
+    "spec-lint-sample-1280x720.png",
+    "spec-lint-sample-1920x1080.png",
+    "spec-lint-sample-375x812.png",
+    "spec-lint-sample-full-375x812.png"
   ]
 }

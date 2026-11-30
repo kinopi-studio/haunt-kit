@@ -90,6 +90,10 @@ Taken by `pnpm screenshots` from the built apps, at 1920x1080 (all of them), 128
 |---|---|
 | ![Scare Cue, standby](docs/screenshots/scare-cue-standby-1920x1080.png) | ![Scare Cue, failed check](docs/screenshots/scare-cue-failed-check-1920x1080.png) |
 
+| Spec Lint: the sample, with its findings under the lines |
+|---|
+| ![Spec Lint, the sample](docs/screenshots/spec-lint-sample-1920x1080.png) |
+
 ## How the kit is shared
 
 `packages/haunt-kit` knows nothing about ghosts, girls or fog. An app gives it words through a registry, and the kit does the rest: parsing and printing sentences, the engine, the recording of a run, the solver, the plain-English explanation, the spec book and the replay bar.
