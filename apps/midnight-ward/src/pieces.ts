@@ -4,7 +4,8 @@ import { buildWorld } from './levels';
 import type { LevelDef } from './levels';
 import { freshPlan, insertCard, placeItem, usedCards } from './plan';
 import type { Plan } from './plan';
-import { GIRL_SAFE } from './solve';
+import { GIRL_SAFE, solveLevel } from './solve';
+import type { Standing } from './solve';
 import { LEGEND, createRegistry, makeItem } from './vocab';
 import type { PlacedItem } from './vocab';
 
@@ -106,4 +107,10 @@ export function planOfSetup(level: LevelDef, setup: Setup): Plan {
   const ordered = [...setup.cards].sort((a, b) => (a.actor === b.actor ? a.at - b.at : 0));
   for (const card of ordered) plan = insertCard(level, plan, card.card, card.actor, card.at) ?? plan;
   return plan;
+}
+
+/** How hard a level is, from the solver: the surviving setups of all setups, and the fewest pieces among them. */
+export function standing(level: LevelDef): Standing {
+  const { solutions, total } = solveLevel(level);
+  return { solutions, total, minimum: minimumPieces(level) };
 }

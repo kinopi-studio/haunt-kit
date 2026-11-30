@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CHALLENGES } from '../../../apps/midnight-ward/src/levels-challenges';
 import { LEVELS, NIGHT_1, NIGHT_2, NIGHT_3, NIGHT_4, NIGHT_5, PROLOGUE } from '../../../apps/midnight-ward/src/levels';
 import type { LevelDef } from '../../../apps/midnight-ward/src/levels';
 import { levelSetups } from '../../../apps/midnight-ward/src/pieces';
@@ -28,5 +29,24 @@ describe('pnpm verify and Night V', () => {
       const row = report.rows.find((r) => r.level === level.name && r.mode === 'solutions')!;
       expect(row.result).toBe(`${solved.solutions.toLocaleString('en-US')} of ${solved.total.toLocaleString('en-US')}`);
     }
+  });
+
+  it('N3.4: pnpm verify prints the two rows of every challenge, and fails for a challenge with no solution, a won empty board or no added difficulty', () => {
+    const report = verify({ levels: [], scareCue: [], specLint: false });
+    expect(report.failures).toEqual([]);
+    expect(report.rows.map((r) => `${r.level} ${r.mode}`)).toEqual(CHALLENGES.flatMap((c) => [`${c.name} solutions`, `${c.name} fewest pieces`]));
+    expect(CHALLENGES.map((c) => c.name)).toEqual(['Prologue challenge', 'Night I challenge', 'Night II challenge', 'Night III challenge', 'Night IV challenge', 'Night V challenge']);
+    const first = CHALLENGES[0]!;
+    // The same room with nothing changed is not harder.
+    const same: LevelDef = { ...PROLOGUE, id: 'prologue-same', name: 'Prologue same', challenge: { of: 'prologue', title: 'The same room', rule: 'Nothing changes in this room at all.' } };
+    expect(verify({ levels: [], challenges: [same], scareCue: [], specLint: false }).failures).toEqual(['Prologue same is not harder than Prologue']);
+    // No salt: no solution.
+    const bare: LevelDef = { ...first, id: 'prologue-bare', name: 'Prologue bare', items: [] };
+    expect(verify({ levels: [], challenges: [bare], scareCue: [], specLint: false }).failures).toEqual(['Prologue bare has no solution']);
+    // A wisp that cannot reach her: the empty board wins.
+    const safe: LevelDef = { ...first, id: 'prologue-safe', name: 'Prologue safe', rows: ['#########', '#B..#...#', '#...#...#', '#.......#', '#...#..##', '#...#.#w#', '#########'] };
+    const out = verify({ levels: [], challenges: [safe], scareCue: [], specLint: false }).failures;
+    expect(out).toContain('Prologue safe: the empty board ends complete, it should lose');
+    expect(solveLevel(first).solutions).toBeGreaterThanOrEqual(1);
   });
 });

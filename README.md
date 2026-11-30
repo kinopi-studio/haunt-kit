@@ -63,6 +63,18 @@ midnight-ward  Night II              fewest pieces   3             10 surviving 
 midnight-ward  Night III             fewest pieces   2             237 surviving setups, with every number of items
 midnight-ward  Night IV              fewest pieces   2             7 surviving setups, with every number of items
 midnight-ward  Night V               fewest pieces   3             9 surviving setups, with every number of items
+midnight-ward  Prologue challenge    solutions       1 of 28       empty board: violated
+midnight-ward  Prologue challenge    fewest pieces   1             1 surviving setups, with every number of items
+midnight-ward  Night I challenge     solutions       30 of 36,518  empty board: violated
+midnight-ward  Night I challenge     fewest pieces   4             30 surviving setups, with every number of items
+midnight-ward  Night II challenge    solutions       4 of 36,518   empty board: violated
+midnight-ward  Night II challenge    fewest pieces   4             4 surviving setups, with every number of items
+midnight-ward  Night III challenge   solutions       3 of 5,109    empty board: violated
+midnight-ward  Night III challenge   fewest pieces   3             3 surviving setups, with every number of items
+midnight-ward  Night IV challenge    solutions       2 of 506      empty board: violated
+midnight-ward  Night IV challenge    fewest pieces   2             2 surviving setups, with every number of items
+midnight-ward  Night V challenge     solutions       2 of 9,196    empty board: violated
+midnight-ward  Night V challenge     fewest pieces   3             2 surviving setups, with every number of items
 scare-cue      Default rules         counterexample  unsafe        S2 at bell 2, S1 at bell 5
 scare-cue      Both fixes at line 1  counterexample  safe          4,008,562 paths, 92% still scared, 163 states
 spec-lint      .kiro/specs           findings        1             547 criteria read in 16 specs, 214 items not read

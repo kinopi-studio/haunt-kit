@@ -61,7 +61,15 @@ export function playLesson(level: LevelDef): string {
 }
 
 export function levelInfo(level: LevelDef): LevelInfo {
+  // A challenge says what it is by its title and its rule, under the numeral of its night.
+  if (level.challenge) return { numeral: LEVEL_INFO[level.challenge.of]?.numeral ?? level.name, concept: level.challenge.title, lesson: level.challenge.rule };
   return LEVEL_INFO[level.id] ?? { numeral: level.name, concept: '', lesson: '' };
+}
+
+/** The name of a night as the heading shows it: `Prologue`, `Night I`. A challenge has the name of its night. */
+export function nightTitle(level: LevelDef): string {
+  const base = level.challenge?.of ?? level.id;
+  return base === 'prologue' ? 'Prologue' : `Night ${LEVEL_INFO[base]?.numeral ?? level.name}`;
 }
 
 const KIND_WORD: Record<string, string> = { girl: 'girl', wisp: 'wisp', shade: 'shade', snuffer: 'snuffer' };

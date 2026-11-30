@@ -3,8 +3,9 @@
 // the solver returned in this run. Nothing here is typed in from the prototype.
 import { LEVELS } from '../apps/midnight-ward/src/levels';
 import type { LevelDef } from '../apps/midnight-ward/src/levels';
-import { levelSetups } from '../apps/midnight-ward/src/pieces';
-import { emptyBoard, solveLevel } from '../apps/midnight-ward/src/solve';
+import { CHALLENGES, baseOf } from '../apps/midnight-ward/src/levels-challenges';
+import { levelSetups, standing } from '../apps/midnight-ward/src/pieces';
+import { emptyBoard, isHarder, solveLevel } from '../apps/midnight-ward/src/solve';
 import { CARDS, checkScareCue } from '../apps/scare-cue/src/level';
 import type { CardInsert } from '../apps/scare-cue/src/level';
 import { lintSpecs, totals } from './spec-lint-specs';
@@ -56,6 +57,8 @@ export interface VerifyOptions {
   levels?: readonly LevelDef[];
   /** Scare Cue checks. Default: the default rules (must be unsafe) and both fixes at line 1 (must be safe). */
   scareCue?: ScareCueCheck[];
+  /** Midnight Ward challenges to check. Default: every challenge of the app. */
+  challenges?: readonly LevelDef[];
   /** The targets of the tuned levels, by level id. Default: `TARGETS`. */
   targets?: Record<string, Target>;
   /** The spec-lint row: the findings of the linter on this repository's specs. Default: true. It is a count, never a failure. */
@@ -110,6 +113,20 @@ export function verify(options: VerifyOptions = {}): Report {
         if (!found.setups.some((s) => s.cards.some((c) => c.card === card))) failures.push(`${level.name}: card ${card + 1} is used by no surviving setup`);
       });
     }
+  }
+
+  // The challenges (N3.3, N3.4): a solution, an empty board that loses, and harder than the night they vary.
+  for (const level of options.challenges ?? CHALLENGES) {
+    const base = baseOf(level);
+    const { value: found, ms } = timed(() => solveLevel(level));
+    const empty = emptyBoard(level);
+    rows.push({ app: 'midnight-ward', level: level.name, mode: 'solutions', result: `${fmt(found.solutions)} of ${fmt(found.total)}`, detail: `empty board: ${empty}`, ms });
+    if (found.solutions === 0) failures.push(`${level.name} has no solution`);
+    if (empty !== 'violated') failures.push(`${level.name}: the empty board ends ${empty}, it should lose`);
+    const { value: setups, ms: setupMs } = timed(() => levelSetups(level));
+    rows.push({ app: 'midnight-ward', level: level.name, mode: 'fewest pieces', result: String(setups.minimum), detail: `${fmt(setups.setups.length)} surviving setups, with every number of items`, ms: setupMs });
+    if (!base) failures.push(`${level.name} names no night it varies`);
+    else if (found.solutions > 0 && !isHarder(standing(base), standing(level))) failures.push(`${level.name} is not harder than ${base.name}`);
   }
 
   const fixes: CardInsert[] = CARDS.flatMap((card, index) => (card.role === 'fix' ? [{ card: index, at: 0 }] : []));

@@ -80,7 +80,7 @@ describe('Night II as the level-designer agent redesigned it (commit 58d01c6)', 
         .map((line) => line.replace(/\s+\d+ ms\s*$/, '').replace(/\s+/g, ' ').trim());
     const printed = table(execFileSync('node', ['scripts/verify.mjs'], { cwd: root, encoding: 'utf8' }));
     const readme = readFileSync(join(root, 'README.md'), 'utf8');
-    expect(printed.length).toBe(14);
+    expect(printed.length).toBe(26);
     expect(table(readme)).toEqual(printed);
     // The one place the old count stays is a record of a run on the level before the redesign, and it says so.
     for (const line of readme.split('\n').filter((l) => l.includes('111 of 1,599'))) expect(line).toContain('before the agent redesigned it');

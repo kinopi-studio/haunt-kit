@@ -19,7 +19,7 @@ function runVerify(): { code: number | null; out: string; err: string; ms: numbe
 describe('pnpm verify', () => {
   const run = runVerify();
 
-  it('S10.1: prints one table row per check: six Midnight Ward levels, their fewest pieces and two Scare Cue checks, with the time of each (changed by G2.7)', () => {
+  it('S10.1: prints one table row per check: six Midnight Ward levels and their six challenges, their fewest pieces and two Scare Cue checks, with the time of each (changed by G2.7)', () => {
     const lines = run.out.split('\n');
     expect(lines[0]).toMatch(/^app\s+level\s+mode\s+result\s+detail\s+time$/);
     const rows = lines.filter((l) => /^(midnight-ward|scare-cue)\s/.test(l)); // the spec-lint row is the subject of the spec-lint spec (L15.3)
@@ -36,11 +36,23 @@ describe('pnpm verify', () => {
       ['midnight-ward', 'Night III', 'fewest pieces'],
       ['midnight-ward', 'Night IV', 'fewest pieces'],
       ['midnight-ward', 'Night V', 'fewest pieces'],
+      ['midnight-ward', 'Prologue challenge', 'solutions'],
+      ['midnight-ward', 'Prologue challenge', 'fewest pieces'],
+      ['midnight-ward', 'Night I challenge', 'solutions'],
+      ['midnight-ward', 'Night I challenge', 'fewest pieces'],
+      ['midnight-ward', 'Night II challenge', 'solutions'],
+      ['midnight-ward', 'Night II challenge', 'fewest pieces'],
+      ['midnight-ward', 'Night III challenge', 'solutions'],
+      ['midnight-ward', 'Night III challenge', 'fewest pieces'],
+      ['midnight-ward', 'Night IV challenge', 'solutions'],
+      ['midnight-ward', 'Night IV challenge', 'fewest pieces'],
+      ['midnight-ward', 'Night V challenge', 'solutions'],
+      ['midnight-ward', 'Night V challenge', 'fewest pieces'],
       ['scare-cue', 'Default rules', 'counterexample'],
       ['scare-cue', 'Both fixes at line 1', 'counterexample'],
     ]);
     for (const row of rows) expect(row).toMatch(/\d+ ms$/);
-    expect(run.out).toMatch(/verify: ok, 15 checks in \d+\.\d\d s/);
+    expect(run.out).toMatch(/verify: ok, 27 checks in \d+\.\d\d s/);
   });
 
   it('S10.1: the rows cover every level of the Midnight Ward app', () => {

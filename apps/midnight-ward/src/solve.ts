@@ -33,3 +33,20 @@ export function emptyBoard(level: LevelDef): WorldStatus {
   run(world, registry);
   return world.status;
 }
+
+/** The numbers that say how hard a level is: how many setups survive of how many, and the fewest pieces among them. */
+export interface Standing {
+  solutions: number;
+  total: number;
+  minimum: number;
+}
+
+/**
+ * A challenge is harder than its night when its fewest pieces are more, or when its survival rate and its number of surviving setups
+ * are both lower. A rate alone is not enough: one more slot in a spec makes the total larger and the rate smaller without making
+ * the night harder.
+ */
+export function isHarder(base: Standing, challenge: Standing): boolean {
+  if (challenge.minimum > base.minimum) return true;
+  return challenge.solutions < base.solutions && challenge.solutions * base.total < base.solutions * challenge.total;
+}

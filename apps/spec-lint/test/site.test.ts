@@ -61,8 +61,8 @@ describe('links, site and verify', () => {
   it('L15.3: pnpm verify gains one row for spec-lint with the findings and the criteria read, and the other rows are unchanged', () => {
     const out = execFileSync(process.execPath, [join(root, 'scripts/verify.mjs')], { cwd: root, encoding: 'utf8' });
     const rows = out.split('\n').filter((l) => /^(midnight-ward|scare-cue|spec-lint)\s/.test(l)).map((r) => r.split(/\s{2,}/).slice(0, 5));
-    expect(rows).toHaveLength(15);
-    expect(rows.slice(0, 14)).toEqual([
+    expect(rows).toHaveLength(27);
+    expect(rows.slice(0, 26)).toEqual([
       ['midnight-ward', 'Prologue', 'solutions', '4 of 29', 'empty board: violated'],
       ['midnight-ward', 'Night I', 'solutions', '12 of 2,145', 'empty board: violated'],
       ['midnight-ward', 'Night II', 'solutions', '10 of 1,599', 'empty board: violated'],
@@ -75,13 +75,25 @@ describe('links, site and verify', () => {
       ['midnight-ward', 'Night III', 'fewest pieces', '2', '237 surviving setups, with every number of items'],
       ['midnight-ward', 'Night IV', 'fewest pieces', '2', '7 surviving setups, with every number of items'],
       ['midnight-ward', 'Night V', 'fewest pieces', '3', '9 surviving setups, with every number of items'],
+      ['midnight-ward', 'Prologue challenge', 'solutions', '1 of 28', 'empty board: violated'],
+      ['midnight-ward', 'Prologue challenge', 'fewest pieces', '1', '1 surviving setups, with every number of items'],
+      ['midnight-ward', 'Night I challenge', 'solutions', '30 of 36,518', 'empty board: violated'],
+      ['midnight-ward', 'Night I challenge', 'fewest pieces', '4', '30 surviving setups, with every number of items'],
+      ['midnight-ward', 'Night II challenge', 'solutions', '4 of 36,518', 'empty board: violated'],
+      ['midnight-ward', 'Night II challenge', 'fewest pieces', '4', '4 surviving setups, with every number of items'],
+      ['midnight-ward', 'Night III challenge', 'solutions', '3 of 5,109', 'empty board: violated'],
+      ['midnight-ward', 'Night III challenge', 'fewest pieces', '3', '3 surviving setups, with every number of items'],
+      ['midnight-ward', 'Night IV challenge', 'solutions', '2 of 506', 'empty board: violated'],
+      ['midnight-ward', 'Night IV challenge', 'fewest pieces', '2', '2 surviving setups, with every number of items'],
+      ['midnight-ward', 'Night V challenge', 'solutions', '2 of 9,196', 'empty board: violated'],
+      ['midnight-ward', 'Night V challenge', 'fewest pieces', '3', '2 surviving setups, with every number of items'],
       ['scare-cue', 'Default rules', 'counterexample', 'unsafe', 'S2 at bell 2, S1 at bell 5'],
       ['scare-cue', 'Both fixes at line 1', 'counterexample', 'safe', '4,008,562 paths, 92% still scared, 163 states'],
     ]);
-    const lint = rows[14]!;
+    const lint = rows[26]!;
     expect(lint.slice(0, 4)).toEqual(['spec-lint', '.kiro/specs', 'findings', '1']);
     expect(lint[4]).toMatch(/^547 criteria read in 16 specs, 214 items not read$/);
-    expect(out).toMatch(/verify: ok, 15 checks in \d\.\d\d s/);
+    expect(out).toMatch(/verify: ok, 27 checks in \d\.\d\d s/);
   }, 30_000);
 
   it('L15.4: the README lists the third app in what the project contains, and says what the linter approximates', () => {

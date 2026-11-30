@@ -15,7 +15,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the buttons, the gate, the six ideas with their seals, the title's `Continue`, a layout rule for six pages.
   - _Requirements: N2.4, N2.5, N2.6_
 
-- [ ] 4.1 The challenges as data
+- [x] 4.1 The challenges as data
   - `levels-challenges.ts`, the `challenge` field, `isHarder`, the info of each challenge in `content.ts`, `Services.challenges`, the route, the verify rows and checks.
   - Tests: six challenges with the right ids, each differs from its base only where the constraint is, at least 1 survives, the empty board loses, harder than the base, brute force equals the solver, only registered words.
   - _Requirements: N3.1, N3.2, N3.3, N3.4_
