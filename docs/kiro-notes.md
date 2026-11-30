@@ -18,7 +18,7 @@ What was tried with three Kiro features during the `full-game` work, and what ha
 
 **Not done.** At the time of this section the agent had not been used to tune a whole level: Nights II and III were tuned by hand with the solver, and its prompt was written from what that taught. Finding 3 below is the first time it changed a level.
 
-## The real runs of the agent: three findings
+## The real runs of the agent: four findings
 
 The first run was a review of the five nights (`kiro-cli chat --agent-engine v3 --agent level-designer`). The transcripts of the agent runs were not kept in the repository: raw logs contain local machine paths, and `*.log` is ignored by git. These notes summarise them. The first run could not finish the review. Its two causes (findings 1 and 2) were found and fixed afterwards. In the second run the agent redesigned Night II (finding 3). Each is described with what was run.
 
@@ -85,6 +85,25 @@ Both rows are the solver's numbers (`pnpm verify`, and a second search with plai
 **Cost to the repository.** The agent may not edit tests (it has no write permission under `apps/midnight-ward/test/`), so 10 Midnight Ward tests failed on the old numbers. Four tests of the MCP package failed as well: two on the built servers (stale until `pnpm build` and `node scripts/build-power.mjs`), two whose edits named the old layout. A fifth, the G12.5 check of these notes, failed for an older reason: it read a raw log of the first run, which git ignores and a clone does not have. Task 14.1 changed them (that check no longer reads a log). Where a test needed a night with a 2-piece minimum or a win in which a card never fires, it moved to Night III, found with the solver, with the same assertions. The agent's prompt says to report the tests that need new literals, and that is what led to this list.
 
 **Not shown.** The transcript of the second run was not kept in the repository, so the agent's individual calls are not recorded here; the commit and the solver are the evidence. I did not check whether the `verify-and-repair` hook fired in that run (it fires on the write tool's saves of `specs/` files, and the agent edited `levels.ts` and `content.ts`, which the matcher does not name). I did not test whether the layout is the only 10-setup layout, or the best one.
+
+### 4. "Night V and its challenge meet every target": a check, not a tune
+
+**What the agent was asked.** In the `night-five` work, the agent was started with `kiro-cli chat --agent-engine v3 --agent level-designer --no-interactive --trust-all-tools` and one task: check Night V (`night5`) and its challenge (`night5-challenge`) against the targets in its prompt, with `solve_level` for both and `pnpm verify`; use `explain_failure` on the empty board of each; read the specs and the levels and say whether the fewest-piece setups of Night V have a cheap shortcut or need each idea (order, the edge of a word, a side effect, the rewrite); change a file only if a target fails. The prompt had been extended in task 5.1 with the challenge target and the stricter Night V target, and the live server (`scripts/mcp-live.mjs`) answers from the source, so the agent saw the new levels without a build.
+
+**What it found.** It changed no file. The numbers it got from the tools:
+
+| | Setups that survive | Fewest pieces | The empty board |
+|---|---|---|---|
+| Night V | 9 of 9,196 (0.10%) | 3 | loses: the wisp reaches her at bell 3 on its line 1 |
+| Night V challenge | 2 of 9,196 (0.02%) | 3 | loses: the wisp reaches her at bell 1 on its line 1 |
+
+`pnpm verify` gave the same two rows. For Night V it checked that both cards are used by a surviving setup with `explain_failure` (the bell on (5,4) or (5,5) with the wisp card at line 1 and the snuffer card at line 1 ends complete; the same bell with only the wisp card loses at bell 12, because the snuffer snuffs the candle and the shade walks from bell 9). It read the tray and found no card that freezes the girl or a ghost without a bell or a candle, and it said how each idea bites: the wisp card must be above the wisp's line 1, the bell is heard within 2 steps, the snuffer card keeps the candle lit and so keeps the shade still, and the rewrite at bell 6 pushes the bell card down. It also pointed out that the challenge has the same fewest pieces as Night V (3), so it is harder by the survival rate and the number of surviving setups, not by the pieces: that is the second clause of `isHarder`, and `pnpm verify` checks it.
+
+**What it could not do.** It said that `solve_level` does not list the surviving setups, so it did not enumerate all 9 and could not rule out a setup that skips an idea, and that it did not confirm that other bell positions fail. Both gaps are closed by tests in the repository, not by the agent: `N1.6` lists every surviving setup of Night V (each has the bell card at line 1 of the wisp, the candle card at line 1 of the snuffer, and no card that stays still except the snuffer's), and `N1.7` takes each idea out of a copy of the level (the shade waking at bell 10 makes 2 pieces enough; with no rewrite more setups survive; either card at line 2 loses). The agent did not run the midnight-ward tests, as nothing had changed.
+
+**What went wrong.** Two tool calls at the start of the run came back as `Failed`. The log does not say which tools they were, and the agent went on with a command and a file read and then the two MCP tools, so I do not know what they were. The transcript was not kept (it holds local paths).
+
+**Not shown.** This run checked the levels and did not tune them: Night V and the challenges were designed by hand with the solver before the agent saw them, so this is no evidence that the agent can design a night. The challenges of the other five nights were not given to it.
 
 ## The power: `haunt-kit`
 

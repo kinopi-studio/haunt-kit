@@ -35,7 +35,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `solve_level` and `explain_failure` for `night5` and a challenge, the descriptions, the agent file.
   - _Requirements: N2.8, N5.3_
 
-- [ ] 6.1 The agent is run for real
+- [x] 6.1 The agent is run for real
   - `kiro-cli chat --agent-engine v3 --agent level-designer --no-interactive --trust-all-tools` on Night V and a challenge, and Finding 4 in `docs/kiro-notes.md`.
   - _Requirements: N5.1, N5.2_
 
