@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { newPlayer } from './new-player.mjs';
+import { drawRoom, givePieces, settledCount } from './editor-check.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
@@ -318,6 +319,7 @@ async function midnightWard(browser, base) {
           await mustBeVisible(page, 'nights: challenge seals', '.challenge-seal', view, 6);
           await mustBeVisible(page, 'nights: fewest pieces', '.folio-pieces', view, 6);
           await mustBeVisible(page, 'nights: stamps', '.folio-stamp', view, 6);
+          await mustBeVisible(page, 'nights: Draw a night', 'a[data-link="draw"]', view);
           await levelPagesClear(page, view);
           await sealsClear(page, view);
           await challengeSealsClear(page, view);
@@ -328,6 +330,7 @@ async function midnightWard(browser, base) {
       }
     }
     await fullGame(browser, base, view);
+    await editorScreens(browser, base, view);
     await firstNight(base, view);
     // The other levels: the girl must read in every one.
     for (const id of ['prologue', 'night2', 'night3', 'night4', 'night5']) {
@@ -537,6 +540,76 @@ async function night3WastefulSetup(page) {
   await page.click('.hk-spec[data-actor="snuffer"] .hk-slot[data-at="1"]');
 }
 
+/**
+ * level-editor: the editor with a drawn night and its verdict (Night I's room, bell and two cards: the count is the solver's), and a shared
+ * night in play. At every size the room, the tools, the count and the verdict are whole in the window; on a desktop the page does not scroll,
+ * on a phone the tools are in the sticky dock, a tile is at least 44 px and the dock covers none of the pieces at the end of the page.
+ */
+async function editorScreens(browser, base, view) {
+  if (only && only !== 'midnight-ward') return;
+  const { page, context, errors } = await open(browser, view, `${base}/#/draw`);
+  await page.waitForSelector('.tile');
+  await drawRoom(page);
+  await givePieces(page);
+  const count = await settledCount(page);
+  if (!/^\d[\d,]* of [\d,]+ setups survive$/.test(count)) fail(`${view.name}: the editor's count reads "${count}"`);
+  // Choosing the bell and the cards scrolled the page on a phone: the shot and the checks are of the page from its top.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  if (view.name !== '1920x1080') await shot(page, 'midnight-ward-editor', view);
+  for (const [label, selector, min] of [['room', '.room-grid', 1], ['tiles', '.tile', 42], ['tools in the dock', '.draw-dock .pen', 8], ['count', '.draw-count', 1], ['targets', '.target', 4], ['fewest pieces', '.draw-fewest .piece', 3], ['Play it', '#play-it', 1], ['Share', '#share', 1], ['room size', '#taller', 1]]) {
+    await mustBeVisible(page, `editor: ${label}`, selector, view, min);
+  }
+  await noPageScroll(page, 'editor', view);
+  const size = await page.$eval('.tile', (t) => { const r = t.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+  if (size.w < (view.desktop ? 36 : 44) || size.h < (view.desktop ? 36 : 44)) fail(`${view.name}: editor: a tile is ${size.w | 0}x${size.h | 0}, under ${view.desktop ? 36 : 44} px`);
+  for (const b of await rects(page, '.pen, #share, #taller, #shorter, #clear-room, .toggle')) {
+    if (b.w < 36 || b.h < 36) fail(`${view.name}: editor: a control is ${b.w | 0}x${b.h | 0}, under 36 px`);
+  }
+  if (!view.desktop) {
+    // The dock is at the foot of the window, and when the page is scrolled to its end it covers no piece.
+    const dock = (await rects(page, '.draw-dock'))[0];
+    if (!dock || Math.abs(dock.y + dock.h - view.height) > 2) fail(`${view.name}: editor: the dock is not at the foot of the window`);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(150);
+    const covered = await page.evaluate(() => {
+      const d = document.querySelector('.draw-dock').getBoundingClientRect();
+      return [...document.querySelectorAll('.draw-pieces .card, .draw-pieces .draw-item, .draw-pieces .page-select')].filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > d.top + 2 && r.top < d.bottom - 2; }).length;
+    });
+    if (covered > 0) fail(`${view.name}: editor: the dock covers ${covered} piece(s) at the end of the page`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  } else {
+    // The side columns scroll inside their box, never the page.
+    const room = (await rects(page, '.room-plan'))[0];
+    if (!room || room.x + room.w > view.width) fail(`${view.name}: editor: the room is cut off`);
+  }
+  // Share, and open the link: the folio.
+  await page.click('#share');
+  const link = await page.inputValue('.draw-link-field');
+  for (const e of errors) fail(`${view.name}: console error: ${e}`);
+  await context.close();
+  const shared = await open(browser, view, link);
+  await shared.page.waitForSelector('canvas#room');
+  await shared.page.waitForTimeout(800);
+  if (view.name !== '1920x1080') await shot(shared.page, 'midnight-ward-shared-play', view);
+  if ((await shared.page.textContent('.bar .numeral')).trim() !== 'Drawn by a player') fail(`${view.name}: a shared night does not open with its folio`);
+  if (view.desktop) {
+    for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial')) await mustBeVisible(shared.page, `shared night: ${label}`, selector, view);
+    await mustBeVisible(shared.page, 'shared night: folio', '.bar .heading', view);
+    await noPageScroll(shared.page, 'shared night', view);
+    await frameHugsCanvas(shared.page, 'shared night', view);
+  } else await noPageScroll(shared.page, 'shared night', view);
+  for (const e of shared.errors) fail(`${view.name}: console error: ${e}`);
+  await shared.context.close();
+  // A broken link: a note, whole in the window.
+  const broken = await open(browser, view, `${base}/#/drawn/v1.nonsense`);
+  await broken.page.waitForSelector('[data-note="link"]');
+  await mustBeVisible(broken.page, 'broken link: note', '[data-note="link"]', view);
+  await noPageScroll(broken.page, 'broken link', view);
+  for (const e of broken.errors) fail(`${view.name}: console error: ${e}`);
+  await broken.context.close();
+}
+
 /** The screens of the full game: the dawn with its seals, the hint, the diary page, the ending and the level select with progress. */
 async function fullGame(browser, base, view) {
   // The dawn of Night II with the coach's setup: all three seals earned (every win has three pieces, the fewest, and fires both cards).
@@ -678,6 +751,7 @@ async function fullGame(browser, base, view) {
       await mustBeVisible(page, 'ending: Scare Cue link', 'a[data-link="scare-cue"]', view);
       await mustBeVisible(page, 'ending: repository link', 'a[data-link="repository"]', view);
       await mustBeVisible(page, 'ending: seals', '.idea .seal', view, 18);
+      await mustBeVisible(page, 'ending: Draw a night', 'a[data-link="draw"]', view);
     } else await shot(page, 'midnight-ward-ending-full', view, { fullPage: true });
     await noPageScroll(page, 'ending', view);
     for (const e of errors) fail(`${view.name}: console error: ${e}`);

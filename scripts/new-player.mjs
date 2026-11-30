@@ -51,7 +51,7 @@ export const hasBrowser = () => {
 };
 
 /** Builds the app into a temporary folder and serves it. Returns the address and a function that stops it and removes the folder. */
-async function serve() {
+export async function serve() {
   const appRoot = join(root, 'apps/midnight-ward');
   const outDir = join(tmpdir(), `haunt-kit-new-player-${process.pid}`);
   await build({ root: appRoot, logLevel: 'silent', build: { outDir, emptyOutDir: true } });
