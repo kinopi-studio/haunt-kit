@@ -321,7 +321,8 @@ describe('A10.5: the level select keeps each drawing in its own area and the gro
     const { services } = testServices();
     mountLevels(host, services, () => {}, { screen: 'nights' });
     const screenEl = host.querySelector('.nights-screen')!;
-    expect([...screenEl.children].map((c) => c.className)).toEqual(['screen-bar', 'nights-stage']);
+    expect([...screenEl.children].map((c) => c.className)).toEqual(['screen-bar', 'nights-stage', 'nights-more']);
+    // (level-editor E5.1: the `Draw a night` link is a third child, in the foot of the page, and leaves the group of the stage as it was.)
     // The Sound and Music buttons are one group on the right (sound-pass S5.2).
     expect([...host.querySelector('.screen-bar')!.children].map((c) => c.tagName)).toEqual(['A', 'DIV']);
     expect([...host.querySelectorAll('.screen-bar .bar-tools > button')].map((b) => b.className)).toEqual(['toggle mute', 'toggle music']);
