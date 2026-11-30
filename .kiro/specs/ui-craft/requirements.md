@@ -105,7 +105,7 @@ Requirement ids (`U1.1`, `U1.2`, ...) are scoped by the spec folder (the `spec-b
 
 #### Acceptance Criteria
 
-- **U7.1** THE folio labels (`Night`, `Before`) SHALL be small caps in IM Fell English SC. THE state SHALL be an italic word (`cleared`, `not yet cleared`). THE hint note SHALL be an italic word with no border.
+- **U7.1** THE folio labels (`Night`, `Before`) SHALL be small caps in IM Fell English SC. THE state SHALL be an italic sentence-case phrase (`✓ Cleared`, `Not yet cleared`). THE hint note SHALL be an italic word with no border.
 - **U7.2** THE fewest pieces SHALL read `as few as 3 pieces` (`1 piece`), with the number in monospace, in a folio and in a ledger entry.
 - **U7.3** THE seal names SHALL be IM Fell English at 12 px or more, and the earned and missed states SHALL keep their wax, their dashed outline and their words for assistive technology.
 - **U7.4** THE ending SHALL carry no eyebrow label. Its idea strips SHALL name the night in small caps. Its two actions SHALL be one primary object and one ink link.

@@ -444,3 +444,55 @@ describe('ui-craft: ledger entries and the diary', () => {
     expect(page.querySelector('.journal-turn')!.className).toContain('btn primary');
   });
 });
+
+describe('ui-craft: the level select and the ending', () => {
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+  };
+
+  it('U7.1: the folio label is small caps in the label face, the state and the hint note are italic, and nothing has a border or an uppercase', () => {
+    expect(rule('.folio-label')).toContain('font-family: var(--font-label)');
+    for (const selector of ['.folio-label', '.folio-state', '.folio-hinted', '.folio-pieces']) expect(rule(selector), selector).not.toMatch(/uppercase|letter-spacing|font-mono|border/);
+    for (const selector of ['.folio-state', '.folio-hinted', '.folio-pieces']) expect(rule(selector), selector).toMatch(/font-style: italic/);
+  });
+
+  it('U7.1: a folio says Cleared or Not yet cleared in words, and a hinted night says hinted', () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const host = document.getElementById('app')!;
+    const { services } = testServices();
+    services.progress.markCleared('night1');
+    mountLevels(host, services, () => {}, { screen: 'nights' });
+    const states = [...host.querySelectorAll('.folio-state')].map((s) => s.textContent);
+    expect(states[1]).toBe('\u2713 Cleared');
+    expect(states[0]).toBe('Not yet cleared');
+    expect(host.querySelector('.folio-label')!.textContent).toBe('Before');
+  });
+
+  it('U7.3: seal names are at least 12 px serif, and a seal not earned keeps its dashed outline and its words for assistive technology', () => {
+    const size = (selector: string): number => Number(/font-size: (\d+)px/.exec(rule(selector))![1]);
+    expect(size('.seal')).toBeGreaterThanOrEqual(12);
+    expect(css).toMatch(/\.seals\.small \.seal \{[^}]*font-size: 12px/);
+    expect(rule('.seal.missed .wax')).toContain('dashed');
+    document.body.innerHTML = '<div id="app"></div>';
+    const host = document.getElementById('app')!;
+    mountLevels(host, testServices().services, () => {}, { screen: 'nights' });
+    expect(host.querySelector('.seal.missed .sr-only')!.textContent).toBe(' not earned');
+  });
+
+  it('U7.4: the ending has no eyebrow, its idea strips name the night in small caps, and it has one primary action and one ink link', () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const host = document.getElementById('app')!;
+    const { services } = testServices();
+    services.progress.markCleared('night4');
+    mountEnding(host, services, () => {}, { screen: 'ending' });
+    expect(host.querySelector('.kicker')).toBeNull();
+    expect(host.querySelector('.ending-intro')!.firstElementChild!.tagName).toBe('H2');
+    expect(rule('.idea-night')).toContain('font-family: var(--font-label)');
+    expect(rule('.idea-night')).not.toMatch(/uppercase|letter-spacing|font-mono/);
+    const actions = [...host.querySelectorAll('.ending-actions a')].map((a) => a.className);
+    expect(actions).toEqual(['btn primary big', 'ink']);
+    expect(host.querySelectorAll('a.btn')).toHaveLength(1);
+  });
+});

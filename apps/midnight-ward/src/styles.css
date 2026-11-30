@@ -222,20 +222,20 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .folio:focus-visible { box-shadow: inset 0 0 0 3px var(--amber); }
 .folio-mark { grid-row: 5; justify-self: end; align-self: end; width: 88px; height: 88px; opacity: .3; mix-blend-mode: multiply; pointer-events: none; }
 .folio-mark svg { width: 100%; height: 100%; display: block; }
-.folio-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-label); }
+.folio-label { font-family: var(--font-label); font-size: 17px; line-height: 1; color: var(--ink-label); }
 .folio-numeral { font-size: clamp(44px, 6vw, 62px); line-height: 1; }
 .folio-concept { font-style: italic; font-size: 20px; color: #4a2e0f; }
 .folio-lesson { font-size: 16px; color: var(--ink-paper); }
 .folio-foot { grid-row: 7; display: grid; gap: 6px; }
-.folio-pieces { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--ink-label); }
-.folio-hinted { justify-self: start; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #4a2e0f; border: 1px solid rgba(74, 46, 15, .6); padding: 0 6px; }
-.folio-state { grid-row: 6; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-label); }
+.folio-pieces { font-style: italic; font-size: 15px; color: var(--ink-label); }
+.folio-hinted { justify-self: start; font-style: italic; font-size: 15px; color: #4a2e0f; }
+.folio-state { grid-row: 6; font-style: italic; font-size: 16px; color: var(--ink-label); }
 .folio.cleared .folio-state { color: #3d2900; }
 .folio.cleared::after { content: ""; position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 2px rgba(184, 130, 40, .75); pointer-events: none; }
 /* A cleared night is stamped: a lump of gold-brown wax with a tick pressed into it. Its tick is also written in the line at the foot of the page. */
 .folio-stamp {
   position: absolute; top: 14px; right: 16px; width: 46px; height: 46px; display: grid; place-items: center; transform: rotate(8deg);
-  font-family: var(--font-mono); font-size: 24px; color: #3c2008; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
+  font-size: 24px; color: #3c2008; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
   background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
   box-shadow: inset 0 0 0 3px rgba(80, 44, 12, .5), inset 2px 3px 4px rgba(255, 232, 190, .45), 0 3px 4px rgba(0, 0, 0, .45);
 }
@@ -303,7 +303,6 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .ending-screen { max-width: 1320px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 22px 24px 28px; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
 .ending-stage { align-self: center; display: grid; grid-template-columns: minmax(280px, 4fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
 .ending-intro { display: grid; gap: 14px; align-content: center; }
-.ending-intro .kicker { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--teal); }
 .ending-intro h2 { margin: 0; font-weight: 400; font-size: clamp(36px, 4.6vw, 62px); line-height: 1.05; color: #f3e6c4; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 28px rgba(242, 165, 65, .22); }
 .ending-sub { margin: 0; font-style: italic; font-size: clamp(17px, 1.5vw, 21px); color: var(--parchment); text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
 .ending-actions { display: grid; gap: 10px; justify-items: start; margin-top: 6px; }
@@ -313,13 +312,13 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .idea:nth-child(odd) { transform: rotate(-.35deg); }
 .idea:nth-child(even) { transform: rotate(.3deg); }
 .idea-head { grid-column: 1; display: flex; align-items: baseline; gap: 10px; }
-.idea-no { font-family: var(--font-mono); font-size: 13px; color: var(--ink-label); }
+.idea-no { font-style: italic; font-size: 16px; color: var(--ink-label); }
 .idea h3 { margin: 0; font-weight: 400; font-size: 22px; line-height: 1.1; }
-.idea-night { margin-left: auto; white-space: nowrap; font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-label); }
+.idea-night { margin-left: auto; white-space: nowrap; font-family: var(--font-label); font-size: 16px; color: var(--ink-label); }
 .idea-line { grid-column: 1; margin: 0; font-size: 16px; line-height: 1.3; }
 .idea .seals { grid-column: 2; grid-row: 1 / span 2; align-self: center; flex-wrap: nowrap; }
 .idea .seal { color: #3d2900; }
-.seals.small .seal { grid-template-columns: auto; justify-items: center; gap: 2px; font-size: 10px; }
+.seals.small .seal { grid-template-columns: auto; justify-items: center; gap: 2px; font-size: 12px; }
 .seals.small .seal .wax { grid-row: auto; width: 28px; height: 28px; }
 .seals.small .seal .seal-mark { display: none; }
 @media (max-width: 900px) {

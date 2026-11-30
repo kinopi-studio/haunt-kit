@@ -33,7 +33,6 @@ export const mountEnding: Mount = (root, services, go) => {
   const stage = el(doc, 'section', 'ending-stage');
   const intro = el(doc, 'div', 'ending-intro');
   intro.append(
-    el(doc, 'p', 'kicker', 'The last page'),
     el(doc, 'h2', '', 'Dawn, and the nights after'),
     el(doc, 'p', 'ending-sub', 'Five nights, five things you can now see in any spec, however long, and however sure of itself.'),
   );

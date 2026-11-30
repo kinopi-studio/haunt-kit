@@ -32,7 +32,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the loss headline has no filled background, the dawn sentence keeps its text with `.num` spans, the diary label.
   - _Requirements: U4.6, U4.7, U7.2_
 
-- [ ] 7.1 The level select and the ending
+- [x] 7.1 The level select and the ending
   - `screens/levels.ts`, `screens/ending.ts`, `styles.css`: small-caps folio labels, italic state, hinted without a border, seal names, the ending without an eyebrow, one primary and one ink link.
   - Tests: folio text and states, no kicker, the links.
   - _Requirements: U7.1, U7.3, U7.4_
