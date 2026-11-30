@@ -11,7 +11,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the goal is on every night in every phase, the bells stay, the Prologue and Night I lessons say the loop, the others keep their lesson, no monospace.
   - _Requirements: F1.1, F1.2, F1.3, F1.4_
 
-- [ ] 3.1 The interior wall is a wall
+- [x] 3.1 The interior wall is a wall
   - `render/walls.ts`, `render/geometry.ts`: interior blocks drawn as slabs with the plaster face and the cap of the outer walls, end faces at the gap; `scripts` look at the Prologue at three sizes.
   - Tests: `walls.test.ts` (slab geometry for interior and outer blocks, the end of a run, collisions untouched).
   - _Requirements: F6.1, F6.2, F6.3_

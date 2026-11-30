@@ -1,6 +1,6 @@
 import { project } from './camera';
 import type { Camera, Projected } from './camera';
-import { WALL_BACK, WALL_THICKNESS, wallHeight } from './geometry';
+import { WALL_BACK, WALL_THICKNESS, interiorSlab, wallHeight } from './geometry';
 import { CURTAIN, ET, LEDGE, Materials, PLASTER, WINDOW, plasterVariant } from './materials';
 import { isWall } from './surface';
 import type { MapInfo } from './surface';
@@ -32,7 +32,9 @@ type P = Pick<Projected, 'X' | 'Y'>;
  * The floor area a block covers, in tiles. A wall on the edge of the map is a thin slab (`WALL_THICKNESS`) against the
  * floor: its outer side, the one that faces out of the map, is pulled in. Inner walls and the corners where walls meet keep their tile.
  */
-export function slab(map: Pick<MapInfo, 'w' | 'h'>, x: number, y: number): { x0: number; x1: number; y0: number; y1: number } {
+export function slab(map: Pick<MapInfo, 'w' | 'h'> & Partial<Pick<MapInfo, 'walls'>>, x: number, y: number): { x0: number; x1: number; y0: number; y1: number } {
+  const inner = map.walls ? interiorSlab({ w: map.w, h: map.h, walls: map.walls }, x, y) : null;
+  if (inner) return inner;
   const cut = 1 - WALL_THICKNESS;
   return {
     x0: x + (x === 0 ? cut : 0),
@@ -101,8 +103,8 @@ export function drawWallBlock(ctx: CanvasRenderingContext2D, cam: Camera, map: M
     line(ctx, quad[3]!, quad[2]!, 'rgba(255, 235, 200, .14)', 1);
     line(ctx, quad[0]!, quad[1]!, 'rgba(0, 0, 0, .55)', 2);
   };
-  if (cam.cx > x + 1 && !isWall(map, x + 1, y)) sideFace(x1);
-  if (cam.cx < x && !isWall(map, x - 1, y)) sideFace(x0);
+  if (cam.cx > x1 && !isWall(map, x + 1, y)) sideFace(x1);
+  if (cam.cx < x0 && !isWall(map, x - 1, y)) sideFace(x0);
 
   const southOpen = !isWall(map, x, y + 1) || y === map.h - 1;
   const ledge = y === map.h - 1;
@@ -151,8 +153,17 @@ export function drawWallRims(ctx: CanvasRenderingContext2D, cam: Camera, map: Ma
     if (!isWall(map, b.x, b.y + 1) || ledge) {
       line(ctx, p(x0, y1), p(x1, y1), ledge ? 'rgba(255, 214, 150, .75)' : 'rgba(170, 200, 232, .42)', ledge ? 2 : 1.5);
     }
-    if (cam.cx > b.x + 1 && !isWall(map, b.x + 1, b.y)) line(ctx, p(x1, y0), p(x1, y1), 'rgba(170, 200, 232, .36)', 1.5);
-    if (cam.cx < b.x && !isWall(map, b.x - 1, b.y)) line(ctx, p(x0, y0), p(x0, y1), 'rgba(170, 200, 232, .36)', 1.5);
+    // An interior slab is lit along both long edges of its top, so that it reads as a wall with a thickness.
+    if (interiorSlab(map, b.x, b.y)) {
+      if (y1 - y0 > x1 - x0) {
+        line(ctx, p(x0, y0), p(x0, y1), 'rgba(170, 200, 232, .3)', 1.5);
+        line(ctx, p(x1, y0), p(x1, y1), 'rgba(170, 200, 232, .3)', 1.5);
+      } else {
+        line(ctx, p(x0, y0), p(x1, y0), 'rgba(170, 200, 232, .3)', 1.5);
+      }
+    }
+    if (cam.cx > x1 && !isWall(map, b.x + 1, b.y)) line(ctx, p(x1, y0), p(x1, y1), 'rgba(170, 200, 232, .36)', 1.5);
+    if (cam.cx < x0 && !isWall(map, b.x - 1, b.y)) line(ctx, p(x0, y0), p(x0, y1), 'rgba(170, 200, 232, .36)', 1.5);
   }
   ctx.lineCap = 'butt';
 }

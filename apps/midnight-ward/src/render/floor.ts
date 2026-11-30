@@ -1,4 +1,6 @@
 import { project } from './camera';
+import { interiorSlab } from './geometry';
+import type { SlabRect } from './geometry';
 import type { Camera } from './camera';
 import { AMBER, ROOM, TEAL } from './theme';
 import { FLOOR_T, paintAmbientOcclusion, paintFloorBoards, paintRug, paintWornPath } from './materials';
@@ -42,16 +44,63 @@ const RANGE_TONE: Record<RangeMark['tone'], { fill: string; line: string }> = {
  * bed, the rug under the bed, and ambient occlusion along every wall and in every corner. The moonlight itself is
  * light, not paint: it belongs to the light layer.
  */
+/**
+ * The shade a slab of an interior wall throws on the floor on each side of it, and a darker one past its ends, where the way through
+ * is. The tile of such a wall is floor with a slab standing on it, so no black is painted over it (F6.1, F6.2).
+ */
+function paintSlabShadow(ctx: CanvasRenderingContext2D, map: MapInfo, slab: SlabRect, T: number): void {
+  const depth = T * 0.3;
+  const vertical = slab.y1 - slab.y0 > slab.x1 - slab.x0;
+  const near = (x: number, y: number): boolean => isWall(map, Math.floor(x), Math.floor(y));
+  const side = (x0: number, y0: number, x1: number, y1: number, rx: number, ry: number, rw: number, rh: number): void => {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, 'rgba(0, 0, 0, .6)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(rx, ry, rw, rh);
+  };
+  const { x0, x1, y0, y1 } = { x0: slab.x0 * T, x1: slab.x1 * T, y0: slab.y0 * T, y1: slab.y1 * T };
+  // Past an end of the wall (not into the next block of it) lies the opening: a soft shade round the end, so that it reads as a gap.
+  const end = (cx: number, cy: number): void => {
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, depth * 2.6);
+    g.addColorStop(0, 'rgba(0, 0, 0, .55)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - depth * 2.6, cy - depth * 2.6, depth * 5.2, depth * 5.2);
+  };
+  if (vertical) {
+    side(x0, 0, x0 - depth, 0, x0 - depth, y0, depth, y1 - y0);
+    side(x1, 0, x1 + depth, 0, x1, y0, depth, y1 - y0);
+    if (!near(slab.x0, slab.y0 - 0.5)) end((x0 + x1) / 2, y0);
+    if (!near(slab.x0, slab.y1 + 0.5)) end((x0 + x1) / 2, y1);
+  } else {
+    side(0, y0, 0, y0 - depth, x0, y0 - depth, x1 - x0, depth);
+    side(0, y1, 0, y1 + depth, x0, y1, x1 - x0, depth);
+    if (!near(slab.x0 - 0.5, slab.y0)) end(x0, (y0 + y1) / 2);
+    if (!near(slab.x1 + 0.5, slab.y0)) end(x1, (y0 + y1) / 2);
+  }
+}
+
 function drawBase(ctx: CanvasRenderingContext2D, map: MapInfo): void {
   const T = TEXTURE_TILE;
   paintFloorBoards(ctx, map);
   ctx.fillStyle = ROOM.void;
-  for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) if (isWall(map, x, y)) ctx.fillRect(x * T, y * T, T, T);
+  const slabs: SlabRect[] = [];
+  for (let y = 0; y < map.h; y++) {
+    for (let x = 0; x < map.w; x++) {
+      if (!isWall(map, x, y)) continue;
+      const slab = interiorSlab(map, x, y);
+      if (slab) slabs.push(slab);
+      else ctx.fillRect(x * T, y * T, T, T);
+    }
+  }
   const wx = windowColumn(map);
   if (!isWall(map, wx, 1)) paintWornPath(ctx, map, wx);
   if (map.bed) paintRug(ctx, map.bed);
   if (map.window) paintWindowTarget(ctx, map.window, T);
-  paintAmbientOcclusion(ctx, map, (x, y) => isWall(map, x, y));
+  // The tile of an interior slab is floor: only the outer walls and the pillars shade the tiles beside them.
+  paintAmbientOcclusion(ctx, map, (x, y) => isWall(map, x, y) && interiorSlab(map, x, y) === null);
+  for (const slab of slabs) paintSlabShadow(ctx, map, slab, T);
 }
 
 function diamond(ctx: CanvasRenderingContext2D, map: MapInfo, mark: RangeMark): void {
