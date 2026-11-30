@@ -854,12 +854,12 @@ select:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .item-icon svg { width: 28px; height: 28px; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
 .item-tally { flex: 1 1 auto; min-width: 72px; color: var(--ink-bright); }
 .item-tally svg { display: block; height: 16px; width: auto; }
-.draw-item .ink.step, .draw-card-row .ink.step { flex: none; padding: 0; }
-.draw-card-row { display: flex; align-items: center; gap: var(--s1); }
-.draw-card-row .card { flex: 1 1 auto; min-height: 36px; padding: 5px 44px 5px 10px; font-size: 14px; line-height: 1.25; }
-.draw-card-row .card .tag { width: auto; height: 16px; margin-top: -8px; }
-.draw-card-row .card .tag svg { width: auto; height: 16px; }
-.draw-card-row .card:disabled:not([aria-pressed="true"]) { opacity: .5; }
+.draw-item .ink.step, .draw-card-row .ink.step, .draw-blank-row .ink.step { flex: none; padding: 0; }
+.draw-card-row, .draw-blank-row { display: flex; align-items: center; gap: var(--s1); }
+.draw-card-row .card, .draw-blank-row .card { flex: 1 1 auto; min-height: 36px; padding: 5px 44px 5px 10px; font-size: 14px; line-height: 1.25; }
+.draw-card-row .card .tag, .draw-blank-row .card .tag { width: auto; height: 16px; margin-top: -8px; }
+.draw-card-row .card .tag svg, .draw-blank-row .card .tag svg { width: auto; height: 16px; }
+.draw-card-row .card:disabled:not([aria-pressed="true"]), .draw-blank-row .card:disabled:not([aria-pressed="true"]) { opacity: .5; }
 /* The tools: eight pictures in the dock. The pen in hand has the amber line under it, as an item in the tray has. */
 .draw-dock .dock-inner { flex-wrap: nowrap; justify-content: flex-start; gap: 2px; }
 .pen { flex: 0 1 48px; min-width: 0; justify-content: center; padding: var(--s1) 0; }

@@ -35,7 +35,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the three states with their names and captions, links and focus, a locked address, storage with a failing `localStorage`, seals under their own id, the dawn button, the tools for both ids.
   - _Requirements: W5.1, W5.2, W5.3, W5.4, W5.5, W5.6_
 
-- [ ] 8.1 Blank cards in the editor
+- [x] 8.1 Blank cards in the editor
   - `BLANK_OFFERS`, `Drawing.blanks`, the limits, `levelOf`, `setupBudget`, the analysis, the share tail, the slips of the editor, a drawn night with a blank card in play.
   - Tests: the limits, the code of a drawing with no blank card is what it was, the round trip (fast-check), at most 40 characters, bad codes, the count equals `solveLevel`, the cap, the built-in nights still expressible, the ink levels not.
   - _Requirements: W6.1, W6.2, W6.3, W6.4, W6.5_

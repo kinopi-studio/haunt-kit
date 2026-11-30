@@ -5,9 +5,11 @@ import type { Analysis } from '../analysis';
 import {
   CARD_SET,
   ITEM_TYPES,
+  BLANK_OFFERS,
   LIMITS,
   PENS,
   TEMPLATES,
+  addBlank,
   addCard,
   checkDrawing,
   countTiles,
@@ -17,6 +19,7 @@ import {
   normalize,
   paint,
   penChar,
+  removeBlank,
   removeCard,
   resize,
   setItems,
@@ -559,7 +562,7 @@ class EditorScreen implements Screen {
       card.setAttribute('aria-roledescription', 'card');
       card.setAttribute('aria-label', `Give the card ${text}`);
       card.setAttribute('aria-pressed', String(n > 0));
-      card.disabled = d.cards.length >= LIMITS.cards;
+      card.disabled = d.cards.length + (d.blanks?.length ?? 0) >= LIMITS.cards;
       card.append(el(doc, 'span', 'sentence', text));
       if (n > 0) {
         const tally = el(doc, 'span', 'tag');
@@ -577,6 +580,41 @@ class EditorScreen implements Screen {
       less.disabled = n === 0;
       less.addEventListener('click', () => {
         this.drawing = removeCard(this.drawing, index);
+        this.changed();
+      });
+      row.append(card, less);
+      cards.append(row);
+    });
+    // The blank cards: a card the player writes. Each offer is a small slip with the words it gives, and a tally of how many of it the night gets.
+    BLANK_OFFERS.forEach((offer, index) => {
+      const n = (d.blanks ?? []).filter((b) => b === index).length;
+      const text = `A blank card for ${offer.name}`;
+      const row = el(doc, 'div', 'draw-blank-row');
+      const card = el(doc, 'button', 'card blank-offer');
+      card.type = 'button';
+      card.dataset.blank = String(index);
+      card.dataset.key = `blank-${index}`;
+      card.setAttribute('aria-roledescription', 'blank card');
+      card.setAttribute('aria-label', `Give ${text.charAt(0).toLowerCase()}${text.slice(1)}`);
+      card.setAttribute('aria-pressed', String(n > 0));
+      card.disabled = (d.blanks ?? []).length >= LIMITS.blanks || d.cards.length + (d.blanks ?? []).length >= LIMITS.cards;
+      card.append(el(doc, 'span', 'sentence', text));
+      if (n > 0) {
+        const tally = el(doc, 'span', 'tag');
+        tally.innerHTML = tallyMarks(n);
+        card.append(tally);
+      }
+      card.addEventListener('click', () => {
+        this.drawing = addBlank(this.drawing, index);
+        this.services.sfx.pickCard();
+        this.changed();
+      });
+      const less = setIcon(el(doc, 'button', 'ink step'), GLYPH.minus, `Take away ${text.charAt(0).toLowerCase()}${text.slice(1)}`, 'down end');
+      less.type = 'button';
+      less.dataset.key = `blank-less-${index}`;
+      less.disabled = n === 0;
+      less.addEventListener('click', () => {
+        this.drawing = removeBlank(this.drawing, index);
         this.changed();
       });
       row.append(card, less);

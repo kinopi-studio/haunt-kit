@@ -1,4 +1,4 @@
-import { CARD_SET, ITEM_TYPES, KINDS, LIMITS, TEMPLATES, TILES, checkDrawing, levelOf, normalize } from './drawing';
+import { BLANK_OFFERS, CARD_SET, ITEM_TYPES, KINDS, LIMITS, TEMPLATES, TILES, checkDrawing, levelOf, normalize } from './drawing';
 import type { Drawing, Kind } from './drawing';
 import type { LevelDef } from './levels';
 
@@ -10,10 +10,12 @@ import type { LevelDef } from './levels';
  *   2 bits    the template of the girl, the wisp, the shade, the snuffer
  *   2 bits    the bells, the salt, the candles
  *   2 bits    the number of cards, then 3 bits for each card (an index into `CARD_SET`)
+ *   0 or 4+   only when the drawing has a blank card: a 1 bit, 1 bit for the number of blank cards minus one, then 2 bits for each (an index into
+ *             `BLANK_OFFERS`). A drawing with none has no such tail, so its code is what it was before blank cards. Padding is zeros, so a 1 here is a tail.
  *   0-7 bits  zero padding up to a whole byte
  *   8 bits    the check byte: CRC-8 (polynomial 0x07) of every byte before it
  *
- * The longest code, with a room of 9 rows and 3 cards, is 34 characters. One drawing has one code: a decoded code is encoded again and must be
+ * The longest code, with a room of 9 rows, 3 cards and the tail of a blank card, is 35 characters. One drawing has one code: a decoded code is encoded again and must be
  * the code it came from, so that padding that is not zero, or a template for a kind with no ghost, is rejected and no night has two spellings.
  */
 export const VERSION = 1;
@@ -45,6 +47,10 @@ class Writer {
 class Reader {
   at = 0;
   constructor(private readonly bytes: readonly number[], private readonly end: number) {}
+  /** The bits not read yet. */
+  get left(): number {
+    return this.end - this.at;
+  }
   take(width: number): number {
     let value = 0;
     for (let i = 0; i < width; i++) {
@@ -110,6 +116,11 @@ export function encodeDrawing(drawing: Drawing): string {
   for (const type of ITEM_TYPES) w.put(d.items[type], 2);
   w.put(d.cards.length, 2);
   for (const card of d.cards) w.put(card, 3);
+  if (d.blanks && d.blanks.length > 0) {
+    w.put(1, 1);
+    w.put(d.blanks.length - 1, 1);
+    for (const offer of d.blanks) w.put(offer, 2);
+  }
   const bytes = w.bytes();
   return PREFIX + toBase64Url([...bytes, crc8(bytes)]);
 }
@@ -168,6 +179,17 @@ function read(code: unknown): Decoded {
     cards.push(card);
   }
   const drawing: Drawing = { rows, templates, items, cards };
+  // A tail only when the next bit is a 1: zeros are the padding of a drawing with no blank card.
+  if (r.left > 0 && r.take(1) === 1) {
+    const blanks: number[] = [];
+    const count = r.take(1) + 1;
+    for (let i = 0; i < count; i++) {
+      const offer = r.take(2);
+      if (offer >= BLANK_OFFERS.length) return fail('A blank card in the code is not one of the offers of the editor.');
+      blanks.push(offer);
+    }
+    drawing.blanks = blanks;
+  }
   const problems = checkDrawing(drawing);
   if (problems.length > 0) return fail(problems[0]!);
   if (encodeDrawing(drawing) !== code) return fail('The code is not the way the editor writes this night.');

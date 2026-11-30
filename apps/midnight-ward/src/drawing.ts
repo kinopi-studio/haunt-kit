@@ -1,5 +1,5 @@
 import { loadSpec } from 'haunt-kit';
-import type { Rule } from 'haunt-kit';
+import type { BlankSpec, Rule } from 'haunt-kit';
 import { CHALLENGES } from './levels-challenges';
 import { LEVELS } from './levels';
 import type { LevelDef } from './levels';
@@ -18,6 +18,8 @@ export interface Drawing {
   items: Record<PlacedItem, number>;
   /** Indexes into `CARD_SET`, in the order the player gets them. */
   cards: number[];
+  /** Blank cards, as indexes into `BLANK_OFFERS`: each is a card the player writes from that offer. Absent when there is none. */
+  blanks?: number[];
 }
 
 export type Kind = 'girl' | 'wisp' | 'shade' | 'snuffer';
@@ -31,7 +33,7 @@ export const ITEM_TYPES: readonly PlacedItem[] = ['bell', 'salt', 'candle'];
 export const TILES = '.#BWwsnc';
 
 /** What may be drawn, and the most of each. */
-export const LIMITS = { width: 9, minHeight: 7, maxHeight: 9, ghosts: 3, windows: 1, candles: 2, items: 3, perItem: 3, cards: 3 } as const;
+export const LIMITS = { width: 9, minHeight: 7, maxHeight: 9, ghosts: 3, windows: 1, candles: 2, items: 3, perItem: 3, cards: 3, blanks: 2 } as const;
 
 /** A character spec taken from the nights. The lines are the lines of a spec file, word for word. */
 export interface Template {
@@ -92,6 +94,20 @@ export const CARD_SET: readonly Rule[] = [
   { kw: 'IF', cond: 'bell_near', act: 'away_girl' },
   { kw: 'WHEN', cond: 'tick_after', act: 'toward_bed', n: 5 },
   { kw: 'IF', cond: 'candle_near', act: 'toward_girl' },
+];
+
+/**
+ * What a blank card of a drawn night may offer: three short lists of registered words (every list is checked by `checkBlank`, at most 8 rules). Like
+ * `CARD_SET` it is a literal, so that a share code means the same offers for ever, and the order is part of the code.
+ */
+export interface BlankOffer {
+  name: string;
+  spec: BlankSpec;
+}
+export const BLANK_OFFERS: readonly BlankOffer[] = [
+  { name: 'the bell or the girl', spec: { conds: [{ cond: 'bell_near' }, { cond: 'girl_near' }], acts: ['stay', 'away_girl'] } },
+  { name: 'the candle or the girl', spec: { conds: [{ cond: 'candle_near' }, { cond: 'girl_near' }], acts: ['stay', 'toward_girl'] } },
+  { name: 'the clock or the bell', spec: { conds: [{ cond: 'tick_after', ns: [4, 8] }, { cond: 'bell_near' }], acts: ['stay', 'away_girl'] } },
 ];
 
 /** The index of a rule in the card set, or -1. */
@@ -159,6 +175,9 @@ export function checkDrawing(d: Drawing): string[] {
   }
   if (itemTotal(d.items) > LIMITS.items) problems.push(`You can have ${LIMITS.items} items in all.`);
   if (d.cards.length > LIMITS.cards || d.cards.some((c) => !isInt(c, 0, CARD_SET.length - 1))) problems.push(`You can have ${LIMITS.cards} cards in all, from the cards of the nights.`);
+  const blanks = d.blanks ?? [];
+  if (blanks.length > LIMITS.blanks || blanks.some((b) => !isInt(b, 0, BLANK_OFFERS.length - 1))) problems.push(`You can have ${LIMITS.blanks} blank cards, each from one of the ${BLANK_OFFERS.length} offers.`);
+  else if (d.cards.length + blanks.length > LIMITS.cards) problems.push(`You can have ${LIMITS.cards} cards in all, blank ones included.`);
   if (countTiles(rows, '.') < itemTotal(d.items)) problems.push('There is not enough bare floor for the items.');
   return problems;
 }
@@ -168,7 +187,9 @@ export function normalize(d: Drawing): Drawing {
   const on = new Set<Kind>(['girl', ...kindsOnBoard({ rows: d.rows.slice(1, -1) })]);
   const templates = { ...d.templates };
   for (const kind of KINDS) if (!on.has(kind)) templates[kind] = 0;
-  return { rows: [...d.rows], templates, items: { ...d.items }, cards: [...d.cards] };
+  const out: Drawing = { rows: [...d.rows], templates, items: { ...d.items }, cards: [...d.cards] };
+  if (d.blanks && d.blanks.length > 0) out.blanks = [...d.blanks];
+  return out;
 }
 
 /** The spec text of a drawing: a section for the girl and for each kind of ghost on the board, its lines word for word from the nights. */
@@ -190,6 +211,7 @@ export function levelOf(d: Drawing, code: string): LevelDef {
     specText: specTextOf(n),
     items: ITEM_TYPES.flatMap((t) => Array<PlacedItem>(n.items[t]).fill(t)),
     cards: n.cards.map((c) => ({ ...CARD_SET[c]! })),
+    ...(n.blanks ? { blanks: n.blanks.map((b) => BLANK_OFFERS[b]!.spec) } : {}),
     drawn: { code },
   };
 }
@@ -197,6 +219,8 @@ export function levelOf(d: Drawing, code: string): LevelDef {
 /** The drawing of a built-in night or challenge, or `null` when it cannot be expressed (a rule that no template holds, a card outside the set). */
 export function drawingOfLevel(level: LevelDef): Drawing | null {
   const registry = createRegistry();
+  // A level with a blank card has the offer of its own: the editor's three offers are not it.
+  if (level.blanks) return null;
   const { spec, errors } = loadSpec(level.specText, registry);
   if (errors.length > 0) return null;
   const inside = level.rows.slice(1, -1).map((r) => r.slice(1, -1));
@@ -303,7 +327,25 @@ export function setItems(d: Drawing, type: PlacedItem, count: number): Drawing {
 
 /** One more of a card, at the end of the list. Unchanged at the limit. */
 export function addCard(d: Drawing, card: number): Drawing {
-  return d.cards.length >= LIMITS.cards || card < 0 || card >= CARD_SET.length ? d : { ...d, cards: [...d.cards, card] };
+  return d.cards.length + (d.blanks?.length ?? 0) >= LIMITS.cards || card < 0 || card >= CARD_SET.length ? d : { ...d, cards: [...d.cards, card] };
+}
+
+/** One more blank card of an offer. Unchanged at the limit of blank cards, or of cards in all. */
+export function addBlank(d: Drawing, offer: number): Drawing {
+  const blanks = d.blanks ?? [];
+  if (offer < 0 || offer >= BLANK_OFFERS.length || blanks.length >= LIMITS.blanks || d.cards.length + blanks.length >= LIMITS.cards) return d;
+  return { ...d, blanks: [...blanks, offer].sort((a, b) => a - b) };
+}
+
+/** One less blank card of an offer. */
+export function removeBlank(d: Drawing, offer: number): Drawing {
+  const blanks = d.blanks ?? [];
+  const at = blanks.indexOf(offer);
+  if (at < 0) return d;
+  const rest = blanks.filter((_, i) => i !== at);
+  const { blanks: _gone, ...without } = d;
+  void _gone;
+  return rest.length > 0 ? { ...without, blanks: rest } : without;
 }
 
 /** One less of a card: the last time it is in the list. */
