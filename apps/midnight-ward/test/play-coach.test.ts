@@ -41,7 +41,7 @@ describe('coach', () => {
   it('M7.1: the Prologue and Night I show a coach on the first visit, and Night IV does not', () => {
     open('prologue');
     expect(visible()).toBe(true);
-    expect(q('.coach .tag').textContent).toBe('Tutorial \u00B7 Prologue');
+    expect(q('.coach .tag').textContent).toBe('Tutorial, Prologue');
     open('night1');
     expect(visible()).toBe(true);
     open('night4');

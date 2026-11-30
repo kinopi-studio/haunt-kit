@@ -71,7 +71,7 @@ A slip is one element with a paper pseudo-element, so that its shadow (a `filter
 ```
 
 - **Tutorial slip** (`.coach.slip`): in `.room`, after the board slot, with `margin-top: -6px` so that it tucks under the frame; `max-width: min(640px, 100%)`, `align-self: center`. Italic 15 px. A corner `×` (`#coach-hide`). It keeps `role="status"` and the coach's `.pulse` and `.done` states. The tag span stays in the DOM for assistive technology (`sr-only`, the night's name) but is not drawn. On the stacked layout it sits between the board and the tray.
-- **Hint slip** (`.hint.slip`): teal ink `#0f4f4a`, above the tray in the side column.
+- **Hint slip** (`.hint.slip`): teal ink `#093631`, above the tray in the side column.
 - **Ledger entry** (`.verdict`): `background: var(--paper-surface)` with the deckle through the same pseudo-element trick, `line-height: 23px` so that the text sits on the ruled lines of the paper (22 px rule pitch), headline in ink (`--mk-struck` for a loss, `--mk-gold` ink `#5a3a06` for dawn), seals as wax with ink names. Primary action under them.
 - **Diary**: label in `--font-label`, skip as an ink button.
 

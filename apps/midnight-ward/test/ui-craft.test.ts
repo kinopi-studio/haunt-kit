@@ -250,3 +250,130 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
     screen.destroy();
   });
 });
+
+describe('ui-craft: slips, the hint and the tray', () => {
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+  };
+  const open = (id = 'night1') => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const root = document.getElementById('app')!;
+    const rig = testServices();
+    const screen = mountPlay(root, rig.services, () => {}, { screen: 'night', id });
+    return { root, screen, rig };
+  };
+
+  it('U4.1: the tutorial is a slip in the board column, not a bar: paper layer, tilt under 1.2 degrees, italic, at most 640 px wide', () => {
+    const { root, screen } = open();
+    const coach = root.querySelector('.coach')!;
+    expect(coach.classList.contains('slip')).toBe(true);
+    expect(coach.parentElement!.className).toBe('room');
+    const block = rule('.coach');
+    expect(block).not.toMatch(/border|box-shadow/);
+    expect(block).toMatch(/font-style: italic/);
+    expect(block).toMatch(/max-width: min\(640px, 100%\)/);
+    expect(block).toMatch(/width: var\(--board-w, 100%\)/);
+    expect(Math.abs(Number(/--tilt: (-?[\d.]+)deg/.exec(block)![1]))).toBeLessThanOrEqual(1.2);
+    expect(rule('.slip::before')).toMatch(/var\(--paper-surface\)/);
+    expect(rule('.slip::before')).toMatch(/clip-path: var\(--deckle\)/);
+    screen.destroy();
+  });
+
+  it('U4.2: the slip has a cross named Fold away the tutorial; folding it away shows the ink button Show tutorial, and the tutorial comes back', () => {
+    const { root, screen } = open();
+    const fold = root.querySelector<HTMLButtonElement>('#coach-hide')!;
+    expect(fold.getAttribute('aria-label')).toBe('Fold away the tutorial');
+    expect(fold.textContent).toBe('\u00D7');
+    const toggle = root.querySelector<HTMLButtonElement>('#coach-toggle')!;
+    expect(toggle.hidden).toBe(true);
+    fold.click();
+    expect(root.querySelector<HTMLElement>('.coach')!.hidden).toBe(true);
+    expect(toggle.hidden).toBe(false);
+    expect(toggle.textContent).toBe('Show tutorial');
+    expect(toggle.className).toBe('ink');
+    toggle.click();
+    expect(root.querySelector<HTMLElement>('.coach')!.hidden).toBe(false);
+    screen.destroy();
+  });
+
+  it('U4.3: the slip draws its text and no tag line: the tag is for screen readers only, and has no separator dot', () => {
+    const { root, screen } = open();
+    const tag = root.querySelector('.coach .tag')!;
+    expect(tag.classList.contains('sr-only')).toBe(true);
+    expect(tag.textContent).not.toContain('\u00B7');
+    expect(root.querySelector('.coach .text')!.textContent!.length).toBeGreaterThan(20);
+    screen.destroy();
+  });
+
+  it('U4.4: the hint is a slip in teal ink above the tray, its heading is italic and keeps the figures in monospace', () => {
+    const { root, screen } = open('night2');
+    expect(root.querySelector('.hint')!.classList.contains('slip')).toBe(true);
+    expect(root.querySelector('.hint')!.nextElementSibling!.className).toBe('tray');
+    root.querySelector<HTMLButtonElement>('#ask')!.click();
+    expect(root.querySelector('.hint .tag')!.textContent).toBe('Hint 1 of 3');
+    expect([...root.querySelectorAll('.hint .tag .num')].map((n) => n.textContent)).toEqual(['1', '3']);
+    const hint = rule('.hint');
+    expect(hint).toContain('color: var(--ink-teal-paper)');
+    expect(hint).toMatch(/font-style: italic/);
+    expect(hint).not.toMatch(/border/);
+    expect(rule('.hint .tag')).not.toMatch(/uppercase|font-mono|letter-spacing/);
+    screen.destroy();
+  });
+
+  it('U4.5: Ask the ghost is an ink button in teal ink, at the left of the dock', () => {
+    const { root, screen } = open();
+    const ask = root.querySelector('#ask')!;
+    expect(ask.className).toBe('ink ask');
+    expect(ask.parentElement!.firstElementChild).toBe(ask);
+    expect(rule('.dock-plan .ask')).toContain('color: var(--ink-teal)');
+    screen.destroy();
+  });
+
+  it('U1.6: a card carries only its rule; the one line under the tray says how to place it, and follows the selection', () => {
+    const { root, screen } = open();
+    const card = root.querySelector<HTMLButtonElement>('.card')!;
+    expect(card.querySelector('.tag')).toBeNull();
+    expect(card.textContent).toMatch(/^IF the bell is near/);
+    expect(card.getAttribute('aria-roledescription')).toBe('card');
+    const note = () => root.querySelector('.tray .tray-note')?.textContent;
+    expect(note()).toBe('tap a card, then choose a line');
+    card.click();
+    expect(note()).toBe('now choose a line');
+    expect(css).not.toMatch(/tap, then pick/i);
+    screen.destroy();
+  });
+
+  it('U1.6: a card that is in a spec says so in italic', () => {
+    const { root, screen } = open();
+    root.querySelector<HTMLButtonElement>('.card')!.click();
+    root.querySelector<HTMLButtonElement>('.hk-slot')!.click();
+    const used = root.querySelector('.card.used')!;
+    expect(used.querySelector('.tag')!.textContent).toBe('in a spec');
+    expect(rule('.card .tag')).toMatch(/font-style: italic/);
+    expect(rule('.card .tag')).not.toMatch(/uppercase|font-mono|letter-spacing/);
+    screen.destroy();
+  });
+
+  it('U5.5: an item is an icon and its name with no border; the one in hand has an amber line under it and a glow', () => {
+    const { root, screen } = open();
+    const tool = rule('.tool');
+    expect(tool).toMatch(/border: 0/);
+    expect(tool).not.toMatch(/border: 1px|box-shadow/);
+    expect(css).toMatch(/\.tool\[aria-pressed="true"\] \{ background-size: calc\(100% - 20px\) 2px/);
+    expect(css).toMatch(/\.tool\[aria-pressed="true"\] svg \{ filter: drop-shadow\(0 0 7px rgba\(242, 165, 65/);
+    const bell = root.querySelector<HTMLButtonElement>('.tool')!;
+    expect(bell.classList.contains('tool')).toBe(true);
+    expect(bell.querySelector('.count')!.textContent).toBe('1 left');
+    expect(bell.querySelector('.count .num')!.textContent).toBe('1');
+    bell.click();
+    expect(root.querySelector('.tool')!.getAttribute('aria-pressed')).toBe('true');
+    screen.destroy();
+  });
+
+  it('U8.3: the teal ink of a hint is at least 4.5 to 1 on the darkest paper (the paper test checks it with the others)', () => {
+    expect(css).toContain('--ink-teal-paper: #093631;');
+    expect(read('apps/midnight-ward/test/paper-style.test.ts')).toContain("'--ink-teal-paper'");
+  });
+});

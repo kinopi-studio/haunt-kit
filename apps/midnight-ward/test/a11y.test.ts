@@ -47,7 +47,7 @@ describe('accessibility and small screens', () => {
 
   it('M11.2: buttons are at least 36 px tall, and 44 px on a coarse pointer', () => {
     expect(css).toMatch(/\.btn \{[^}]*min-height: 36px/);
-    expect(css).toMatch(/\.coach \.skip \{[^}]*min-height: 36px/);
+    expect(css).toMatch(/\.coach \.fold \{[^}]*width: 36px; height: 36px/);
     const coarse = media('(pointer: coarse)');
     expect(coarse).toMatch(/\.btn, \.tool, \.card \{ min-height: 44px; \}/);
     expect(coarse).toContain('.hk-replay button { min-height: 44px; min-width: 44px; }');

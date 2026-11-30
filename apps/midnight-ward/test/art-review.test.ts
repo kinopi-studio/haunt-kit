@@ -37,7 +37,7 @@ describe('A10.1: the frame is as big as the room', () => {
     const canvas = root.querySelector('canvas#room')!;
     expect(canvas.parentElement!.className).toBe('canvas-box');
     expect(canvas.parentElement!.parentElement!.className).toBe('board-slot');
-    expect(root.querySelector('.room')!.lastElementChild!.className).toBe('board-slot');
+    expect(root.querySelector('.board-slot')!.nextElementSibling!.className).toBe('coach slip');
     expect(scene).toBeDefined();
   });
 

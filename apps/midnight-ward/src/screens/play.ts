@@ -39,7 +39,7 @@ import { MAX_HINTS, hintFor } from '../hint';
 import type { Hint } from '../hint';
 import { minimumPieces } from '../pieces';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
-import { appendNumbered, el, sealRow, sealWax, soundButtons } from './dom';
+import { appendNumbered, el, numbered, sealRow, sealWax, soundButtons } from './dom';
 import { makeDraggable } from './drag';
 import { BELL_PIP, ICONS, ITEM_LABEL } from './icons';
 
@@ -187,17 +187,18 @@ class PlayScreen implements Screen {
     const lesson = el(doc, 'p', 'lesson', info.lesson);
     lesson.title = info.lesson;
 
-    const coach = el(doc, 'section', 'coach');
+    // The tutorial is a slip of paper tucked under the board, with a little cross to fold it away. It has no bar and no tag line.
+    const coach = el(doc, 'section', 'coach slip');
     coach.setAttribute('role', 'status');
     coach.setAttribute('aria-live', 'polite');
-    const coachRow = el(doc, 'div', 'row');
-    const coachTag = el(doc, 'span', 'tag');
-    const hide = el(doc, 'button', 'skip', 'Hide tutorial');
+    const coachTag = el(doc, 'span', 'tag sr-only');
+    const coachText = el(doc, 'p', 'text');
+    const hide = el(doc, 'button', 'fold', '\u00D7');
     hide.type = 'button';
     hide.id = 'coach-hide';
-    coachRow.append(coachTag, hide);
-    const coachText = el(doc, 'p', 'text');
-    coach.append(coachRow, coachText);
+    hide.setAttribute('aria-label', 'Fold away the tutorial');
+    hide.title = 'Fold away';
+    coach.append(coachTag, coachText, hide);
     this.els.coach = coach;
     this.els.coachTag = coachTag;
     this.els.coachText = coachText;
@@ -247,7 +248,7 @@ class PlayScreen implements Screen {
     const verdict = el(doc, 'div', 'verdict');
     verdict.setAttribute('aria-live', 'polite');
     this.els.verdict = verdict;
-    room.append(clock, slot);
+    room.append(clock, slot, coach);
 
     // The side column: the tray, then the outcome of a night, then the spec pages (P1.5, P3.2).
     const side = el(doc, 'div', 'side');
@@ -255,7 +256,7 @@ class PlayScreen implements Screen {
     book.setAttribute('aria-label', 'Spec book');
     this.els.bookBox = book;
     // The hint of the ghost: up to three, one after another, in the place above the tray.
-    const hint = el(doc, 'section', 'hint');
+    const hint = el(doc, 'section', 'hint slip');
     hint.setAttribute('aria-label', 'The ghost\u2019s hint');
     hint.setAttribute('role', 'status');
     hint.hidden = true;
@@ -301,7 +302,7 @@ class PlayScreen implements Screen {
     live.setAttribute('aria-live', 'polite');
     this.els.live = live;
 
-    page.append(bar, lesson, coach, stage, dock, live);
+    page.append(bar, lesson, stage, dock, live);
     this.root.append(page);
   }
 
@@ -451,11 +452,11 @@ class PlayScreen implements Screen {
     tray.replaceChildren();
     for (const type of itemTypes(level)) {
       const left = remaining(level, plan, type);
-      const button = el(doc, 'button', 'btn tool');
+      const button = el(doc, 'button', 'tool');
       button.type = 'button';
       button.dataset.tool = type;
       button.innerHTML = ICONS[type] ?? '';
-      button.append(el(doc, 'span', '', ITEM_LABEL[type] ?? type), el(doc, 'span', 'count', `${left} left`));
+      button.append(el(doc, 'span', 'name', ITEM_LABEL[type] ?? type), numbered(doc, 'span', 'count', `${left} left`));
       button.setAttribute('aria-pressed', String(selection?.kind === 'item' && selection.type === type));
       button.disabled = left <= 0 || this.phase !== 'plan';
       button.addEventListener('click', () => this.toggleItem(type));
@@ -468,7 +469,10 @@ class PlayScreen implements Screen {
       const button = el(doc, 'button', `card${inSpec ? ' used' : ''}`);
       button.type = 'button';
       button.dataset.card = String(index);
-      button.append(el(doc, 'span', 'tag', inSpec ? 'Card \u00B7 in a spec' : 'Card \u00B7 tap, then pick a line'), el(doc, 'span', 'sentence', printRule('ghost', rule, this.registry)));
+      // A card carries only its rule. `in a spec` says it is placed; how to place one is the single line under the tray.
+      button.setAttribute('aria-roledescription', 'card');
+      if (inSpec) button.append(el(doc, 'span', 'tag', 'in a spec'));
+      button.append(el(doc, 'span', 'sentence', printRule('ghost', rule, this.registry)));
       button.setAttribute('aria-pressed', String(selection?.kind === 'card' && selection.card === index));
       button.disabled = inSpec || this.phase !== 'plan';
       button.addEventListener('click', () => this.toggleCard(index));
@@ -476,6 +480,9 @@ class PlayScreen implements Screen {
       tray.append(button);
     });
     if (tray.children.length === 0) tray.append(el(doc, 'span', 'tray-empty', 'Nothing to place.'));
+    // One short italic line says how to place a card, while a card is waiting in the tray.
+    const waiting = this.phase === 'plan' && level.cards.some((_, index) => !used.has(index));
+    if (waiting) tray.append(el(doc, 'span', 'tray-note', selection?.kind === 'card' ? 'now choose a line' : 'tap a card, then choose a line'));
   }
 
   private bookView(): BookView {
@@ -651,7 +658,7 @@ class PlayScreen implements Screen {
   }
 
   private itemGhost(type: PlacedItem): HTMLElement {
-    const ghost = el(this.doc, 'div', 'btn tool drag-ghost');
+    const ghost = el(this.doc, 'div', 'tool drag-ghost');
     ghost.innerHTML = ICONS[type] ?? '';
     return ghost;
   }
@@ -778,7 +785,8 @@ class PlayScreen implements Screen {
     ask.disabled = this.phase !== 'plan' || done;
     ask.textContent = done ? 'No more hints' : this.hintStep > 0 ? `Ask the ghost again (${this.hintStep} of ${MAX_HINTS})` : 'Ask the ghost';
     if (!given || this.phase !== 'plan') return;
-    this.els.hintTag.textContent = `Hint ${given.step} of ${MAX_HINTS}`;
+    this.els.hintTag.replaceChildren();
+    appendNumbered(this.els.hintTag, `Hint ${given.step} of ${MAX_HINTS}`);
     this.els.hintText.textContent = given.text;
     const target = given.target;
     let selector: string | null = null;
@@ -848,7 +856,7 @@ class PlayScreen implements Screen {
       this.coachId = '';
       return;
     }
-    this.els.coachTag.textContent = `${step.tag} \u00B7 ${this.level.name}`;
+    this.els.coachTag.textContent = `${step.tag}, ${this.level.name}`;
     this.els.coachText.textContent = step.text;
     if (step.target?.kind === 'tile') this.coachTile = { x: step.target.x, y: step.target.y };
     const selector = step.target ? this.selectorOf(step.target) : null;

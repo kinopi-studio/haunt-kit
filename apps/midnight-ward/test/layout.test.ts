@@ -117,13 +117,11 @@ describe('the play screen on a desktop window', () => {
     const lesson = rule(desktop, '.lesson');
     expect(lesson).toMatch(/white-space: nowrap/);
     expect(lesson).toMatch(/text-overflow: ellipsis/);
-    expect(rule(desktop, '.coach .text')).toMatch(/-webkit-line-clamp: 2/);
-    expect(rule(desktop, '.coach')).toMatch(/grid-template-columns: auto minmax\(0, 1fr\) auto/);
-    expect(rule(desktop, '.coach .row')).toMatch(/display: contents/);
+    // The tutorial is a slip under the board (U4.1), at most four lines on desktop; it has a screen-reader tag, the text and a fold-away cross.
+    expect(rule(desktop, '.coach .text')).toMatch(/-webkit-line-clamp: 4/);
     open();
-    // The tag, the text and Hide tutorial are the three parts of the one row.
     const coach = q('.coach');
-    expect([...coach.querySelectorAll('.tag, .text, #coach-hide')].map((e) => e.className || e.id)).toEqual(['tag', 'skip', 'text']);
+    expect([...coach.children].map((e) => e.className || e.id)).toEqual(['tag sr-only', 'text', 'fold']);
     expect(q('.lesson').getAttribute('title')).toBe(q('.lesson').textContent);
   });
 
@@ -133,8 +131,8 @@ describe('the play screen on a desktop window', () => {
     expect([...side.children].map((c) => c.className.split(' ')[0])).toEqual(['hint', 'tray', 'verdict', 'book']);
     expect(q<HTMLElement>('.side > .hint').hidden).toBe(true);
     expect([...q('.stage').children].map((c) => c.className)).toEqual(['room', 'side']);
-    // The board's column holds the clock and the board, and nothing else.
-    expect([...q('.room').children].map((c) => c.className)).toEqual(['clock', 'board-slot']);
+    // The board's column holds the clock, the board and the tutorial slip tucked under it.
+    expect([...q('.room').children].map((c) => c.className)).toEqual(['clock', 'board-slot', 'coach slip']);
     expect(q('.side .book .hk-spec')).not.toBeNull();
   });
 

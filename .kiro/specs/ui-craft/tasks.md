@@ -22,7 +22,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the ink buttons have no border, the page badge, the lesson has no border, the replay bar variables.
   - _Requirements: U1.5, U5.1, U5.2, U5.3, U5.6, U6.4, U9.3_
 
-- [ ] 5.1 The tutorial and the hint are slips, the tray is objects
+- [x] 5.1 The tutorial and the hint are slips, the tray is objects
   - `screens/play.ts`, `styles.css`: the coach is a slip under the board with a `×`, no tag; the hint is a teal-ink slip; item chips are borderless; the card instruction becomes one italic line.
   - Tests: the coach slip is inside the room and not a bar, the `×` name, the hint heading, the card has no instruction, the tray note follows the selection; older coach and hint tests updated.
   - _Requirements: U1.6, U4.1, U4.2, U4.3, U4.4, U4.5, U5.5_

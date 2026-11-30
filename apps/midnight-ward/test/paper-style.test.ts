@@ -130,6 +130,7 @@ describe('paper', () => {
       text('a burned line', variable('--mk-ash'), variable('--mk-ash-bg'), 0.96),
       text('a struck line', variable('--mk-struck'), variable('--mk-struck-bg')),
       text('a label', variable('--ink-label')),
+      text('the ghost\'s hint in teal ink', variable('--ink-teal-paper')),
     ];
     const worst: string[] = [];
     const failures: string[] = [];
