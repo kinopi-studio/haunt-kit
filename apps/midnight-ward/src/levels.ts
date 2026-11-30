@@ -22,6 +22,8 @@ export interface LevelDef {
   cards: Rule[];
   /** Set on a challenge only: the night it varies, its short title and the one sentence that says its constraint. */
   challenge?: { of: string; title: string; rule: string };
+  /** Set on a night that a player drew (level-editor): its share code. Such a night is not in `LEVELS` and keeps nothing in `Progress`. */
+  drawn?: { code: string };
 }
 
 export const PROLOGUE: LevelDef = {

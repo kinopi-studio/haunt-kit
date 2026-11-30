@@ -5,7 +5,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 - [x] 1.1 The spec
   - `requirements.md`, `design.md` and `tasks.md` of `.kiro/specs/level-editor`.
 
-- [ ] 2.1 The drawing
+- [x] 2.1 The drawing
   - `drawing.ts`: the `Drawing`, `LIMITS`, `TEMPLATES`, `CARD_SET`, `checkDrawing`, `normalize`, `levelOf`, `drawingOfLevel`. `LevelDef.drawn`.
   - Tests: the limits, every template line is in a spec file, every card of every level is in the set, the spec text is accepted by the parser with the vocabulary of `vocab.ts`, the problems are sentences, all six nights and six challenges are expressible with the same rows, items, cards and rules, and the same solver counts.
   - _Requirements: E1.1, E1.2, E1.3, E1.4, E1.5, E1.6, E1.7_
