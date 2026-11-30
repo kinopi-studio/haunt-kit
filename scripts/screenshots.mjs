@@ -330,6 +330,49 @@ async function midnightWard(browser, base) {
 const KEPT_STEPS = (level, step) => level === 'prologue' || (level === 'night1' && ['diary', 'cards', 'cards-slots'].includes(step));
 
 /**
+ * ui-craft U17.2: a tool in hand shows no caption, however the pointer or the focus got there (the mouse is still over it here, as it is
+ * after a tap on a touch screen). The pseudo-element is read from its computed style.
+ */
+async function selectedToolHasNoCaption(page, label, view) {
+  const shown = await page.evaluate(() => {
+    const tool = document.querySelector('.tool[aria-pressed="true"]');
+    return tool ? Number(getComputedStyle(tool, '::after').opacity) : null;
+  });
+  if (shown === null) fail(`${view.name}: ${label}: no tool is selected`);
+  else if (shown > 0.01) fail(`${view.name}: ${label}: the selected tool still shows its caption (opacity ${shown})`);
+}
+
+/**
+ * ui-craft U17.3: the caption of a tool (read from its computed style: it is a pseudo-element) lies fully inside the window, clear of the
+ * tutorial slip and of the sticky dock, and the side column that holds it is above the slip.
+ */
+async function captionStaysClear(page, label, view) {
+  const m = await page.evaluate(() => {
+    const tool = document.querySelector('.tool');
+    if (!tool) return null;
+    const cs = getComputedStyle(tool, '::after');
+    const r = tool.getBoundingClientRect();
+    const num = (v) => parseFloat(v) || 0;
+    const w = num(cs.width) + num(cs.paddingLeft) + num(cs.paddingRight);
+    const h = num(cs.height) + num(cs.paddingTop) + num(cs.paddingBottom);
+    const [tx = '0px'] = cs.translate && cs.translate !== 'none' ? cs.translate.split(' ') : ['0px'];
+    const shift = tx.endsWith('%') ? (num(tx) / 100) * w : num(tx);
+    const left = r.left + num(cs.left) + shift;
+    const top = r.top + num(cs.top);
+    const box = (selector) => { const e = document.querySelector(selector); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; };
+    const z = (selector) => { const e = document.querySelector(selector); return e ? Number(getComputedStyle(e).zIndex) : NaN; };
+    return { cap: { left, top, right: left + w, bottom: top + h }, slip: box('.coach'), dock: box('.dock'), iw: innerWidth, ih: innerHeight, sideZ: z('.side'), slipZ: z('.coach') };
+  });
+  if (!m) return fail(`${view.name}: ${label}: no tool in the tray`);
+  const c = m.cap;
+  if (c.left < -0.5 || c.top < -0.5 || c.right > m.iw + 0.5 || c.bottom > m.ih + 0.5) fail(`${view.name}: ${label}: the caption of a tool is outside the window (${c.left | 0},${c.top | 0} to ${c.right | 0},${c.bottom | 0})`);
+  const hits = (o) => o && c.left < o.right && o.left < c.right && c.top < o.bottom && o.top < c.bottom;
+  if (hits(m.slip)) fail(`${view.name}: ${label}: the caption of a tool lies over the tutorial slip`);
+  if (hits(m.dock) && m.dock.bottom - m.dock.top > 0) fail(`${view.name}: ${label}: the caption of a tool lies under the dock`);
+  if (!(m.sideZ > m.slipZ)) fail(`${view.name}: ${label}: the side column (z ${m.sideZ}) is not above the slip (z ${m.slipZ})`);
+}
+
+/**
  * first-night F8.3: a stranger plays through the guide at this size, and at each step the screen is checked: the thing it points at is
  * in the window and not under the sticky dock, the sentence is in the window, the page does not scroll sideways (or down on desktop), and
  * the clock and the slip keep the edges of the board. The screenshots of the steps are kept at 1280x720 and 375x812.
@@ -358,6 +401,8 @@ async function firstNight(base, view) {
     if (m.aim && m.dock && m.dock.height > 0 && m.aim.bottom > m.dock.top + 2 && m.aim.top < m.dock.bottom - 2 && step !== 'ring' && step !== 'again') {
       fail(`${view.name}: ${label}: the dock covers the aim`);
     }
+    if (level === 'prologue' && step === 'salt') await captionStaysClear(page, label, view);
+    if (level === 'prologue' && step === 'tile') await selectedToolHasNoCaption(page, label, view);
     if (view.desktop) {
       await frameHugsCanvas(page, label, view);
       // The dock holds Ask the ghost only while planning, and the clock and the slip share the board's edges in every phase.

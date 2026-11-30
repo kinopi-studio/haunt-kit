@@ -70,7 +70,8 @@ describe('ui-craft: settings are glyph toggles', () => {
     expect(caption).toMatch(/pointer-events: none/);
     expect(caption).toMatch(/font-style: italic/);
     expect(caption).not.toMatch(/font-family: var\(--font-mono\)/);
-    expect(css).toContain('.toggle:hover .caption, .toggle:focus-visible .caption { opacity: 1;');
+    expect(css).toContain('[data-tip]:focus-visible::after, .toggle:focus-visible .caption { opacity: 1;');
+    expect(css).toContain('@media (hover: hover) { [data-tip]:hover::after, .toggle:hover .caption { opacity: 1;');
     expect(caption).toContain('var(--ink-paper)');
   });
 
@@ -754,7 +755,7 @@ describe('ui-craft: the banned tells', () => {
 describe('ui-craft: the spec is covered', () => {
   const spec = '.kiro/specs/ui-craft';
   const ids = [...read(`${spec}/requirements.md`).matchAll(/\*\*(U\d+\.\d+)\*\*/g)].map((m) => m[1]!);
-  const tests = (): string => ['apps/midnight-ward/test/ui-craft.test.ts', 'apps/midnight-ward/test/ui-craft-contrast.test.ts', 'apps/midnight-ward/test/ui-craft-icons.test.ts', 'packages/haunt-kit/test/ui-craft-hooks.test.ts', 'packages/haunt-kit/test/ui-craft-glyphs.test.ts'].map(read).join('\n');
+  const tests = (): string => ['apps/midnight-ward/test/ui-craft.test.ts', 'apps/midnight-ward/test/ui-craft-contrast.test.ts', 'apps/midnight-ward/test/ui-craft-icons.test.ts', 'apps/midnight-ward/test/ui-craft-labels.test.ts', 'packages/haunt-kit/test/ui-craft-hooks.test.ts', 'packages/haunt-kit/test/ui-craft-glyphs.test.ts'].map(read).join('\n');
 
   it('U10.3: every requirement id has a test whose name starts with it, and every test id is a requirement', () => {
     const named = new Set([...tests().matchAll(/\bit\(\s*[`'"](U\d+\.\d+):/g)].map((m) => m[1]!));

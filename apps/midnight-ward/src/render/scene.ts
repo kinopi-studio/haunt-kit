@@ -611,19 +611,20 @@ export class Scene {
   private drawChips(ctx: CanvasRenderingContext2D): void {
     const ghostTiles = new Set(this.actors.filter((a) => a.kind !== 'girl').map((a) => `${Math.round(a.x)},${Math.round(a.y)}`));
     // A ghost that shares a tile with another actor or neighbours it would have its numeral and its line chip far apart, with
-    // other labels between them: it gets one chip with both ("II · L1").
+    // other labels between them: it gets one tag with both (`II` in the serif, then `L1`).
     const crowded = (a: ActorView): boolean => this.actors.some((b) => b !== a && Math.abs(b.x - a.x) < 1.5 && Math.abs(b.y - a.y) < 1.5);
     interface Wanted extends LabelRequest {
       text: string;
+      lead?: string;
       tone: 'line' | 'girl' | 'numeral' | 'name';
       size: number;
       alpha: number;
     }
     const wanted: Wanted[] = [];
-    const add = (key: string, text: string, tone: Wanted['tone'], X: number, Y: number, size: number, alpha: number): void => {
+    const add = (key: string, text: string, tone: Wanted['tone'], X: number, Y: number, size: number, alpha: number, lead?: string): void => {
       if (alpha <= 0.01) return;
-      const { w, h } = chipSize(ctx, text, size);
-      wanted.push({ key, text, tone, X, Y, size, alpha, w, h });
+      const { w, h } = chipSize(ctx, text, size, tone, lead);
+      wanted.push({ key, text, lead, tone, X, Y, size, alpha, w, h });
     };
     // Ghosts first, so that the labels of the one that catches her keep their own places; the girl's after them.
     const ordered = [...this.actors.filter((a) => a.kind !== 'girl'), ...this.actors.filter((a) => a.kind === 'girl')];
@@ -639,7 +640,7 @@ export class Scene {
       if (line !== undefined && !hidden && this.phase !== 'plan') {
         const lift = ghost ? 1.62 + Math.max(0, -ghostBox(a.kind).head - 0.88) : 2.95; // above the head, not on the face
         const head = project(this.cam, a.x + 0.5, a.y + 0.62, lift + (ghost ? 0.18 : 0));
-        add(`${a.id}:line`, merged ? `${numeral} · L${line}` : `L${line}`, ghost ? 'line' : 'girl', head.X, head.Y, size, alpha);
+        add(`${a.id}:line`, `L${line}`, ghost ? 'line' : 'girl', head.X, head.Y, size, alpha, merged ? numeral : undefined);
       }
       if (numeral && ghost && !merged) add(`${a.id}:numeral`, numeral, 'numeral', p.X, p.Y + size * 1.9, size * 0.9, alpha);
       // The girl's label stands where a ghost's numeral stands. A ghost on her tile has its own, so hers is left out.
@@ -662,7 +663,7 @@ export class Scene {
     });
     wanted.forEach((label, i) => {
       const at = placed[i]!;
-      drawChip(ctx, { text: label.text, X: at.X, Y: at.Y, size: label.size, tone: label.tone, alpha: label.alpha });
+      drawChip(ctx, { text: label.text, lead: label.lead, X: at.X, Y: at.Y, size: label.size, tone: label.tone, alpha: label.alpha });
     });
   }
 }

@@ -4,6 +4,7 @@ import { project } from '../src/render/camera';
 import { FloorLayer } from '../src/render/floor';
 import { Scene, mapInfo } from '../src/render/scene';
 import { GIRL_FLAME, drawChip, drawGirl, drawSalt, drawWisp } from '../src/render/sprites';
+import { TAG_INK } from '../src/render/sprites';
 import { AMBER, TEAL } from '../src/render/theme';
 import { fakeContext, fakeSurface } from './fixtures/fake-canvas';
 import type { Call } from './fixtures/fake-canvas';
@@ -117,12 +118,13 @@ describe('the girl on the board', () => {
     }
   });
 
-  it('P2.3: without a label nothing is written, and the chip has its own tone: ink with an amber outline', () => {
+  it('P2.3: without a label nothing is written, and the name is ink on a paper tag with no outline', () => {
     const { record } = sceneFor(LEVELS[0]!, null);
     expect(record().some((c) => c[0] === 'fillText')).toBe(false);
     const { ctx, calls } = fakeContext();
     drawChip(ctx, { text: 'girl', X: 50, Y: 50, size: 11, tone: 'name' });
-    expect(calls.filter((c) => c[0] === 'set:strokeStyle').map((c) => c[1])).toContain(AMBER);
+    expect(calls.some((c) => c[0] === 'stroke')).toBe(false);
+    expect(calls.filter((c) => c[0] === 'set:fillStyle').map((c) => c[1])).toContain(TAG_INK);
     expect(calls.some((c) => c[0] === 'fillText' && c[1] === 'girl')).toBe(true);
   });
 

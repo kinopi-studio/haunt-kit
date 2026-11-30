@@ -214,3 +214,31 @@ These requirements replace the visible words of earlier ones: U1.6 (the line und
 
 - **U16.1** THE words that stay SHALL be the ones listed in the design's table of kept labels: the title menu and its tagline, blurb and credit; headings and sublines; the name of a night, its idea and its lesson; the rule text and the notes of the spec book; the story text of the diary and the ending; the loss explanation, the reasons of a missed seal and the dawn message; the words of the tutorial and the hint; the primary actions; the chips of the board. A test SHALL read the visible text of every screen and fail if a removed label is back.
 - **U16.2** THE Midnight Ward screenshots SHALL be retaken and looked at for two questions (is a label still saying what an icon says, is an icon unclear without its caption), what is found SHALL be fixed, the fit checks at 1280x720, 1920x1080 and 375x812 SHALL pass, and `pnpm build`, `pnpm test`, `pnpm verify` and `pnpm perf` SHALL pass.
+
+## Found in the screenshots (first-night, task 11.1): a caption that stays, and labels on the board
+
+`first-night-prologue-tile-*.png` showed two things that the rules above already forbid. The caption `Salt, 1 left` stayed on the page after the salt was selected, and at 375 px it was half hidden behind the tutorial slip. The board's own labels (`girl`, the wisp numerals `I` and `II`, the line tags `L1`) were drawn on the canvas in the monospace face inside a bordered box, which U1.1 forbids for the DOM and which nobody had applied to the canvas.
+
+### Requirement 17: A caption goes away, and never sits under anything
+
+**User Story:** As a player on a phone, I want a caption to go away when I have chosen the tool, so that it does not hang over the board and cover the tutorial.
+
+#### Acceptance Criteria
+
+- **U17.1** A caption SHALL show on `:focus-visible`, and on `:hover` only where the primary pointer can hover (`@media (hover: hover)`). A tap on a touch screen, which leaves `:hover` on the control, SHALL NOT keep its caption on the page.
+- **U17.2** WHEN a tool of the tray is selected (`aria-pressed="true"`) ITS caption SHALL be hidden, however the pointer or the focus got there. Its accessible name (`Salt, 1 left`) SHALL not change.
+- **U17.3** A caption SHALL never sit under the tutorial slip or another layer: the side column (the tray, the outcome, the spec pages) SHALL be a layer above the slip, and the caption of a tool SHALL be set under the tool, lined up with its left edge (`data-tip-pos="down start"`), not above it where the board and the slip lie.
+- **U17.4** WHEN a caption would leave the visible part of the window (the window less the sticky dock) where its control puts it, THE page SHALL flip it above or below the control or line it up with the other edge (`data-tip-fit`), and the stylesheet SHALL draw `data-tip-fit` over `data-tip-pos`. The choice SHALL be a pure function of the control's rectangle, the size of the caption and the visible area. The seal rows keep their own rules.
+
+### Requirement 18: The labels on the board are written, not boxed
+
+**User Story:** As a player, I want the names on the board to look written in ink on paper, so that the room does not read as a debug overlay.
+
+#### Acceptance Criteria
+
+- **U18.1** EVERY label drawn on the canvas (the girl's name, a ghost's numeral, a line tag) SHALL be a small paper tag: a paper fill with a soft shadow, ink text (`#2a2118`, 4.5:1 on each paper) and no stroke or outline.
+- **U18.2** A word (`girl`, the numerals `I` and `II`) SHALL be set in IM Fell English SC, never in a monospace face. Its size SHALL be at least 12 px, so that it is readable on a 375 px screen.
+- **U18.3** A figure (`L1`) SHALL stay in the monospace face, on the same kind of paper tag, at least 10 px. WHERE a tag carries a numeral and a line number (two ghosts on one tile), THE numeral SHALL be drawn in the serif and the figure in the monospace, with no `·` between them.
+- **U18.4** THE tags SHALL still never overlap one another or a face (A10.3), and a tag SHALL not fade or move differently than before.
+- **U18.5** THE screenshots of Night I's planning, the Prologue's tile step, and a loss SHALL be retaken at 1280x720 and 375x812 and looked at: is `girl` readable at 375 px, does any caption stay or hide behind a layer.
+

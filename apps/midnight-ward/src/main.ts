@@ -5,6 +5,7 @@ import type { RouterHost } from './app';
 import { mountEnding } from './screens/ending';
 import { mountLevels } from './screens/levels';
 import { mountPlay } from './screens/play';
+import { installTips } from './screens/tips';
 import { mountTitle } from './screens/title';
 
 const root = document.getElementById('app');
@@ -14,6 +15,10 @@ if (root) {
   // Browsers only let a page make sound after the player has used it: any click, tap or key press unlocks it.
   installGestureUnlock(document, services.sfx);
   installButtonClicks(document, services.sfx);
+  installTips(document);
+
+  // The board's tags are drawn on a canvas, which does not ask for a web font by itself: ask for the small caps now so that the first frame has them.
+  void document.fonts?.load('12px "IM Fell English SC"').catch(() => {});
 
   const host: RouterHost = {
     getHash: () => location.hash,

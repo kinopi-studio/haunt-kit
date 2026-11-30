@@ -139,7 +139,17 @@ button { font: inherit; }
 [data-tip][data-tip-pos~="down"]::after { bottom: auto; top: calc(100% + 4px); transform: translateY(-2px); }
 [data-tip][data-tip-pos~="start"]::after { left: 0; translate: 0 0; }
 [data-tip][data-tip-pos~="end"]::after { left: auto; right: 0; translate: 0 0; }
-[data-tip]:hover::after, [data-tip]:focus-visible::after, .toggle:hover .caption, .toggle:focus-visible .caption { opacity: 1; transform: none; }
+/* A caption shows on keyboard focus, and on hover only where there is a pointer that hovers: after a tap on a touch screen the control keeps
+   :hover (and a script's focus), and its caption would stay on the page. A tool in hand needs no caption, however it got there. */
+[data-tip]:focus-visible::after, .toggle:focus-visible .caption { opacity: 1; transform: none; }
+@media (hover: hover) { [data-tip]:hover::after, .toggle:hover .caption { opacity: 1; transform: none; } }
+.tool[data-tip][aria-pressed="true"]::after { opacity: 0; }
+/* data-tip-fit is set by screens/tips.ts when the caption would leave the window where data-tip-pos puts it: it wins over data-tip-pos. */
+[data-tip][data-tip-fit~="up"]::after { top: auto; bottom: calc(100% + 4px); }
+[data-tip][data-tip-fit~="down"]::after { bottom: auto; top: calc(100% + 4px); }
+[data-tip][data-tip-fit~="center"]::after { left: 50%; right: auto; translate: -50% 0; }
+[data-tip][data-tip-fit~="start"]::after { left: 0; right: auto; translate: 0 0; }
+[data-tip][data-tip-fit~="end"]::after { left: auto; right: 0; translate: 0 0; }
 .toggle .caption { top: calc(100% + 2px); right: 2px; transform: translateY(-2px); }
 .btn.danger { background: var(--blood); border-color: var(--blood); color: var(--parchment); }
 .btn.small { font-size: 14px; padding: 4px 10px; }
@@ -658,7 +668,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   100% { color: var(--mk-ash); text-shadow: none; opacity: .96; }
 }
 /* The cards and the pages cast a shadow on the desk. The shadow is on the container, because a clip-path would cut one on the paper itself. */
-.side { filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .55)); }
+/* The side's shadow makes it a layer of its own: it is set above the tutorial slip (z-index 2), so that a caption of a tool never sits under the slip. */
+.side { position: relative; z-index: 3; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .55)); }
 .side .slip { filter: none; }
 
 @media (prefers-reduced-motion: reduce) {

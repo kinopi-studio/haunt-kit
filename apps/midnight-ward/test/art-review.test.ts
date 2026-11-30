@@ -84,6 +84,19 @@ function sceneOf(level: (typeof LEVELS)[number], reduced = false, move?: (world:
   return { scene, world, record };
 }
 const texts = (calls: Call[]): string[] => calls.filter((c) => c[0] === 'fillText').map((c) => String(c[1]));
+/** The text of each tag: a tag that carries a numeral and a line number is two fillText calls on one baseline, `I` then `L1`, and counts as one. */
+const tagTexts = (calls: Call[]): string[] => {
+  const runs = calls.filter((c) => c[0] === 'fillText');
+  const out: string[] = [];
+  for (let i = 0; i < runs.length; i++) {
+    const next = runs[i + 1];
+    if (next && next[3] === runs[i]![3] && String(next[1]).startsWith('L') && /^I+$/.test(String(runs[i]![1]))) {
+      out.push(`${String(runs[i]![1])} ${String(next[1])}`);
+      i++;
+    } else out.push(String(runs[i]![1]));
+  }
+  return out;
+};
 /** The alpha a text was drawn with: the last `globalAlpha` set before it, or 1. */
 function alphaOf(calls: Call[], text: string): number {
   const at = calls.findIndex((c) => c[0] === 'fillText' && c[1] === text);
@@ -229,11 +242,11 @@ describe('A10.3: labels never overlap each other or a face', () => {
       scene.setPhase('caught', 0);
       const calls = record(5000);
       // The chips: every roundRect is one chip, at its place.
-      const shown = texts(calls);
+      const shown = tagTexts(calls);
       const chips = calls.filter((c) => c[0] === 'roundRect').slice(-shown.length).map((c) => ({ x: c[1] as number, y: c[2] as number, w: c[3] as number, h: c[4] as number }));
       expect(chips.length, level.id).toBe(shown.length);
       // Only a level with two wisps has numerals to merge into the chips.
-      if (world.actors.some((a) => a.id === 'wisp')) expect(shown.some((t) => t.startsWith('I · L')), level.id).toBe(true);
+      if (world.actors.some((a) => a.id === 'wisp')) expect(shown.some((t) => t.startsWith('I L')), level.id).toBe(true);
       const faces = (scene as unknown as { faceBoxes(): Box[] }).faceBoxes();
       expect(faces.length).toBe(world.actors.length);
       chips.forEach((a, i) => {
@@ -249,9 +262,9 @@ describe('A10.3: labels never overlap each other or a face', () => {
       for (const actor of w.actors) if (actor.kind !== 'girl') actor.pos = { x: bed.x, y: bed.y };
     });
     scene.setPhase('caught', 0);
-    const shown = texts(record(5000));
-    // Crowded on one tile, each ghost has one chip with its numeral and its line.
-    expect(shown).toEqual(expect.arrayContaining(['I · L1', 'II · L1']));
+    const shown = tagTexts(record(5000));
+    // Crowded on one tile, each ghost has one chip with its numeral and its line (no `·` between them).
+    expect(shown).toEqual(expect.arrayContaining(['I L1', 'II L1']));
     expect(shown).not.toContain('I');
     expect(shown).not.toContain('II');
   });

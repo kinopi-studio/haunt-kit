@@ -1,6 +1,6 @@
 import { PITCH, project } from './camera';
 import type { Camera } from './camera';
-import { AMBER, FONT_MONO, INK, PARCHMENT, ROOM, TEAL } from './theme';
+import { AMBER, FONT_LABEL, FONT_MONO, INK, PARCHMENT, ROOM } from './theme';
 
 // Sprites are drawn upright in tile units: the origin is the middle of the feet, x runs east and y runs up the
 // screen as negative numbers. `upright` places one on the floor, with a contact shadow under it.
@@ -707,6 +707,11 @@ export function drawCandle(ctx: CanvasRenderingContext2D, lit: boolean, time: nu
 
 export interface Chip {
   text: string;
+  /**
+   * A word written before the figure in the same tag (a ghost's numeral before its line number, `II` `L1`). It is set in the serif
+   * and `text` in the monospace, so that a tag never carries a word in the monospace face.
+   */
+  lead?: string;
   /** Centre in canvas pixels. */
   X: number;
   /** Bottom edge in canvas pixels. */
@@ -714,41 +719,92 @@ export interface Chip {
   /** Font size in pixels. */
   size: number;
   /**
-   * `line` chips show a line number in amber, `numeral` chips the roman numeral of a ghost in teal, and `name` chips
-   * the word `girl` under the girl, on ink with an amber outline.
+   * Every chip is a small paper tag with ink on it and no outline. `line` tags carry a line number in the monospace (a number),
+   * on warm paper; `girl` is the same on parchment; `numeral` tags carry the roman numeral of a ghost, and `name` tags the word
+   * `girl` under the girl: words, so they are set in IM Fell English small caps. The numeral's paper is pale teal.
    */
   tone: 'line' | 'girl' | 'numeral' | 'name';
   /** 0 to 1: how much of the chip shows. A ghost's chips fade with it at dawn (A10.2). Default 1. */
   alpha?: number;
 }
 
-/** The width and height of a chip, in pixels. */
-export function chipSize(ctx: CanvasRenderingContext2D, text: string, size: number): { w: number; h: number } {
-  ctx.font = `500 ${size}px ${FONT_MONO}`;
-  return { w: ctx.measureText(text).width + size * 0.9, h: size * 1.45 };
+/** The ink of a tag: the paper ink of the interface (`--ink-paper`), 4.5:1 and better on each of the papers. */
+export const TAG_INK = '#2a2118';
+const TAG_PAPER = { line: '#f0c987', girl: PARCHMENT, numeral: '#bfe0d8', name: PARCHMENT } as const;
+
+/** The face and size of the words of a tag (small caps of IM Fell English; never under 12 px, so that it reads at 375 px) and of its figures (the monospace). */
+export function tagFonts(size: number): { word: string; figure: string } {
+  return { word: `${Math.max(12, Math.round(size * 1.1 * 10) / 10)}px ${FONT_LABEL}`, figure: `500 ${Math.max(10, size)}px ${FONT_MONO}` };
 }
 
-/** A small label chip, drawn in screen space after the sprites so that nothing hides it. */
+/** The width and height of a chip, in pixels, and where its two runs start. */
+export function chipSize(ctx: CanvasRenderingContext2D, text: string, size: number, tone: Chip['tone'] = 'line', lead?: string): { w: number; h: number } {
+  const fonts = tagFonts(size);
+  const word = tone === 'name' || tone === 'numeral';
+  ctx.font = word ? fonts.word : fonts.figure;
+  const body = ctx.measureText(text).width;
+  let before = 0;
+  if (lead) {
+    ctx.font = fonts.word;
+    before = ctx.measureText(lead).width + size * 0.4;
+  }
+  const font = word ? Math.max(12, size * 1.1) : Math.max(10, size);
+  return { w: body + before + size * 0.9, h: Math.max(size * 1.45, font * 1.4) };
+}
+
+/** A small paper tag with a word or a figure in ink, drawn in screen space after the sprites so that nothing hides it. */
 export function drawChip(ctx: CanvasRenderingContext2D, chip: Chip): void {
   const alpha = chip.alpha ?? 1;
   if (alpha <= 0.01) return;
-  const { w, h } = chipSize(ctx, chip.text, chip.size);
+  const { w, h } = chipSize(ctx, chip.text, chip.size, chip.tone, chip.lead);
+  const fonts = tagFonts(chip.size);
+  const word = chip.tone === 'name' || chip.tone === 'numeral';
   const x = chip.X - w / 2;
   const y = chip.Y - h;
   ctx.save();
   if (alpha < 1) ctx.globalAlpha = alpha;
-  ctx.fillStyle = chip.tone === 'line' ? 'rgba(242, 165, 65, .96)' : chip.tone === 'girl' ? 'rgba(232, 217, 181, .96)' : 'rgba(13, 11, 10, .85)';
+  // Paper: a soft shadow lifts it off the room, a light top to a warmer foot gives it body. No outline.
+  ctx.shadowColor = 'rgba(0, 0, 0, .55)';
+  ctx.shadowBlur = 3;
+  ctx.shadowOffsetY = 1;
+  const paper = ctx.createLinearGradient(0, y, 0, y + h);
+  paper.addColorStop(0, TAG_PAPER[chip.tone]);
+  paper.addColorStop(1, shade(TAG_PAPER[chip.tone]));
+  ctx.fillStyle = paper;
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 3);
+  ctx.roundRect(x, y, w, h, 2);
   ctx.fill();
-  if (chip.tone === 'numeral' || chip.tone === 'name') {
-    ctx.strokeStyle = chip.tone === 'name' ? AMBER : TEAL;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  ctx.fillStyle = chip.tone === 'numeral' || chip.tone === 'name' ? PARCHMENT : INK;
-  ctx.textAlign = 'center';
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.fillStyle = TAG_INK;
   ctx.textBaseline = 'middle';
-  ctx.fillText(chip.text, chip.X, y + h / 2 + 0.5);
+  const mid = y + h / 2 + 0.5;
+  if (!chip.lead) {
+    ctx.textAlign = 'center';
+    ctx.font = word ? fonts.word : fonts.figure;
+    ctx.fillText(chip.text, chip.X, mid);
+    ctx.restore();
+    return;
+  }
+  // A numeral and a figure on one tag: two runs, each in its own face, side by side and centred together.
+  ctx.textAlign = 'left';
+  ctx.font = fonts.word;
+  const leadWidth = ctx.measureText(chip.lead).width;
+  ctx.font = fonts.figure;
+  const body = ctx.measureText(chip.text).width;
+  const gap = chip.size * 0.4;
+  const at = chip.X - (leadWidth + gap + body) / 2;
+  ctx.font = fonts.word;
+  ctx.fillText(chip.lead, at, mid);
+  ctx.font = fonts.figure;
+  ctx.fillText(chip.text, at + leadWidth + gap, mid);
   ctx.restore();
+}
+
+/** The paper a little darker, for the foot of a tag. */
+function shade(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const k = 0.86;
+  return `rgb(${Math.round(((n >> 16) & 255) * k)}, ${Math.round(((n >> 8) & 255) * k)}, ${Math.round((n & 255) * k)})`;
 }

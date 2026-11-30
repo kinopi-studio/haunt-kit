@@ -82,3 +82,10 @@ Same rules as above. Where a test pinned a removed visible text (`Cleared`, `as 
 - [x] 16.1 Look at it, ask the two questions, fix it
   - `pnpm build`, `pnpm screenshots` three times at the three sizes; for each screenshot ask: does a label still say what an icon says, is an icon unclear without its caption; fix; update `game-feel.md`, the manifest and the audit table; `pnpm build`, `pnpm test`, `pnpm verify` and `pnpm perf` pass.
   - _Requirements: U16.2_
+
+- [x] 17.1 A caption that goes away, and board labels that are written
+  - `styles.css` (hover only where hovering exists, the selected tool hides its caption, `.side` above the slip, `data-tip-fit`), `screens/tips.ts` (new: where a caption goes inside the window), `screens/play.ts` (tools `down start`), `main.ts`, `render/sprites.ts` (`chipSize`, `drawChip`: paper tags, IM Fell English SC for words, the monospace for figures), `render/scene.ts`, `render/theme.ts` (`FONT_LABEL`), `game-feel.md`.
+  - Tests: `test/ui-craft-labels.test.ts`: the caption is hidden after a tool is selected (the real play screen and the stylesheet), hover only for a pointer that hovers, the side is above the slip, `placeTip` keeps a caption inside the window; the font of a word on the canvas is not monospace, the figure is, no outline, no `·`, at least 12 px for a word.
+  - Screenshots retaken with `pnpm screenshots` and looked at at 1280x720 and 375x812; `pnpm build`, `pnpm test`, `pnpm verify`, `node scripts/new-player.mjs` pass.
+  - _Requirements: U17.1, U17.2, U17.3, U17.4, U18.1, U18.2, U18.3, U18.4, U18.5_
+

@@ -571,6 +571,8 @@ class PlayScreen implements Screen {
       button.append(count);
       button.setAttribute('aria-label', `${name}, ${left} left`);
       button.dataset.tip = `${name}, ${left} left`;
+      // Under the tool, lined up with its left edge: above it lie the board and the slip, and the caption must stay inside the window.
+      button.dataset.tipPos = 'down start';
       button.setAttribute('aria-pressed', String(selection?.kind === 'item' && selection.type === type));
       button.disabled = left <= 0 || this.phase !== 'plan';
       button.addEventListener('click', () => this.toggleItem(type));

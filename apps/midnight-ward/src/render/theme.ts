@@ -11,6 +11,8 @@ export const GOLD = '#e8b85a';
 
 export const FONT_MONO = '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace';
 export const FONT_RULE = '"IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
+/** Small caps for the names written on the board (`girl`, a ghost's numeral). */
+export const FONT_LABEL = `"IM Fell English SC", ${FONT_RULE}`;
 
 /** Shades of the room: floor planks, plaster and wood. They are tints of the palette's ink and parchment. */
 export const ROOM = {
