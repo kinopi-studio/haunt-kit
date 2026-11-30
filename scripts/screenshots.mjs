@@ -159,7 +159,7 @@ async function challengeSealsClear(page, view) {
         return { x: r.left, y: r.top, w: r.width, h: r.height };
       };
       const seal = node.querySelector('.challenge-seal');
-      return { seal: seal ? box(seal) : null, others: ['.folio .seals', '.folio-pieces', '.folio-hinted', '.folio-stamp'].map((s) => [s, node.querySelector(s) ? box(node.querySelector(s)) : null]) };
+      return { seal: seal ? box(seal) : null, others: ['.folio .seal', '.folio-pieces', '.folio-hinted', '.folio-stamp'].flatMap((s) => [...node.querySelectorAll(s)].map((n) => [s, box(n)])) };
     });
     if (!found.seal) {
       fail(`${view.name}: a page has no challenge seal`);
@@ -338,7 +338,8 @@ async function midnightWard(browser, base) {
         await shot(page, `midnight-ward-${id}-plan`, view);
         if (view.desktop) {
           // Prologue and Nights II and III have a tutorial; Nights IV and V have none.
-          for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial' || !['night4', 'night5'].includes(id))) await mustBeVisible(page, `${id}: ${label}`, selector, view);
+          // Night V has four spec pages: the book scrolls inside its column, so the first page must be whole and the others are reached by scrolling.
+          for (const [label, selector] of PLAY_PARTS.filter(([l]) => l !== 'tutorial' || !['night4', 'night5'].includes(id)).map(([l, s]) => (id === 'night5' && l === 'spec page' ? ['first spec page', '.hk-spec:first-child'] : [l, s]))) await mustBeVisible(page, `${id}: ${label}`, selector, view);
           await noPageScroll(page, id, view);
           await frameHugsCanvas(page, id, view);
           await ringSameOnEveryNight(page, id, view);
@@ -592,7 +593,8 @@ async function fullGame(browser, base, view) {
     await page.waitForSelector('#next', { timeout: 40000 });
     await page.waitForTimeout(2300);
     await shot(page, 'midnight-ward-night5-dawn', view);
-    for (const [label, selector, min] of [['board', 'canvas#room', 1], ['spec page', '.hk-spec', 1], ['win headline', '.verdict .head', 1], ['seals', '.verdict .seal', 3], ['fewest pieces', '.verdict .pieces', 1], ['the last page', '#next', 1], ['replay bar', '.hk-replay', 1]]) {
+    // Four spec pages do not all fit beside the board: the book scrolls inside its column (bookReachable checks that it can be reached).
+    for (const [label, selector, min] of [['board', 'canvas#room', 1], ['win headline', '.verdict .head', 1], ['seals', '.verdict .seal', 3], ['fewest pieces', '.verdict .pieces', 1], ['the last page', '#next', 1], ['replay bar', '.hk-replay', 1]]) {
       await mustBeVisible(page, `Night V dawn: ${label}`, selector, view, min);
     }
     if ((await page.textContent('#next')) !== 'Read the last page') fail(`${view.name}: the dawn of Night V offers "${await page.textContent('#next')}"`);
