@@ -58,6 +58,16 @@ The chrome around the room must not read as generated UI. These come from well-r
 7. **A picture says it, so the label goes.** Wherever an icon can say what a word said, the word is removed: seals show a sunrise, a feather and a tick with no names; `1 left` is a pip; `Cleared` is a stamped seal and `Not yet cleared` an empty dashed one; `as few as 3 pieces` is three piece icons; `hinted` is a small ghost; `×5` is tally marks; the replay controls are icons. A word stays only where the meaning would be lost without it: rule text, story text, a loss explanation, the dawn message, the name of a night, the primary actions. Every icon is drawn in `screens/glyphs.ts` (inline SVG, one line weight, `currentColor` ink, no emoji and no icon font). Every icon-only control or status keeps an accessible name (`Lean seal, earned`, `fewest pieces: 3`, `Bell, 1 left`), shows its meaning as a small serif caption on hover and focus (`data-tip`), and never relies on colour alone (filled wax against a dashed outline, a solid pip against an outline).
 8. **Motion and access.** Hover and flame motion are off under `prefers-reduced-motion`. Text is 4.5:1 and glyphs and rings 3:1 against their surface. Targets are at least 36 px (44 px for touch).
 
+### The guided first night (first-night)
+The first minute teaches by itself, in the world's own hand. These rules hold for the Prologue's guide and Night I's card step, and for anything added to them.
+1. **One thing at a time.** A step lights one thing (a soft hole in a dim of at most 0.6 opaque ink), points at it with an ink arrow and a glow ring, says one short sentence on the tutorial slip, and waits for the player's action. Nothing advances on a timer, and nothing under the dim is blocked: the layer takes no pointer event.
+2. **A step is a function of the board.** It is decided from the level, the phase, the plan and the selection, so the guide never traps a player who goes ahead. It can be skipped at every step (`I know how to play`, an ink button on the slip), is remembered in `localStorage` (`mw.guide`) and comes back with `Show tutorial`.
+3. **Let the player lose.** The first ring on an empty board loses on purpose; the loss note names the line that did it, and the guide points at it.
+4. **Show the ghost's intent.** While planning, faint footprints show each ghost's next three moves (the whole path on the Prologue), computed by running the real engine on the plan. They stop where the ghost would be blocked, and they are never drawn in the replay.
+5. **Say what can be tapped.** A selected item makes every free tile glow and the pointer carries it; a selected card makes every open line show an ink caret and `insert here`; a tap that does nothing gives a one-line whisper; hovering `near` or `adjacent` in a rule draws its reach on the board.
+6. **A wall reads as a wall.** An interior wall is a slab as thick as the outer walls with a plaster end face and lit edges, and a gap reads as an opening.
+7. **Motion.** Under `prefers-reduced-motion` the arrow does not bob and the ring does not pulse: static highlights only.
+
 ### Banned tells
 A test (`test/ui-craft.test.ts`) fails on any of these in Midnight Ward:
 - a monospace face on a label that is not a number;

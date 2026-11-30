@@ -50,6 +50,6 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `scripts/new-player.mjs`, `test/new-player.test.ts`, `test/first-night-ids.test.ts`: the script builds the app, starts from a clean browser, clicks only the aim, and prints the steps and the click count.
   - _Requirements: F8.1, F8.2_
 
-- [ ] 11.1 Look at it as a first-time player
+- [x] 11.1 Look at it as a first-time player
   - `scripts/screenshots.mjs` takes each guided step at 1280x720 and 375x812; ask for each: do I know what to do next from this screen alone; fix; save in `docs/screenshots`, update `manifest.json`; `game-feel.md` gets the guide rules; `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/new-player.mjs` pass; the fit checks pass.
   - _Requirements: F8.3, F8.4_
