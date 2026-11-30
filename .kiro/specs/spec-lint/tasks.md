@@ -15,7 +15,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the model and the DOM with and without them, an update that changes a note, a book without either is as before.
   - _Requirements: L8.3_
 
-- [ ] 3.1 The app and the reader
+- [x] 3.1 The app and the reader
   - `apps/spec-lint` (package, tsconfig, vite config, the first `index.html`), `src/read.ts`.
   - Tests: every form of L1.2, the markers and ids, continuation lines, fences, CRLF, the skipped count, the form findings (empty trigger, lower case, missing system, vague trigger), the id findings, a property test that no text throws and the result is deterministic.
   - _Requirements: L1.1, L1.2, L1.3, L1.4, L1.5, L5.1, L5.3, L5.4, L5.5, L6.1, L6.2_

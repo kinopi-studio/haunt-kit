@@ -219,6 +219,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/haunt-kit
 
+  apps/spec-lint:
+    dependencies:
+      haunt-kit:
+        specifier: workspace:*
+        version: link:../../packages/haunt-kit
+
   packages/haunt-kit: {}
 
   packages/haunt-kit-mcp:

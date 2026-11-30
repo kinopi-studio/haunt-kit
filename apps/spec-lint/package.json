@@ -1,0 +1,16 @@
+{
+  "name": "spec-lint",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A linter for any Kiro requirements.md, on the Haunt Kit skeleton: a Node CLI and a small web page.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "haunt-kit": "workspace:*"
+  }
+}
