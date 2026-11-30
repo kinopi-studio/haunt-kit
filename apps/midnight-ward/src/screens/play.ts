@@ -391,8 +391,10 @@ class PlayScreen implements Screen {
       this.pointerAt = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
       this.updateCarry();
       const hit = this.scene.hit(e.clientX, e.clientY);
-      const moved = hit.tile?.x !== this.hover?.x || hit.tile?.y !== this.hover?.y;
-      this.hover = hit.tile;
+      // With an item in hand the tile under the pointer is the floor that is seen, even where a sprite stands over it.
+      const tile = this.selection?.kind === 'item' ? (hit.floor ?? hit.tile) : hit.tile;
+      const moved = tile?.x !== this.hover?.x || tile?.y !== this.hover?.y;
+      this.hover = tile;
       this.setFocus(hit.actor);
       if (moved) this.syncScene();
     });
@@ -721,7 +723,8 @@ class PlayScreen implements Screen {
   private tapBoard(hit: Hit): void {
     this.services.sfx.unlock();
     if (this.phase === 'plan' && this.selection?.kind === 'item') {
-      if (hit.tile) this.placeAt(hit.tile.x, hit.tile.y);
+      const tile = hit.floor ?? hit.tile;
+      if (tile) this.placeAt(tile.x, tile.y);
       return;
     }
     if (this.phase === 'plan' && hit.item !== null && hit.tile && this.pickUp(hit.tile.x, hit.tile.y)) return;
@@ -851,12 +854,14 @@ class PlayScreen implements Screen {
       this.book.setHotSlot(this.book.slotAt(x, y));
       return;
     }
-    this.hover = this.scene.hit(x, y).tile;
+    const hit = this.scene.hit(x, y);
+    this.hover = hit.floor ?? hit.tile;
     this.syncScene();
   }
 
   private dropItem(x: number, y: number): void {
-    const tile = this.scene.hit(x, y).tile;
+    const hit = this.scene.hit(x, y);
+    const tile = hit.floor ?? hit.tile;
     const placed = !!tile && this.placeAt(tile.x, tile.y);
     if (!placed) this.cancelDrag();
     this.grabbed = null;
@@ -1179,6 +1184,8 @@ class PlayScreen implements Screen {
     if (step.aim?.kind === 'tile') point = this.scene.tilePoint(step.aim.x, step.aim.y);
     // A page is aimed at on its title row, at the right end where there is only paper: the ring never sits on the rule it points at.
     else if (aimRect && step.aim?.kind === 'page') point = { x: aimRect.left + aimRect.width - 40, y: aimRect.top + 26 };
+    // A card is aimed at on its right end, past the words of the rule.
+    else if (aimRect && step.aim?.kind === 'card') point = { x: aimRect.left + aimRect.width - 36, y: aimRect.top + aimRect.height / 2 };
     else if (aimRect) point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
     const spots: Record<NonNullable<GuideSpot>, Rect | null> = {
       aim: aimRect,

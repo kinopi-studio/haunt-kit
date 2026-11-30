@@ -356,3 +356,98 @@ describe('first-night: the spotlight layer', () => {
     expect(block).not.toMatch(/mono|uppercase|letter-spacing/);
   });
 });
+
+describe('first-night: Night I\u2019s first visit', () => {
+  const aimOf = () => layer().querySelector<HTMLElement>('[data-guide-aim]')!;
+  const dimmed = () => layer().querySelector<HTMLElement>('.guide-dim')!.style.display !== 'none';
+
+  it('F7.1: after the bell, the first card is spotlit with the sentence about cards; with a card in hand the book is', () => {
+    open('night1');
+    // The coach's own steps come first, with the arrow and without a dim.
+    expect(step()).toBe('tool-bell');
+    expect(dimmed()).toBe(false);
+    expect(aimOf().hidden).toBe(false);
+    q('[data-tool="bell"]').click();
+    expect(step()).toBe('tile-bell');
+    tapTile(4, 3);
+    // The card step.
+    expect(step()).toBe('cards');
+    expect(text()).toBe('A card is a new line. Tap a card, then tap where it goes in a spec. Lines higher up win.');
+    expect(dimmed()).toBe(true);
+    expect(q('.card[data-card="0"]').classList.contains('pulse')).toBe(false);
+    q('[data-card="0"]').click();
+    expect(step()).toBe('cards-slots');
+    expect(text()).toBe(SAY.cards);
+    expect(dimmed()).toBe(true);
+    // Every slot shows its caret while the book is lit.
+    expect(root.querySelectorAll('.hk-slot')).toHaveLength(6);
+    // The first card goes in: the guide is over and the coach goes on with its own notes.
+    q('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]').click();
+    expect(step()).toBe('card-1');
+    expect(text()).toBe('One more card. Take it.');
+    expect(dimmed()).toBe(false);
+    expect(JSON.parse(rig.storage.getItem('mw.guide')!)).toEqual(['night1']);
+  });
+
+  it('F7.1: the card step is the first thing to say anything about cards, and it never comes before the bell', () => {
+    open('night1');
+    q('[data-card="0"]').click();
+    // A card taken before the bell: the guide points at the slot the coach wants and says the sentence; nothing is locked.
+    expect(['cards-slots', 'slot-0']).toContain(step());
+    q('[data-card="0"]').click();
+    expect(step()).toBe('tool-bell');
+  });
+
+  it('F7.1: `I know how to play` on the card step ends the guide and folds the coach', () => {
+    const storage = new MemoryStorage();
+    open('night1', { storage });
+    q('[data-tool="bell"]').click();
+    tapTile(4, 3);
+    expect(step()).toBe('cards');
+    q<HTMLButtonElement>('#guide-skip').click();
+    expect(layer().hidden).toBe(true);
+    expect(q('.coach').hidden).toBe(true);
+    expect(JSON.parse(storage.getItem('mw.guide')!)).toContain('night1');
+    expect(JSON.parse(storage.getItem('mw.coach')!)).toContain('night1');
+  });
+
+  it('F7.1: once the first card is in, a second visit has no card step, and Show tutorial brings it back', () => {
+    const storage = new MemoryStorage();
+    open('night1', { storage });
+    q('[data-tool="bell"]').click();
+    tapTile(4, 3);
+    q('[data-card="0"]').click();
+    q('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]').click();
+    open('night1', { storage });
+    q('[data-tool="bell"]').click();
+    tapTile(4, 3);
+    expect(step()).toBe('card-0');
+    expect(text()).toBe('A card is one EARS rule that you can write into a spec. Take a card.');
+    expect(dimmed()).toBe(false);
+    q('#coach-hide').click();
+    q('#coach-toggle').click();
+    q('[data-tool="bell"]').click();
+    tapTile(4, 3);
+    expect(step()).toBe('cards');
+    expect(JSON.parse(storage.getItem('mw.guide')!)).not.toContain('night1');
+  });
+
+  it('F7.2: Night II, III and IV have no guide layer and keep their notes', () => {
+    for (const id of ['night2', 'night3', 'night4']) {
+      open(id);
+      expect(layer().hidden).toBe(true);
+      expect(root.querySelector('#guide-skip')).toBeNull();
+    }
+    open('night2');
+    expect(q('.coach .text').textContent).toContain('The girl walks to the window');
+    expect(q('[data-tool="bell"]').classList.contains('pulse')).toBe(true);
+  });
+
+  it('F7.2: the coach notes of Night I are the ones they were, with the arrow added', () => {
+    open('night1');
+    expect(text()).toContain('Both wisps always move toward the girl.');
+    expect(q('[data-tool="bell"]').classList.contains('pulse')).toBe(true);
+    q('[data-tool="bell"]').click();
+    expect(text()).toContain('Put the bell right above the girl.');
+  });
+});

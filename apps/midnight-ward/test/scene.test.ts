@@ -304,15 +304,27 @@ describe('Scene: chips and hit testing', () => {
       return { x: 10 + p.X, y: 20 + p.Y - p.scale * up };
     };
     const onBell = at(4, 3, 0.6);
-    expect(r.scene.hit(onBell.x, onBell.y)).toEqual({ tile: { x: 4, y: 3 }, item: 0, actor: null });
+    // `floor` is the tile of the floor under the point, whatever stands there (first-night F5.1).
+    expect(r.scene.hit(onBell.x, onBell.y)).toEqual({ tile: { x: 4, y: 3 }, item: 0, actor: null, floor: { x: 4, y: 2 } });
     // The same point is, on the floor, a tile behind the bell.
     expect(tileAt(cam, onBell.x - 10, onBell.y - 20)).toEqual({ x: 4, y: 2 });
     const onWisp = at(1, 1, 0.8);
     expect(r.scene.hit(onWisp.x, onWisp.y)).toMatchObject({ actor: 'wisp', item: null, tile: { x: 1, y: 1 } });
     expect(tileAt(cam, onWisp.x - 10, onWisp.y - 20)).not.toEqual({ x: 1, y: 1 });
     const floor = project(cam, 6.5, 5.5, 0);
-    expect(r.scene.hit(10 + floor.X, 20 + floor.Y)).toEqual({ tile: { x: 6, y: 5 }, item: null, actor: null });
-    expect(r.scene.hit(-100, -100)).toEqual({ tile: null, item: null, actor: null });
+    expect(r.scene.hit(10 + floor.X, 20 + floor.Y)).toEqual({ tile: { x: 6, y: 5 }, item: null, actor: null, floor: { x: 6, y: 5 } });
+    expect(r.scene.hit(-100, -100)).toEqual({ tile: null, item: null, actor: null, floor: null });
+  });
+
+  it('F5.1: a tile\u2019s own point is on that tile, even where the girl stands over it: that is where the guide aims and a tap lands', () => {
+    const r = rig();
+    for (const [x, y] of [[4, 3], [4, 4], [1, 2], [6, 5]] as const) {
+      const p = r.scene.tilePoint(x, y);
+      expect(r.scene.hit(p.x, p.y).floor).toEqual({ x, y });
+    }
+    // The tile above the girl is hidden by her sprite as an actor, and still taps as the floor.
+    const above = r.scene.tilePoint(4, 3);
+    expect(r.scene.hit(above.x, above.y).floor).toEqual({ x: 4, y: 3 });
   });
 
   it('M8.6: the front-most of two things under a point is the one that is hit', () => {

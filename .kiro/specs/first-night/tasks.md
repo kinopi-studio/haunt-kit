@@ -41,7 +41,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `play-guide.test.ts`: the steps in order on the real screen with the stub scene, skip, replay with `Show tutorial`, the coach is off while the guide is on, `data-guide-aim`, reduced motion, nothing blocks a click, the guide is remembered.
   - _Requirements: F2.1, F2.2, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F3.6_
 
-- [ ] 9.1 Night I's card step
+- [x] 9.1 Night I's card step
   - `guide.ts` (`cardsStep`), `screens/play.ts`: the arrow on Night I's coach steps, the card step before `Take a card`.
   - Tests: the card step with no card, with a card selected, after the first insert; the other coach steps unchanged.
   - _Requirements: F7.1, F7.2_

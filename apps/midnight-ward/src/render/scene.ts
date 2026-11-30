@@ -71,6 +71,11 @@ export interface Hit {
   item: number | null;
   /** Id of the actor under the point. */
   actor: string | null;
+  /**
+   * The floor tile under the point, whatever stands there: a tall sprite hides the floor behind it, but the glowing tile that the player
+   * taps is the floor they see. An item is put down on this tile (first-night F5.1). Left out, it is `tile`.
+   */
+  floor?: Tile | null;
 }
 
 interface ActorView {
@@ -318,8 +323,9 @@ export class Scene {
       }
     }
     const front = candidates.sort((p, q) => q.key - p.key)[0];
-    if (front) return { tile: front.tile, item: front.item, actor: front.actor };
-    return { tile: tileAt(this.cam, X, Y), item: null, actor: null };
+    const floor = tileAt(this.cam, X, Y);
+    if (front) return { tile: front.tile, item: front.item, actor: front.actor, floor };
+    return { tile: floor, item: null, actor: null, floor };
   }
 
   /** Starts the frame loop. It draws every frame unless the player asked for less motion, then only when something changed. */
