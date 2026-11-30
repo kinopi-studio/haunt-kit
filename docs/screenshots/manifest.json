@@ -1,5 +1,5 @@
 {
-  "commit": "a9bea5e7b14938820fa19121c27da590c869cd85",
+  "commit": "88a380536dd6734b4a710ae1d764cb2a91844b59",
   "dirty": false,
   "viewports": [
     "1920x1080",
@@ -34,6 +34,10 @@
     "midnight-ward-ending-1920x1080.png",
     "midnight-ward-ending-375x812.png",
     "midnight-ward-ending-full-375x812.png",
+    "midnight-ward-ink-dawn-1280x720.png",
+    "midnight-ward-ink-dawn-375x812.png",
+    "midnight-ward-ink-writing-1280x720.png",
+    "midnight-ward-ink-writing-375x812.png",
     "midnight-ward-journal-night3-1280x720.png",
     "midnight-ward-journal-night3-1920x1080.png",
     "midnight-ward-journal-night3-375x812.png",
@@ -73,6 +77,7 @@
     "midnight-ward-prologue-plan-1280x720.png",
     "midnight-ward-prologue-plan-1920x1080.png",
     "midnight-ward-shared-play-1280x720.png",
+    "midnight-ward-shared-play-375x812.png",
     "midnight-ward-title-1280x720.png",
     "midnight-ward-title-1920x1080.png",
     "midnight-ward-title-continue-1280x720.png",
