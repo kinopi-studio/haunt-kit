@@ -11,6 +11,22 @@ export function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K,
   return element;
 }
 
+/** Appends `text` to `parent`, with each figure (`10`, `1,599`) in a `.num` span (the monospace of the numbers). `textContent` stays the sentence. */
+export function appendNumbered(parent: HTMLElement, text: string): HTMLElement {
+  const doc = parent.ownerDocument;
+  text.split(/(\d[\d,]*)/).forEach((part, i) => {
+    if (part === '') return;
+    if (i % 2 === 1) parent.append(el(doc, 'span', 'num', part));
+    else parent.append(doc.createTextNode(part));
+  });
+  return parent;
+}
+
+/** An element with `text`, its figures in `.num` spans. */
+export function numbered<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, className: string, text: string): HTMLElementTagNameMap[K] {
+  return appendNumbered(el(doc, tag, className), text) as HTMLElementTagNameMap[K];
+}
+
 /** The wax of the seal button, with a bell pressed into it. */
 export function sealWax(doc: Document): HTMLElement {
   const wax = el(doc, 'span', 'seal-wax');

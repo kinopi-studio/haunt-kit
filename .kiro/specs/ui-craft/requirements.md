@@ -17,7 +17,7 @@ Terms:
 - **Number**: a figure that is the content of the text: a line number, a `×5` count, a bell count, `10 of 1,599`, `3 left`.
 - **Sizes under test**: 1920x1080, 1280x720 and, for the stacked layout, 375x812.
 
-Requirement ids (`U1.1`, `U1.2`, ...) are scoped by the spec folder (the `spec-book-ui` spec also has ids that start with `U`; the tests of this spec are all in `apps/midnight-ward/test/ui-craft*.test.ts`). They are used as test-name prefixes, for example `U1.2: monospace is used only for numbers`. Many requirements describe what a person sees. Their tests check the logic and the style rules that decide it, and the last task records a look at every screenshot taken in a real browser.
+Requirement ids (`U1.1`, `U1.2`, ...) are scoped by the spec folder (the `spec-book-ui` spec also has ids that start with `U`; the tests of this spec are all in files named `ui-craft*.test.ts`, in `apps/midnight-ward/test` and `packages/haunt-kit/test`). They are used as test-name prefixes, for example `U1.2: monospace is used only for numbers`. Many requirements describe what a person sees. Their tests check the logic and the style rules that decide it, and the last task records a look at every screenshot taken in a real browser.
 
 ## Requirements
 

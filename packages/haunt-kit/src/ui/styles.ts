@@ -14,7 +14,17 @@ const BLOOD = v('blood', '#8c1c13');
 const MOULD = v('mould', '#6f7f45');
 const GOLD = v('gold', '#e8b85a');
 const FONT_RULE = v('font-rule', '"IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif');
-const FONT_MONO = v('font-mono', '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace');
+const MONO = '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace';
+const FONT_MONO = v('font-mono', MONO);
+// Theming hooks for the labels. An app that does not set them gets the look it always had (the CCTV look of Scare Cue); an app
+// whose labels are not monospace (Midnight Ward) sets them on an ancestor of the book and the replay bar.
+const LABEL_FONT = v('label-font', FONT_MONO);
+const LABEL_CASE = v('label-case', 'uppercase');
+const LABEL_TRACK = v('label-track', '.14em');
+const LABEL_SIZE = v('label-size', '11px');
+const LABEL_STYLE = v('label-style', 'normal');
+const NOTE_FONT = v('note-font', FONT_MONO);
+const UI_FONT = v('ui-font', FONT_MONO);
 
 export const SPEC_BOOK_STYLE_ID = 'hk-book-styles';
 
@@ -32,8 +42,8 @@ export const SPEC_BOOK_CSS = `
   width: calc(4px + var(--hk-tension) * 34px); height: calc(4px + var(--hk-tension) * 34px);
   background: linear-gradient(135deg, ${PARCH_DIM} 0 48%, #4a3a28 50%, ${INK} 52%); transition: width .5s, height .5s;
 }
-.hk-head { margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; font-family: ${FONT_MONO}; font-weight: 500; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #6d5636; }
-.hk-title { font-family: ${FONT_RULE}; font-weight: 400; font-size: 20px; letter-spacing: 0; text-transform: none; color: ${PARCH_INK}; }
+.hk-head { margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; font-family: ${LABEL_FONT}; font-weight: 500; font-size: ${LABEL_SIZE}; font-style: ${LABEL_STYLE}; letter-spacing: ${LABEL_TRACK}; text-transform: ${LABEL_CASE}; color: #6d5636; }
+.hk-title { font-family: ${FONT_RULE}; font-weight: 400; font-size: 20px; font-style: normal; letter-spacing: 0; text-transform: none; color: ${PARCH_INK}; }
 .hk-badge { margin-left: auto; }
 .hk-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .hk-line {
@@ -82,16 +92,16 @@ export const SPEC_BOOK_CSS = `
 .hk-slot-row { display: block; }
 .hk-slot {
   display: block; width: 100%; min-height: 36px; border: 1px dashed #a0703a; background: rgba(242, 165, 65, .12); color: #7a4a10;
-  font-family: ${FONT_MONO}; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 4px; cursor: pointer; border-radius: 2px;
+  font-family: ${LABEL_FONT}; font-size: ${LABEL_SIZE}; font-style: ${LABEL_STYLE}; letter-spacing: ${v('label-track', '.08em')}; text-transform: ${LABEL_CASE}; padding: 4px; cursor: pointer; border-radius: 2px;
 }
 .hk-slot:hover, .hk-slot.hk-hot { background: rgba(242, 165, 65, .42); border-style: solid; }
 .hk-notes { list-style: none; margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid rgba(42, 33, 24, .2); display: grid; gap: 4px; }
 .hk-notes:empty { display: none; }
 .hk-note { font-size: 14px; font-style: italic; color: #5c4a2e; }
 .hk-note-rewrite { color: ${BLOOD}; }
-.hk-note-hint { font-family: ${FONT_MONO}; font-style: normal; font-size: 11px; color: #7d6544; }
+.hk-note-hint { font-family: ${NOTE_FONT}; font-style: normal; font-size: 11px; color: #7d6544; }
 
-.hk-replay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: ${PARCH}; font-family: ${FONT_MONO}; }
+.hk-replay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: ${PARCH}; font-family: ${UI_FONT}; }
 .hk-replay button {
   font: inherit; font-size: 14px; color: ${PARCH}; background: #171310; border: 1px solid #3a3027; border-radius: 3px;
   min-width: 36px; min-height: 36px; padding: 4px 10px; cursor: pointer;

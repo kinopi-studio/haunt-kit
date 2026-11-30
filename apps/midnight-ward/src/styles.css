@@ -44,6 +44,15 @@
   --mk-struck-bg: rgba(246, 238, 216, .82);
   --font-rule: "IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Small caps for the few labels that name a place or a page (Night, Before, Her diary). Not uppercase letters spread apart. */
+  --font-label: "IM Fell English SC", var(--font-rule);
+  /* Ink on the dark desk: the heading ink, the quiet ink (captions, states) and the ink of a note in the ghost's voice. */
+  --ink-bright: #f3e6c4;
+  --ink-quiet: #c9b88f;
+  --ink-teal: #9fe0d6;
+  --ink-teal-paper: #0f4f4a;
+  /* The spacing scale: inside a group, between neighbours, between groups, between regions. */
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 32px;
   color-scheme: dark;
 }
 
@@ -109,6 +118,24 @@ button { font: inherit; }
 .btn.mute.off, .btn.music.off { color: var(--parchment-dim); }
 .btn.danger { background: var(--blood); border-color: var(--blood); color: var(--parchment); }
 .btn.small { font-size: 14px; padding: 4px 10px; }
+/* Ink buttons: the secondary actions have no box. The word is the control. An underline grows from the left on hover and focus
+   (the ink bleeds in), a faint plate shows on keyboard focus, and a press darkens the ink and sets it 1 px down. */
+.ink {
+  font: inherit; color: var(--ink-bright); background: none; border: 0; border-radius: 3px; margin: 0; padding: var(--s1) 6px; min-height: 36px; min-width: 36px;
+  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative;
+  background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 6px calc(100% - 6px); background-size: 0 1px;
+  transition: background-size .22s ease-out, color .15s, background-color .15s;
+}
+.ink:hover:not(:disabled), .ink:focus-visible { background-size: calc(100% - 12px) 1px; color: #fff3d2; }
+.ink:focus-visible { background-color: rgba(242, 165, 65, .1); }
+.ink:active:not(:disabled) { color: var(--ink-quiet); transform: translateY(1px); transition-duration: .05s; }
+.ink:disabled { opacity: .55; cursor: default; }
+/* The number in a sentence. */
+.num { font-family: var(--font-mono); font-size: .86em; letter-spacing: 0; }
+/* A slip of paper: the paper is a layer behind, so that the shadow of the slip is not cut by the paper's uneven edge. */
+.slip { position: relative; isolation: isolate; color: var(--ink-paper); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); transform: rotate(var(--tilt, -.6deg)); }
+.slip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper-surface); clip-path: var(--deckle); }
+
 button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 /* Title: a picture of its own, drawn on a canvas that fills the window, with the name of the game lit by the candle. */

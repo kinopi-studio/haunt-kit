@@ -88,7 +88,8 @@ function testFiles(dir: string): string[] {
     if (entry === 'node_modules' || entry === 'dist') return [];
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) return testFiles(full);
-    return full.endsWith('.test.ts') ? [full] : [];
+    // The ui-craft spec has requirement ids of the same shape (U1.1 ...) in its own files; they are checked there.
+    return full.endsWith('.test.ts') && !entry.startsWith('ui-craft') ? [full] : [];
   });
 }
 
