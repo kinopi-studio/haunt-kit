@@ -36,7 +36,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `guide.test.ts`: every row of the table, the order, no timer in the source, the strongest tile wins and the path passes through it, the second-loss sentence, storage.
   - _Requirements: F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.8_
 
-- [ ] 8.1 The spotlight and the guided Prologue
+- [x] 8.1 The spotlight and the guided Prologue
   - `screens/spotlight.ts` (new), `screens/play.ts`, `render/scene.ts` (`tilePoint`), `styles.css`.
   - Tests: `play-guide.test.ts`: the steps in order on the real screen with the stub scene, skip, replay with `Show tutorial`, the coach is off while the guide is on, `data-guide-aim`, reduced motion, nothing blocks a click, the guide is remembered.
   - _Requirements: F2.1, F2.2, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F3.6_

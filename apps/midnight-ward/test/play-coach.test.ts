@@ -152,17 +152,17 @@ describe('coach', () => {
     expect(visible()).toBe(true);
   });
 
-  it('M7.6: Show tutorial brings the coach back, and it stays after a reload', () => {
-    open('prologue');
+  it('M7.6: Show tutorial brings the coach back, and it stays after a reload (the Prologue and Night I start their guide instead: first-night F2.6)', () => {
+    open('night2');
     q('#coach-hide').click();
     q('#coach-toggle').click();
     expect(visible()).toBe(true);
-    expect(pulsing()).toEqual(['salt']);
+    expect(pulsing()).toEqual(['bell']);
     expect(q('#coach-toggle').hidden).toBe(true);
     expect(rig.storage.data.get('mw.coach')).toBe('[]');
     const storage = rig.storage;
     screen.destroy();
-    open('prologue', storage);
+    open('night2', storage);
     expect(visible()).toBe(true);
   });
 

@@ -87,7 +87,7 @@ interface ActorView {
 
 
 /** What the screens use of a scene. Tests give screens a stub with this shape. */
-export type SceneApi = Pick<Scene, 'resize' | 'setWorld' | 'setChips' | 'setNumerals' | 'setGirlLabel' | 'setMarks' | 'setPhase' | 'start' | 'stop' | 'hit' | 'actorPoint' | 'size' | 'camera' | 'currentPhase'>;
+export type SceneApi = Pick<Scene, 'resize' | 'setWorld' | 'setChips' | 'setNumerals' | 'setGirlLabel' | 'setMarks' | 'setPhase' | 'start' | 'stop' | 'hit' | 'actorPoint' | 'tilePoint' | 'size' | 'camera' | 'currentPhase'>;
 
 /** True when a spec reads the clock (`the clock has struck n`, `the clock strikes n`) or the level has a scheduled write. */
 export function usesClock(world: World): boolean {
@@ -287,6 +287,13 @@ export class Scene {
     if (!a) return null;
     const rect = this.env.rect();
     const p = project(this.cam, a.toX + 0.5, a.toY + 0.62, a.kind === 'girl' ? 0.9 : 0.6);
+    return { x: rect.left + (p.X * rect.width) / (this.cssW || 1), y: rect.top + (p.Y * rect.height) / (this.cssH || 1) };
+  }
+
+  /** Where the middle of a floor tile is on the page (client pixels): the aim of the guide for a tile. */
+  tilePoint(x: number, y: number): { x: number; y: number } {
+    const rect = this.env.rect();
+    const p = project(this.cam, x + 0.5, y + 0.5, 0);
     return { x: rect.left + (p.X * rect.width) / (this.cssW || 1), y: rect.top + (p.Y * rect.height) / (this.cssH || 1) };
   }
 

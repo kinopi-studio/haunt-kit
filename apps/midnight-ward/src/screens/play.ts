@@ -2,10 +2,11 @@ import { ReplayBar, SpecBook, bookState, printRule } from 'haunt-kit';
 import type { BookView, Registry, ReplayAction, ReplayState, TermRef, World } from 'haunt-kit';
 import type { FxApi, Mount, Screen, Services } from '../app';
 import { coachStep, hasCoach } from '../coach';
-import type { CoachTarget } from '../coach';
 import { GOAL, JOURNAL, levelInfo, makeNames, playLesson } from '../content';
 import type { Names } from '../content';
 import { glowTiles } from '../glow';
+import { cardsStep, guideStep, hasGuide } from '../guide';
+import type { GuideAim, GuideSpot } from '../guide';
 import { footprints, trailLimit } from '../intent';
 import type { Trail } from '../intent';
 import { buildWorld } from '../levels';
@@ -46,6 +47,8 @@ import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
 import { appendNumbered, el, numbered, piecesBadge, sealRow, sealWax, setIcon, soundButtons } from './dom';
 import { GLYPH, pips, tallyMarks } from './glyphs';
 import { makeDraggable } from './drag';
+import { Spotlight } from './spotlight';
+import type { Rect } from './spotlight';
 import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
 const BELLS = 12;
@@ -111,6 +114,7 @@ class PlayScreen implements Screen {
     bar: null as unknown as HTMLElement,
     dawn: null as unknown as HTMLElement,
     bookBox: null as unknown as HTMLElement,
+    skip: null as unknown as HTMLButtonElement,
     carry: null as unknown as HTMLElement,
     whisper: null as unknown as HTMLElement,
   };
@@ -123,6 +127,18 @@ class PlayScreen implements Screen {
   /** Where each ghost will walk with the plan on the board (F4). Recomputed by the engine at every change of the plan. */
   private trails: Trail[] = [];
   private whisperTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The guided first night (first-night F2): on until it is finished or skipped, and what the player has done in it. */
+  private guideOn: boolean;
+  private guideRead = false;
+  private guideLosses = 0;
+  private guideFinished = false;
+  /** The step the screen points at now: what to aim at, what to light and whether the rest dims. */
+  private aimStep: { id: string; aim: GuideAim | null; spot: GuideSpot; dim: boolean } | null = null;
+  /** Which of the guide's own steps is on the slip, or '' when the coach or nothing is. */
+  private guideId = '';
+  /** The tile that glows strongest in the guide's tile step. */
+  private strongTile: Tile | null = null;
+  private spotlight!: Spotlight;
   /** Where a mouse or a pen is over the board, for the item it carries. A touch has none. */
   private pointerAt: { x: number; y: number } | null = null;
 
@@ -135,6 +151,9 @@ class PlayScreen implements Screen {
     services.sfx.scene('planning');
     this.plan = freshPlan(level);
     this.coachOn = hasCoach(level) && !services.progress.coachDone(level.id);
+    // A player who has cleared the night, or finished its coach before the guide existed, is not guided again.
+    const seen = services.progress.guideDone(level.id) || services.progress.coachDone(level.id) || services.progress.isCleared(level.id);
+    this.guideOn = hasGuide(level) && !seen;
     this.preview = this.buildPreview();
     this.names = makeNames(levelActors(level));
     const tiles = floorTiles(level);
@@ -160,6 +179,8 @@ class PlayScreen implements Screen {
       intervalMs: (speed) => stepSeconds(speed, services.reduced()) * 1000,
       onChange: (state, action) => this.onReplay(state, action),
     });
+    this.spotlight = new Spotlight(this.doc);
+    this.root.append(this.spotlight.element);
     this.wire();
     this.fit();
     this.refresh();
@@ -174,6 +195,7 @@ class PlayScreen implements Screen {
     this.bar.destroy();
     this.fx.stop();
     this.fxCanvas.remove();
+    this.spotlight.destroy();
     for (const stop of this.cleanups.splice(0)) stop();
     this.book.destroy();
   }
@@ -213,6 +235,11 @@ class PlayScreen implements Screen {
     const hide = setIcon(el(doc, 'button', 'fold'), GLYPH.close, 'Fold away the tutorial', 'end');
     hide.type = 'button';
     hide.id = 'coach-hide';
+    // `I know how to play` ends the guide. It is on the slip only while a guided step is (see renderCoach).
+    const skip = el(doc, 'button', 'ink guide-skip', 'I know how to play');
+    skip.type = 'button';
+    skip.id = 'guide-skip';
+    this.els.skip = skip;
     coach.append(coachTag, coachText, hide);
     this.els.coach = coach;
     this.els.coachTag = coachTag;
@@ -349,6 +376,7 @@ class PlayScreen implements Screen {
     on(this.els.ring, 'click', () => this.ring());
     on(this.els.ask, 'click', () => this.askGhost());
     on(coachHide(this.els.coach), 'click', () => this.setCoach(false));
+    on(this.els.skip, 'click', () => this.skipGuide());
     on(this.els.coachToggle, 'click', () => this.setCoach(true));
     on(this.els.back, 'click', () => this.backToPlan());
     on(clear, 'click', () => {
@@ -409,7 +437,24 @@ class PlayScreen implements Screen {
     on<MouseEvent>(this.els.bookBox, 'click', (e) => this.tapBook(e.target as Element | null));
 
     // The spec book scrolls inside its column when its pages are taller than the room the outcome leaves (G13.1).
-    on(this.els.bookBox, 'scroll', () => this.updateMore());
+    on(this.els.bookBox, 'scroll', () => {
+      this.updateMore();
+      this.layoutGuide();
+    });
+    // The guide follows the thing it marks when the page scrolls, in the page or in a column (capture reaches both).
+    const win = this.doc.defaultView;
+    if (win) {
+      const follow = (): void => this.layoutGuide();
+      win.addEventListener('scroll', follow, true);
+      this.cleanups.push(() => win.removeEventListener('scroll', follow, true));
+    }
+    // The wisp's page can be read with the keyboard too: it takes focus while the guide asks for it.
+    on<KeyboardEvent>(this.els.bookBox, 'keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target as Element).matches?.('.hk-spec[tabindex]')) {
+        e.preventDefault();
+        this.readPage();
+      }
+    });
     if (typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(() => this.fit());
       observer.observe(this.els.box);
@@ -449,6 +494,7 @@ class PlayScreen implements Screen {
     // The clock and the tutorial slip are as wide as the frame of the board, so that they share its left and right edges.
     const frame = this.els.canvas.clientWidth;
     if (frame > 0) this.els.page.style.setProperty('--board-w', `${frame + 20}px`);
+    this.layoutGuide();
   }
 
   // ---- state to screen ----
@@ -588,7 +634,7 @@ class PlayScreen implements Screen {
       coach: this.hint?.target?.kind === 'tile' ? { x: this.hint.target.x, y: this.hint.target.y } : this.coachTile,
       trails: this.trails,
       glow: glowTiles(this.level, plan, selection),
-      strong: null,
+      strong: this.strongTile,
     });
     this.updateCarry();
   }
@@ -619,6 +665,7 @@ class PlayScreen implements Screen {
 
   private toggleItem(type: PlacedItem): void {
     this.services.sfx.unlock();
+    this.guideRead = true;
     if (this.phase !== 'plan') return;
     const same = this.selection?.kind === 'item' && this.selection.type === type;
     this.selection = same ? null : { kind: 'item', type };
@@ -692,6 +739,10 @@ class PlayScreen implements Screen {
 
   /** A tap in the spec book that is not on a slot or a remove cross: with something in hand, say what that page takes. */
   private tapBook(target: Element | null): void {
+    if (this.guideId === 'spec' && target?.closest('.hk-spec[data-actor="wisp"]')) {
+      this.readPage();
+      return;
+    }
     if (this.phase !== 'plan' || !target || target.closest('.hk-rm') || target.closest('.hk-slot')) return;
     if (this.selection?.kind === 'item') this.whisper('That page takes cards. Tap a tile on the board.');
     else if (this.selection?.kind === 'card') this.whisper('Tap a caret to put the card there.');
@@ -940,11 +991,47 @@ class PlayScreen implements Screen {
     this.coachOn = on;
     if (on) this.services.progress.resetCoach(this.level.id);
     else this.services.progress.markCoachDone(this.level.id);
+    if (on && hasGuide(this.level)) this.restartGuide();
     this.renderCoach();
-    this.scene.setMarks({ coach: this.coachTile });
+    this.syncScene();
   }
 
-  private selectorOf(target: CoachTarget): string | null {
+  /** `Show tutorial` on a guided level starts the guide from its first step, on an empty board (F2.6). */
+  private restartGuide(): void {
+    this.services.progress.resetGuide(this.level.id);
+    this.guideOn = true;
+    this.guideRead = false;
+    this.guideLosses = 0;
+    this.guideFinished = false;
+    if (this.level.id !== 'prologue') return;
+    if (this.phase !== 'plan') this.backToPlan();
+    this.plan = freshPlan(this.level);
+    this.selection = null;
+    this.refresh();
+  }
+
+  /** `I know how to play`: the guide is over, remembered, and the coach of the level goes with it. */
+  private skipGuide(): void {
+    this.endGuide();
+    this.setCoach(false);
+  }
+
+  private endGuide(): void {
+    this.guideOn = false;
+    this.guideFinished = false;
+    this.services.progress.markGuideDone(this.level.id);
+  }
+
+  /** The player has read the wisp's page: the guide goes on to Ring midnight. */
+  private readPage(): void {
+    if (!this.guideOn || this.guideRead) return;
+    this.guideRead = true;
+    this.services.sfx.page();
+    this.renderCoach();
+    this.syncScene();
+  }
+
+  private selectorOf(target: GuideAim): string | null {
     switch (target.kind) {
       case 'tool':
         return `[data-tool="${target.type}"]`;
@@ -954,6 +1041,8 @@ class PlayScreen implements Screen {
         return `.hk-spec[data-actor="${target.actor}"] .hk-slot[data-at="${target.at}"]`;
       case 'remove':
         return `.hk-spec[data-actor="${target.actor}"] .hk-line[data-idx="${target.at}"] .hk-rm`;
+      case 'page':
+        return `.hk-spec[data-actor="${target.actor}"]`;
       case 'ring':
         return '#ring';
       case 'retry':
@@ -965,7 +1054,10 @@ class PlayScreen implements Screen {
     }
   }
 
-  /** Says the next instruction, and points at the control or tile it is about. */
+  /**
+   * Says the next instruction, and points at the control or tile it is about. On a guided level the guide's step comes first (the
+   * Prologue's own, or Night I's card step); the older coach says the rest. Night I also gets the ink arrow on its coach steps (F7.2).
+   */
   private renderCoach(): void {
     const { coach, coachToggle } = this.els;
     const coached = hasCoach(this.level);
@@ -976,7 +1068,7 @@ class PlayScreen implements Screen {
     const atEnd = !!run && this.cursor === run.bells;
     const phase = this.phase === 'plan' ? 'plan' : atEnd && run ? (run.outcome === 'won' ? 'won' : 'lost') : 'night';
     const index = this.services.levels.findIndex((l) => l.id === this.level.id);
-    const step =
+    const coachNow =
       this.coachOn && coached
         ? coachStep(this.level, {
             phase,
@@ -986,24 +1078,119 @@ class PlayScreen implements Screen {
             shadowedCard: !!run && [...run.stats.values()].some((s) => s.origin === 'card' && s.fired === 0 && s.shadowed > 0),
           })
         : null;
+    if (this.guideOn && this.level.id === 'night1' && usedCards(this.plan).size > 0) this.endGuide();
+    const guide = !this.guideOn
+      ? null
+      : this.level.id === 'prologue'
+        ? guideStep(this.level, { phase, plan: this.plan, selection: this.selection, read: this.guideRead, losses: this.guideLosses })
+        : this.coachOn
+          ? cardsStep(this.level, { phase, plan: this.plan, selection: this.selection }, coachNow)
+          : null;
+    if (guide?.id === 'dawn' && this.level.id === 'prologue' && !this.guideFinished) {
+      // The dawn step is the last one: the guide is finished when it has been shown (F2.6), and the coach of the Prologue with it (F2.7).
+      this.guideFinished = true;
+      this.services.progress.markGuideDone(this.level.id);
+      this.services.progress.markCoachDone(this.level.id);
+    }
+    const step = guide ?? coachNow;
     coach.hidden = !step;
-    coach.classList.toggle('done', step?.id === 'won');
+    coach.classList.toggle('done', !guide && step?.id === 'won');
+    coach.classList.toggle('guided', !!guide);
+    const { skip } = this.els;
+    if (guide && !skip.isConnected) coach.insertBefore(skip, coach.lastElementChild);
+    if (!guide && skip.isConnected) skip.remove();
+    // The wisp's page takes the keyboard while the guide asks to be told it has been read.
+    for (const page of this.els.bookBox.querySelectorAll<HTMLElement>('.hk-spec')) {
+      if (guide?.id === 'spec' && page.dataset.actor === 'wisp') page.tabIndex = 0;
+      else page.removeAttribute('tabindex');
+    }
+    this.guideId = guide?.id ?? '';
     if (!step) {
       this.coachId = '';
+      this.strongTile = null;
+      this.aimStep = null;
+      this.layoutGuide();
       return;
     }
-    this.els.coachTag.textContent = `${step.tag}, ${this.level.name}`;
+    this.els.coachTag.textContent = `${guide ? 'Guide' : 'Tutorial'}, ${this.level.name}`;
     this.els.coachText.textContent = step.text;
-    if (step.target?.kind === 'tile') this.coachTile = { x: step.target.x, y: step.target.y };
-    const selector = step.target ? this.selectorOf(step.target) : null;
+    const aim: GuideAim | null = guide ? guide.aim : (coachNow?.target ?? null);
+    this.strongTile = guide?.id === 'tile' && aim?.kind === 'tile' ? { x: aim.x, y: aim.y } : null;
+    // A tile is lit on the board: the coach's own tile, or the guide's strongest one (syncScene).
+    if (!guide && aim?.kind === 'tile') this.coachTile = { x: aim.x, y: aim.y };
+    const selector = aim ? this.selectorOf(aim) : null;
     const target = selector ? this.root.querySelector<HTMLElement>(selector) : null;
-    target?.classList.add('pulse');
-    if (target && this.coachId !== '' && step.id !== this.coachId && target.scrollIntoView) {
-      const rect = target.getBoundingClientRect();
-      const height = this.doc.defaultView?.innerHeight ?? 800;
-      if (rect.top < 0 || rect.bottom > height - 90) target.scrollIntoView({ block: 'center', behavior: this.services.reduced() ? 'auto' : 'smooth' });
+    // The first and last steps of the guide do not pulse the page; the arrow and the ring are its pointing.
+    if (!guide) target?.classList.add('pulse');
+    this.aimStep = guide
+      ? { id: guide.id, aim, spot: guide.spot, dim: guide.dim }
+      : this.level.id === 'night1' && aim
+        ? { id: step.id, aim, spot: null, dim: false }
+        : null;
+    if (target && step.id !== this.coachId) {
+      if (guide) this.bringIntoView(target);
+      else if (this.coachId !== '' && target.scrollIntoView) {
+        const rect = target.getBoundingClientRect();
+        const height = this.doc.defaultView?.innerHeight ?? 800;
+        if (rect.top < 0 || rect.bottom > height - 90) target.scrollIntoView({ block: 'center', behavior: this.services.reduced() ? 'auto' : 'smooth' });
+      }
     }
     this.coachId = step.id;
+    this.layoutGuide();
+  }
+
+  /**
+   * On a stacked screen the thing a step points at may lie below the window or under the sticky dock. The page scrolls just far enough to
+   * show it above the dock, and never so far that the slip with the sentence leaves the window.
+   */
+  private bringIntoView(target: HTMLElement): void {
+    const win = this.doc.defaultView;
+    if (!win?.scrollBy) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.height === 0) return;
+    const dock = this.els.dock.getBoundingClientRect();
+    const floor = dock.height > 0 && dock.top > 0 ? dock.top - 12 : win.innerHeight - 100;
+    let by = rect.bottom > floor ? rect.bottom - floor : rect.top < 8 ? rect.top - 8 : 0;
+    const slip = this.els.coach.getBoundingClientRect();
+    if (by > 0 && slip.height > 0) by = Math.min(by, Math.max(0, slip.top - 8));
+    if (by !== 0) win.scrollBy({ top: by, behavior: this.services.reduced() ? 'auto' : 'smooth' });
+  }
+
+  /** The window rectangle of an element, or `null` when it is not drawn. */
+  private rectOf(element: Element | null): Rect | null {
+    if (!element) return null;
+    const r = element.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? { left: r.left, top: r.top, width: r.width, height: r.height } : null;
+  }
+
+  /** Puts the spotlight, the ring and the arrow where the step's things are on the page now. Called whenever the page may have moved. */
+  private layoutGuide(): void {
+    if (!this.spotlight) return;
+    const step = this.aimStep;
+    const win = this.doc.defaultView;
+    if (!step || !win) {
+      this.spotlight.render(null, { width: 0, height: 0 });
+      return;
+    }
+    const selector = step.aim ? this.selectorOf(step.aim) : null;
+    const aimEl = selector ? this.root.querySelector<HTMLElement>(selector) : null;
+    const aimRect = this.rectOf(aimEl);
+    let point: { x: number; y: number } | null = null;
+    if (step.aim?.kind === 'tile') point = this.scene.tilePoint(step.aim.x, step.aim.y);
+    // A page is aimed at on its title row, at the right end where there is only paper: the ring never sits on the rule it points at.
+    else if (aimRect && step.aim?.kind === 'page') point = { x: aimRect.left + aimRect.width - 40, y: aimRect.top + 26 };
+    else if (aimRect) point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
+    const spots: Record<NonNullable<GuideSpot>, Rect | null> = {
+      aim: aimRect,
+      board: this.rectOf(this.els.canvas.parentElement),
+      verdict: this.rectOf(this.els.verdict),
+      book: this.rectOf(this.els.bookBox),
+    };
+    const holes = [step.spot ? spots[step.spot] : null, this.els.coach.hidden ? null : this.rectOf(this.els.coach)].filter((r): r is Rect => r !== null);
+    // Under happy-dom nothing has a size: the layer still says which step it is.
+    // The buttons of the ledger sit under the words of the outcome: their arrow comes from below, so that it does not cover the note.
+    const side = step.aim?.kind === 'retry' || step.aim?.kind === 'next' ? 'below' : undefined;
+    this.spotlight.render({ id: step.id, dim: step.dim, holes, aim: point, side }, { width: win.innerWidth, height: win.innerHeight });
   }
 
   // ---- the night ----
@@ -1017,6 +1204,9 @@ class PlayScreen implements Screen {
     this.services.sfx.unlock();
     this.services.sfx.scene('night');
     this.run = runNight(this.level, this.plan, this.registry);
+    // Ringing is reading the page, and a night the guide sees lost is a lesson it counts (F2.3).
+    this.guideRead = true;
+    if (this.guideOn && this.run.outcome === 'lost') this.guideLosses++;
     this.phase = 'night';
     this.selection = null;
     this.hover = null;
@@ -1032,6 +1222,12 @@ class PlayScreen implements Screen {
 
   private backToPlan(): void {
     this.clearTimers();
+    // A guide that has been finished is over once the player goes back to planning.
+    if (this.guideFinished) {
+      this.guideOn = false;
+      this.guideFinished = false;
+      this.coachOn = false;
+    }
     this.bar.reset(0);
     this.phase = 'plan';
     this.run = null;

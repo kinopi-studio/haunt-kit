@@ -66,7 +66,7 @@ export const SAY = {
   tile: 'Now tap a glowing tile.',
   again: 'Ring midnight again.',
   ringFirst: 'Ring midnight and watch.',
-  dawn: `Dawn. Three seals: ${joinSeals()}.`,
+  dawn: `Dawn. The three seals, left to right: ${joinSeals()}.`,
   cards: 'A card is a new line. Tap a card, then tap where it goes in a spec. Lines higher up win.',
 } as const;
 

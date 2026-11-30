@@ -51,6 +51,7 @@ export function stubScene(): StubScene {
     },
     hit: () => scene.hitResult,
     actorPoint: () => ({ x: 100, y: 100 }),
+    tilePoint: (x: number, y: number) => ({ x: 100 + x * 40, y: 100 + y * 30 }),
   };
   return scene as unknown as StubScene;
 }
