@@ -25,7 +25,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: storage with a failing `localStorage`, unlock by the base night, a locked address shows the level select, beaten stays beaten, `Continue` and the ending ignore a beaten challenge, seals of the base night unchanged, the dawn button.
   - _Requirements: N3.5, N3.6, N4.1, N4.5, N4.6, N4.7_
 
-- [ ] 4.3 The challenge seal on the level select
+- [x] 4.3 The challenge seal on the level select
   - The glyphs, the seal on every page with its three states, names and captions, the link or the focusable picture, the six-column layout.
   - Tests: names and captions of the three states, links and focus, the Interface rules (no caption word, no `key: value`), a target of at least 36 px in the style rules.
   - _Requirements: N4.2, N4.3, N4.4, N4.8_

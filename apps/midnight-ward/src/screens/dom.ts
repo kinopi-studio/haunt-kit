@@ -76,6 +76,34 @@ export function sealRow(doc: Document, earned: readonly string[], className = ''
   return list;
 }
 
+export type ChallengeState = 'locked' | 'open' | 'earned';
+
+/** What a challenge seal is called, for a reader who cannot see the wax: the same words are its caption on hover and focus. */
+export function challengeName(state: ChallengeState, nightName: string): string {
+  return state === 'locked' ? `Challenge, locked until ${nightName} is survived` : state === 'open' ? 'Challenge, not yet beaten' : 'Challenge seal, earned';
+}
+
+/**
+ * The challenge seal of a night, a small picture and no word. Locked: a dashed ring with a padlock, a picture the keyboard can reach so
+ * that its caption can be read, and not a link. Open: a ring with a star, a link to the challenge. Beaten: lit wax with the star, a link.
+ * The three differ in shape (dashed against solid against filled) and not only in colour.
+ */
+export function challengeSeal(doc: Document, state: ChallengeState, nightName: string, href: string): HTMLElement {
+  const name = challengeName(state, nightName);
+  const seal = el(doc, state === 'locked' ? 'span' : 'a', `challenge-seal ${state}`);
+  seal.innerHTML = state === 'locked' ? GLYPH.lock : GLYPH.challenge;
+  seal.setAttribute('aria-label', name);
+  seal.dataset.tip = name;
+  seal.dataset.tipPos = 'end';
+  if (state === 'locked') {
+    seal.setAttribute('role', 'img');
+    seal.tabIndex = 0;
+  } else {
+    seal.setAttribute('href', href);
+  }
+  return seal;
+}
+
 /** The fewest pieces as that many small piece icons: one element named `fewest pieces: N`, with the caption `as few as N pieces`. */
 export function piecesBadge(doc: Document, count: number, className = 'pieces'): HTMLElement {
   const badge = el(doc, 'span', className);

@@ -1,8 +1,8 @@
-import { levelInfo } from '../content';
+import { levelInfo, nightTitle } from '../content';
 import { hashFor } from '../route';
 import type { Mount } from '../app';
 import { minimumPieces } from '../pieces';
-import { el, hintedMark, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
+import { challengeSeal, el, hintedMark, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
 import { GLYPH } from './glyphs';
 import { PAGE_MARKS } from './icons';
 
@@ -57,6 +57,12 @@ export const mountLevels: Mount = (root, services, go) => {
     foot.append(sealRow(doc, services.progress.sealsFor(level.id)), fewest);
     folio.append(foot);
     item.append(folio);
+    // The challenge of the night is a small seal beside the page, not inside the link of the page.
+    const challenge = services.challenges.find((c) => c.challenge?.of === level.id);
+    if (challenge) {
+      const state = services.progress.challengeBeaten(challenge.id) ? 'earned' : services.progress.challengeOpen(level.id) ? 'open' : 'locked';
+      item.append(challengeSeal(doc, state, nightTitle(level), hashFor({ screen: 'night', id: challenge.id })));
+    }
     list.append(item);
   }
   stage.append(title, sub, list);
