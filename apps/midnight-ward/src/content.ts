@@ -36,6 +36,11 @@ export const LEVEL_INFO: Record<string, LevelInfo> = {
     concept: 'Contradiction and change',
     lesson: 'Two lines can be true at once, and the first one wins. At the sixth bell the wisp writes itself a new first line.',
   },
+  night5: {
+    numeral: 'V',
+    concept: 'The whole spec',
+    lesson: 'Order, the edge of a word, a side effect and a spec that rewrites itself, all in one room.',
+  },
 };
 
 /** The goal of every night, written at the top of the board beside the twelve bells (F1.1). */
@@ -111,6 +116,10 @@ export const JOURNAL: Record<string, readonly string[]> = {
     'Tonight the grey one has two minds. When I come near it follows, and when the bell is near it flees, and both are true at once.',
     'At the sixth bell it writes itself a new first line. I will watch the page, and not the dark.',
   ],
+  night5: [
+    'Tomorrow the doctor signs my paper and I go home at dawn. This is the last night in the ward, and every one of them has come.',
+    'The grey one with two minds, the tall one who sleeps by a flame, the small one with his pole. I will read each page to the end before I hang the bell.',
+  ],
 };
 
 /** The idea each night taught, in the order the ending lists them. `id` is the level whose seals belong to it. */
@@ -120,4 +129,5 @@ export const IDEAS: readonly { id: string; idea: string; line: string }[] = [
   { id: 'night2', idea: 'Boundaries', line: 'Every condition has an edge: where \u201cnear\u201d stops, and from which bell \u201chas struck\u201d holds.' },
   { id: 'night3', idea: 'Side effects', line: 'One line can change what another spec says. Follow what an action leaves behind.' },
   { id: 'night4', idea: 'Contradiction and change', line: 'Two lines can be true at once, and a spec can rewrite itself while it runs.' },
+  { id: 'night5', idea: 'The whole spec', line: 'The last night used all of it at once: the order of the lines, the edge of a word, a side effect and a spec that rewrites itself.' },
 ];

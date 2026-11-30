@@ -30,8 +30,8 @@ const open = (id: string, storage = new MemoryStorage()) => {
 const press = (key: string) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 
 describe('the girl\u2019s diary', () => {
-  it('G7.1: Nights I to IV each have a page of two or three lines, and the Prologue has none', () => {
-    expect(Object.keys(JOURNAL).sort()).toEqual(['night1', 'night2', 'night3', 'night4']);
+  it('G7.1: Nights I to V each have a page of two or three lines, and the Prologue has none', () => {
+    expect(Object.keys(JOURNAL).sort()).toEqual(['night1', 'night2', 'night3', 'night4', 'night5']);
     for (const [id, lines] of Object.entries(JOURNAL)) {
       expect(lines.length, id).toBeGreaterThanOrEqual(2);
       expect(lines.length, id).toBeLessThanOrEqual(3);
@@ -41,13 +41,13 @@ describe('the girl\u2019s diary', () => {
   });
 
   it('G7.1: the page is shown before a night, as a dialog with its lines, and names the night', () => {
-    for (const id of ['night1', 'night2', 'night3', 'night4']) {
+    for (const id of ['night1', 'night2', 'night3', 'night4', 'night5']) {
       open(id);
       const dialog = q('.journal')!;
       expect(dialog.getAttribute('role'), id).toBe('dialog');
       expect(dialog.getAttribute('aria-modal')).toBe('true');
       expect([...dialog.querySelectorAll('.journal-line')].map((l) => l.textContent)).toEqual([...JOURNAL[id]!]);
-      expect(dialog.querySelector('.journal-label')!.textContent).toMatch(/^Her diary, Night (I|II|III|IV)$/);
+      expect(dialog.querySelector('.journal-label')!.textContent).toMatch(/^Her diary, Night (I|II|III|IV|V)$/);
       screen!.destroy();
     }
   });

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BoardChoice } from 'haunt-kit';
-import { NIGHT_4 } from '../src/levels';
+import { NIGHT_4, NIGHT_5 } from '../src/levels';
 import type { LevelDef } from '../src/levels';
 import { floorTiles } from '../src/plan';
 import { mountPlay } from '../src/screens/play';
@@ -393,7 +393,7 @@ describe('play screen: winning', () => {
     expect(text[2]).toBe('7 of 329 possible setups survive this night. Yours is one of them.');
   });
 
-  it('M5.5: a won night offers the next night, and the last night offers the last page (changed by G7.3: it was the way back to the nights)', () => {
+  it('M5.5: a won night offers the next night, and the last night (V) offers the last page (changed by G7.3: it was the way back to the nights)', () => {
     open('prologue');
     q('[data-tool="salt"]').click();
     tapTile(4, 3);
@@ -402,6 +402,12 @@ describe('play screen: winning', () => {
     expect(q('#next').textContent).toBe('Go to Night I');
     screen.destroy();
     winNight4();
+    finish();
+    expect(q('#next').textContent).toBe('Go to Night V');
+    screen.destroy();
+    open('night5');
+    playChoice(NIGHT_5, solveLevel(NIGHT_5).firstSolution!);
+    q('#ring').click();
     finish();
     expect(q('#next').textContent).toBe('Read the last page');
   });

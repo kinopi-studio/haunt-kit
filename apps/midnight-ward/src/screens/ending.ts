@@ -10,14 +10,14 @@ export const SPEC_LINT_URL = '../spec-lint/';
 export const REPO_URL = 'https://github.com/kinopi-studio/haunt-kit';
 
 /**
- * The last page, after Night IV: the five ideas the player can now spot in any spec, each with the seals earned for its night,
+ * The last page, after Night V: the six ideas the player can now spot in any spec, each with the seals earned for its night,
  * and the way on: Scare Cue, which runs the same kit on a real haunted house, and the code. It is for a player who has cleared
- * Night IV; anyone else is sent to the level select, where every night is open.
+ * Night V; anyone else is sent to the level select, where every night is open.
  */
 export const mountEnding: Mount = (root, services, go) => {
   const doc = root.ownerDocument;
   const { progress } = services;
-  if (!progress.isCleared('night4')) {
+  if (!progress.isCleared('night5')) {
     go({ screen: 'nights' });
     return { destroy() {} };
   }
@@ -36,7 +36,7 @@ export const mountEnding: Mount = (root, services, go) => {
   const intro = el(doc, 'div', 'ending-intro');
   intro.append(
     el(doc, 'h2', '', 'Dawn, and the nights after'),
-    el(doc, 'p', 'ending-sub', 'Five nights, five things you can now see in any spec, however long, and however sure of itself.'),
+    el(doc, 'p', 'ending-sub', 'Six nights, six things you can now see in any spec, however long, and however sure of itself. The last night needed all of them at once.'),
   );
   const actions = el(doc, 'div', 'ending-actions');
   const scare = el(doc, 'a', 'btn primary big', 'Now check a real haunted house');

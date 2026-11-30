@@ -122,7 +122,7 @@ describe('the window, the clock and the candle', () => {
   });
 
   it('G3.4: a clock hangs only in a level whose specs use the clock, and its hand is a function of the bell', () => {
-    expect(LEVELS.filter((l) => usesClock(buildWorld(l))).map((l) => l.id)).toEqual(['night2', 'night4']);
+    expect(LEVELS.filter((l) => usesClock(buildWorld(l))).map((l) => l.id)).toEqual(['night2', 'night4', 'night5']);
     expect(mapInfo(buildWorld(NIGHT_2)).clock).toBe(true);
     expect(mapInfo(buildWorld(NIGHT_3)).clock).toBe(false);
     expect(handAngle(0)).toBe(0);

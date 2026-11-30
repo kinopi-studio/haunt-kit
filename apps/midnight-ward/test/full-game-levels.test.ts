@@ -18,8 +18,8 @@ const here = import.meta.dirname;
 const NEW_NIGHTS: readonly LevelDef[] = [NIGHT_2, NIGHT_3];
 
 describe('Nights II and III are levels', () => {
-  it('G2.1: the levels are the Prologue and Nights I to IV in order, and the fixtures file is gone', () => {
-    expect(LEVELS.map((l) => l.id)).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4']);
+  it('G2.1: the levels are the Prologue and Nights I to V in order, and the fixtures file is gone', () => {
+    expect(LEVELS.map((l) => l.id)).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4', 'night5']);
     expect(existsSync(join(here, 'fixtures/extra-levels.ts'))).toBe(false);
     for (const file of readdirSync(here).filter((f) => f.endsWith('.test.ts') && f !== 'full-game-levels.test.ts')) {
       expect(readFileSync(join(here, file), 'utf8'), file).not.toContain('extra-levels');

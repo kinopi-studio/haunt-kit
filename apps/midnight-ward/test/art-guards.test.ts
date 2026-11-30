@@ -39,11 +39,13 @@ describe('the art pass keeps its limits', () => {
       'midnight-ward Night II solutions 10 of 1,599 empty board: violated',
       'midnight-ward Night III solutions 237 of 4,251 empty board: violated',
       'midnight-ward Night IV solutions 7 of 329 empty board: violated',
+      'midnight-ward Night V solutions 9 of 9,196 empty board: violated',
       'midnight-ward Prologue fewest pieces 1 4 surviving setups, with every number of items',
       'midnight-ward Night I fewest pieces 3 12 surviving setups, with every number of items',
       'midnight-ward Night II fewest pieces 3 10 surviving setups, with every number of items',
       'midnight-ward Night III fewest pieces 2 237 surviving setups, with every number of items',
       'midnight-ward Night IV fewest pieces 2 7 surviving setups, with every number of items',
+      'midnight-ward Night V fewest pieces 3 9 surviving setups, with every number of items',
       'scare-cue Default rules counterexample unsafe S2 at bell 2, S1 at bell 5',
       'scare-cue Both fixes at line 1 counterexample safe 4,008,562 paths, 92% still scared, 163 states',
     ]);

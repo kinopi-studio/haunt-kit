@@ -232,8 +232,8 @@ describe('content', () => {
       expect(info.concept.length, level.id).toBeGreaterThan(3);
       expect(info.lesson.length, level.id).toBeGreaterThan(20);
     }
-    expect(LEVELS.map((l) => levelInfo(l).numeral)).toEqual(['Prologue', 'I', 'II', 'III', 'IV']);
-    expect(Object.keys(LEVEL_INFO).sort()).toEqual(['night1', 'night2', 'night3', 'night4', 'prologue']);
+    expect(LEVELS.map((l) => levelInfo(l).numeral)).toEqual(['Prologue', 'I', 'II', 'III', 'IV', 'V']);
+    expect(Object.keys(LEVEL_INFO).sort()).toEqual(['night1', 'night2', 'night3', 'night4', 'night5', 'prologue']);
   });
 
   it('M8.10: several ghosts of one kind get numerals, and a single one does not', () => {

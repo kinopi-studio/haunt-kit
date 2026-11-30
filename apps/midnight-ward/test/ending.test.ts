@@ -33,9 +33,9 @@ describe('the ending', () => {
     expect(parseRoute('#/ending/x', ids)).toEqual({ screen: 'title' });
   });
 
-  it('G7.3: it lists the five ideas in order, each with its night and the seals earned for it', () => {
+  it('G7.3: it lists the six ideas in order, each with its night and the seals earned for it', () => {
     const rig = testServices();
-    rig.services.progress.markCleared('night4');
+    rig.services.progress.markCleared('night5');
     rig.services.progress.earnSeals('prologue', ['survive', 'lean', 'clean']);
     rig.services.progress.earnSeals('night1', ['survive']);
     rig.services.progress.earnSeals('night3', ['survive', 'clean']);
@@ -47,18 +47,19 @@ describe('the ending', () => {
       'Boundaries',
       'Side effects',
       'Contradiction and change',
+      'The whole spec',
     ]);
     expect(items.map((i) => i.dataset.level)).toEqual(IDEAS.map((i) => i.id));
-    expect(items.map((i) => i.querySelector('.idea-night')!.textContent)).toEqual(['Prologue', 'Night I', 'Night II', 'Night III', 'Night IV']);
+    expect(items.map((i) => i.querySelector('.idea-night')!.textContent)).toEqual(['Prologue', 'Night I', 'Night II', 'Night III', 'Night IV', 'Night V']);
     const earned = items.map((i) => [...i.querySelectorAll('.seal.earned')].map((s) => (s as HTMLElement).dataset.seal));
-    expect(earned).toEqual([['survive', 'lean', 'clean'], ['survive'], [], ['survive', 'clean'], []]);
+    expect(earned).toEqual([['survive', 'lean', 'clean'], ['survive'], [], ['survive', 'clean'], [], []]);
     for (const item of items) expect([...item.querySelectorAll('.seal')].map((s) => (s as HTMLElement).dataset.seal)).toEqual([...SEAL_IDS]);
     expect(root.querySelector('h2')!.textContent).toBeTruthy();
   });
 
   it('G7.4: it links to Scare Cue with "Now check a real haunted house" and to the repository, and has a way back to the nights', () => {
     const rig = testServices();
-    rig.services.progress.markCleared('night4');
+    rig.services.progress.markCleared('night5');
     screen = mountEnding(root, rig.services, () => {}, { screen: 'ending' });
     const scare = root.querySelector<HTMLAnchorElement>('a[data-link="scare-cue"]')!;
     expect(scare.textContent).toBe('Now check a real haunted house');
@@ -73,7 +74,7 @@ describe('the ending', () => {
 
   it('L15.1: the ending links to ../spec-lint/ with an ink link of its own, outside the actions, and the actions stay one primary object and one ink link', () => {
     const rig = testServices();
-    rig.services.progress.markCleared('night4');
+    rig.services.progress.markCleared('night5');
     screen = mountEnding(root, rig.services, () => {}, { screen: 'ending' });
     const link = root.querySelector<HTMLAnchorElement>('a[data-link="spec-lint"]')!;
     expect(link.getAttribute('href')).toBe(SPEC_LINT_URL);
@@ -84,7 +85,7 @@ describe('the ending', () => {
     expect([...root.querySelectorAll('.ending-actions a')].map((a) => a.className)).toEqual(['btn primary big', 'ink']);
   });
 
-  it('G7.3: before Night IV has been cleared the ending sends the player to the level select, and shows nothing', () => {
+  it('G7.3: before Night V has been cleared the ending sends the player to the level select, and shows nothing', () => {
     const rig = testServices();
     const routes: Route[] = [];
     screen = mountEnding(root, rig.services, (r) => routes.push(r), { screen: 'ending' });
@@ -92,11 +93,11 @@ describe('the ending', () => {
     expect(root.querySelector('.idea')).toBeNull();
   });
 
-  it('G7.3: the dawn of Night IV offers "Read the last page", which opens the ending', () => {
+  it('G7.3: the dawn of Night IV offers Night V, and the dawn of Night V "Read the last page", which opens the ending', () => {
     vi.useFakeTimers();
     const rig = testServices();
-    screen = mountPlay(root, rig.services, () => {}, { screen: 'night', id: 'night4' });
-    const level = LEVELS.find((l) => l.id === 'night4')!;
+    screen = mountPlay(root, rig.services, () => {}, { screen: 'night', id: 'night5' });
+    const level = LEVELS.find((l) => l.id === 'night5')!;
     const plan = planOfSetup(level, levelSetups(level).setups.find((s) => s.items.length === level.items.length)!);
     const scene = rig.scenes.at(-1)!;
     for (const piece of plan.items) {
@@ -117,7 +118,7 @@ describe('the ending', () => {
     expect(next.textContent).toBe('Read the last page');
     next.click();
     expect(window.location.hash).toBe('#/ending');
-    expect(rig.services.progress.isCleared('night4')).toBe(true);
+    expect(rig.services.progress.isCleared('night5')).toBe(true);
     window.location.hash = '';
   });
 });
@@ -140,7 +141,7 @@ describe('Continue on the title', () => {
   it('G7.5: Continue opens the first night that has not been cleared, or the level select when all are', () => {
     expect(continueRoute(ids, ['prologue'])).toEqual({ screen: 'night', id: 'night1' });
     expect(continueRoute(ids, ['prologue', 'night1', 'night3'])).toEqual({ screen: 'night', id: 'night2' });
-    expect(continueRoute(ids, ['night4'])).toEqual({ screen: 'night', id: 'prologue' });
+    expect(continueRoute(ids, ['night5'])).toEqual({ screen: 'night', id: 'prologue' });
     expect(continueRoute(ids, ids)).toEqual({ screen: 'nights' });
     const rig = testServices();
     rig.services.progress.markCleared('prologue');

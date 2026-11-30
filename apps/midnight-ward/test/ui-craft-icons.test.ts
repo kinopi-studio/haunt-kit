@@ -179,10 +179,10 @@ describe('ui-craft icons: seals, stamps, pieces and hints without words', () => 
     document.body.innerHTML = '<div id="app"></div>';
     host = document.getElementById('app')!;
     const rig = testServices();
-    rig.services.progress.markCleared('night4');
+    rig.services.progress.markCleared('night5');
     screen = mountEnding(host, rig.services, () => {}, { screen: 'ending' });
     const rows = [...host.querySelectorAll<HTMLElement>('.idea .seals')];
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(6);
     for (const row of rows) expect(row.getAttribute('tabindex')).toBe('0');
     expect(css).toMatch(/\.folio:focus-visible, \.seals:focus-visible \{ outline: 2px solid var\(--amber\)/);
   });
@@ -190,18 +190,18 @@ describe('ui-craft icons: seals, stamps, pieces and hints without words', () => 
   it('U12.2: a night cleared is a stamped wax tick and a night not cleared an empty dashed seal, and the words Cleared and Not yet cleared are in the page', () => {
     nights((r) => r.services.progress.markCleared('night1'));
     const stamps = [...host.querySelectorAll<HTMLElement>('.folio-stamp')];
-    expect(stamps.map((s) => s.classList.contains('empty'))).toEqual([true, false, true, true, true]);
+    expect(stamps.map((s) => s.classList.contains('empty'))).toEqual([true, false, true, true, true, true]);
     expect(stamps[1]!.querySelector('svg')).not.toBeNull();
     expect(stamps[0]!.querySelector('svg')).toBeNull();
     expect(rule('.folio-stamp.empty')).toMatch(/border: 2px dashed/);
-    expect([...host.querySelectorAll('.folio-state')].map((s) => s.textContent)).toEqual(['Not yet cleared', 'Cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared']);
+    expect([...host.querySelectorAll('.folio-state')].map((s) => s.textContent)).toEqual(['Not yet cleared', 'Cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared']);
     for (const state of host.querySelectorAll('.folio-state')) expect(state.classList.contains('sr-only')).toBe(true);
   });
 
   it('U12.2: the small label Before of the prologue is not drawn, and its row stays so that the numerals line up', () => {
     nights();
     const labels = [...host.querySelectorAll<HTMLElement>('.folio-label')];
-    expect(labels.map((l) => l.classList.contains('unseen'))).toEqual([true, false, false, false, false]);
+    expect(labels.map((l) => l.classList.contains('unseen'))).toEqual([true, false, false, false, false, false]);
     expect(labels[1]!.textContent).toBe('Night');
     expect(rule('.folio-label.unseen')).toContain('visibility: hidden');
   });
@@ -259,7 +259,7 @@ describe('ui-craft icons: seals, stamps, pieces and hints without words', () => 
 
   it('U12.6: the ending shows no number before an idea, and its seals have no caption words', () => {
     const rig = testServices();
-    rig.services.progress.markCleared('night4');
+    rig.services.progress.markCleared('night5');
     rig.services.progress.earnSeals('night4', ['survive']);
     screen = mountEnding(host, rig.services, () => {}, { screen: 'ending' });
     expect(host.querySelector('.idea-no')).toBeNull();
@@ -293,7 +293,7 @@ describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
 
   it('U13.1: the back links are an arrow and no word, named Back to the title and Back to the nights, with a caption under them', () => {
     const rig = testServices();
-    rig.services.progress.markCleared('night4');
+    rig.services.progress.markCleared('night5');
     const cases: [string, ReturnType<typeof mountLevels>, string][] = [];
     for (const [mount, route, name, href] of [
       [mountLevels, { screen: 'nights' }, 'Back to the title', '#/'],
@@ -655,7 +655,7 @@ describe('ui-craft icons: a label that a picture says does not come back', () =>
     return words;
   };
   const progress = (rig: ReturnType<typeof testServices>): void => {
-    for (const id of ['prologue', 'night1', 'night2', 'night3', 'night4']) rig.services.progress.markCleared(id);
+    for (const id of ['prologue', 'night1', 'night2', 'night3', 'night4', 'night5']) rig.services.progress.markCleared(id);
     rig.services.progress.earnSeals('night1', ['survive', 'clean']);
     rig.services.progress.markHinted('night2');
   };

@@ -136,13 +136,15 @@ describe('the girl on the board', () => {
       expect(girl.pos, level.id).toEqual(bed);
       const calls = record();
       // A strip of the floor or of the back wall is a drawImage with a source and a destination rectangle (ten values).
-      const lastStrip = calls.map((c) => (c[0] === 'drawImage' && c.length === 10 ? 1 : 0)).lastIndexOf(1);
-      const flame = calls.findIndex((c, i) => c[0] === 'set:fillStyle' && c[1] === AMBER && i > lastStrip);
-      expect(lastStrip, level.id).toBeGreaterThan(0);
-      expect(flame, level.id).toBeGreaterThan(lastStrip);
       // The candle in her hand is drawn at the bed tile.
       const feet = project(scene.camera, bed.x + 0.5, bed.y + 0.62, 0);
       const move = calls.filter((c) => c[0] === 'translate' && Math.abs((c[1] as number) - feet.X) < 1 && Math.abs((c[2] as number) - feet.Y) < 1);
+      // A candle on the map (Night V) draws images of its own after her, so the strips are looked for before her first transform.
+      const hers = calls.findIndex((c) => c[0] === 'translate' && Math.abs((c[1] as number) - feet.X) < 1 && Math.abs((c[2] as number) - feet.Y) < 1);
+      const lastStrip = calls.map((c, i) => (i < hers && c[0] === 'drawImage' && c.length === 10 ? 1 : 0)).lastIndexOf(1);
+      const flame = calls.findIndex((c, i) => c[0] === 'set:fillStyle' && c[1] === AMBER && i > lastStrip);
+      expect(lastStrip, level.id).toBeGreaterThan(0);
+      expect(flame, level.id).toBeGreaterThan(lastStrip);
       expect(move.length, level.id).toBeGreaterThanOrEqual(1);
     }
   });

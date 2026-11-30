@@ -79,15 +79,15 @@ describe('the full-game spec is covered', () => {
   });
 
   it('G2.8: the hook, the MCP tools and their descriptions know all five levels', () => {
-    const levels = ['prologue', 'night1', 'night2', 'night3', 'night4'];
+    const levels = ['prologue', 'night1', 'night2', 'night3', 'night4', 'night5'];
     expect(midnightWard.levels).toEqual(levels);
     const hook = text('.kiro/hooks/verify-and-repair.json');
     for (const level of levels) expect(hook, level).toContain(`\`${level}\``);
     expect(hook).toContain('night-2.md');
     expect(hook).toContain('night-3.md');
-    for (const description of [SOLVE_DESCRIPTION]) expect(description).toContain('prologue, night1, night2, night3, night4');
+    for (const description of [SOLVE_DESCRIPTION]) expect(description).toContain('prologue, night1, night2, night3, night4, night5');
     expect(EXPLAIN_DESCRIPTION.length).toBeGreaterThan(40);
-    expect(text('packages/haunt-kit-mcp/src/schemas.ts')).toContain('prologue, night1, night2, night3, night4');
+    expect(text('packages/haunt-kit-mcp/src/schemas.ts')).toContain('prologue, night1, night2, night3, night4, night5');
   });
 
   it('G10.6: docs/kiro-notes.md has a factual section each for the agent, the power and the hooks, and the README describes the agent and the power under How we used Kiro', () => {

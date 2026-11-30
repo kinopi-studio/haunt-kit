@@ -4,6 +4,7 @@ import night1Spec from '../specs/night-1.md?raw';
 import night2Spec from '../specs/night-2.md?raw';
 import night3Spec from '../specs/night-3.md?raw';
 import night4Spec from '../specs/night-4.md?raw';
+import night5Spec from '../specs/night-5.md?raw';
 import prologueSpec from '../specs/prologue.md?raw';
 import { HORIZON, LEGEND, TURN_ORDER, createRegistry } from './vocab';
 import type { PlacedItem } from './vocab';
@@ -19,6 +20,8 @@ export interface LevelDef {
   items: PlacedItem[];
   /** Cards the player may insert into a spec, each once at most. A card is a rule without an actor. */
   cards: Rule[];
+  /** Set on a challenge only: the night it varies, its short title and the one sentence that says its constraint. */
+  challenge?: { of: string; title: string; rule: string };
 }
 
 export const PROLOGUE: LevelDef = {
@@ -79,7 +82,21 @@ export const NIGHT_4: LevelDef = {
   cards: [{ kw: 'IF', cond: 'bell_near', act: 'away_girl' }],
 };
 
-export const LEVELS: readonly LevelDef[] = [PROLOGUE, NIGHT_1, NIGHT_2, NIGHT_3, NIGHT_4];
+export const NIGHT_5: LevelDef = {
+  id: 'night5',
+  name: 'Night V',
+  rows: ['#########', '#...B...#', '#s......#', '#.c..w..#', '#.......#', '#.......#', '#.......#', '#.....n.#', '#########'],
+  specText: night5Spec,
+  items: ['bell'],
+  cards: [
+    // Pushes the wisp away from the girl while the bell is near. It only works above the wisp's first line.
+    { kw: 'IF', cond: 'bell_near', act: 'away_girl' },
+    // Keeps the snuffer's hands off the candle that holds the shade. It only works above the snuffer's first line.
+    { kw: 'IF', cond: 'candle_near', act: 'stay' },
+  ],
+};
+
+export const LEVELS: readonly LevelDef[] = [PROLOGUE, NIGHT_1, NIGHT_2, NIGHT_3, NIGHT_4, NIGHT_5];
 
 /** A card a player put into an actor's spec. `at` is the 0-based line index; `actor` is an actor id such as `wisp-2`. */
 export interface CardInsert {

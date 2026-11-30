@@ -21647,6 +21647,8 @@ var night_2_default = "# Night II: boundaries\n\nThe girl leaves her bed once th
 var night_3_default = "# Night III: side effects\n\nA lit candle holds the wisp still. The snuffer puts candles out. One line of one spec changes what another spec says.\n\n## The girl\n\nTHE girl SHALL stay still.\n\n## The snuffer\n\nWHEN a lit candle is near, THE snuffer SHALL snuff the candle.\nWHEN the girl is near, THE snuffer SHALL move toward the girl.\nTHE snuffer SHALL move toward the candle.\n\n## The wisp\n\nIF a lit candle is near, THEN THE wisp SHALL stay still.\nTHE wisp SHALL move toward the girl.\n";
 // ../../apps/midnight-ward/specs/night-4.md?raw
 var night_4_default = "# Night IV: contradiction and change\n\nTwo lines are true at once and the first wins. At the sixth bell the wisp writes itself a new first line.\n\n## The girl\n\nTHE girl SHALL stay still.\n\n## The wisp\n\nWHEN the girl is near, THE wisp SHALL move toward the girl.\nIF the bell is near, THEN THE wisp SHALL move away from the girl.\nTHE wisp SHALL move toward the girl.\n\n## The sixth bell\n\nWHEN the clock strikes 6, THE wisp SHALL write \"WHEN the girl is near, THE wisp SHALL move toward the girl.\" at line 1.\n";
+// ../../apps/midnight-ward/specs/night-5.md?raw
+var night_5_default = "# Night V: the whole spec\n\nThe last night before she goes home. Every idea she has learned is in this room, and each one waits on another.\n\n## The girl\n\nTHE girl SHALL stay still.\n\n## The snuffer\n\nWHEN a lit candle is near, THE snuffer SHALL snuff the candle.\nTHE snuffer SHALL move toward the candle.\n\n## The shade\n\nIF a lit candle is near, THEN THE shade SHALL stay still.\nWHEN the clock has struck 9, THE shade SHALL move toward the girl.\nTHE shade SHALL stay still.\n\n## The wisp\n\nWHEN the girl is near, THE wisp SHALL move toward the girl.\nIF the bell is near, THEN THE wisp SHALL move away from the girl.\nTHE wisp SHALL move toward the girl.\n\n## The sixth bell\n\nWHEN the clock strikes 6, THE wisp SHALL write \"WHEN the girl is near, THE wisp SHALL move toward the girl.\" at line 1.\n";
 // ../../apps/midnight-ward/specs/prologue.md?raw
 var prologue_default = "# Prologue\n\nThe girl sleeps and the wisp comes for her. Read the wisp's spec, then put the salt where it must pass.\n\n## The girl\n\nTHE girl SHALL stay still.\n\n## The wisp\n\nTHE wisp SHALL move toward the girl.\n";
 // ../../apps/midnight-ward/src/vocab.ts
@@ -21940,6 +21942,32 @@ var LEVELS = [
 			kw: "IF",
 			cond: "bell_near",
 			act: "away_girl"
+		}]
+	},
+	{
+		id: "night5",
+		name: "Night V",
+		rows: [
+			"#########",
+			"#...B...#",
+			"#s......#",
+			"#.c..w..#",
+			"#.......#",
+			"#.......#",
+			"#.......#",
+			"#.....n.#",
+			"#########"
+		],
+		specText: night_5_default,
+		items: ["bell"],
+		cards: [{
+			kw: "IF",
+			cond: "bell_near",
+			act: "away_girl"
+		}, {
+			kw: "IF",
+			cond: "candle_near",
+			act: "stay"
 		}]
 	}
 ];
@@ -22711,7 +22739,7 @@ var APPS = [midnightWard, {
 	}
 }];
 var app = stringType().describe(`The app: ${["midnight-ward", "scare-cue"].join(" or ")}.`);
-var level = stringType().describe("The level id. midnight-ward: prologue, night1, night2, night3, night4. scare-cue: garage.");
+var level = stringType().describe("The level id. midnight-ward: prologue, night1, night2, night3, night4, night5. scare-cue: garage.");
 var insert = objectType({
 	actor: stringType().describe("The id of the actor whose spec gets the rule, for example wisp, wisp-2 or jump-scare."),
 	line: numberType().int().min(1).describe("The 1-based line of the actor's spec the rule takes. 1 to the length of the spec plus 1."),
@@ -22829,7 +22857,7 @@ function lintSpecHandler(args) {
 }
 // src/server.ts
 var SERVER_NAME = "haunt-kit";
-var SOLVE_DESCRIPTION = "Say how a Haunt Kit level stands, by running the solver. For midnight-ward (levels prologue, night1, night2, night3, night4) it returns how many of all possible setups (items and cards) survive the night, the solve rate, and how the night ends with an empty board. For scare-cue (level garage) it checks every walk a visitor can take against the safety rules S1 and S2, and returns safe with the number of paths and the percentage that still get a scare, or unsafe with the failed rules, their bells and the shortest failing walk. For scare-cue, `inserts` adds rules to the props before the check. Call this first, and again after a repair.";
+var SOLVE_DESCRIPTION = "Say how a Haunt Kit level stands, by running the solver. For midnight-ward (levels prologue, night1, night2, night3, night4, night5) it returns how many of all possible setups (items and cards) survive the night, the solve rate, and how the night ends with an empty board. For scare-cue (level garage) it checks every walk a visitor can take against the safety rules S1 and S2, and returns safe with the number of paths and the percentage that still get a scare, or unsafe with the failed rules, their bells and the shortest failing walk. For scare-cue, `inserts` adds rules to the props before the check. Call this first, and again after a repair.";
 var EXPLAIN_DESCRIPTION = "Replay the shortest failing trace of a Haunt Kit level and explain it in plain English with line numbers: which bell, which actor, which line of its spec ran, and which of your inserted rules never fired because a line above them was true first. With no `inserts` (and, for midnight-ward, no `items`) it explains how the level fails as written. `inserts` are EARS rules put into an actor's spec at a 1-based line, applied in order. It says \"no failure\" when nothing fails.";
 var LINT_DESCRIPTION = "Lint a Kiro requirements.md written in EARS and report what is wrong with its acceptance criteria, with source line numbers: criteria that can never take effect because an earlier one in the same requirement is true whenever they are and says the opposite (shadowed), criteria for one system whose triggers can hold together and whose responses negate each other (contradiction), empty, repeated or vague triggers, EARS keywords written wrongly (lower case shall, no system name), and a criterion with no id among siblings that have ids. Give `path` (a .md file) or `markdown` (the text), one of them. Each finding has a sentence that names the lines. It is deterministic and approximate by design: a trigger implies another only when it has the same phrase or more AND-conjuncts, and items that follow no EARS form are counted, not judged.";
 var builtIn = {

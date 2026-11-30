@@ -194,7 +194,7 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
       document.body.innerHTML = '<div id="app"></div>';
       const host = document.getElementById('app')!;
       const { services } = testServices();
-      services.progress.markCleared('night4');
+      services.progress.markCleared('night5');
       mount(host, services, () => {}, { screen: screenId } as never);
       expect(host.querySelector('a.back')!.className, screenId).toBe('ink back');
     }
@@ -555,7 +555,7 @@ describe('ui-craft: the level select and the ending', () => {
     document.body.innerHTML = '<div id="app"></div>';
     const host = document.getElementById('app')!;
     const { services } = testServices();
-    services.progress.markCleared('night4');
+    services.progress.markCleared('night5');
     mountEnding(host, services, () => {}, { screen: 'ending' });
     expect(host.querySelector('.kicker')).toBeNull();
     expect(host.querySelector('.ending-intro')!.firstElementChild!.tagName).toBe('H2');

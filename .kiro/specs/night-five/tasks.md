@@ -5,8 +5,8 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 - [x] 1.1 The spec
   - `requirements.md`, `design.md` and `tasks.md` of `.kiro/specs/night-five`.
 
-- [ ] 2.1 Night V is a level
-  - `specs/night-5.md`, `NIGHT_5` in `LEVELS`, the words in `content.ts` (numeral, concept, lesson, diary page, sixth idea), the page drawing, the places that list the levels (tests with a pinned list, the MCP descriptions), the verify rows and checks for Night V.
+- [x] 2.1 Night V is a level
+  - `specs/night-5.md`, `NIGHT_5` in `LEVELS`, the words in `content.ts` (numeral, concept, lesson, diary page, sixth idea), the page drawing, the places that list the levels (tests with a pinned list, the MCP descriptions, the ending's gate and its six ideas), the verify rows and checks for Night V.
   - Tests: the list, the ghosts and the vocabulary, the targets (under 10%, at least 2, the empty board loses, fewest 3 or 4), every card used and placeable dead, the properties of every fewest-piece setup, the ablations, a brute-force count equal to the solver's, the three hints, the seals, the diary page.
   - _Requirements: N1.1, N1.2, N1.3, N1.4, N1.5, N1.6, N1.7, N1.8, N1.9, N2.1, N2.2, N2.3_
 

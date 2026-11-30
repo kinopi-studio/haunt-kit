@@ -24,9 +24,17 @@ export interface Report {
   failures: string[];
 }
 
-/** Nights II and III are tuned (G2.6): at least 2 setups survive, and fewer than this share of all setups do. */
-const MAX_SURVIVING_PERCENT = 15;
-const TUNED = new Set(['night2', 'night3']);
+/** What a tuned level must show: at least 2 setups survive, fewer than `maxPercent` of all setups do, every card is used, and the fewest pieces lie in `fewest`. */
+export interface Target {
+  maxPercent: number;
+  fewest?: [number, number];
+}
+
+/**
+ * Nights II and III are tuned (G2.6): fewer than 15% of the setups survive. Night V is the last night and is held to a stricter
+ * target (N1.3 to N1.5): under 10% survive and the fewest pieces are 3 or 4.
+ */
+export const TARGETS: Record<string, Target> = { night2: { maxPercent: 15 }, night3: { maxPercent: 15 }, night5: { maxPercent: 10, fewest: [3, 4] } };
 
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
@@ -48,11 +56,14 @@ export interface VerifyOptions {
   levels?: readonly LevelDef[];
   /** Scare Cue checks. Default: the default rules (must be unsafe) and both fixes at line 1 (must be safe). */
   scareCue?: ScareCueCheck[];
+  /** The targets of the tuned levels, by level id. Default: `TARGETS`. */
+  targets?: Record<string, Target>;
   /** The spec-lint row: the findings of the linter on this repository's specs. Default: true. It is a count, never a failure. */
   specLint?: boolean;
 }
 
 export function verify(options: VerifyOptions = {}): Report {
+  const targets = options.targets ?? TARGETS;
   const rows: Row[] = [];
   const failures: string[] = [];
 
@@ -68,10 +79,12 @@ export function verify(options: VerifyOptions = {}): Report {
       ms,
     });
     if (found.solutions === 0) failures.push(`${level.name} has no solution`);
-    if (TUNED.has(level.id) && found.solutions > 0) {
+    const target = targets[level.id];
+    if (target && found.solutions > 0) {
       if (found.solutions < 2) failures.push(`${level.name} has ${found.solutions} solution, it needs at least 2`);
-      if (found.solutions * 100 >= found.total * MAX_SURVIVING_PERCENT) {
-        failures.push(`${level.name}: ${fmt(found.solutions)} of ${fmt(found.total)} setups survive, it should be under ${MAX_SURVIVING_PERCENT}%`);
+      const limit = target.maxPercent;
+      if (found.solutions * 100 >= found.total * limit) {
+        failures.push(`${level.name}: ${fmt(found.solutions)} of ${fmt(found.total)} setups survive, it should be under ${limit}%`);
       }
     }
     if (empty !== 'violated') failures.push(`${level.name}: the empty board ends ${empty}, it should lose`);
@@ -88,6 +101,15 @@ export function verify(options: VerifyOptions = {}): Report {
       detail: `${fmt(found.setups.length)} surviving setups, with every number of items`,
       ms,
     });
+    const between = targets[level.id]?.fewest;
+    if (between && (found.minimum < between[0] || found.minimum > between[1])) {
+      failures.push(`${level.name}: the fewest pieces are ${found.minimum}, it should be ${between[0]} or ${between[1]}`);
+    }
+    if (targets[level.id]) {
+      level.cards.forEach((_, card) => {
+        if (!found.setups.some((s) => s.cards.some((c) => c.card === card))) failures.push(`${level.name}: card ${card + 1} is used by no surviving setup`);
+      });
+    }
   }
 
   const fixes: CardInsert[] = CARDS.flatMap((card, index) => (card.role === 'fix' ? [{ card: index, at: 0 }] : []));

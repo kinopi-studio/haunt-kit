@@ -45,9 +45,9 @@ describe('handlers', () => {
 
   it('T2.3: an unknown level is an error that names the valid levels of that app', () => {
     for (const handler of [solveLevelHandler, explainFailureHandler]) {
-      const result = handler({ app: 'midnight-ward', level: 'night5' });
+      const result = handler({ app: 'midnight-ward', level: 'night9' });
       expect(result.isError).toBe(true);
-      expect(message(result)).toBe('Unknown level "night5" for midnight-ward. Valid levels: prologue, night1, night2, night3, night4.');
+      expect(message(result)).toBe('Unknown level "night9" for midnight-ward. Valid levels: prologue, night1, night2, night3, night4, night5.');
       expect(message(handler({ app: 'scare-cue', level: 'prologue' }))).toBe('Unknown level "prologue" for scare-cue. Valid levels: garage.');
     }
   });

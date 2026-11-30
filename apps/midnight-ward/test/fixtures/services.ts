@@ -130,7 +130,7 @@ export interface TestServices {
  */
 export function testServices(options: { reduced?: boolean; storage?: MemoryStorage; journal?: boolean; guide?: boolean } = {}): TestServices {
   const storage = options.storage ?? new MemoryStorage();
-  if (!options.journal && storage.getItem('mw.journal') === null) storage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4']));
+  if (!options.journal && storage.getItem('mw.journal') === null) storage.setItem('mw.journal', JSON.stringify(['night1', 'night2', 'night3', 'night4', 'night5']));
   // The guided first night is likewise finished, so that the coach tests keep testing the coach. A test of the guide passes `guide: true`.
   if (!options.guide && storage.getItem('mw.guide') === null) storage.setItem('mw.guide', JSON.stringify(['prologue', 'night1']));
   const scenes: StubScene[] = [];

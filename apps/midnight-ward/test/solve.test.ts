@@ -26,8 +26,8 @@ describe('Midnight Ward solved by search', () => {
     expect([solutions, total]).toEqual([7, 329]);
   });
 
-  it('S7.1: the levels of the product are the Prologue and Nights I to IV, in that order (changed by G2.1: Nights II and III are levels)', () => {
-    expect(LEVELS.map((l) => l.id)).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4']);
+  it('S7.1: the levels of the product are the Prologue and Nights I to V, in that order (changed by G2.1: Nights II and III are levels)', () => {
+    expect(LEVELS.map((l) => l.id)).toEqual(['prologue', 'night1', 'night2', 'night3', 'night4', 'night5']);
   });
 
   it('S7.3: with the prototype map, items and no cards, Night II has 4 solutions out of 741 and Night III 15 out of 1482 (the prototype\u2019s numbers)', () => {
