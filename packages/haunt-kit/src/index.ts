@@ -5,3 +5,4 @@ export * from './engine/index';
 export * from './trace/index';
 export * from './solver/index';
 export * from './ui/index';
+export * from './lint/index';

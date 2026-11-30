@@ -5,7 +5,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 - [x] 1.1 The spec
   - `requirements.md`, `design.md` and `tasks.md` of `.kiro/specs/spec-lint`.
 
-- [ ] 2.1 The kit module `lint`
+- [x] 2.1 The kit module `lint`
   - `packages/haunt-kit/src/lint/{types,witness,rules,sentences,index}.ts`, exported from the entry point.
   - Tests with a toy vocabulary (letters as triggers, a pair of opposite responses): shadowed by the topmost line, the unconditional-above-same case, a specific line above a general one is not shadowed, a pair of independent triggers is not a contradiction, two prohibitions never conflict, the repeated trigger, the sentences with their line numbers, determinism, no input changed, a scan of the module's files (imports, no random, no clock, no DOM, no vocabulary words).
   - _Requirements: L3.3, L4.4, L5.2, L8.1_
