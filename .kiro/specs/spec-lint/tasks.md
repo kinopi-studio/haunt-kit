@@ -10,7 +10,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests with a toy vocabulary (letters as triggers, a pair of opposite responses): shadowed by the topmost line, the unconditional-above-same case, a specific line above a general one is not shadowed, a pair of independent triggers is not a contradiction, two prohibitions never conflict, the repeated trigger, the sentences with their line numbers, determinism, no input changed, a scan of the module's files (imports, no random, no clock, no DOM, no vocabulary words).
   - _Requirements: L3.3, L4.4, L5.2, L8.1_
 
-- [ ] 2.2 The spec book shows a source line number and a note
+- [x] 2.2 The spec book shows a source line number and a note
   - `number` and `note` on `BookLineView`, through `bookModel` and `SpecBook`, and the style of `hk-find`.
   - Tests: the model and the DOM with and without them, an update that changes a note, a book without either is as before.
   - _Requirements: L8.3_

@@ -7,6 +7,10 @@ export interface BookLineView {
   /** The printed EARS sentence. The book does not parse or print rules. */
   text: string;
   origin: LineOrigin;
+  /** A number to show in the margin in place of the position in the page (for example the line of a source file). */
+  number?: number;
+  /** A small sentence under the line (for example what a check found about it). */
+  note?: string;
 }
 
 export interface BookNote {
@@ -77,9 +81,11 @@ export interface LineRow {
   actor: string;
   /** 0-based index in the actor's spec. */
   index: number;
-  /** 1-based number shown to the reader. */
+  /** The number shown to the reader: the position of the line in its page (1-based), unless the line gives its own. */
   number: number;
   text: string;
+  /** The sentence under the line, or an empty string. */
+  note: string;
   origin: LineOrigin;
   mark: LineMark;
   glyph: string;
@@ -130,13 +136,14 @@ export function bookModel(view: BookView): BookModel {
           id: line.id,
           actor: actor.id,
           index,
-          number: index + 1,
+          number: line.number ?? index + 1,
           text: line.text,
+          note: line.note ?? '',
           origin: line.origin,
           mark,
           glyph: MARK_GLYPH[mark],
           markLabel: MARK_LABEL[mark],
-          label: `Line ${index + 1}, ${MARK_LABEL[mark]}`,
+          label: `Line ${line.number ?? index + 1}, ${MARK_LABEL[mark]}`,
           tally: count > 0 ? `\u00D7${count}` : '',
           count,
           removable: view.removable === true && line.origin === 'card',

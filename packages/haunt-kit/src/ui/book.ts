@@ -287,6 +287,7 @@ export class SpecBook {
     else this.setText(item, '.hk-tally', row.tally);
     this.setText(item, '.hk-glyph', row.glyph);
     this.setText(item, '.hk-sr', row.mark === 'idle' ? '' : row.markLabel);
+    this.patchFind(item, row.note);
     const remove = item.querySelector('.hk-rm');
     if (remove) {
       remove.setAttribute('aria-label', `Remove the card on line ${row.number}`);
@@ -309,6 +310,14 @@ export class SpecBook {
     } else {
       for (const name of ['role', 'aria-label', 'data-tip']) target.removeAttribute(name);
     }
+  }
+
+  /** The note under a line. The element exists only while the line has a note, so a book without notes has the DOM it always had. */
+  private patchFind(item: HTMLElement, note: string): void {
+    const found = item.querySelector<HTMLElement>('.hk-find');
+    if (note === '') return void found?.remove();
+    const target = found ?? item.appendChild(h(this.doc, 'span', 'hk-find'));
+    if (target.textContent !== note) target.textContent = note;
   }
 
   private setText(item: HTMLElement, selector: string, text: string): void {
