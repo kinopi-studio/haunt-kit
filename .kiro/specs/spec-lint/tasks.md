@@ -20,7 +20,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: every form of L1.2, the markers and ids, continuation lines, fences, CRLF, the skipped count, the form findings (empty trigger, lower case, missing system, vague trigger), the id findings, a property test that no text throws and the result is deterministic.
   - _Requirements: L1.1, L1.2, L1.3, L1.4, L1.5, L5.1, L5.3, L5.4, L5.5, L6.1, L6.2_
 
-- [ ] 3.2 The requirements vocabulary
+- [x] 3.2 The requirements vocabulary
   - `src/vocab.ts`: phrases, atoms, implication, conflicts, the registry with conditions and actions.
   - Tests: the interning, atoms with and without `or`, the table of L2.3 case by case, the conflicts of L2.4 for every pair and inflection, the condition test against a witness.
   - _Requirements: L2.1, L2.2, L2.3, L2.4, L2.5_
