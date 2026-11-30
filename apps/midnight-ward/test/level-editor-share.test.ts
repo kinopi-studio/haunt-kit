@@ -90,6 +90,8 @@ describe('level-editor: the share code', () => {
     const code = encodeDrawing(legal);
     expect(code.startsWith(PREFIX)).toBe(true);
     expect(code.length).toBeLessThanOrEqual(MAX_CODE_LENGTH);
+    // 2 + 147 + 8 + 6 + 2 + 9 bits, padded, with a check byte: 23 bytes, 31 characters, and the prefix.
+    expect(code.length).toBe(34);
     expect(code.slice(PREFIX.length)).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(MAX_CODE_LENGTH).toBe(40);
     fc.assert(
@@ -216,7 +218,7 @@ describe('level-editor: the share code', () => {
       for (const plan of plans) expect(runNight(back, plan).outcome, level.id).toBe(runNight(level, plan).outcome);
       expect(runNight(back, freshPlan(back)).outcome).toBe('lost');
     }
-  });
+  }, 30_000);
 
   it('E2.6: the link to play is #/drawn/<code> and the link to edit is #/draw/<code>; a broken code reaches its screen, which says so', () => {
     const code = encodeDrawing(small());

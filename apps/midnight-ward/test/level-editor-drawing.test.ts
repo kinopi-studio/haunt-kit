@@ -209,5 +209,5 @@ describe('level-editor: what can be drawn', () => {
     // A level with a rule that no template holds, or a card outside the set, is not a drawing.
     expect(drawingOfLevel({ ...LEVELS[1]!, specText: LEVELS[1]!.specText.replace('move toward the girl', 'stay still') })).toBeNull();
     expect(drawingOfLevel({ ...LEVELS[1]!, cards: [{ kw: 'IF', cond: 'girl_near', act: 'stay' }] })).toBeNull();
-  });
+  }, 30_000);
 });

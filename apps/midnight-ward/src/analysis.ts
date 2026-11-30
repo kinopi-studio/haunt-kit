@@ -9,8 +9,8 @@ import { emptyBoard } from './solve';
 import { createRegistry } from './vocab';
 
 /**
- * The most setups the editor will run the solver on, counted over every number of items (what `levelSetups` walks). The solver runs at about
- * four microseconds a setup, so this is a quarter of a second of work at most. Night I's challenge, the largest night of the game, has 36,518.
+ * The most setups the editor will run the solver on, counted over every number of items (what `levelSetups` walks). In a test run the solver took
+ * 75 ms for 30,090 setups, so this is about a sixth of a second of work at most. Night I's challenge, the largest night of the game, has 36,518.
  */
 export const SETUP_CAP = 60_000;
 

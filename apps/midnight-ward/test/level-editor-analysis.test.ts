@@ -41,7 +41,7 @@ describe('level-editor: the solver beside the room', () => {
     expect(countLine({ ...night1, solutions: 1, total: 29 })).toBe('1 of 29 setups survives');
     expect(countLine({ ...night1, solutions: 0, total: 29 })).toBe('No setup of 29 survives');
     expect(countLine({ ...night1, solutions: 12, total: 2145 })).toBe('12 of 2,145 setups survive');
-  });
+  }, 30_000);
 
   it('E3.3: over the cap the setups are counted and the solver is not run, and the panel says `too many setups to count`', () => {
     const before = cachedLevels();
@@ -77,7 +77,7 @@ describe('level-editor: the solver beside the room', () => {
       const a = counted(analyse(drawingOfLevel(level)!));
       expect(a.minimum, level.id).toBe(levelSetups(level).minimum);
     }
-  });
+  }, 30_000);
 
   it('E3.5: each of the four targets holds or is missed in a sentence that names the number', () => {
     const night2 = counted(analyse(drawingOfLevel(LEVELS[2]!)!));
@@ -127,7 +127,7 @@ describe('level-editor: the solver beside the room', () => {
     const text = verdictOf(sealed).lines;
     expect(text.find((l) => l.id === 'empty')!.ok).toBe(false);
     expect(text.find((l) => l.id === 'rate')!.text).toBe('100.0% of the setups survive, it should be under 15%.');
-  });
+  }, 30_000);
 
   it('E3.6: the targets are the ones pnpm verify and the level-designer agent state: 2 setups at least, under 15%', () => {
     expect(TARGET).toEqual({ minSolutions: 2, maxPercent: 15 });

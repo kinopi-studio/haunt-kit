@@ -277,7 +277,7 @@ describe('level-editor: the editor screen', () => {
     expect(q<HTMLSelectElement>('[data-key="page-wisp"]').value).toBe('3');
   });
 
-  it('E1.4 / E1.5: items and cards are chosen with small controls: three items in all, three cards in all, the same card twice', () => {
+  it('E1.4: the player chooses how many bells, salt and candles with small controls: three in all, each at most three', () => {
     open();
     const item = (type: string, by: 'more' | 'less') => q<HTMLButtonElement>(`[data-key="item-${type}-${by}"]`);
     item('bell', 'more').click();
@@ -289,6 +289,10 @@ describe('level-editor: the editor screen', () => {
     expect(item('candle', 'more').disabled).toBe(true);
     item('bell', 'less').click();
     expect(item('candle', 'more').disabled).toBe(false);
+  });
+
+  it('E1.5: the player chooses cards from the five of the nights: three in all, the same card twice, and one taken away again', () => {
+    open();
     const card = (i: number) => q<HTMLButtonElement>(`.draw-card-row .card[data-card="${i}"]`);
     card(0).click();
     card(0).click();
@@ -349,7 +353,7 @@ describe('level-editor: the editor screen', () => {
     expect(qa('.toggle')).toHaveLength(2);
   });
 
-  it('E6.1 / E6.5: the editor styles keep to the Interface rules: ink for the secondary actions, numbers alone in monospace, nothing moves under reduced motion', () => {
+  it('E6.1: the editor styles keep to the Interface rules: ink for the secondary actions, numbers alone in monospace, no motion of their own', () => {
     open();
     const block = css.slice(css.indexOf('/* The editor (level-editor)'));
     expect(block).not.toMatch(/font-family:\s*var\(--font-mono\)/);
@@ -367,6 +371,12 @@ describe('level-editor: the editor screen', () => {
     expect(css).toMatch(/\.dock \{ position: sticky; bottom: 0/);
     expect(block).toMatch(/\.draw-dock \{ grid-area: dock; position: static/);
     expect(root.querySelector('.draw > .dock .pen')).not.toBeNull();
+  });
+
+  it('E6.5: under reduced motion nothing in the editor moves: it has no animation and no transition, and a pressed tile stands still', () => {
+    const block = css.slice(css.indexOf('/* The editor (level-editor)'));
+    expect(block).not.toMatch(/animation|transition|@keyframes/);
+    expect(css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'))).toContain('.tile:active { transform: none; }');
   });
 
   it('E3.9: the editor keeps one drawn night in the cache of the solver, and nothing when it is closed', () => {

@@ -77,7 +77,7 @@ type Analysis =
 2. `setupBudget(level, SETUP_CAP)` in `pieces.ts` counts what `levelSetups` would run: for every number of items it walks the kit's `boardChoices(...).choices()` and counts them without building a world, and stops at the cap. Over: `over`.
 3. `levelSetups(level)` (the kit's `listSolutions` for every number of items) gives the surviving setups and the fewest pieces. The count of surviving setups with every item placed is `solutions`, and the number of choices with every item placed (from step 2) is `total`. This is the pair `solveLevel` returns, and a test compares the two for all twelve built-in levels, so that the editor runs the search once and not twice. `emptyBoard(level)` gives the empty board. A card is unused when no surviving setup holds it.
 
-`SETUP_CAP` is 60,000 setups in all across the item counts. The solver runs at roughly 4 microseconds a setup (Night I's challenge, 36,518 setups, takes 138 ms in `pnpm verify`), so the cap is about a quarter of a second. Night I's challenge is under it.
+`SETUP_CAP` is 60,000 setups in all across the item counts. Measured in a test run, a drawing of 30,090 setups was solved in 75 ms (about 2.5 microseconds a setup) and one over the cap was refused in 10 ms, so the cap is about a sixth of a second of work. Night I's challenge (36,518 setups, 138 ms in `pnpm verify`) is under it.
 
 `forgetSetups(id)` drops a level from the cache of `levelSetups`. The editor calls it for the level it analysed before, so one drawn level at most is kept (and the play screen opened from `Play it` finds it cached).
 
