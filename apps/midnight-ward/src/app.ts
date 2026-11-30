@@ -45,6 +45,11 @@ export type FxApi = Pick<FxLayer, 'thread' | 'ash' | 'resize' | 'stop'>;
 /** A mounted screen. `destroy` stops its loops and listeners. */
 export interface Screen {
   destroy(): void;
+  /**
+   * Called when the hash changes to `route` while this screen is shown. A screen that wrote the hash itself (the editor, which keeps the
+   * drawing in the address) returns true to stay as it is; the router then neither destroys nor mounts anything.
+   */
+  adopt?(route: Route): boolean;
 }
 
 export interface ServiceOptions {
@@ -156,6 +161,7 @@ export class Router {
 
   show(): void {
     const route = this.route;
+    if (this.current?.adopt?.(route)) return;
     this.current?.destroy();
     this.current = null;
     this.root.replaceChildren();

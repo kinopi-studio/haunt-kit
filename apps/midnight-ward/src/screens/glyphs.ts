@@ -48,6 +48,32 @@ export const GLYPH = {
   stepForward: glyph('<path d="M9.5 6l6 6-6 6"/>'),
   toStart: glyph('<path d="M6.5 6v12M18 6.5v11L9.5 12z"/>'),
   toEnd: glyph('<path d="M17.5 6v12M6 6.5v11L14.5 12z"/>'),
+  /** A pencil: draw a night. */
+  pencil: glyph('<path d="M5 19.2l.9-4L16.4 4.7a1.9 1.9 0 0 1 2.7 0l.2.2a1.9 1.9 0 0 1 0 2.7L8.8 18.1z"/><path d="M14.4 6.7l2.9 2.9M5.9 15.2l2.9 2.9"/>'),
+  /** A wall of bricks: the wall pen. */
+  wall: glyph('<rect x="4" y="5.5" width="16" height="13" rx="1"/><path d="M4 9.8h16M4 14.2h16M10 5.5v4.3M15.5 9.8v4.4M8.5 14.2v4.3"/>'),
+  /** Floorboards: the pen that takes a wall or a piece away. */
+  floor: glyph('<rect x="4.5" y="4.5" width="15" height="15" rx="1"/><path d="M4.5 9.5h15M4.5 14.5h15M11 4.5v5M8.5 14.5v5M14.5 9.5v5"/>'),
+  /** An iron bed: a head, a foot and a pillow. */
+  bed: glyph('<path d="M4 18.5V6.5M4 14h16.5v4.5M20.5 18.5v-4"/><path d="M7 14v-2.6a1.6 1.6 0 0 1 1.6-1.6H15a3.5 3.5 0 0 1 3.5 3.5V14"/><path d="M7.6 11.6h.1"/>'),
+  /** An arched window with a cross bar: the window pen. */
+  window: glyph('<path d="M6.5 20V10.2a5.5 5.5 0 0 1 11 0V20zM12 4.7V20M6.5 12.6h11"/>'),
+  /** A lit candle on a dish. */
+  candle: glyph('<path d="M12 2.8c1.9 2.5 1.9 4.2 0 5.7-1.9-1.5-1.9-3.2 0-5.7z"/><path d="M9.5 11h5v8.4h-5zM7 19.4h10"/>'),
+  /** The wisp: a hood with a pointed crown, two hollow eyes and a hem of three points. */
+  wisp: glyph('<path d="M12 3c-3.4 0-5.5 2.7-5.5 6.3V20l2-1.6 1.7 1.6 1.8-1.6 1.8 1.6 1.7-1.6 2 1.6V9.3C18.5 5.7 15.4 3 12 3z"/><path d="M9.8 9.8v1.3M14.2 9.8v1.3"/>'),
+  /** The shade: tall and narrow, with long arms hanging down. */
+  shade: glyph('<path d="M12 2.5c-2.4 0-3.8 2-3.8 4.8V21l1.9-2.2 1.9 2.4 1.9-2.4 1.9 2.2V7.3c0-2.8-1.4-4.8-3.8-4.8z"/><path d="M10.4 7v1.2M13.6 7v1.2M8.2 12 6.2 17M15.8 12l2 5"/>'),
+  /** The snuffer: a short bent figure with a long pole and a cap. */
+  snuffer: glyph('<circle cx="9.5" cy="7.6" r="2.2"/><path d="M7 20v-5a3.2 3.2 0 0 1 3.2-3.2h1.8V20"/><path d="M16 20V6.5M14 4.2h4l-1 2.3h-2z"/>'),
+  /** Three dots joined: share the night as a link. */
+  share: glyph('<circle cx="6.5" cy="12" r="2.2"/><circle cx="17.5" cy="6.2" r="2.2"/><circle cx="17.5" cy="17.8" r="2.2"/><path d="M8.5 11l7-3.8M8.5 13l7 3.8"/>'),
+  /** An arrow up to a line: a taller room. */
+  taller: glyph('<path d="M12 18.5V6.5M7 11l5-5 5 5M5 20.5h14"/>'),
+  /** An arrow down to a line: a shorter room. */
+  shorter: glyph('<path d="M12 5.5v12M7 13l5 5 5-5M5 3.5h14"/>'),
+  /** A minus: one less. */
+  minus: glyph('<path d="M6.5 12h11"/>'),
 } as const;
 
 export type GlyphName = keyof typeof GLYPH;

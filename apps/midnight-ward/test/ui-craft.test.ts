@@ -740,7 +740,7 @@ describe('ui-craft: the banned tells', () => {
   });
 
   it('U5.1: no secondary action is a plate: every button of the play, nights and ending screens that is not a primary is an ink button, a toggle, a tool, a card or a folio', () => {
-    const allowed = /['`](?:ink|ink back|ink ask|ink journal-skip|toggle|tool|card|fold|menu-item|btn primary|btn primary big|btn primary ring-seal|btn primary journal-turn)[^'`]*['`]/;
+    const allowed = /['`](?:ink|ink back|ink ask|ink journal-skip|toggle|tool|tile|card|fold|menu-item|btn primary|btn primary big|btn primary ring-seal|btn primary journal-turn)[^'`]*['`]/;
     for (const { file, text } of visible.filter((v) => v.file.includes('screens/'))) {
       for (const [, cls] of text.matchAll(/el\([a-z.]+, '(?:button|a)', ('[^']*'|`[^`]*`)/g)) {
         expect(cls, `${file}: ${cls}`).toMatch(new RegExp(allowed.source + '|`(?:folio|menu-item)'));

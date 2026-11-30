@@ -714,6 +714,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .folios .challenge-seal.open:hover, .folios .challenge-seal.earned:hover { transform: rotate(6deg); }
   .card, .card:hover:not(:disabled), .card:focus-visible { transition: none; }
   .card.pulse, .tool.pulse { animation: none; }
+  .tile:active { transform: none; }
   .play .hk-spec, .play .hk-spec:hover { transition: none; transform: none; }
   .play .hk-animate .hk-mark-ash { animation: none; }
 }
@@ -736,3 +737,109 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .note .ink { color: var(--ink-label); }
 .note .ink:hover:not(:disabled), .note .ink:focus-visible { color: var(--ink-paper); }
 .note .ink:active:not(:disabled) { color: #000; }
+
+/* The editor (level-editor): a room to draw, the count beside it, the pieces to choose, and the tools in the dock. */
+.draw { --tile: clamp(40px, calc((100vw - 64px) / 7), 56px); max-width: 1560px; margin: 0 auto; padding: var(--s3) var(--s3) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-content: start; }
+.draw > .bar { min-width: 0; }
+.draw-room { display: grid; gap: var(--s1); justify-items: start; align-content: start; min-width: 0; }
+.draw-room-head { display: flex; gap: var(--s1); margin-left: -6px; }
+.room-scroll { max-width: 100%; overflow: auto; padding: 4px; margin: -4px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+/* The room is a plan on paper inside the thick walls of the room. The walls of the border are not tiles: they cannot be drawn on. */
+.room-plan { width: max-content; padding: 12px; border-radius: 3px; background: #2e251d repeating-linear-gradient(135deg, rgba(232, 217, 181, .1) 0 2px, transparent 2px 8px); box-shadow: inset 0 0 0 1px rgba(232, 184, 90, .16), 0 8px 18px rgba(0, 0, 0, .55); }
+.room-grid { display: grid; grid-template-columns: repeat(7, var(--tile)); grid-auto-rows: var(--tile); background: var(--paper-surface); }
+.tile { position: relative; display: grid; place-items: center; width: var(--tile); height: var(--tile); margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink-paper); cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: inset 0 0 0 .5px rgba(80, 55, 25, .3); }
+.tile svg { width: 70%; height: 70%; display: block; }
+.tile[data-tile="#"] { background: #3a3027 repeating-linear-gradient(135deg, rgba(232, 217, 181, .14) 0 2px, transparent 2px 7px); color: rgba(232, 217, 181, .62); box-shadow: inset 0 0 0 .5px rgba(13, 11, 10, .6); }
+.tile[data-tile="B"] { color: #4a2e0f; }
+.tile[data-tile="W"] { color: #1f3f55; }
+.tile[data-tile="c"] { color: #7a4a10; }
+.tile[data-tile="w"], .tile[data-tile="s"], .tile[data-tile="n"] { color: var(--ink-teal-paper); }
+.tile:active { transform: translateY(1px); }
+.tile:focus-visible { outline: 2px solid var(--amber); outline-offset: -3px; z-index: 1; }
+@media (hover: hover) { .tile:hover { box-shadow: inset 0 0 0 2px rgba(242, 165, 65, .8); } }
+.draw-whisper { min-height: 22px; margin: 0; font-style: italic; font-size: 15px; line-height: 22px; color: var(--ink-quiet); text-wrap: pretty; }
+.draw-side { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
+/* The count is a ledger entry: ruled paper, written in ink. */
+.draw-ledger { display: grid; gap: var(--s1); align-content: start; padding: 24px 20px 14px; font-size: 16px; line-height: 23px; color: var(--ink-paper); background: var(--paper-surface); clip-path: var(--deckle); }
+.draw-ledger p { margin: 0; text-wrap: pretty; }
+.draw-ledger .ink { color: var(--ink-label); }
+.draw-ledger .ink:hover:not(:disabled), .draw-ledger .ink:focus-visible { color: var(--ink-paper); }
+.draw-ledger .ink:active:not(:disabled) { color: #000; }
+.draw-count { font-size: 26px; line-height: 34px; text-wrap: balance; min-height: 34px; }
+.draw-count.waiting { font-style: italic; color: var(--ink-label); }
+.draw-note { font-style: italic; font-size: 15px; color: var(--ink-label); }
+.draw-note:empty { display: none; }
+.draw-fewest { display: flex; align-items: center; min-height: 24px; }
+.draw-fewest:empty { display: none; }
+.draw-ledger .pieces { display: inline-flex; align-items: center; gap: 2px; color: var(--ink-label); }
+.draw-targets { list-style: none; margin: var(--s1) 0 0; padding: 0; display: grid; gap: 2px; }
+.draw-targets:empty { display: none; }
+.target { display: flex; align-items: flex-start; gap: var(--s2); }
+.target-mark { flex: none; display: inline-grid; place-items: center; width: 22px; height: 23px; }
+.target-mark svg { width: 20px; height: 20px; display: block; }
+.target.missed .target-mark::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1.8px dashed currentColor; }
+.target.missed .target-text { font-style: italic; }
+.draw-summary { font-style: italic; color: var(--ink-label); }
+.draw-summary:empty { display: none; }
+.draw-ledger[aria-busy="true"] .draw-targets, .draw-ledger[aria-busy="true"] .draw-fewest { opacity: .5; }
+.draw-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
+.draw-actions .ink { margin-left: -6px; }
+.draw-link { --tilt: .3deg; padding: 8px 14px; }
+.draw-link[hidden] { display: none; }
+.draw-link-field { width: 100%; font: inherit; font-size: 15px; color: var(--ink-paper); background: transparent; border: 0; border-bottom: 1px dotted var(--ink-label); padding: 4px 0; min-height: 36px; text-overflow: ellipsis; }
+select:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+/* The pieces are on the desk, in the ink of the desk. */
+.draw-pieces { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
+.draw-group { display: grid; gap: var(--s2); }
+.draw-group h3 { font-family: var(--font-label); font-weight: 400; font-size: 18px; line-height: 1.2; color: var(--ink-quiet); }
+.page-pick { display: grid; gap: 2px; }
+.page-kind { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); color: var(--ink-bright); font-size: 17px; }
+.page-select { font: inherit; font-size: 17px; font-style: italic; color: var(--amber); background: transparent; border: 0; border-bottom: 1px dotted var(--ink-quiet); border-radius: 0; padding: 4px 4px 4px 0; min-height: 36px; max-width: 100%; cursor: pointer; }
+.page-select option { color: #1a1209; background: #e8d9b5; font-style: normal; }
+.page-lines { list-style: none; margin: 0; padding: 0 0 0 2px; font-style: italic; font-size: 14px; line-height: 1.3; color: var(--ink-quiet); }
+.page-note { margin: 0; font-style: italic; font-size: 14px; color: var(--ink-quiet); text-wrap: pretty; }
+.draw-item { display: flex; align-items: center; gap: var(--s2); min-height: 40px; }
+.item-icon svg { width: 28px; height: 28px; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+.item-tally { flex: 1 1 auto; min-width: 72px; color: var(--ink-bright); }
+.item-tally svg { display: block; height: 16px; width: auto; }
+.draw-item .ink.step, .draw-card-row .ink.step { flex: none; padding: 0; }
+.draw-card-row { display: flex; align-items: center; gap: var(--s1); }
+.draw-card-row .card { flex: 1 1 auto; min-height: 36px; padding: 5px 44px 5px 10px; font-size: 14px; line-height: 1.25; }
+.draw-card-row .card .tag { width: auto; height: 16px; margin-top: -8px; }
+.draw-card-row .card .tag svg { width: auto; height: 16px; }
+.draw-card-row .card:disabled:not([aria-pressed="true"]) { opacity: .5; }
+/* The tools: eight pictures in the dock. The pen in hand has the amber line under it, as an item in the tray has. */
+.draw-dock .dock-inner { flex-wrap: nowrap; justify-content: flex-start; gap: 2px; }
+.pen { flex: 0 1 48px; min-width: 0; justify-content: center; padding: var(--s1) 0; }
+.pen svg { width: 28px; height: 28px; }
+@media (min-width: 861px) {
+  .draw { --tile: clamp(40px, calc((100dvh - 310px) / 7), 64px); height: 100vh; height: 100dvh; min-height: 560px; overflow: hidden; padding-bottom: 0; align-content: stretch; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "bar bar" "room side" "dock side"; }
+  .draw > .bar { grid-area: bar; flex-wrap: nowrap; gap: var(--s3); }
+  .draw .bar .heading { flex: 1; display: flex; align-items: baseline; gap: var(--s2); min-width: 0; }
+  .draw .bar .numeral { font-size: 28px; line-height: 1.1; white-space: nowrap; }
+  .draw .bar .concept { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .draw-room { grid-area: room; }
+  .draw-side { grid-area: side; min-height: 0; overflow-y: auto; padding: 0 6px 12px 2px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .draw-dock { grid-area: dock; position: static; margin: 0; padding: var(--s1) 0 var(--s3); background: none; align-self: start; }
+}
+@media (min-width: 1180px) {
+  .draw-side { overflow: hidden; padding: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--s4); }
+  .draw-side > * { min-height: 0; }
+  .draw-ledger { align-self: start; }
+  .draw-pieces { overflow-y: auto; padding: 0 6px 12px 2px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+}
+@media (max-width: 860px) {
+  .draw .bar .heading { min-width: 0; }
+  .draw .bar .concept { display: none; }
+  .draw-dock { margin-top: var(--s2); }
+}
+@media (max-width: 420px) {
+  .draw { padding-inline: 12px; }
+  .draw-dock .dock-inner { gap: 0; }
+  .pen { flex: 1 1 0; max-width: 48px; }
+  .draw-ledger { padding-inline: 16px; }
+}
+@media (pointer: coarse) {
+  .tile { min-width: 44px; min-height: 44px; }
+  .page-select { min-height: 44px; }
+}

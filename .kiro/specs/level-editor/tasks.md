@@ -25,7 +25,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: a drawn link opens in play with the folio, a broken or over-cap link shows the note and no error, nothing is stored, the dawn button, the level lists are unchanged.
   - _Requirements: E2.6, E2.7, E4.1, E4.2, E4.3, E4.4, E4.6_
 
-- [ ] 6.1 The editor screen
+- [x] 6.1 The editor screen
   - `screens/editor.ts`, the glyphs, the styles: the room, the dock, the ledger, the pieces, the debounce, `Play it`, `Share`.
   - Tests: placing and replacing, the bed moves, the limits, the debounce and its cancel, the count line, the cap message, `Play it` enabled or not, `Share`, the keyboard, the accessible names, the style rules of the Interface.
   - _Requirements: E1.1, E1.2, E1.3, E1.4, E1.5, E3.1, E3.7, E4.1, E4.5, E5.4, E6.1, E6.2, E6.4, E6.5, E6.6_
