@@ -50,7 +50,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: keywords and skill words, the hook's trigger, matcher against every real `requirements.md` and against paths that must not match, the prompt's words, the auto-approve list.
   - _Requirements: L11.1, L11.2, L11.3_
 
-- [ ] 6.1 The repository's own specs
+- [x] 6.1 The repository's own specs
   - `scripts/spec-lint-report.mjs`, `docs/spec-lint-report.md`; tighten the linter for each false positive of the first run, with a test that names the case.
   - Tests: the generated part of the report is current, every finding is judged, a test per false positive.
   - _Requirements: L12.1, L12.2, L12.3_

@@ -79,7 +79,7 @@ Requirement ids (`L1.1`, `L1.2`, ...) are used as test-name prefixes, for exampl
 
 - **L5.1** WHEN a WHEN, IF, WHILE or WHERE clause has no words after the keyword, THE linter SHALL report `empty-trigger` for the criterion.
 - **L5.2** WHEN a criterion has the same trigger, word for word after normalising, as a criterion above it in the same requirement for the same system, and the lower criterion is not reported as shadowed, THE linter SHALL report `repeated-trigger` for the lower one, with the sentence `Line 14 repeats the trigger of line 12.`, and the kit SHALL decide it by the two criteria having the same condition id.
-- **L5.3** WHEN SHALL is written in lower case, or WHEN, IF, WHILE or WHERE at the start of a criterion is written in lower case followed by a clause, THE linter SHALL report `lowercase-keyword` and name the word.
+- **L5.3** WHEN a criterion writes `shall` in lower case, or starts with `when`, `if`, `while` or `where` in lower case followed by a clause, THE linter SHALL report `lowercase-keyword` and name the word.
 - **L5.4** WHEN no system is named between the clauses and SHALL (`WHEN x, SHALL y`, or `THE SHALL y`), THE linter SHALL report `missing-system`.
 - **L5.5** WHEN a trigger is only `always`, `at all times` or `true`, THE linter SHALL report `vague-trigger` and say that an unconditional criterion has no trigger.
 

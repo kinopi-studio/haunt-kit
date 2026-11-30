@@ -10,7 +10,13 @@ const NO_HEADING = '(no heading)';
 /** Ids: `**R1.1**`, `**R1.1:**`, `[R1.1]`, or `R1.1:` at the start of the item. */
 const ID_FORMS = [/^\*\*\[?([A-Za-z][\w-]*\d[\w.-]*?)\]?:?\*\*:?\s*/, /^\[([A-Za-z][\w-]*\d[\w.-]*)\]:?\s*/, /^([A-Z][A-Z0-9_-]*\d[\w-]*(?:\.\d+)*):\s+/];
 
-const CLAUSE_START = /(^|[,;]\s*)(when|if|while|where)\b/gi;
+const KEYWORD = '(?:when|if|while|where)';
+const CLAUSE_START = new RegExp(`(^|[,;]\\s*)(${KEYWORD})\\b`, 'gi');
+/**
+ * A keyword after a comma that is followed by a comma, or by `or` or `and` and another keyword, is a word being talked about
+ * (`WHEN, IF, WHILE or WHERE clause`) and starts no clause. The keyword at the very start always does.
+ */
+const MENTION = new RegExp(`^\\s*[,;]|^\\s+(?:or|and)\\s+${KEYWORD}\\b`, 'i');
 const VAGUE = new Set(['always', 'at all times', 'true']);
 
 const stripMarkup = (text: string): string => text.replace(/[`*_#]/g, '').replace(/\s+/g, ' ').trim();
@@ -101,9 +107,12 @@ const isSystemName = (name: string): boolean => name !== '' && !/[,;]/.test(name
  * it must be `THE <system>`, or clauses (WHEN, IF, WHILE, WHERE) and then `THE <system>` after a comma or THEN.
  */
 function readHead(source: string): Head | null {
-  const head = source.trim();
+  // A parenthetical remark is not part of the trigger or of the system's name.
+  const head = source.replace(/\([^()]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   const masked = maskSpans(head);
-  const starts = [...masked.matchAll(CLAUSE_START)].map((m) => ({ word: m[2]!, sep: m.index, end: m.index + m[0].length }));
+  const starts = [...masked.matchAll(CLAUSE_START)]
+    .filter((m) => m.index === 0 || !MENTION.test(masked.slice(m.index + m[0].length)))
+    .map((m) => ({ word: m[2]!, sep: m.index, end: m.index + m[0].length }));
   const none = { clauses: [], empty: [], lowerStart: null };
 
   if (starts.length === 0 || starts[0]!.sep !== 0) {
@@ -123,7 +132,7 @@ function readHead(source: string): Head | null {
     if (i === starts.length - 1) {
       // The last clause ends where `, THE <system>` or `THEN THE <system>` begins.
       const tail = maskSpans(text);
-      const hit = /,\s*(?:then\s+)?the\s+([^,]+)$/i.exec(tail) ?? /\bthen\s+the\s+([^,]+)$/i.exec(tail);
+      const hit = /,\s*(?:then\s+)?the\s+([^,]+)$/i.exec(tail) ?? /\bthen\s+(?:the\s+)?([^,]+)$/i.exec(tail);
       if (hit) {
         const name = normalizeText(text.slice(hit.index + hit[0].length - hit[1]!.length));
         if (!isSystemName(name)) return null;

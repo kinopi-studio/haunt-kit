@@ -117,7 +117,7 @@ describe('reading a requirements file', () => {
 
 describe('form findings', () => {
   it('L5.1: a WHEN, IF, WHILE or WHERE clause with no words is an empty trigger', () => {
-    const found = readRequirements(doc('- WHEN , THE editor SHALL save.', '- IF   , THEN THE editor SHALL warn.', '- WHILE the file is open, WHEN , THE editor SHALL wait.'));
+    const found = readRequirements(doc('- WHEN , THE editor SHALL save.', '- IF   , THEN THE editor SHALL warn.', '- WHILE , THE editor SHALL wait.', '- WHILE the file is open, THE editor SHALL wait.'));
     expect(found.findings.map((f) => [f.kind, f.line, f.severity])).toEqual([
       ['empty-trigger', 1, 'warning'],
       ['empty-trigger', 2, 'warning'],
@@ -125,7 +125,7 @@ describe('form findings', () => {
     ]);
     expect(found.findings[0]!.sentence).toBe('Line 1 has an empty WHEN clause: say what has to be true before the system acts.');
     expect(found.findings[1]!.sentence).toContain('empty IF clause');
-    expect(found.criteria.map((c) => c.clauses.length)).toEqual([0, 0, 1]);
+    expect(found.criteria.map((c) => c.clauses.length)).toEqual([0, 0, 0, 1]);
   });
 
   it('L5.3: SHALL in lower case, or a keyword that starts the item in lower case, is reported with the word named', () => {
