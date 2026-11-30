@@ -20,7 +20,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the count is `solveLevel`'s for all twelve levels, the fewest pieces are `levelSetups`', over the cap nothing runs, incomplete drawings say what is missing, the four targets and their lines against hand-made and real numbers, the targets equal those of `pnpm verify` and the agent's prompt, the time at the cap, the cache keeps one entry.
   - _Requirements: E3.2, E3.3, E3.4, E3.5, E3.6, E3.7, E3.8, E3.9_
 
-- [ ] 5.1 Playing a drawn night
+- [x] 5.1 Playing a drawn night
   - `mountLevel` in `play.ts`, `mountDrawn` with the gentle note, `Screens.draw` and `Screens.drawn`, the heading and the folio, nothing written to `Progress`, the back link and the dawn button.
   - Tests: a drawn link opens in play with the folio, a broken or over-cap link shows the note and no error, nothing is stored, the dawn button, the level lists are unchanged.
   - _Requirements: E2.6, E2.7, E4.1, E4.2, E4.3, E4.4, E4.6_

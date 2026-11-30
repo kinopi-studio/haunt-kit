@@ -1,3 +1,4 @@
+import { ghostWords } from './drawing';
 import type { LevelDef } from './levels';
 
 /** What a level teaches, in the words the level select and the play screen show. */
@@ -60,7 +61,12 @@ export function playLesson(level: LevelDef): string {
   return PLAY_LESSON[level.id] ?? levelInfo(level).lesson;
 }
 
+/** What the heading of a night that a player drew says: the folio, the ghosts it holds, and one sentence. */
+export const DRAWN_FOLIO = 'Drawn by a player';
+export const DRAWN_LESSON = 'Someone drew this night. Read its pages, then keep her safe.';
+
 export function levelInfo(level: LevelDef): LevelInfo {
+  if (level.drawn) return { numeral: DRAWN_FOLIO, concept: ghostWords({ rows: level.rows.slice(1, -1) }), lesson: DRAWN_LESSON };
   // A challenge says what it is by its title and its rule, under the numeral of its night.
   if (level.challenge) return { numeral: LEVEL_INFO[level.challenge.of]?.numeral ?? level.name, concept: level.challenge.title, lesson: level.challenge.rule };
   return LEVEL_INFO[level.id] ?? { numeral: level.name, concept: '', lesson: '' };
@@ -68,6 +74,7 @@ export function levelInfo(level: LevelDef): LevelInfo {
 
 /** The name of a night as the heading shows it: `Prologue`, `Night I`. A challenge has the name of its night. */
 export function nightTitle(level: LevelDef): string {
+  if (level.drawn) return DRAWN_FOLIO;
   const base = level.challenge?.of ?? level.id;
   return base === 'prologue' ? 'Prologue' : `Night ${LEVEL_INFO[base]?.numeral ?? level.name}`;
 }

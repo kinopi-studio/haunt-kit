@@ -43,6 +43,7 @@ import { bookViewOf } from './book-view';
 import { MAX_HINTS, hintFor } from '../hint';
 import type { Hint } from '../hint';
 import { minimumPieces } from '../pieces';
+import { editHash } from '../share';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
 import { appendNumbered, el, numbered, piecesBadge, sealRow, sealWax, setIcon, soundButtons } from './dom';
 import { GLYPH, pips, tallyMarks } from './glyphs';
@@ -209,8 +210,9 @@ class PlayScreen implements Screen {
     this.els.page = page;
 
     const bar = el(doc, 'header', 'bar');
-    const back = setIcon(el(doc, 'a', 'ink back'), GLYPH.back, 'Back to the nights', 'down start');
-    back.setAttribute('href', '#/nights');
+    // A night that a player drew leads back to its drawing, and keeps nothing (level-editor E4.3, E4.4).
+    const back = setIcon(el(doc, 'a', 'ink back'), GLYPH.back, level.drawn ? 'Back to the drawing' : 'Back to the nights', 'down start');
+    back.setAttribute('href', level.drawn ? editHash(level.drawn.code) : '#/nights');
     const heading = el(doc, 'div', 'heading');
     const concept = el(doc, 'span', 'concept', info.concept);
     if (level.challenge) {
@@ -961,7 +963,7 @@ class PlayScreen implements Screen {
     }
     this.hintStep++;
     this.hint = hintFor(this.level, this.plan, this.hintStep, this.registry);
-    this.services.progress.markHinted(this.level.id);
+    if (!this.level.drawn) this.services.progress.markHinted(this.level.id);
     this.services.sfx.pickCard();
     this.announce(`Hint ${this.hintStep} of ${MAX_HINTS}. ${this.hint.text}`);
     this.renderHint();
@@ -1369,7 +1371,9 @@ class PlayScreen implements Screen {
       primary.addEventListener('click', () => this.backToPlan());
       this.els.dawn.hidden = true;
     } else {
-      if (this.level.challenge) this.services.progress.markChallengeBeaten(this.level.id);
+      if (this.level.drawn) {
+        /* A drawn night is not one of the nights: nothing is kept. */
+      } else if (this.level.challenge) this.services.progress.markChallengeBeaten(this.level.id);
       else this.services.progress.markCleared(this.level.id);
       if (hasCoach(this.level)) this.services.progress.markCoachDone(this.level.id);
       const text = dawnText(run, solveCounts(this.level));
@@ -1382,8 +1386,9 @@ class PlayScreen implements Screen {
       const next = this.level.challenge ? undefined : this.services.levels[index + 1];
       primary = el(doc, 'button', 'btn primary', next ? `Go to ${next.id === 'prologue' ? next.name : `Night ${levelInfo(next).numeral}`}` : this.level.challenge ? 'Back to the nights' : 'Read the last page');
       primary.id = 'next';
+      if (this.level.drawn) primary.textContent = 'Back to the drawing';
       primary.addEventListener('click', () => {
-        window.location.hash = this.level.challenge ? '#/nights' : next ? `#/night/${next.id}` : '#/ending';
+        window.location.hash = this.level.drawn ? editHash(this.level.drawn.code) : this.level.challenge ? '#/nights' : next ? `#/night/${next.id}` : '#/ending';
       });
       if (!forward) this.els.dawn.hidden = true;
     }
@@ -1406,7 +1411,7 @@ class PlayScreen implements Screen {
     const minimum = minimumPieces(this.level);
     const report = sealsOf(run, minimum, this.names);
     const earned = earnedSeals(report);
-    this.services.progress.earnSeals(this.level.id, earned);
+    if (!this.level.drawn) this.services.progress.earnSeals(this.level.id, earned);
     // The seals and the fewest pieces share one row, to keep the dawn short enough for the spec pages under it.
     const block = el(doc, 'div', 'seal-block');
     // The badge is at the right end of the ledger: its caption lines up with its right edge, so that it never reaches past the window.
@@ -1475,6 +1480,11 @@ class PlayScreen implements Screen {
 }
 
 const coachHide = (coach: HTMLElement): HTMLElement => coach.querySelector<HTMLElement>('#coach-hide')!;
+
+/** The play screen of a level that is already known: a night, a challenge, or a night that a player drew. */
+export function mountLevel(root: HTMLElement, services: Services, level: LevelDef): Screen {
+  return new PlayScreen(root, services, level);
+}
 
 export const mountPlay: Mount = (root, services, go, route) => {
   const level = [...services.levels, ...services.challenges].find((l) => route.screen === 'night' && l.id === route.id);

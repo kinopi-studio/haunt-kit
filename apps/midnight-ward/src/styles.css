@@ -726,3 +726,13 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .fx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 30; }
 
 #coach-toggle[hidden] { display: none; }
+
+/* A link that cannot be opened (level-editor): one slip on the desk, a sentence and a way on. */
+.note-screen { max-width: 760px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 22px 20px 58px; display: grid; grid-template-rows: auto 1fr; gap: var(--s3); }
+.note { --tilt: -.4deg; align-self: center; display: grid; gap: var(--s2); padding: 28px 32px 22px; }
+.note h2 { font-weight: 400; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; text-wrap: balance; }
+.note-text { font-size: 18px; line-height: 1.4; text-wrap: pretty; }
+.note-ways { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin: var(--s2) 0 0 -6px; }
+.note .ink { color: var(--ink-label); }
+.note .ink:hover:not(:disabled), .note .ink:focus-visible { color: var(--ink-paper); }
+.note .ink:active:not(:disabled) { color: #000; }
