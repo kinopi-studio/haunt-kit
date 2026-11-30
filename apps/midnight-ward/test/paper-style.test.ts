@@ -72,7 +72,7 @@ describe('paper', () => {
     // The curled page corner: the kit's corner triangle, restyled as a folded corner with a shadow.
     expect(css).toMatch(/\.play \.hk-spec::after \{[^}]*drop-shadow/);
     // The shadow is on the container, because a clip-path would cut the paper's own.
-    expect(css).toMatch(/\.tray, \.book \{ filter: drop-shadow\(0 5px 5px rgba\(0, 0, 0, \.55\)\); \}/);
+    expect(css).toMatch(/\.side \{ filter: drop-shadow\(0 5px 5px rgba\(0, 0, 0, \.55\)\); \}/);
   });
 
   it('A6.2: the ink on paper is the ink of the palette', () => {

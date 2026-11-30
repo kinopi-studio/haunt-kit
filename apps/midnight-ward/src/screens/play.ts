@@ -713,12 +713,12 @@ class PlayScreen implements Screen {
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'A page from her diary');
     const paper = el(doc, 'div', 'journal-page');
-    const label = el(doc, 'p', 'journal-label', `Her diary \u00B7 Night ${levelInfo(this.level).numeral}`);
+    const label = el(doc, 'p', 'journal-label', `Her diary, Night ${levelInfo(this.level).numeral}`);
     paper.append(label);
     for (const line of lines) paper.append(el(doc, 'p', 'journal-line', line));
     const turn = el(doc, 'button', 'btn primary journal-turn', 'Turn the page');
     turn.type = 'button';
-    const skip = el(doc, 'button', 'skip journal-skip', 'Skip');
+    const skip = el(doc, 'button', 'ink journal-skip', 'Skip');
     skip.type = 'button';
     const actions = el(doc, 'div', 'journal-actions');
     actions.append(skip, turn);
@@ -1017,7 +1017,7 @@ class PlayScreen implements Screen {
       const text = dawnText(run, solveCounts(this.level));
       box.classList.add('won');
       box.append(el(doc, 'p', 'head', text.headline));
-      for (const sentence of text.sentences) box.append(el(doc, 'p', '', sentence));
+      for (const sentence of text.sentences) box.append(numbered(doc, 'p', '', sentence));
       this.renderSeals(box, run);
       const index = this.services.levels.findIndex((l) => l.id === this.level.id);
       const next = this.services.levels[index + 1];
@@ -1050,7 +1050,7 @@ class PlayScreen implements Screen {
     this.services.progress.earnSeals(this.level.id, earned);
     // The seals and the fewest pieces share one row, to keep the dawn short enough for the spec pages under it.
     const block = el(doc, 'div', 'seal-block');
-    block.append(sealRow(doc, earned), el(doc, 'p', 'pieces', `fewest pieces: ${minimum}`));
+    block.append(sealRow(doc, earned), numbered(doc, 'p', 'pieces', `as few as ${minimum} ${minimum === 1 ? 'piece' : 'pieces'}`));
     box.append(block);
     const words = earned.map((id) => SEAL_LABEL[id]);
     const joined = words.length <= 1 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
@@ -1059,7 +1059,7 @@ class PlayScreen implements Screen {
       if (report[id].earned) continue;
       const line = el(doc, 'p', 'seal-line seal-missed');
       line.dataset.seal = id;
-      line.append(el(doc, 'span', 'seal-word', `${SEAL_LABEL[id]}:`), doc.createTextNode(` ${report[id].why}`));
+      line.append(el(doc, 'span', 'seal-word', `${SEAL_LABEL[id]} missed.`), doc.createTextNode(` ${report[id].why}`));
       box.append(line);
     }
   }

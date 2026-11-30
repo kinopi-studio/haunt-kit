@@ -52,11 +52,11 @@ export function sealsOf(run: NightRun, minimum: number, names: Names): SealRepor
   const lean: SealResult =
     !won ? { earned: false, why: 'The night was lost.' }
     : pieces <= minimum ? { earned: true, why: '' }
-    : { earned: false, why: `you used ${plural(pieces, 'piece', 'pieces')}; ${minimum} is possible.` };
+    : { earned: false, why: `You used ${plural(pieces, 'piece', 'pieces')}; ${minimum} is possible.` };
   const clean: SealResult =
     !won ? { earned: false, why: 'The night was lost.' }
     : !dead ? { earned: true, why: '' }
-    : { earned: false, why: `your card at line ${dead.line} of ${names.title(dead.actor)} never fired.` };
+    : { earned: false, why: `Your card at line ${dead.line} of ${names.title(dead.actor)} never fired.` };
   return { survive, lean, clean };
 }
 

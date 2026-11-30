@@ -69,7 +69,7 @@ describe('the three seals', () => {
     const run = runNight(NIGHT_3, wastefulPlan(NIGHT_3));
     expect(run.outcome).toBe('won');
     expect(lean.lean.earned).toBe(false);
-    expect(lean.lean.why).toBe(`you used 3 pieces; ${minimumPieces(NIGHT_3)} is possible.`);
+    expect(lean.lean.why).toBe(`You used 3 pieces; ${minimumPieces(NIGHT_3)} is possible.`);
     // The setup with the fewest pieces earns it.
     const smallest = levelSetups(NIGHT_3).setups.find((s) => s.pieces === minimumPieces(NIGHT_3))!;
     expect(reportOf(NIGHT_3, planOfSetup(NIGHT_3, smallest)).lean.earned).toBe(true);
@@ -80,7 +80,7 @@ describe('the three seals', () => {
 
   it('G5.3: the Lean reason on the dawn is computed from the solver at run time: another minimum gives another sentence', () => {
     const run = runNight(NIGHT_2, night2Coached());
-    expect(sealsOf(run, 1, namesOf(NIGHT_2)).lean.why).toBe('you used 3 pieces; 1 is possible.');
+    expect(sealsOf(run, 1, namesOf(NIGHT_2)).lean.why).toBe('You used 3 pieces; 1 is possible.');
     expect(sealsOf(run, 3, namesOf(NIGHT_2)).lean.earned).toBe(true);
   });
 
@@ -99,7 +99,7 @@ describe('the three seals', () => {
     const dead = [...run.stats.values()].find((s) => s.origin === 'card' && s.fired === 0)!;
     const actor = run.recording.frames.at(-1)!.actors.find((a) => a.id === dead.actor)!;
     const line = actor.lines.findIndex((l) => l.id === dead.id) + 1;
-    expect(report.clean.why).toBe(`your card at line ${line} of ${namesOf(NIGHT_3).title(dead.actor)} never fired.`);
+    expect(report.clean.why).toBe(`Your card at line ${line} of ${namesOf(NIGHT_3).title(dead.actor)} never fired.`);
   });
 
   it('G5.6: every seal not earned has one line that says why, and every earned one has none', () => {
@@ -210,8 +210,8 @@ describe('the seals on the screens', () => {
     expect(seals.map((s) => s.querySelector('.seal-mark')!.textContent)).toEqual(['\u2713', '\u2013', '\u2713']);
     expect(verdict.querySelector('.seal-summary')!.textContent).toBe('Seals earned tonight: Survive and Clean spec.');
     const missed = [...verdict.querySelectorAll('.seal-missed')].map((p) => p.textContent);
-    expect(missed).toEqual([`Lean: you used 3 pieces; ${minimumPieces(NIGHT_3)} is possible.`]);
-    expect(verdict.querySelector('.pieces')!.textContent).toBe(`fewest pieces: ${minimumPieces(NIGHT_3)}`);
+    expect(missed).toEqual([`Lean missed. You used 3 pieces; ${minimumPieces(NIGHT_3)} is possible.`]);
+    expect(verdict.querySelector('.pieces')!.textContent).toBe(`as few as ${minimumPieces(NIGHT_3)} pieces`);
     expect(root.querySelector('#live')!.textContent).toContain('Seals earned tonight: Survive and Clean spec.');
   });
 
@@ -245,7 +245,7 @@ describe('the seals on the screens', () => {
     folios.forEach((folio, i) => {
       const level = LEVELS[i]!;
       expect([...folio.querySelectorAll('.seal-name')].map((n) => n.textContent)).toEqual(SEAL_IDS.map((id) => SEAL_LABEL[id]));
-      expect(folio.querySelector('.folio-pieces')!.textContent).toBe(`fewest pieces: ${minimumPieces(level)}`);
+      expect(folio.querySelector('.folio-pieces')!.textContent).toBe(`as few as ${minimumPieces(level)} ${minimumPieces(level) === 1 ? 'piece' : 'pieces'}`);
       expect(folio.getAttribute('aria-disabled')).toBeNull();
     });
     const night1 = folios[1]!;

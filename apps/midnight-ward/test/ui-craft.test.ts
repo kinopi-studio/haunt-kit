@@ -273,8 +273,7 @@ describe('ui-craft: slips, the hint and the tray', () => {
     const block = rule('.coach');
     expect(block).not.toMatch(/border|box-shadow/);
     expect(block).toMatch(/font-style: italic/);
-    expect(block).toMatch(/max-width: min\(640px, 100%\)/);
-    expect(block).toMatch(/width: var\(--board-w, 100%\)/);
+    expect(block).toMatch(/width: min\(var\(--board-w, 100%\), 640px, 100%\)/);
     expect(Math.abs(Number(/--tilt: (-?[\d.]+)deg/.exec(block)![1]))).toBeLessThanOrEqual(1.2);
     expect(rule('.slip::before')).toMatch(/var\(--paper-surface\)/);
     expect(rule('.slip::before')).toMatch(/clip-path: var\(--deckle\)/);
@@ -375,5 +374,73 @@ describe('ui-craft: slips, the hint and the tray', () => {
   it('U8.3: the teal ink of a hint is at least 4.5 to 1 on the darkest paper (the paper test checks it with the others)', () => {
     expect(css).toContain('--ink-teal-paper: #093631;');
     expect(read('apps/midnight-ward/test/paper-style.test.ts')).toContain("'--ink-teal-paper'");
+  });
+});
+
+describe('ui-craft: ledger entries and the diary', () => {
+  const rule = (selector: string): string => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf('}', at));
+  };
+  const winOnNight1 = () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const root = document.getElementById('app')!;
+    const rig = testServices();
+    const screen = mountPlay(root, rig.services, () => {}, { screen: 'night', id: 'night1' });
+    return { root, screen, rig };
+  };
+
+  it('U4.6: the outcome is ruled paper written in ink: the paper surface, a 23 px line height that sits on the ruled lines, no left border', () => {
+    const verdict = rule('.verdict');
+    expect(verdict).toContain('background: var(--paper-surface)');
+    expect(verdict).toContain('clip-path: var(--deckle)');
+    expect(verdict).toMatch(/line-height: 23px/);
+    expect(verdict).not.toMatch(/border/);
+    expect(rule('.verdict .head')).toMatch(/line-height: 46px/);
+    expect(css).not.toMatch(/\.verdict\.(won|lost) \{[^}]*border/);
+  });
+
+  it('U4.6: the headline of a loss is blood red ink with no filled box, and the dawn headline is dark gold ink; blood stays failure-only', () => {
+    expect(rule('.verdict.lost .head')).toBe(`\n.verdict.lost .head { color: var(--mk-struck); `);
+    expect(rule('.verdict.lost .head')).not.toMatch(/background/);
+    expect(rule('.verdict.won .head')).toContain('color: var(--mk-gold)');
+    expect(css).not.toMatch(/\.verdict\.lost \.head \{[^}]*background: var\(--blood\)/);
+    const blocks = css.split('}').filter((b) => /var\(--blood\)|var\(--mk-struck\)|#8c1c13/.test(b) && /\.verdict/.test(b));
+    for (const b of blocks) expect(b).toMatch(/lost/);
+  });
+
+  it('U4.6: the seals in the ledger are wax with ink names, in the serif, and the missed ones say so in a sentence (no key: value)', () => {
+    expect(rule('.verdict .seal')).toContain('color: var(--ink-paper)');
+    expect(rule('.seal')).not.toMatch(/font-mono|letter-spacing|uppercase/);
+    expect(rule('.verdict .seal-line .seal-word')).toMatch(/font-style: italic/);
+  });
+
+  it('U7.2: the fewest pieces read as few as 3 pieces, with the figure in monospace, in the ledger and in a folio', () => {
+    const { root, screen, rig } = winOnNight1();
+    expect(rig.services).toBeDefined();
+    expect(css).toMatch(/\.verdict \.pieces \{[^}]*font-style: italic/);
+    expect(read('apps/midnight-ward/src/screens/play.ts')).toContain("numbered(doc, 'p', 'pieces', `as few as ${minimum} ${minimum === 1 ? 'piece' : 'pieces'}`)");
+    expect(root.querySelector('.verdict')).not.toBeNull();
+    screen.destroy();
+    document.body.innerHTML = '<div id="app"></div>';
+    const host = document.getElementById('app')!;
+    mountLevels(host, testServices().services, () => {}, { screen: 'nights' });
+    const first = host.querySelector('.folio-pieces')!;
+    expect(first.textContent).toMatch(/^as few as \d+ pieces?$/);
+    expect(first.querySelector('.num')).not.toBeNull();
+  });
+
+  it('U4.7: the diary page is titled Her diary, Night I in the small-caps face and its Skip is an ink button', () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const root = document.getElementById('app')!;
+    const rig = testServices({ journal: true });
+    mountPlay(root, rig.services, () => {}, { screen: 'night', id: 'night1' });
+    const page = root.querySelector('.journal-page')!;
+    expect(page.querySelector('.journal-label')!.textContent).toBe('Her diary, Night I');
+    expect(rule('.journal-label')).toContain('font-family: var(--font-label)');
+    expect(rule('.journal-label')).not.toMatch(/uppercase|letter-spacing|font-mono/);
+    expect(page.querySelector('.journal-skip')!.className).toBe('ink journal-skip');
+    expect(page.querySelector('.journal-turn')!.className).toContain('btn primary');
   });
 });

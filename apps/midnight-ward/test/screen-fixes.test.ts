@@ -118,12 +118,12 @@ describe('G13.2: the wax-seal button is the same on every night', () => {
     expect([...seen], 'one button, five nights').toEqual(['btn primary ring-seal|Ring midnight|1']);
   });
 
-  it('G13.2: the button is not a `.seal`, so the rules of a row of wax seals (mono, 11 px, grid) do not reach it', () => {
+  it('G13.2: the button is not a `.seal`, so the rules of a row of wax seals (13 px, grid) do not reach it', () => {
     open('night3');
     const ring = q('#ring');
     expect(ring.classList.contains('seal')).toBe(false);
     const seal = rule('.seal');
-    expect(seal).toContain('font-size: 11px');
+    expect(seal).toContain('font-size: 13px');
     expect(css).not.toMatch(/\.btn\.seal\b/);
   });
 

@@ -47,7 +47,7 @@ describe('the girl\u2019s diary', () => {
       expect(dialog.getAttribute('role'), id).toBe('dialog');
       expect(dialog.getAttribute('aria-modal')).toBe('true');
       expect([...dialog.querySelectorAll('.journal-line')].map((l) => l.textContent)).toEqual([...JOURNAL[id]!]);
-      expect(dialog.querySelector('.journal-label')!.textContent).toMatch(/^Her diary \u00B7 Night (I|II|III|IV)$/);
+      expect(dialog.querySelector('.journal-label')!.textContent).toMatch(/^Her diary, Night (I|II|III|IV)$/);
       screen!.destroy();
     }
   });

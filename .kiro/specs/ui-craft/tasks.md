@@ -27,7 +27,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the coach slip is inside the room and not a bar, the `×` name, the hint heading, the card has no instruction, the tray note follows the selection; older coach and hint tests updated.
   - _Requirements: U1.6, U4.1, U4.2, U4.3, U4.4, U4.5, U5.5_
 
-- [ ] 6.1 Ledger entries and the diary
+- [x] 6.1 Ledger entries and the diary
   - `screens/play.ts`, `styles.css`: loss and dawn on ruled paper, ink headline, seals with ink names, `as few as 3 pieces`, the numbers in monospace; the diary label and skip.
   - Tests: the loss headline has no filled background, the dawn sentence keeps its text with `.num` spans, the diary label.
   - _Requirements: U4.6, U4.7, U7.2_
