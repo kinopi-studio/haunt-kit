@@ -337,6 +337,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 .ending-sub { margin: 0; font-style: italic; font-size: clamp(17px, 1.5vw, 21px); color: var(--parchment); text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
 .ending-actions { display: grid; gap: 10px; justify-items: start; margin-top: 6px; }
 .ending-actions a { text-decoration: none; display: inline-flex; align-items: center; }
+.ending-more { margin: 0; font-style: italic; color: var(--parchment); text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+.ending-more a { text-decoration: none; display: inline-flex; vertical-align: middle; }
 .ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .55)); counter-reset: idea; }
 .idea { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 18px; row-gap: 2px; padding: 12px 20px 12px 18px; color: var(--ink-paper); background: var(--paper-surface); clip-path: var(--deckle); }
 .idea:nth-child(odd) { transform: rotate(-.35deg); }

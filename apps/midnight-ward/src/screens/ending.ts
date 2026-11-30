@@ -6,6 +6,7 @@ import { GLYPH } from './glyphs';
 
 /** Where the ending sends the player: the other app on the same site (a relative link works under any path), and the code. */
 export const SCARE_CUE_URL = '../scare-cue/';
+export const SPEC_LINT_URL = '../spec-lint/';
 export const REPO_URL = 'https://github.com/kinopi-studio/haunt-kit';
 
 /**
@@ -41,12 +42,18 @@ export const mountEnding: Mount = (root, services, go) => {
   const scare = el(doc, 'a', 'btn primary big', 'Now check a real haunted house');
   scare.setAttribute('href', SCARE_CUE_URL);
   scare.dataset.link = 'scare-cue';
+  const lint = el(doc, 'a', 'ink', 'Lint a spec of your own');
+  lint.setAttribute('href', SPEC_LINT_URL);
+  lint.dataset.link = 'spec-lint';
   const repo = el(doc, 'a', 'ink', 'Read the code on GitHub');
   repo.setAttribute('href', REPO_URL);
   repo.setAttribute('rel', 'noopener');
   repo.dataset.link = 'repository';
   actions.append(scare, repo);
-  intro.append(actions);
+  // The same kit reads a real requirements.md: a line of its own under the actions, so that the two actions stay one primary object and one ink link.
+  const more = el(doc, 'p', 'ending-more', 'The same kit reads any Kiro requirements.md. ');
+  more.append(lint);
+  intro.append(actions, more);
 
   const list = el(doc, 'ol', 'ideas');
   const levels = new Map(services.levels.map((l) => [l.id, l]));

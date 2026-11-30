@@ -21055,7 +21055,13 @@ var ID_FORMS = [
 	/^\[([A-Za-z][\w-]*\d[\w.-]*)\]:?\s*/,
 	/^([A-Z][A-Z0-9_-]*\d[\w-]*(?:\.\d+)*):\s+/
 ];
-var CLAUSE_START = /(^|[,;]\s*)(when|if|while|where)\b/gi;
+var KEYWORD = "(?:when|if|while|where)";
+var CLAUSE_START = new RegExp(`(^|[,;]\\s*)(${KEYWORD})\\b`, "gi");
+/**
+* A keyword after a comma that is followed by a comma, or by `or` or `and` and another keyword, is a word being talked about
+* (`WHEN, IF, WHILE or WHERE clause`) and starts no clause. The keyword at the very start always does.
+*/
+var MENTION = new RegExp(`^\\s*[,;]|^\\s+(?:or|and)\\s+${KEYWORD}\\b`, "i");
 var VAGUE = /* @__PURE__ */ new Set([
 	"always",
 	"at all times",
@@ -21140,8 +21146,9 @@ var isSystemName = (name) => name !== "" && !/[,;]/.test(name) && name.split(" "
 * it must be `THE <system>`, or clauses (WHEN, IF, WHILE, WHERE) and then `THE <system>` after a comma or THEN.
 */
 function readHead(source) {
-	const head = source.trim();
-	const starts = [...maskSpans(head).matchAll(CLAUSE_START)].map((m) => ({
+	const head = source.replace(/\([^()]*\)/g, " ").replace(/\s+/g, " ").trim();
+	const masked = maskSpans(head);
+	const starts = [...masked.matchAll(CLAUSE_START)].filter((m) => m.index === 0 || !MENTION.test(masked.slice(m.index + m[0].length))).map((m) => ({
 		word: m[2],
 		sep: m.index,
 		end: m.index + m[0].length
@@ -21172,7 +21179,7 @@ function readHead(source) {
 		let text = head.slice(start.end, starts[i + 1]?.sep ?? head.length);
 		if (i === starts.length - 1) {
 			const tail = maskSpans(text);
-			const hit = /,\s*(?:then\s+)?the\s+([^,]+)$/i.exec(tail) ?? /\bthen\s+the\s+([^,]+)$/i.exec(tail);
+			const hit = /,\s*(?:then\s+)?the\s+([^,]+)$/i.exec(tail) ?? /\bthen\s+(?:the\s+)?([^,]+)$/i.exec(tail);
 			if (hit) {
 				const name = normalizeText(text.slice(hit.index + hit[0].length - hit[1].length));
 				if (!isSystemName(name)) return null;
@@ -21560,6 +21567,10 @@ var plural$2 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 * repeated triggers, and adds the faults found while reading. Never throws. The same text gives the same report.
 */
 function lintRequirements(text) {
+	return analyse(text).report;
+}
+/** The same, with what was read as well: the page shows the criteria beside their findings. */
+function analyse(text) {
 	const reading = readRequirements(text);
 	const vocabulary = createVocabulary(reading.criteria);
 	const findings = [...lintRules(vocabulary.rules, vocabulary.registry, vocabulary.semantics).map((f) => ({
@@ -21580,14 +21591,17 @@ function lintRequirements(text) {
 	let summary = criteria === 0 && skipped === 0 ? "No criteria found: there is nothing to check." : findings.length === 0 ? `No findings in ${plural$2(criteria, "criterion").replace("criterions", "criteria")}.` : `${plural$2(findings.length, "finding")} in ${criteria === 1 ? "1 criterion" : `${criteria} criteria`}: ${kinds.join(", ")}.`;
 	if (skipped > 0) summary += ` ${plural$2(skipped, "item")} with SHALL follow${skipped === 1 ? "s" : ""} no EARS form and ${skipped === 1 ? "was" : "were"} not read.`;
 	return {
-		summary,
-		criteria,
-		skipped,
-		skippedLines: reading.skipped.map((s) => s.line),
-		systems: new Set(reading.criteria.map((c) => c.system)).size,
-		requirements,
-		byKind,
-		findings
+		reading,
+		report: {
+			summary,
+			criteria,
+			skipped,
+			skippedLines: reading.skipped.map((s) => s.line),
+			systems: new Set(reading.criteria.map((c) => c.system)).size,
+			requirements,
+			byKind,
+			findings
+		}
 	};
 }
 // ../../apps/midnight-ward/src/content.ts

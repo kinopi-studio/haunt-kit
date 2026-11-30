@@ -4,7 +4,7 @@ import { IDEAS } from '../src/content';
 import { LEVELS } from '../src/levels';
 import { hashFor, parseRoute } from '../src/route';
 import type { Route } from '../src/route';
-import { REPO_URL, SCARE_CUE_URL, mountEnding } from '../src/screens/ending';
+import { REPO_URL, SCARE_CUE_URL, SPEC_LINT_URL, mountEnding } from '../src/screens/ending';
 import { mountPlay } from '../src/screens/play';
 import { continueRoute, mountTitle } from '../src/screens/title';
 import type { Screen } from '../src/app';
@@ -69,6 +69,19 @@ describe('the ending', () => {
     expect(REPO_URL).toBe('https://github.com/kinopi-studio/haunt-kit');
     expect(root.querySelector<HTMLAnchorElement>('.screen-bar a')!.getAttribute('href')).toBe('#/nights');
     expect(root.querySelector('button.mute')).not.toBeNull();
+  });
+
+  it('L15.1: the ending links to ../spec-lint/ with an ink link of its own, outside the actions, and the actions stay one primary object and one ink link', () => {
+    const rig = testServices();
+    rig.services.progress.markCleared('night4');
+    screen = mountEnding(root, rig.services, () => {}, { screen: 'ending' });
+    const link = root.querySelector<HTMLAnchorElement>('a[data-link="spec-lint"]')!;
+    expect(link.getAttribute('href')).toBe(SPEC_LINT_URL);
+    expect(SPEC_LINT_URL).toBe('../spec-lint/');
+    expect(link.className).toBe('ink');
+    expect(link.textContent).toBe('Lint a spec of your own');
+    expect(link.closest('.ending-actions')).toBeNull();
+    expect([...root.querySelectorAll('.ending-actions a')].map((a) => a.className)).toEqual(['btn primary big', 'ink']);
   });
 
   it('G7.3: before Night IV has been cleared the ending sends the player to the level select, and shows nothing', () => {

@@ -117,7 +117,11 @@ export class ScareCueApp {
     right.append(verdictRoot, composerRoot, bookRoot, safetyRoot, reportRoot);
     stage.append(left, right);
 
-    this.element.append(top, lede, coachRoot, stage);
+    const foot = el(this.doc, 'footer', 'sc-foot', 'The same kit also reads a Kiro requirements.md: ');
+    const lint = el(this.doc, 'a', '', 'Spec Lint');
+    lint.href = '../spec-lint/';
+    foot.append(lint);
+    this.element.append(top, lede, coachRoot, stage, foot);
     root.replaceChildren(this.element);
 
     this.monitor = new MonitorView(monitorRoot, services, { onReplay: (state, action) => this.onReplay(state, action) });

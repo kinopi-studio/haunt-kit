@@ -2,12 +2,13 @@
 
 **A ghost that obeys its spec. Write it wrong, it catches her.**
 
-Haunt Kit is a skeleton for characters and props that are driven by EARS rules, entered in the **Skeleton Crew** category of Kiroween 2026. The rule engine, the exhaustive solver, the tests and the spec book all read the same spec files. Two apps are built on it.
+Haunt Kit is a skeleton for characters and props that are driven by EARS rules, entered in the **Skeleton Crew** category of Kiroween 2026. The rule engine, the exhaustive solver, the tests and the spec book all read the same spec files. Three apps are built on it.
 
 | | Live | Source |
 |---|---|---|
 | **Midnight Ward**, a horror puzzle game | https://kinopi-studio.github.io/haunt-kit/midnight-ward/ | `apps/midnight-ward` |
 | **Scare Cue**, a safety checker for home haunters | https://kinopi-studio.github.io/haunt-kit/scare-cue/ | `apps/scare-cue` |
+| **Spec Lint**, a linter for any Kiro `requirements.md` (a command line and a page) | https://kinopi-studio.github.io/haunt-kit/spec-lint/ | `apps/spec-lint` |
 
 Demo video: TODO (link to the video once it is uploaded).
 
@@ -22,7 +23,7 @@ THE wisp SHALL move toward the girl.
 
 Each bell, an actor reads its rules from the top and runs only the **first true one**. Order is meaning. A rule below a rule that is always true can never fire: it is shadowed. People who start writing Kiro specs find it hard to see this kind of fault, or two requirements that contradict each other, in a long `requirements.md`. Haunt Kit makes the fault visible: the game teaches it, the kit flags lines that never fire, and the tool checks every path against safety rules.
 
-## The two apps
+## The three apps
 
 **Midnight Ward** is a puzzle game of five nights. You place items on a 2.5D board and insert rule cards into the ghosts' specs. Twelve bells ring. The lit line is the one that ran, shadowed lines turn mouldy green, a rewrite bleeds red ink through the page, and at dawn the lines that never fired burn to ash. Each night teaches one thing about specs:
 
@@ -34,11 +35,20 @@ Each bell, an actor reads its rules from the top and runs only the **first true 
 | III | side effects | the snuffer puts out the candle that holds the wisp still |
 | IV | contradiction and change | two lines are true at once, and the wisp rewrites its own spec at the sixth bell |
 
-Each night has three wax seals: **Survive** (she is asleep at dawn), **Lean** (you used the fewest pieces of any setup that survives: the solver finds the minimum) and **Clean spec** (every line you inserted fired at least once). The dawn screen says which you earned, and for each you missed it gives one line of why (`Lean: you used 3 pieces; 2 is possible.`). **Ask the ghost** gives up to three hints, built from the solver and the failure explanation: the bell where it goes wrong, the line responsible, and one piece of a setup that survives. Using it marks the night `hinted` and costs no seal. Before each night from I to IV a page of the girl's diary can be read once, and after Night IV an ending page lists the five ideas with the seals earned and points to Scare Cue. The dawn text says how many setups of the level survive, a number the solver found by trying all of them. Every night stays open; the title shows `Continue` once a night is cleared, and the first board is two clicks from the title. Night II has a price: its layout was redesigned by the level-designer agent to remove a two-piece shortcut (the bell by the bed and a bell card in the girl's spec, so she never leaves), and all 10 setups that survive now have the same three pieces, so on Night II any win earns Lean and Clean spec as well as Survive.
+Each night has three wax seals: **Survive** (she is asleep at dawn), **Lean** (you used the fewest pieces of any setup that survives: the solver finds the minimum) and **Clean spec** (every line you inserted fired at least once). The dawn screen says which you earned, and for each you missed it gives one line of why (`Lean: you used 3 pieces; 2 is possible.`). **Ask the ghost** gives up to three hints, built from the solver and the failure explanation: the bell where it goes wrong, the line responsible, and one piece of a setup that survives. Using it marks the night `hinted` and costs no seal. Before each night from I to IV a page of the girl's diary can be read once, and after Night IV an ending page lists the five ideas with the seals earned and points to Scare Cue and to Spec Lint. The dawn text says how many setups of the level survive, a number the solver found by trying all of them. Every night stays open; the title shows `Continue` once a night is cleared, and the first board is two clicks from the title. Night II has a price: its layout was redesigned by the level-designer agent to remove a two-piece shortcut (the bell by the bed and a bell card in the girl's spec, so she never leaves), and all 10 setups that survive now have the same three pieces, so on Night II any win earns Lean and Clean spec as well as Survive.
 
 **Scare Cue** is a tool, not a game. A home haunter has three props (a jump-scare, a fog machine, an exit light) with rules, and two safety rules that must always hold. The composer builds a rule from dropdowns and inserts it at a chosen line of a prop's spec. One button checks **every walk a visitor can take**, which is over four million of them, in a few milliseconds. If a safety rule can break, the shortest failing walk is replayed bell by bell as CCTV footage, the broken rule turns red, and a plain-English explanation names the line that caused it. If everything holds, the verdict says how many paths were checked and how many still get a scare. A plain-text safety report can be copied.
 
-All numbers on the screens come from real runs of the solver. `pnpm verify` prints them (the second block is the fewest pieces of any setup that survives, which is what the Lean seal asks for; Nights II and III are tuned so that under 15% of setups survive):
+**Spec Lint** is the third app, and the use the first two were pointing at: the same faults, in a real `requirements.md`. It reads the EARS acceptance criteria (`WHEN ... THE <system> SHALL ...`, `WHEN ... THEN the system SHALL ...`, `IF ... THEN ...`, `WHILE`, `WHERE`, and `THE <system> SHALL ...`), groups them by requirement and by system, and reports with the line numbers of the file: a criterion that can never take effect because an earlier one in its requirement is true whenever it is and says the opposite (`Line 14 never takes effect: line 12 is true whenever line 14 is, and says the opposite.`), two criteria for one system that apply together and say opposite things, an empty, repeated or vague trigger, `shall` or a keyword in lower case, a missing system name, and a criterion with no id among siblings that have ids. It is deterministic and has no language model. The search is the kit's: the criteria of a system are put in an actor's spec in a one-tile world, the trigger of one is assumed true, and the engine takes a turn, so the first true line wins as it does in the game. The app adds only the vocabulary (phrases as conditions and actions in a kit registry), the reading of markdown, the command line and the page. It is also the MCP tool `lint_spec` and a hook that lints a `requirements.md` when it is saved.
+
+What it approximates, and says so: one trigger implies another only when it is the same phrase or has more AND-conjuncts (a WHILE state is implied by an event inside it), and two responses conflict only for SHALL against SHALL NOT of the same words, or the same words with one word and its opposite (show and hide, enabled and disabled, open and close, on and off, and a few more). It does not read synonyms, negated triggers, numbers or `or`. Items with SHALL that follow no EARS form (`EVERY frame the scene SHALL ...`) are counted and not judged. Run on this repository's own 15 specs it reads 529 criteria, does not read 194 items, and finds 1 real remark and no contradiction (`docs/spec-lint-report.md` judges each finding, including three false positives of the first run that led to a tighter reader). A clean result is not a proof of consistency.
+
+```
+node apps/spec-lint/cli.mjs .kiro/specs/solver/requirements.md     # text report, exit 1 when there is a finding
+node apps/spec-lint/cli.mjs --json file.md                          # one JSON document
+```
+
+All numbers on the screens come from real runs of the solver. `pnpm verify` prints them (the last row is the linter on this repository's specs, a count and not an expectation; the second block is the fewest pieces of any setup that survives, which is what the Lean seal asks for; Nights II and III are tuned so that under 15% of setups survive):
 
 ```
 midnight-ward  Prologue              solutions       4 of 29       empty board: violated
@@ -53,6 +63,7 @@ midnight-ward  Night III             fewest pieces   2             237 surviving
 midnight-ward  Night IV              fewest pieces   2             7 surviving setups, with every number of items
 scare-cue      Default rules         counterexample  unsafe        S2 at bell 2, S1 at bell 5
 scare-cue      Both fixes at line 1  counterexample  safe          4,008,562 paths, 92% still scared, 163 states
+spec-lint      .kiro/specs           findings        1             529 criteria read in 15 specs, 194 items not read
 ```
 
 ## Screenshots
@@ -104,21 +115,24 @@ node scripts/build-power.mjs     # after pnpm build: refreshes the server and th
 ```
 pnpm --filter midnight-ward dev      # the game on a local dev server
 pnpm --filter scare-cue dev          # the tool on a local dev server
+pnpm --filter spec-lint dev          # the linter's page on a local dev server
+node scripts/spec-lint-report.mjs    # rewrites the generated part of docs/spec-lint-report.md
 pnpm --filter scare-cue preview      # serve a built app (build it first)
 ```
 
 Midnight Ward's sound is made in the browser with Web Audio and loads no audio file: a mixer with three buses and a generated reverb, quiet ambience with rare off-screen events, an original music-box motif in D minor that resolves to D major at dawn, and layered effects for the bells, cards, items, ghosts and lines. There is a Sound and a Music toggle. Nobody can listen to a pull request, so `node scripts/audio-preview.mjs` renders seven clips offline in Chromium, prints the peak and RMS of each in dBFS, and fails when a peak is above -1 dBFS or a level leaves its target. The measured table is in `.kiro/specs/sound-pass/tasks.md`.
 
-Both apps build to a static site with relative URLs, so they work under any path, such as `/haunt-kit/scare-cue/`. Mouse, touch and keyboard work down to a 375 px phone, and `prefers-reduced-motion` turns off every animation.
+The three apps build to a static site with relative URLs, so they work under any path, such as `/haunt-kit/scare-cue/`. Mouse, touch and keyboard work down to a 375 px phone, and `prefers-reduced-motion` turns off every animation.
 
 ## Layout
 
 ```
 packages/haunt-kit/       the skeleton: grammar, registry, world, engine, trace, solver, spec book and replay bar (src/ui)
-packages/haunt-kit-mcp/   MCP server: solve_level and explain_failure, over stdio
+packages/haunt-kit-mcp/   MCP server: solve_level, explain_failure and lint_spec, over stdio
 powers/haunt-kit/         the kit as an installable Kiro power (plugin.json, mcp.json, skills, the server as one file)
 apps/midnight-ward/       the game; character specs in specs/
 apps/scare-cue/           the tool; prop and safety specs in specs/
+apps/spec-lint/           the linter for requirements.md: reader, vocabulary, command line (cli.mjs) and page
 scripts/                  pnpm verify, and the script that assembles the Pages site
 .kiro/                    steering, specs, hooks, the level-designer agent and the MCP registration
 docs/kiro-notes.md        what was tried with the custom agent, the power and the hooks, and what happened
@@ -127,15 +141,15 @@ reference/prototype/      a design reference written before the build; nothing i
 
 ## Deploy
 
-`.github/workflows/pages.yml` runs on every push to `main`: `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm verify`, `pnpm build`, then it assembles one site (`/midnight-ward/`, `/scare-cue/` and an index page) and publishes it with GitHub Pages. The repository needs Settings, Pages, Source: GitHub Actions.
+`.github/workflows/pages.yml` runs on every push to `main`: `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm verify`, `pnpm build`, then it assembles one site (`/midnight-ward/`, `/scare-cue/`, `/spec-lint/` and an index page) and publishes it with GitHub Pages. The repository needs Settings, Pages, Source: GitHub Actions.
 
 ## How we used Kiro
 
-- **Specs.** Every part was written as a spec first: `.kiro/specs/` holds `rule-engine`, `solver`, `spec-book-ui`, `midnight-ward`, `scare-cue`, `mcp-server`, `hooks`, `deploy`, `ui-polish` (a layout pass found by playtesting the live site), `art-pass`, `sound-pass` and `full-game` (Nights II and III, the seals, the hint, the diary and the ending, the custom agent and the power) (its ids start with `S` like the solver's, so its test names read `S1.4 - ...` with no colon). Each has EARS requirements with ids, a design and a task list. Each task is one commit named `spec(task N.N): ...`, made after the tests and the build passed. Work done by chatting is committed as `vibe: ...`. You can count both: `git log --oneline | grep -c 'spec(task'` and `git log --oneline | grep -c 'vibe:'`.
+- **Specs.** Every part was written as a spec first: `.kiro/specs/` holds `rule-engine`, `solver`, `spec-book-ui`, `midnight-ward`, `scare-cue`, `mcp-server`, `hooks`, `deploy`, `spec-lint` (the third app), `ui-polish` (a layout pass found by playtesting the live site), `art-pass`, `sound-pass` and `full-game` (Nights II and III, the seals, the hint, the diary and the ending, the custom agent and the power) (its ids start with `S` like the solver's, so its test names read `S1.4 - ...` with no colon). Each has EARS requirements with ids, a design and a task list. Each task is one commit named `spec(task N.N): ...`, made after the tests and the build passed. Work done by chatting is committed as `vibe: ...`. You can count both: `git log --oneline | grep -c 'spec(task'` and `git log --oneline | grep -c 'vibe:'`.
 - **Steering.** `.kiro/steering/` holds the product, the tech choices, the repository structure, the look of the game and the grammar of the character specs. They keep the engine pure and deterministic, keep game words out of the kit, and say that a repair may change a level's layout but never its rules.
 - **Property tests.** Vitest with fast-check. Each requirement id is the start of at least one test name (`C3.9: ...`), and a coverage test per spec fails when an id has no test or no task. Property tests check that printing and parsing a rule round-trip, that the solver's counts equal a brute-force enumeration, that any sequence of replay actions keeps the cursor in range, and that no arguments make an MCP tool throw.
-- **MCP.** `packages/haunt-kit-mcp` is a stdio server with two tools. `solve_level` runs the solver on a level (how many setups survive, or whether a house is safe). `explain_failure` replays the shortest failing trace, optionally with rules inserted, and explains it in plain English with line numbers. Both call the kit and the apps; none reimplements engine logic. `.kiro/settings/mcp.json` registers it as `haunt-kit` through `scripts/mcp-live.mjs`, which loads the sources on every call, so an edited level is solved as edited with no build (`dist/server.js` is the same server built into one file, as the power ships it).
-- **Hooks.** `.kiro/hooks/` has three. `engine-tests` runs `pnpm test` after a task, and `engine-tests-on-save` runs the kit's tests when a kit file is saved. `verify-and-repair` is the loop: when a level or prop spec is saved, an agent calls `solve_level`, and if the solve count or the safety result changed it calls `explain_failure`, repairs only the level layout (walls, start positions, item counts), and calls `solve_level` again to confirm.
+- **MCP.** `packages/haunt-kit-mcp` is a stdio server with three tools. `lint_spec` lints a Kiro `requirements.md` (a path or the text) with the same code as the command line. `solve_level` runs the solver on a level (how many setups survive, or whether a house is safe). `explain_failure` replays the shortest failing trace, optionally with rules inserted, and explains it in plain English with line numbers. The tools call the kit and the apps; none reimplements engine logic. `.kiro/settings/mcp.json` registers it as `haunt-kit` through `scripts/mcp-live.mjs`, which loads the sources on every call, so an edited level is solved as edited with no build (`dist/server.js` is the same server built into one file, as the power ships it).
+- **Hooks.** `.kiro/hooks/` has four. `spec-lint-on-save` lints a `requirements.md` when it is saved and reports each finding with its line number. `engine-tests` runs `pnpm test` after a task, and `engine-tests-on-save` runs the kit's tests when a kit file is saved. `verify-and-repair` is the loop: when a level or prop spec is saved, an agent calls `solve_level`, and if the solve count or the safety result changed it calls `explain_failure`, repairs only the level layout (walls, start positions, item counts), and calls `solve_level` again to confirm.
 - **A custom agent.** `.kiro/agents/level-designer.json` is a Kiro CLI agent (current V3 schema) that designs and tunes Midnight Ward levels. Its prompt holds the level rules and the target difficulty (under 15% of setups survive, at least 2, the empty board loses). Its tools are read, write, shell and the two haunt-kit MCP tools. Its permissions let it write only `apps/midnight-ward/src/levels*`, `content.ts` and `specs/`, deny `packages/`, and let the shell run only `pnpm verify`, the midnight-ward tests, `git status` and `git diff`, one plain command per call. Its resources are `ghost-grammar.md` and the levels file. Start it with `kiro-cli chat --agent-engine v3 --agent level-designer`: on the default engine of the CLI tried here an agent with a `permissions` block is not found. `kiro-cli agent validate` accepts it, and accepted a nonsense file too, so a test checks the file instead. In a second run the agent redesigned Night II to remove a two-piece shortcut: before the agent redesigned it, 111 of 1,599 setups survived and the fewest pieces were 2; now 10 of 1,599 survive and the fewest are 3 (`docs/kiro-notes.md`, finding 3).
 - **A power.** `powers/haunt-kit/` packages the kit for any Kiro user, in the Agent Plugins format the docs recommend for new powers: `plugin.json` with the keywords EARS, ghost, haunted house and spec order, an `mcp.json` that starts the bundled MCP server, a `ghost-grammar` skill (the steering file) and a `check-a-spec` skill (write a rule, solve, read the explanation, repair the order). Install: Powers panel, Add Custom Power, Import power from a folder, or `kiro-cli powers install powers/haunt-kit`. It was installed that way and used from an empty folder, where it answered 111 of 1,599 for Night II as it was before the agent redesigned it (the rebuilt server gives 10 of 1,599). Its README has the steps.
 - **What we learned.** `docs/kiro-notes.md` is a factual record of the agent, the power and the hooks, with what was not tried. One finding: the file-save hook runs when the agent saves a spec with its write tool, and not when a shell command changes the file, so `pnpm verify` stays the check for everything else.

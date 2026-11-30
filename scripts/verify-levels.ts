@@ -7,6 +7,7 @@ import { levelSetups } from '../apps/midnight-ward/src/pieces';
 import { emptyBoard, solveLevel } from '../apps/midnight-ward/src/solve';
 import { CARDS, checkScareCue } from '../apps/scare-cue/src/level';
 import type { CardInsert } from '../apps/scare-cue/src/level';
+import { lintSpecs, totals } from './spec-lint-specs';
 
 export interface Row {
   app: string;
@@ -47,6 +48,8 @@ export interface VerifyOptions {
   levels?: readonly LevelDef[];
   /** Scare Cue checks. Default: the default rules (must be unsafe) and both fixes at line 1 (must be safe). */
   scareCue?: ScareCueCheck[];
+  /** The spec-lint row: the findings of the linter on this repository's specs. Default: true. It is a count, never a failure. */
+  specLint?: boolean;
 }
 
 export function verify(options: VerifyOptions = {}): Report {
@@ -100,6 +103,21 @@ export function verify(options: VerifyOptions = {}): Report {
         : result.counterexamples.map((c) => `${c.property} at bell ${c.tick}`).join(', ');
     rows.push({ app: 'scare-cue', level: check.level, mode: 'counterexample', result: result.verdict, detail, ms });
     if (result.verdict !== check.expect) failures.push(`Scare Cue "${check.level}" is ${result.verdict}, it should be ${check.expect}`);
+  }
+
+  // The linter on this repository's own requirements files. The number of findings is information: the old specs are not edited by hand,
+  // and docs/spec-lint-report.md judges each finding.
+  if (options.specLint !== false) {
+    const { value: runs, ms } = timed(() => lintSpecs());
+    const t = totals(runs);
+    rows.push({
+      app: 'spec-lint',
+      level: '.kiro/specs',
+      mode: 'findings',
+      result: String(t.findings),
+      detail: `${fmt(t.criteria)} criteria read in ${t.specs} specs, ${fmt(t.skipped)} items not read`,
+      ms,
+    });
   }
 
   return { rows, failures };

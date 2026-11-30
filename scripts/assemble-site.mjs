@@ -1,5 +1,5 @@
 // Assembles the GitHub Pages site: the Midnight Ward build at /midnight-ward/, the Scare Cue build at /scare-cue/,
-// and a small index page that links to both. Run after `pnpm build`:  node scripts/assemble-site.mjs [outDir]
+// the Spec Lint build at /spec-lint/, and a small index page that links to all three. Run after `pnpm build`:  node scripts/assemble-site.mjs [outDir]
 import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 export const APPS = [
   { path: 'midnight-ward', dist: 'apps/midnight-ward/dist' },
   { path: 'scare-cue', dist: 'apps/scare-cue/dist' },
+  { path: 'spec-lint', dist: 'apps/spec-lint/dist' },
 ];
 
 /** The page at the root of the site. System fonts, no script, relative links: it works under any sub-path. */
@@ -40,8 +41,9 @@ export const INDEX_HTML = `<!doctype html>
       <ul>
         <li><a href="./midnight-ward/"><strong>Midnight Ward</strong><span>A horror puzzle that teaches you to spot shadowed and contradicting rules.</span></a></li>
         <li><a href="./scare-cue/"><strong>Scare Cue</strong><span>A safety checker for home haunters. It tries every visitor path and replays the first unsafe one as CCTV footage.</span></a></li>
+        <li><a href="./spec-lint/"><strong>Spec Lint</strong><span>A linter for any Kiro requirements.md. It finds the criterion that can never take effect and the two that contradict.</span></a></li>
       </ul>
-      <p class="foot">Two apps on one skeleton: the same rule engine, solver and spec book.</p>
+      <p class="foot">Three apps on one skeleton: the same rule engine, solver and spec book.</p>
     </main>
   </body>
 </html>

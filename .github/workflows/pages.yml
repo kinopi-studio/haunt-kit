@@ -1,5 +1,5 @@
-# Tests, verifies and builds both apps, then publishes one GitHub Pages site:
-#   /midnight-ward/  the game          /scare-cue/  the tool          /  an index page that links to both
+# Tests, verifies and builds the apps, then publishes one GitHub Pages site:
+#   /midnight-ward/  the game     /scare-cue/  the tool     /spec-lint/  the linter     /  an index page that links to all three
 # The repository needs Settings > Pages > Source: GitHub Actions.
 name: Deploy to GitHub Pages
 

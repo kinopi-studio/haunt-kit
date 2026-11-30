@@ -44,11 +44,13 @@ function fakeRepo(): string {
   write(join(dir, 'apps/scare-cue/dist/index.html'), '<html>cue</html>');
   write(join(dir, 'apps/scare-cue/dist/assets/cue.js'), 'console.log("cue")');
   write(join(dir, 'apps/scare-cue/dist/assets/cue.css'), 'body{}');
+  write(join(dir, 'apps/spec-lint/dist/index.html'), '<html>lint</html>');
+  write(join(dir, 'apps/spec-lint/dist/assets/lint.js'), 'console.log("lint")');
   return dir;
 }
 
 describe('assemble the site', () => {
-  it('D2.1: midnight-ward/ holds the files of its dist and scare-cue/ the files of its dist, and nothing else is added to them', () => {
+  it('D2.1: midnight-ward/, scare-cue/ and spec-lint/ each hold the files of their dist, and nothing else is added to them', () => {
     const repo = fakeRepo();
     const out = join(tempDir(), 'site');
     const files = script.assembleSite({ root: repo, out });
@@ -60,6 +62,8 @@ describe('assemble the site', () => {
       'scare-cue/assets/cue.css',
       'scare-cue/assets/cue.js',
       'scare-cue/index.html',
+      'spec-lint/assets/lint.js',
+      'spec-lint/index.html',
     ]);
     for (const app of script.APPS) {
       const built = walk(join(repo, app.dist)).map((f) => relative(join(repo, app.dist), f));
@@ -69,20 +73,21 @@ describe('assemble the site', () => {
     }
   });
 
-  it('D2.1: the site is made of the dist folders of the two apps, under the names midnight-ward and scare-cue', () => {
+  it('D2.1: the site is made of the dist folders of the apps, under the names midnight-ward, scare-cue and spec-lint (the third from the spec-lint spec)', () => {
     expect(script.APPS).toEqual([
       { path: 'midnight-ward', dist: 'apps/midnight-ward/dist' },
       { path: 'scare-cue', dist: 'apps/scare-cue/dist' },
+      { path: 'spec-lint', dist: 'apps/spec-lint/dist' },
     ]);
   });
 
-  it('D2.2: the index page is English, names Haunt Kit, links to ./midnight-ward/ and ./scare-cue/ and loads no script and no file', () => {
+  it('D2.2: the index page is English, names Haunt Kit, links to ./midnight-ward/, ./scare-cue/ and ./spec-lint/ and loads no script and no file', () => {
     const html = script.INDEX_HTML;
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('<title>Haunt Kit</title>');
     expect(html).toContain('href="./midnight-ward/"');
     expect(html).toContain('href="./scare-cue/"');
-    expect([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['./midnight-ward/', './scare-cue/']);
+    expect([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['./midnight-ward/', './scare-cue/', './spec-lint/']);
     expect(html).not.toMatch(/<script|<link|<img|src=|url\(|@import|https?:/);
     expect(html).not.toMatch(/[\u0370-\u1FFF\u2E80-\uFFFF]/);
   });

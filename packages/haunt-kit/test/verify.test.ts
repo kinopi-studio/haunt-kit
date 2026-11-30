@@ -22,7 +22,7 @@ describe('pnpm verify', () => {
   it('S10.1: prints one table row per check: five Midnight Ward levels, their fewest pieces and two Scare Cue checks, with the time of each (changed by G2.7)', () => {
     const lines = run.out.split('\n');
     expect(lines[0]).toMatch(/^app\s+level\s+mode\s+result\s+detail\s+time$/);
-    const rows = lines.filter((l) => /^(midnight-ward|scare-cue)\s/.test(l));
+    const rows = lines.filter((l) => /^(midnight-ward|scare-cue)\s/.test(l)); // the spec-lint row is the subject of the spec-lint spec (L15.3)
     expect(rows.map((r) => r.split(/\s{2,}/).slice(0, 3))).toEqual([
       ['midnight-ward', 'Prologue', 'solutions'],
       ['midnight-ward', 'Night I', 'solutions'],
@@ -38,7 +38,7 @@ describe('pnpm verify', () => {
       ['scare-cue', 'Both fixes at line 1', 'counterexample'],
     ]);
     for (const row of rows) expect(row).toMatch(/\d+ ms$/);
-    expect(run.out).toMatch(/verify: ok, 12 checks in \d+\.\d\d s/);
+    expect(run.out).toMatch(/verify: ok, 13 checks in \d+\.\d\d s/);
   });
 
   it('S10.1: the rows cover every level of the Midnight Ward app', () => {
