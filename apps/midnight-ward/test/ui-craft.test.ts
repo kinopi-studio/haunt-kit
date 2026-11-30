@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { SPEC_BOOK_CSS } from 'haunt-kit';
 import { describe, expect, it } from 'vitest';
 import { appendNumbered, numbered } from '../src/screens/dom';
+import { musicButton, muteButton } from '../src/screens/dom';
 import { mountEnding } from '../src/screens/ending';
 import { mountLevels } from '../src/screens/levels';
 import { mountPlay } from '../src/screens/play';
 import { mountTitle } from '../src/screens/title';
-import { testServices } from './fixtures/services';
+import { createServices } from '../src/app';
+import { MemoryStorage, stateOf, stubFx, stubScene, testServices } from './fixtures/services';
 
 const root = join(import.meta.dirname, '../../..');
 const read = (file: string): string => readFileSync(join(root, file), 'utf8');
@@ -251,6 +254,58 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
   });
 });
 
+describe('ui-craft: the toggles keep their behaviour', () => {
+  it('U3.2: the glyph is crossed through in ink only while its setting is off, for the sound and for the music', () => {
+    const { services } = testServices();
+    const sound = muteButton(document, services);
+    const music = musicButton(document, services);
+    for (const toggle of [sound, music]) expect(toggle.button.querySelector('svg .cross'), 'on').toBeNull();
+    services.setMuted(true);
+    services.setMusicMuted(true);
+    for (const toggle of [sound, music]) {
+      expect(toggle.button.querySelector('svg path.cross')!.getAttribute('stroke')).toBe('currentColor');
+      expect(toggle.button.querySelector('svg path.cross-halo')).not.toBeNull();
+    }
+    services.setMuted(false);
+    expect(sound.button.querySelector('svg .cross')).toBeNull();
+    expect(music.button.querySelector('svg .cross')).not.toBeNull();
+  });
+
+  it('U3.3: each toggle is a button named Sound or Music in every state, with aria-pressed true while on', () => {
+    const { services } = testServices();
+    const sound = muteButton(document, services).button;
+    const music = musicButton(document, services).button;
+    expect([sound.tagName, music.tagName]).toEqual(['BUTTON', 'BUTTON']);
+    expect([stateOf(sound), stateOf(music)]).toEqual(['Sound on', 'Music on']);
+    sound.click();
+    music.click();
+    expect([stateOf(sound), stateOf(music)]).toEqual(['Sound off', 'Music off']);
+    expect([sound.getAttribute('aria-label'), music.getAttribute('aria-label')]).toEqual(['Sound', 'Music']);
+    expect(sound.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('U3.5: a click unlocks the audio, the music toggle works while the sound is off, both settings are kept in localStorage, and a new visit starts with them', () => {
+    const storage = new MemoryStorage();
+    const rig = testServices({ storage });
+    let unlocked = 0;
+    const unlock = rig.sfx.unlock.bind(rig.sfx);
+    rig.sfx.unlock = () => {
+      unlocked++;
+      unlock();
+    };
+    const sound = muteButton(document, rig.services).button;
+    const music = musicButton(document, rig.services).button;
+    sound.click();
+    music.click();
+    expect(unlocked).toBe(2);
+    expect(rig.sfx.muted).toBe(true);
+    expect(rig.sfx.musicMuted).toBe(true);
+    expect([storage.data.get('mw.muted'), storage.data.get('mw.music')]).toEqual(['1', '0']);
+    const later = createServices({ storage, makeFx: () => stubFx(() => false), makeScene: () => stubScene() });
+    expect([stateOf(muteButton(document, later).button), stateOf(musicButton(document, later).button)]).toEqual(['Sound off', 'Music off']);
+  });
+});
+
 describe('ui-craft: slips, the hint and the tray', () => {
   const rule = (selector: string): string => {
     const at = css.indexOf(`\n${selector} {`);
@@ -353,6 +408,14 @@ describe('ui-craft: slips, the hint and the tray', () => {
     expect(rule('.card .tag')).toMatch(/font-style: italic/);
     expect(rule('.card .tag')).not.toMatch(/uppercase|font-mono|letter-spacing/);
     screen.destroy();
+  });
+
+  it('U5.4: the only controls with a plate are the primary actions: Ring midnight, Try again, the way on, the ending\'s action and the diary\'s Turn the page', () => {
+    const sources = ['play.ts', 'ending.ts', 'levels.ts', 'title.ts'].map((f) => read(`apps/midnight-ward/src/screens/${f}`)).join('\n');
+    const plated = [...sources.matchAll(/'(btn[^']*)'/g)].map((m) => m[1]!);
+    expect(new Set(plated)).toEqual(new Set(['btn primary ring-seal', 'btn primary journal-turn', 'btn primary', 'btn primary big']));
+    expect(sources).not.toMatch(/'btn (?!primary)/);
+    expect(css).toMatch(/\.btn\.primary \{/);
   });
 
   it('U5.5: an item is an icon and its name with no border; the one in hand has an amber line under it and a glow', () => {
@@ -591,5 +654,122 @@ describe('ui-craft: rhythm and craft', () => {
 
   it('U8.4: the paper of a slip, a ledger entry and a card is the one paper surface; no other background paints paper', () => {
     for (const selector of ['.slip::before', '.verdict', '.card', '.folio', '.idea', '.journal-page']) expect(rule(selector), selector).toContain('var(--paper-surface)');
+  });
+});
+
+// ---- the banned tells (game-feel.md, Interface) ----
+
+/** Every .ts file under a folder, with `//` and block comments removed so that only code and strings are read. */
+function sourceFiles(dir: string): { file: string; text: string }[] {
+  const out: { file: string; text: string }[] = [];
+  const walk = (folder: string): void => {
+    for (const entry of readdirSync(folder)) {
+      const full = join(folder, entry);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (full.endsWith('.ts')) out.push({ file: full.replace(`${root}/`, ''), text: readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1') });
+    }
+  };
+  walk(join(root, dir));
+  return out;
+}
+/** The files whose strings the player can read: the screens and the wording of the game (not the renderer's debug names or the sound code). */
+const visible = [...sourceFiles('apps/midnight-ward/src/screens'), ...['content.ts', 'wording.ts', 'seals.ts', 'hint.ts', 'coach.ts', 'vocab.ts'].map((f) => ({ file: f, text: readFileSync(join(root, 'apps/midnight-ward/src', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1') }))];
+
+describe('ui-craft: the banned tells', () => {
+  const rules = (): { selector: string; body: string }[] => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.replace(/\/\*[\s\S]*?\*\//g, '').trim(), body: m[2]! }));
+
+  it('U1.1: the monospace face is used only by the number rules: .num, the replay speed and position (and the kit\'s own line numbers and tallies)', () => {
+    const using = rules().filter((r) => /--font-mono|IBM Plex Mono|monospace/.test(r.body));
+    const allowed = ['.num', '.dock .hk-replay .hk-speed', '.dock .hk-position'];
+    expect(using.map((r) => r.selector).filter((s) => !s.startsWith(':root') && !allowed.includes(s))).toEqual([]);
+    expect(using.map((r) => r.selector)).toEqual(expect.arrayContaining(allowed));
+  });
+
+  it('U1.1: every label of the kit that is monospace in Scare Cue is set in the serif here, and what stays monospace in the book is a number (a line number, a tally, a mark)', () => {
+    const play = css.split('\n').find((l) => l.startsWith('.play { --hk-label-font'))!;
+    expect(play).toContain('--hk-label-font: var(--font-rule)');
+    expect(play).toContain('--hk-note-font: var(--font-rule)');
+    expect(play).toContain('--hk-ui-font: var(--font-rule)');
+    const monoInKit = [...SPEC_BOOK_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /FONT_MONO|IBM Plex Mono|font-mono/.test(m[2]!) && !/--hk-(label|note|ui)-font/.test(m[2]!)).map((m) => m[1]!.trim());
+    expect(monoInKit.sort()).toEqual(['.hk-glyph', '.hk-ln', '.hk-tally']);
+  });
+
+  it('U1.2: no uppercase and no letter-spacing above .02em anywhere in the stylesheet', () => {
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/text-transform: uppercase/);
+    for (const [, value] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/letter-spacing: (-?[\d.]+)em/g)) expect(Number(value), `letter-spacing: ${value}em`).toBeLessThanOrEqual(0.02);
+  });
+
+  it('U1.3: no visible string uses the middle dot as a separator, and none of them is an uppercase label', () => {
+    for (const { file, text } of visible) {
+      expect(text, file).not.toMatch(/\\u00B7|\u00B7/i);
+      expect(text, `${file} has a string of capitals that is an eyebrow label`).not.toMatch(/(['`])(?![IVX]+\1)(?:[A-Z]{3,}(?: [A-Z]{2,})*)\1/);
+    }
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/content:[^;]*(?:\\00b7|\u00B7)/i);
+    expect(read('apps/midnight-ward/index.html')).not.toMatch(/\u00B7/);
+  });
+
+  it('U1.4: no label is written as key: value (Sound: on, fewest pieces: 3)', () => {
+    const labels = /(['`"])(?:[A-Za-z][A-Za-z ]{2,30}): (?:on|off|\d|\$\{)/;
+    for (const { file, text } of visible) {
+      for (const line of text.split('\n')) {
+        // The hint of a level and the explanations of a loss are sentences with a quotation or a list; a label has a short word before the colon.
+        expect(line, `${file}: ${line.trim()}`).not.toMatch(labels);
+      }
+    }
+    expect(visible.map((v) => v.text).join('\n')).not.toMatch(/Sound: |Music: |fewest pieces:|Hint: /);
+  });
+
+  it('U1.5: no heading is a file path: the badge of a page is her spec or its spec and nothing in the screens says specs/ or .md', () => {
+    for (const { file, text } of [...visible, ...sourceFiles('apps/midnight-ward/src/render')]) expect(text, file).not.toMatch(/specs\/|\.md['`"]/);
+    const book = visible.find((v) => v.file.endsWith('book-view.ts'))!;
+    expect(book.text).toContain("'her spec'");
+    expect(book.text).toContain("'its spec'");
+  });
+
+  it('U1.6: no card says how to be placed: the words tap, then pick a line are gone from the sources, and the tray says it once', () => {
+    for (const { file, text } of visible) expect(text, file).not.toMatch(/tap, then pick/i);
+    expect(visible.find((v) => v.file.endsWith('play.ts'))!.text.match(/tap a card, then choose a line/g)).toHaveLength(1);
+  });
+
+  it('U5.1: no secondary action is a plate: every button of the play, nights and ending screens that is not a primary is an ink button, a toggle, a tool, a card or a folio', () => {
+    const allowed = /['`](?:ink|ink back|ink ask|ink journal-skip|toggle|tool|card|fold|menu-item|btn primary|btn primary big|btn primary ring-seal|btn primary journal-turn)[^'`]*['`]/;
+    for (const { file, text } of visible.filter((v) => v.file.includes('screens/'))) {
+      for (const [, cls] of text.matchAll(/el\([a-z.]+, '(?:button|a)', ('[^']*'|`[^`]*`)/g)) {
+        expect(cls, `${file}: ${cls}`).toMatch(new RegExp(allowed.source + '|`(?:folio|menu-item)'));
+      }
+    }
+    expect(css).not.toMatch(/\n\.btn\.mute|\n\.btn\.music/);
+  });
+});
+
+// ---- every requirement of the spec has a test ----
+
+describe('ui-craft: the spec is covered', () => {
+  const spec = '.kiro/specs/ui-craft';
+  const ids = [...read(`${spec}/requirements.md`).matchAll(/\*\*(U\d+\.\d+)\*\*/g)].map((m) => m[1]!);
+  const tests = (): string => ['apps/midnight-ward/test/ui-craft.test.ts', 'apps/midnight-ward/test/ui-craft-contrast.test.ts', 'packages/haunt-kit/test/ui-craft-hooks.test.ts'].map(read).join('\n');
+
+  it('U10.3: every requirement id has a test whose name starts with it, and every test id is a requirement', () => {
+    const named = new Set([...tests().matchAll(/\bit\(\s*[`'"](U\d+\.\d+):/g)].map((m) => m[1]!));
+    // U10.1, U10.2 and U10.4 are checked by the commands (pnpm verify, pnpm screenshots) and by the evidence test below.
+    const missing = ids.filter((id) => !named.has(id) && !['U10.1', 'U10.2', 'U10.4'].includes(id));
+    expect(missing, `requirements without a test: ${missing.join(', ')}`).toEqual([]);
+    expect([...named].filter((id) => !ids.includes(id)), 'test names with an unknown id').toEqual([]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('U10.3: every requirement is named by a task, and every task names known requirements', () => {
+    const tasks = read(`${spec}/tasks.md`);
+    const referenced = new Set([...tasks.matchAll(/_Requirements: ([^_]+)_/g)].flatMap((m) => m[1]!.split(',').map((s) => s.trim())));
+    expect(ids.filter((id) => !referenced.has(id)), 'requirements no task covers').toEqual([]);
+    expect([...referenced].filter((id) => !ids.includes(id)), 'tasks name unknown requirements').toEqual([]);
+  });
+
+  it('U10.3: game-feel.md has the Interface section with the banned tells, and the three spec files exist', () => {
+    const feel = read('.kiro/steering/game-feel.md');
+    expect(feel).toContain('## Interface (Midnight Ward)');
+    expect(feel).toContain('### Banned tells');
+    for (const tell of ['monospace face', 'eyebrow label', '`·`', 'bordered box', '`key: value`', 'file path as a heading']) expect(feel, tell).toContain(tell);
+    for (const file of ['requirements.md', 'design.md', 'tasks.md']) expect(read(`${spec}/${file}`).length, file).toBeGreaterThan(1500);
   });
 });

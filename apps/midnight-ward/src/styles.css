@@ -375,7 +375,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
     linear-gradient(135deg, rgba(255, 255, 255, .06), transparent 18%);
   box-shadow: inset 0 0 0 1px rgba(255, 220, 160, .08); }
 .canvas-box canvas { display: block; max-width: 100%; touch-action: manipulation; cursor: pointer; }
-.dawn-card { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: clamp(36px, 9vw, 72px); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 30px rgba(232, 184, 90, .6); animation: dawn-in 2.6s ease-out both; }
+.dawn-card { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: clamp(40px, 9vw, 80px); font-style: italic; color: var(--gold); text-shadow: 0 0 30px rgba(232, 184, 90, .6); animation: dawn-in 2.6s ease-out both; }
 .dawn-card[hidden] { display: none; }
 @keyframes dawn-in { 0% { opacity: 0; transform: scale(.96); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.04); } }
 

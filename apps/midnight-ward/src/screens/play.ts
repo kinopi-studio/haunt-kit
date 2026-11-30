@@ -1056,7 +1056,7 @@ class PlayScreen implements Screen {
     box.append(block);
     const words = earned.map((id) => SEAL_LABEL[id]);
     const joined = words.length <= 1 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
-    box.append(el(doc, 'p', 'seal-line seal-summary', words.length > 0 ? `${words.length === 1 ? 'Seal' : 'Seals'} earned tonight: ${joined}.` : 'No seal earned tonight.'));
+    box.append(el(doc, 'p', 'seal-line seal-summary', words.length > 0 ? `Tonight you earned the ${joined} ${words.length === 1 ? 'seal' : 'seals'}.` : 'No seal earned tonight.'));
     for (const id of SEAL_IDS) {
       if (report[id].earned) continue;
       const line = el(doc, 'p', 'seal-line seal-missed');

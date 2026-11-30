@@ -208,11 +208,11 @@ describe('the seals on the screens', () => {
     expect(seals.map((s) => s.classList.contains('earned'))).toEqual([true, false, true]);
     expect(seals.map((s) => s.querySelector('.seal-name')!.textContent)).toEqual(['Survive', 'Lean', 'Clean spec']);
     expect(seals.map((s) => s.querySelector('.seal-mark')!.textContent)).toEqual(['\u2713', '\u2013', '\u2713']);
-    expect(verdict.querySelector('.seal-summary')!.textContent).toBe('Seals earned tonight: Survive and Clean spec.');
+    expect(verdict.querySelector('.seal-summary')!.textContent).toBe('Tonight you earned the Survive and Clean spec seals.');
     const missed = [...verdict.querySelectorAll('.seal-missed')].map((p) => p.textContent);
     expect(missed).toEqual([`Lean missed. You used 3 pieces; ${minimumPieces(NIGHT_3)} is possible.`]);
     expect(verdict.querySelector('.pieces')!.textContent).toBe(`as few as ${minimumPieces(NIGHT_3)} pieces`);
-    expect(root.querySelector('#live')!.textContent).toContain('Seals earned tonight: Survive and Clean spec.');
+    expect(root.querySelector('#live')!.textContent).toContain('Tonight you earned the Survive and Clean spec seals.');
   });
 
   it('G5.1 / G5.7: winning stores the seals, a later worse win does not take one away, and a loss gives none', () => {

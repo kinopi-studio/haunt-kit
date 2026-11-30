@@ -20,7 +20,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 - [x] 4.1 Ink buttons, the bar, the dock and the replay bar
   - `screens/play.ts`, `levels.ts`, `ending.ts`, `styles.css`: back links, `Clear board`, `Back to planning`, `Show tutorial`, `Ask the ghost` and the replay controls become ink; the heading, concept and lesson lose their mono, uppercase and border; the clock label and state are serif; the spec pages say `her spec` / `its spec`; the kit's variables are set on `.play`.
   - Tests: the ink buttons have no border, the page badge, the lesson has no border, the replay bar variables.
-  - _Requirements: U1.5, U5.1, U5.2, U5.3, U5.6, U6.4, U9.3_
+  - _Requirements: U1.5, U5.1, U5.2, U5.3, U5.4, U5.6, U6.4, U9.3_
 
 - [x] 5.1 The tutorial and the hint are slips, the tray is objects
   - `screens/play.ts`, `styles.css`: the coach is a slip under the board with a `×`, no tag; the hint is a teal-ink slip; item chips are borderless; the card instruction becomes one italic line.
@@ -42,7 +42,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: contrast of every ink on its surface computed from the stylesheet colours; the reduced-motion block; the targets.
   - _Requirements: U6.1, U6.2, U6.3, U8.1, U8.2, U8.3, U8.4_
 
-- [ ] 9.1 The tells cannot come back
+- [x] 9.1 The tells cannot come back
   - `test/ui-craft.test.ts`: reads `styles.css` and the screens' source and fails on a monospace face outside the number rules, an uppercase or letter-spaced rule, a `·` in a visible string, a `key: value` label and a file path as a heading. A coverage test that every `U` id has a test whose name starts with it.
   - _Requirements: U1.1, U1.2, U1.3, U1.4, U1.5_
 
