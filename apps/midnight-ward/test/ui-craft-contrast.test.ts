@@ -34,9 +34,8 @@ describe('ui-craft: contrast (WCAG AA)', () => {
     for (const [name, ink] of pairs) expect(ratio(ink, desk), name).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('U8.3: the caption of a toggle (parchment on its dark chip over the lightest ground) is at least 4.5 to 1', () => {
-    const chip = over(colour('rgba(13, 11, 10, .92)'), title);
-    expect(ratio(colorOf('.toggle .caption'), chip)).toBeGreaterThanOrEqual(4.5);
+  it('U8.3: the caption (dark ink on paper) of a toggle and of every other icon is at least 4.5 to 1 on the darkest paper', () => {
+    expect(ratio(colorOf('.toggle .caption, [data-tip]::after'), darkPaper)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('U3.6: the glyph of a toggle, at rest and when off, is at least 3 to 1 on the desk and on the title picture, with its resting opacity', () => {

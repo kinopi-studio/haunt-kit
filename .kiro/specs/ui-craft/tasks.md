@@ -49,3 +49,36 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 - [x] 10.1 Look at it, fix it, look again
   - `pnpm build`, `pnpm screenshots` for every Midnight Ward screenshot; list every mono label, bordered box and uppercase eyebrow that remains and fix it; run at least twice; the 1280x720, 1920x1080 and 375x812 checks pass; save the screenshots and update `manifest.json`; `pnpm build`, `pnpm test`, `pnpm verify` and `pnpm perf` pass.
   - _Requirements: U8.2, U10.1, U10.2, U10.3, U10.4_
+
+## Direction: pictures say it (Requirements 11 to 16)
+
+Same rules as above. Where a test pinned a removed visible text (`Cleared`, `as few as 3 pieces`, `Survive`, `1 left`, `Show tutorial`), change it to check the accessible name and the icon, and keep the behaviour check.
+
+- [x] 11.1 The icon set, the caption and the first label audit
+  - `screens/glyphs.ts` (new), `screens/icons.ts` (the seal marks use the helper), `styles.css` (`[data-tip]` caption, the toggles use it), `design.md` (the audit table: each label, its decision and its icon).
+  - Tests: `test/ui-craft-icons.test.ts`: one line weight, no emoji, every icon `aria-hidden`, the caption rules, the toggles keep their names and captions.
+  - _Requirements: U11.1, U11.2, U11.3, U11.4_
+
+- [ ] 12.1 Seals, stamps, pieces and hints without words
+  - `screens/dom.ts` (`sealRow`), `levels.ts`, `play.ts` (the ledger), `ending.ts`, `styles.css`, `scripts/screenshots.mjs` (the checks that read seal captions).
+  - Tests: names of seals, the stamp and the empty seal, the hidden `Cleared` and `Before`, the piece icons, the ghost, the missed reason, the ending without numbers.
+  - _Requirements: U12.1, U12.2, U12.3, U12.4, U12.5, U12.6_
+
+- [ ] 13.1 The kit takes icons for the replay bar and the spec book
+  - `packages/haunt-kit/src/ui/replay-bar.ts`, `book.ts`, `index.ts`, kit tests.
+  - Tests: without the option nothing changes (DOM and text), with it the buttons are icons with names, the position stays as status text, slot, remove and tally.
+  - _Requirements: U14.1_
+
+- [ ] 14.1 The bar, the clock, the tray and the cards
+  - `screens/play.ts`, `levels.ts`, `ending.ts`, `styles.css`: back arrows, the tutorial icons, the clock, items with pips, the tick on a placed card, the card-to-line icon.
+  - Tests: names, captions, the hidden state text, pips by shape, selection and drag unchanged.
+  - _Requirements: U13.1, U13.2, U13.3, U13.4, U13.5_
+
+- [ ] 15.1 The dock, the hint, the replay bar, the book, the diary and the dawn
+  - `screens/play.ts`, `styles.css`: broom, pencil, ghost with pips, the hint heading, the replay glyphs and book glyphs wired, the chevron, the diary's Skip, the dawn flash.
+  - Tests: names and states of the dock buttons, the hint heading, the replay bar and book glyphs in Midnight Ward, `Skip`, the dawn icon, the visible-text test of every screen (U16.1).
+  - _Requirements: U13.6, U13.7, U13.8, U14.2, U14.3, U14.4, U15.1, U16.1_
+
+- [ ] 16.1 Look at it, ask the two questions, fix it
+  - `pnpm build`, `pnpm screenshots` three times at the three sizes; for each screenshot ask: does a label still say what an icon says, is an icon unclear without its caption; fix; update `game-feel.md`, the manifest and the audit table; `pnpm build`, `pnpm test`, `pnpm verify` and `pnpm perf` pass.
+  - _Requirements: U16.2_

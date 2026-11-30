@@ -65,12 +65,13 @@ describe('ui-craft: settings are glyph toggles', () => {
   });
 
   it('U3.4: the caption shows on hover and on keyboard focus, is out of the layout and does not take clicks', () => {
-    const caption = block('.toggle .caption');
+    const caption = block('.toggle .caption, [data-tip]::after');
     expect(caption).toMatch(/position: absolute/);
     expect(caption).toMatch(/pointer-events: none/);
     expect(caption).toMatch(/font-style: italic/);
     expect(caption).not.toMatch(/font-family: var\(--font-mono\)/);
     expect(css).toContain('.toggle:hover .caption, .toggle:focus-visible .caption { opacity: 1;');
+    expect(caption).toContain('var(--ink-paper)');
   });
 
   it('U3.1: on the title the two toggles are in the top right corner and not among the menu words', () => {
@@ -747,12 +748,15 @@ describe('ui-craft: the banned tells', () => {
 describe('ui-craft: the spec is covered', () => {
   const spec = '.kiro/specs/ui-craft';
   const ids = [...read(`${spec}/requirements.md`).matchAll(/\*\*(U\d+\.\d+)\*\*/g)].map((m) => m[1]!);
-  const tests = (): string => ['apps/midnight-ward/test/ui-craft.test.ts', 'apps/midnight-ward/test/ui-craft-contrast.test.ts', 'packages/haunt-kit/test/ui-craft-hooks.test.ts'].map(read).join('\n');
+  const tests = (): string => ['apps/midnight-ward/test/ui-craft.test.ts', 'apps/midnight-ward/test/ui-craft-contrast.test.ts', 'apps/midnight-ward/test/ui-craft-icons.test.ts', 'packages/haunt-kit/test/ui-craft-hooks.test.ts'].map(read).join('\n');
 
   it('U10.3: every requirement id has a test whose name starts with it, and every test id is a requirement', () => {
     const named = new Set([...tests().matchAll(/\bit\(\s*[`'"](U\d+\.\d+):/g)].map((m) => m[1]!));
     // U10.1, U10.2 and U10.4 are checked by the commands (pnpm verify, pnpm screenshots) and by the evidence test below.
-    const missing = ids.filter((id) => !named.has(id) && !['U10.1', 'U10.2', 'U10.4'].includes(id));
+    // A requirement needs its test once the task that names it is ticked (the last task of the spec ticks the last of them).
+    const tasks = read(`${spec}/tasks.md`);
+    const ticked = new Set([...tasks.matchAll(/- \[x\] [^\n]*\n(?:(?!- \[[ x]\])[^\n]*\n?)*/g)].flatMap((m) => [...m[0].matchAll(/_Requirements: ([^_]+)_/g)].flatMap((r) => r[1]!.split(',').map((s) => s.trim()))));
+    const missing = ids.filter((id) => ticked.has(id) && !named.has(id) && !['U10.1', 'U10.2', 'U10.4'].includes(id));
     expect(missing, `requirements without a test: ${missing.join(', ')}`).toEqual([]);
     expect([...named].filter((id) => !ids.includes(id)), 'test names with an unknown id').toEqual([]);
     expect(new Set(ids).size).toBe(ids.length);

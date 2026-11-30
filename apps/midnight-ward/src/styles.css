@@ -125,12 +125,22 @@ button { font: inherit; }
 .toggle:hover, .toggle:focus-visible { opacity: 1; color: #fff3d2; }
 .toggle:focus-visible { background-color: rgba(242, 165, 65, .12); }
 .toggle:active { color: var(--ink-quiet); transform: translateY(1px); transition-duration: .05s; }
-.toggle .caption {
-  position: absolute; top: calc(100% - 2px); right: 2px; z-index: 5; white-space: nowrap; pointer-events: none; padding: 1px 8px 2px; border-radius: 2px;
-  font-style: italic; font-size: 15px; line-height: 1.3; color: var(--parchment); background: rgba(13, 11, 10, .92);
-  opacity: 0; transform: translateY(-2px); transition: opacity .18s, transform .18s;
+/* The caption: the small serif tooltip on paper that names an icon on hover and on keyboard focus. It is drawn from the data-tip attribute
+   (so it is not part of the accessible name) and never moves the layout. data-tip-pos puts it under the control (down) or lines it up with
+   the left (start) or the right (end) edge of the control, so that it stays inside the window. The toggles' own caption span looks the same. */
+[data-tip] { position: relative; }
+.toggle .caption, [data-tip]::after {
+  position: absolute; z-index: 30; white-space: nowrap; pointer-events: none; padding: 1px 8px 3px; border-radius: 2px; text-align: left; text-indent: 0; text-transform: none;
+  font-family: var(--font-rule); font-style: italic; font-weight: 400; font-size: 15px; line-height: 1.3; letter-spacing: 0;
+  color: var(--ink-paper); background: var(--paper-noise), var(--paper); box-shadow: 0 0 0 1px rgba(60, 40, 15, .4), 0 4px 8px rgba(0, 0, 0, .55);
+  opacity: 0; transform: translateY(2px); transition: opacity .18s, transform .18s;
 }
-.toggle:hover .caption, .toggle:focus-visible .caption { opacity: 1; transform: none; }
+[data-tip]::after { content: attr(data-tip); bottom: calc(100% + 4px); left: 50%; translate: -50% 0; }
+[data-tip][data-tip-pos~="down"]::after { bottom: auto; top: calc(100% + 4px); transform: translateY(-2px); }
+[data-tip][data-tip-pos~="start"]::after { left: 0; translate: 0 0; }
+[data-tip][data-tip-pos~="end"]::after { left: auto; right: 0; translate: 0 0; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after, .toggle:hover .caption, .toggle:focus-visible .caption { opacity: 1; transform: none; }
+.toggle .caption { top: calc(100% + 2px); right: 2px; transform: translateY(-2px); }
 .btn.danger { background: var(--blood); border-color: var(--blood); color: var(--parchment); }
 .btn.small { font-size: 14px; padding: 4px 10px; }
 /* Ink buttons: the secondary actions have no box. The word is the control. An underline grows from the left on hover and focus
@@ -589,7 +599,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .pip.now svg { animation: none; }
   .dawn-card { animation: none; opacity: 1; }
   .journal { animation: none; }
-  .folio, .btn, .pip, .ink, .toggle, .toggle .caption, .menu-item { transition: none; }
+  .folio, .btn, .pip, .ink, .toggle, .toggle .caption, .menu-item, [data-tip]::after { transition: none; }
   .menu-item:hover::before, .menu-item:focus-visible::before { animation: none; }
   .dock .hk-replay button, .coach .fold, .tool, .tool svg, .menu-item::before { transition: none; }
   .tool.pulse { animation: none; }

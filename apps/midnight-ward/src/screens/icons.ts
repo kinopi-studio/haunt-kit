@@ -1,3 +1,5 @@
+import { GLYPH, glyph } from './glyphs';
+
 /** Small inline icons for the tray. They are drawn here so that the game loads no image file. */
 export const ICONS: Record<string, string> = {
   salt: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19.5" rx="9.5" ry="2.8" fill="#6e6252"/><ellipse cx="12" cy="18.8" rx="8.4" ry="2.2" fill="#9a8c76"/><path d="M5 18.2c3.4-1 5.2-4.4 7-10 1.8 5.6 3.6 9 7 10-4.6 1.6-9.4 1.6-14 0z" fill="#f1ece0"/><path d="M12.6 8.8c1.2 4 2.6 7.4 6.4 9.4-2.6.8-4.6 1-6.6.9z" fill="#000" opacity=".13"/><circle cx="3.6" cy="20.4" r=".7" fill="#e9e4d8"/><circle cx="20.6" cy="20.6" r=".7" fill="#e9e4d8"/></svg>',
@@ -11,14 +13,11 @@ export const ITEM_LABEL: Record<string, string> = { salt: 'Salt', bell: 'Bell', 
 export const SEAL_MARK =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2c-3.1 0-4.8 2.4-4.8 5.6 0 3.1-.9 4.7-2.5 6.2h14.6c-1.6-1.5-2.5-3.1-2.5-6.2 0-3.2-1.7-5.6-4.8-5.6z" fill="#3c2008"/><circle cx="12" cy="18.6" r="1.8" fill="#3c2008"/><path d="M9.2 9c.1-1.4.8-2.4 1.8-2.9" fill="none" stroke="#b97c3e" stroke-width="1" stroke-linecap="round"/></svg>';
 
-/** The mark pressed into each wax seal, drawn with a stroke so that the wax sets its colour: a sunrise, a feather and a tick. */
+/** The mark pressed into each wax seal, drawn with the line of the icon set so that the wax sets its colour: a sunrise, a feather and a tick. */
 export const SEAL_ICONS: Record<'survive' | 'lean' | 'clean', string> = {
-  survive:
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 5.5v2.6M5.2 9.6l1.8 1.8M18.8 9.6l-1.8 1.8"/></g></svg>',
-  lean:
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4.5c-8 .2-12.5 4.6-12.5 11l-2 4 3.6-1.6c5.8-.4 10.9-4.2 10.9-13.4z"/><path d="M6.8 17.4 14.5 9.5"/></g></svg>',
-  clean:
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.8l4.2 4.2L18.6 7.6"/></g></svg>',
+  survive: glyph('<path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 5.5v2.6M5.2 9.6l1.8 1.8M18.8 9.6l-1.8 1.8"/>'),
+  lean: glyph('<path d="M19 4.5c-8 .2-12.5 4.6-12.5 11l-2 4 3.6-1.6c5.8-.4 10.9-4.2 10.9-13.4z"/><path d="M6.8 17.4 14.5 9.5"/>'),
+  clean: GLYPH.tick,
 };
 
 /** One bell of the track above the board. The clock lights them one at a time. */

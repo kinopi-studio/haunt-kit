@@ -139,3 +139,78 @@ Requirement ids (`U1.1`, `U1.2`, ...) are scoped by the spec folder (the `spec-b
 - **U10.2** THE screenshot checks at 1280x720 and 1920x1080 (fit, no page scroll, the board hugs its frame, the book is reachable) and the 375x812 layout SHALL pass, with the sound button check updated to the glyph toggle.
 - **U10.3** EVERY test that pinned old label text SHALL be updated to the new accessible name, text or state and SHALL keep the behaviour check.
 - **U10.4** EVERY screenshot of Midnight Ward SHALL be retaken, reviewed with the list of banned tells, fixed and retaken at least twice, and `docs/screenshots/manifest.json` updated.
+
+## Direction added by the player: pictures say it, labels go
+
+The player's second verdict was that many small labels repeat what a picture already shows: the names under wax seals that show a sun, a leaf and a tick, `1 left` beside an icon, `Bell` beside twelve bells, `Cleared` beside a stamp. Requirements 11 to 16 remove every secondary label that a picture can say, replace it with an icon drawn in the same ink and engraving style, and keep an accessible name and a caption on hover and focus. A label stays only where the meaning would be lost without it (the rule text, the story, a loss explanation, the dawn message, the name of a night, the primary actions).
+
+Terms added:
+
+- **Icon**: a small inline SVG drawn in `screens/glyphs.ts` (or in the seal set of `screens/icons.ts`): one line weight, round ends, `currentColor` ink. It is decoration (`aria-hidden`).
+- **Caption**: the small serif tooltip on paper that names an icon on hover and on keyboard focus (`data-tip`).
+- **Pips**: small circles in a row, solid for what is there and an outline for what is not.
+
+These requirements replace the visible words of earlier ones: U1.6 (the line under the tray, and `in a spec`), U3.4 (the dark caption chip of the toggles), U4.2 (the words of the tutorial toggle), U4.4 (`Hint 2 of 3`), U4.5 and U5.1 (the words of the dock buttons and back links), U5.6 (the replay words), U7.1 (`Cleared`, `Not yet cleared`, `hinted`), U7.2 (`as few as 3 pieces`) and U7.3 (seal names). Their ids keep their tests; the tests now check the accessible name and the icon.
+
+### Requirement 11: One icon set, named, with a caption
+
+**User Story:** As a player, I want pictures that mean one thing everywhere, so that I read the screen without reading words, and as a player who cannot see them, I want the same information by name.
+
+#### Acceptance Criteria
+
+- **U11.1** `apps/midnight-ward/src/screens/glyphs.ts` SHALL draw every icon as inline SVG in `currentColor` with one line weight (`STROKE`, on a 24 unit grid, round ends and joins). The seal marks of `icons.ts` SHALL be drawn with the same helper and weight. THE tally marks and the pips SHALL draw a 1.5 px line. NO emoji, icon font or image file SHALL be used for an icon.
+- **U11.2** EVERY icon SHALL be `aria-hidden`. EVERY control or status that shows an icon and no visible word SHALL have an accessible name (`aria-label` or visually hidden text) that carries the words the label used to say, for example `Lean seal, earned`, `fewest pieces: 3`, `Bell, 1 left`.
+- **U11.3** ON hover and on keyboard focus EVERY icon-only control SHALL show its meaning as a caption in IM Fell English italic, in ink on paper. The caption SHALL be drawn from a `data-tip` attribute, SHALL NOT be part of the accessible name, SHALL NOT move the layout, SHALL stay inside the window, and its fade SHALL be off under `prefers-reduced-motion`. THE caption of the Sound and Music toggles SHALL use it as well.
+- **U11.4** A state that is shown by colour SHALL also differ in shape: an earned seal is filled wax with its mark and a seal not earned is a dashed outline; a lit bell of the clock is solid and an unlit one an outline; a cleared night is a stamped wax tick and a night not cleared an empty dashed seal; a piece left in the tray is a solid pip and a piece placed an outline pip.
+
+### Requirement 12: Seals, stamps, pieces and hints on the level select, the dawn and the ending
+
+**User Story:** As a player, I want to read my progress from the seals themselves.
+
+#### Acceptance Criteria
+
+- **U12.1** A seal (in a folio, in the ledger of a dawn and in the ending) SHALL show its wax and its mark and no caption word. Its accessible name SHALL be visually hidden text, `Survive seal, earned` or `Clean spec seal, not earned`. A caption with the same words SHALL show on hover; where the seal is not inside a link (the dawn and the ending) it SHALL be reachable by the keyboard (`tabindex="0"`) and show the caption on focus; on a folio the focus of the page SHALL show one caption for the row (`2 of 3 seals`).
+- **U12.2** A folio SHALL show its state as a stamp in the corner: filled gold wax with a tick when cleared, an empty dashed seal when not. The words `Cleared` and `Not yet cleared` SHALL be visually hidden text of the page. THE small label `Before` of the prologue SHALL be visually hidden: the page already says `Prologue`.
+- **U12.3** THE fewest pieces SHALL be drawn as that many small piece icons in a folio and in the ledger of a dawn, as one element with `role="img"` and the name `fewest pieces: 3` (`1`), and a caption `as few as 3 pieces`.
+- **U12.4** A night for which the hint was used SHALL show a small ghost icon with the name `hinted` and a caption `hinted`.
+- **U12.5** IN the ledger the reason a seal was missed SHALL stay a sentence. Its lead words (`Lean missed.`) SHALL be replaced by the dashed seal mark and the visually hidden words `Lean seal missed.`.
+- **U12.6** THE ending SHALL show no idea number (the night names the idea and the list is ordered), and its seals SHALL follow U12.1.
+
+### Requirement 13: The play screen says it with pictures
+
+**User Story:** As a player, I want the bar, the tray and the dock to be pictures I can understand at a glance.
+
+#### Acceptance Criteria
+
+- **U13.1** THE back links (title, level select, ending, play) SHALL be an arrow icon with no word. Their names SHALL be `Back to the title`, `Back to the nights` and `Back to the nights`, and each SHALL show a caption.
+- **U13.2** THE tutorial slip's fold control SHALL be the cross icon (name `Fold away the tutorial`, id `coach-hide`). THE toggle `coach-toggle` SHALL be the tutorial icon (name `Show tutorial`).
+- **U13.3** THE clock SHALL not carry the word `Bell`. Its twelve bells SHALL be solid when rung and an outline when not. THE state words SHALL be replaced by an icon: a pencil while planning, the sunrise at dawn and the ghost when she was caught, with the bell she was caught at crossed through. THE state SHALL stay in the element `.clock-state` as visually hidden text (`Planning`, `Bell 4 of 12`, `Dawn`, `Caught at bell 7`), which is the live status.
+- **U13.4** AN item of the tray SHALL be its icon and pips, one for each piece the level gives (solid for a piece left, an outline for one placed), and no word. Its name SHALL be `Bell, 1 left` (`none left` at zero) and its caption the item's name. THE behaviour of selecting, dragging and disabling SHALL not change.
+- **U13.5** A card placed in a spec SHALL carry a tick icon with the name `in a spec` instead of the words. WHILE a card is unplaced and none is selected, THE tray SHALL show the card-to-line icon with the name `tap a card, then choose a line` instead of the line of words; WHEN a card is selected the open lines of the spec pages are the instruction and the icon SHALL go.
+- **U13.6** `Clear board` SHALL be the broom icon, `Back to planning` the pencil icon, `Ask the ghost` the ghost-with-a-question icon with three pips for the hints given. Their names SHALL be `Clear board`, `Back to planning`, `Ask the ghost` (`Ask the ghost again, hint 2 of 3`, `No more hints`). `Ring midnight` SHALL keep its words: its seal shows a bell and so does an item of the tray, so the picture alone would be read as the item.
+- **U13.7** THE heading of the hint slip SHALL be the ghost icon and three pips, one solid for each hint given, with the name `Hint 2 of 3`. The hint's own words stay.
+- **U13.8** THE dawn flash over the board SHALL be the large sunrise icon and no word.
+
+### Requirement 14: The replay bar and the spec book (the kit gains an option)
+
+**User Story:** As a maintainer, I want the kit's components to take icons from an app without a fork, so that Scare Cue stays as it is.
+
+#### Acceptance Criteria
+
+- **U14.1** `ReplayBar` SHALL take an optional `glyphs` option and `SpecBook` an optional `options.glyphs`. WITHOUT them THE DOM, the text and the accessible names SHALL be the same as before. Scare Cue SHALL not use them, and its tests and screenshots SHALL pass unchanged.
+- **U14.2** WITH the glyphs THE replay controls SHALL be icons (to start, step back, play, pause, replay, step forward, to end), each a button whose name and caption are the old word (`Go to the start`, `Play`, `Pause`, `Replay`). THE position text SHALL stay as visually hidden status text; the speed SHALL stay the number `×1` or `×2`.
+- **U14.3** WITH the glyphs THE open line of a spec page SHALL be a plus icon named `Insert at line 2`, THE remove control of a card a cross icon named `Remove the card on line 1`, and the tally of a line that fired the tally marks with the name `fired 3 times`. THE badge `her spec` or `its spec` of Midnight Ward SHALL be visually hidden text of the page heading.
+- **U14.4** THE cue that the spec book has more pages below SHALL be a chevron and no word.
+
+### Requirement 15: The diary
+
+#### Acceptance Criteria
+
+- **U15.1** THE `Skip` of the diary page SHALL be the cross icon with the name `Skip` and a caption, and SHALL do what it did. `Turn the page` and `Her diary, Night III` SHALL stay as words.
+
+### Requirement 16: What stays a word, and the evidence
+
+#### Acceptance Criteria
+
+- **U16.1** THE words that stay SHALL be the ones listed in the design's table of kept labels: the title menu and its tagline, blurb and credit; headings and sublines; the name of a night, its idea and its lesson; the rule text and the notes of the spec book; the story text of the diary and the ending; the loss explanation, the reasons of a missed seal and the dawn message; the words of the tutorial and the hint; the primary actions; the chips of the board. A test SHALL read the visible text of every screen and fail if a removed label is back.
+- **U16.2** THE Midnight Ward screenshots SHALL be retaken and looked at for two questions (is a label still saying what an icon says, is an icon unclear without its caption), what is found SHALL be fixed, the fit checks at 1280x720, 1920x1080 and 375x812 SHALL pass, and `pnpm build`, `pnpm test`, `pnpm verify` and `pnpm perf` SHALL pass.
