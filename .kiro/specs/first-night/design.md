@@ -29,7 +29,7 @@ packages/haunt-kit/src/ui/book.ts   optional `terms`: hoverable condition words
 | `salt` | plan, `losses > 0` or items placed, nothing selected, salt left | the salt tool | the tool | `Salt blocks a ghost. Tap the salt.` |
 | `tile` | plan, salt selected | the board | the strongest tile | `Now tap a glowing tile.` |
 | `again` | plan, salt placed | `Ring midnight` | the button | `Ring midnight again.` |
-| `dawn` | won | the seals | `Go to Night I` | one sentence for each seal |
+| `dawn` | won | the whole outcome (the seals and the way on) | `Go to Night I`, the arrow from below so that it does not cover the note | `Dawn. The three seals, left to right: she lived to the dawn, you used the fewest pieces, and every line you added did something.` |
 
 The first matching row wins, in the order of the table. A player who picks the salt up before the first ring, or who rings with a plan, lands on the row that fits: `spec` and `ring` only apply while the plan is empty and nothing has been lost. The guide is finished when the `dawn` step has been shown, or when `I know how to play` is pressed; both write the level id to `mw.guide`. `Show tutorial` removes the id and starts the guide at `spec`.
 
@@ -47,7 +47,7 @@ Night I has one step, `cards`, that sits in front of the coach's `Take a card` a
 - the aim: a `div[data-guide-aim]` with a ring (a static glow, pulsing only without reduced motion) and an ink arrow (inline SVG, `currentColor`) that points at it from the side with the most room. For a tile the screen asks the scene for the tile's centre in client pixels (`SceneApi.tilePoint`).
 - `update()` runs on `resize`, on `scroll` (capture, so inner scrolls count), after each `refresh`, and from the `ResizeObserver`s the screen already has. The target is brought into view with `scrollIntoView` when it is outside the window, once per step.
 
-The slip is the existing tutorial slip (`.coach`), so that the layout, the 640 px width and the screenshot checks stay as they are. Under a guide step it shows the sentence, and `I know how to play` replaces the fold-away cross. The dawn step lists the three seals, each as its seal icon and one sentence.
+The slip is the existing tutorial slip (`.coach`), so that the layout, the 640 px width and the screenshot checks stay as they are. Under a guide step it shows the sentence, and `I know how to play` replaces the fold-away cross. The dawn step says what the three seals mean in one sentence, in the order of the icons in the ledger beside it.
 
 ## Footprints (F4)
 

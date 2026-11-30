@@ -42,7 +42,7 @@ Requirement ids (`F1.1`, `F1.2`, ...) are scoped by this spec folder. Each id ha
   4. **salt** spotlights the salt tool and says `Salt blocks a ghost. Tap the salt.` It waits for the tap.
   5. **tile** spotlights the board and says `Now tap a glowing tile.` It waits for a tap on a tile.
   6. **again** spotlights `Ring midnight` and says `Ring midnight again.` It waits for the ring.
-  7. **dawn** (after the night is won) spotlights the seals and says, for each seal, what it means in one sentence (the sentences of `SEAL_RULE`).
+  7. **dawn** (after the night is won) spotlights the seals and says in one sentence what each of the three seals means, in the order they are drawn: `Dawn. The three seals, left to right: she lived to the dawn, you used the fewest pieces, and every line you added did something.` It aims at the way on (`Go to Night I`).
 - **F2.2** THE guide SHALL NOT advance on a timer. While the night replays, a note without a spotlight says `Watch. Each bell, the wisp does its line.`
 - **F2.3** THE first ring SHALL be allowed to lose: the replay and the loss explanation are the lesson. THE loss explanation SHALL name the line that ran (the existing `lossText`), and the guide SHALL point at it. A second loss in the guide SHALL say `Not there. Follow the footprints, and put the salt where they pass through the gap.`
 - **F2.4** THE step **tile** SHALL make every free tile glow, and the tile where the salt blocks the only way through (`HINTS.prologue`, tile 4, 3) SHALL glow strongest. A test SHALL run the engine to show that the strongest tile wins the Prologue and that the wisp's path passes through it.
@@ -113,7 +113,7 @@ Requirement ids (`F1.1`, `F1.2`, ...) are scoped by this spec folder. Each id ha
 
 #### Acceptance Criteria
 
-- **F8.1** `scripts/new-player.mjs` SHALL start Chromium from a clean `localStorage` at the title, click `Begin`, then click only the element that each step spotlights (the `data-guide-aim` element), and reach a Prologue win in at most 8 clicks counted from the title, with no other knowledge. It SHALL then start Night I and follow its first-visit steps to a win. It SHALL print the step list and the click count, and exit with an error when it cannot.
+- **F8.1** `scripts/new-player.mjs` SHALL start Chromium from a clean `localStorage` at the title, click `Begin`, then click only the element that each step spotlights (the `data-guide-aim` element), and reach a Prologue win in at most 8 clicks counted from the title, with no other knowledge. The 8 are `Begin`, the first page of the nights, the wisp's page, `Ring midnight`, `Try again`, the salt, a tile and `Ring midnight` again. It SHALL then start Night I and follow its first-visit steps to a win. It SHALL print the step list and the click count, and exit with an error when it cannot.
 - **F8.2** A TEST (`test/new-player.test.ts`) SHALL run the script's logic against the built app when a browser is available, and SHALL check the step order and the click limit from the pure functions of the guide otherwise.
 - **F8.3** SCREENSHOTS of each guided step at 1280x720 and 375x812 SHALL be taken, looked at as a first-time player ("do I know what to do next from this screen alone?"), fixed where unclear, and saved in `docs/screenshots` with `manifest.json` updated.
 - **F8.4** `pnpm build`, `pnpm test`, `pnpm verify` (same numbers as before), `pnpm perf` and `node scripts/new-player.mjs` SHALL pass, and the fit checks at 1280x720, 1920x1080 and 375 px SHALL pass.

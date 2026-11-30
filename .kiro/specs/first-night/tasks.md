@@ -46,7 +46,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the card step with no card, with a card selected, after the first insert; the other coach steps unchanged.
   - _Requirements: F7.1, F7.2_
 
-- [ ] 10.1 A stranger plays
+- [x] 10.1 A stranger plays
   - `scripts/new-player.mjs`, `test/new-player.test.ts`, `test/first-night-ids.test.ts`: the script builds the app, starts from a clean browser, clicks only the aim, and prints the steps and the click count.
   - _Requirements: F8.1, F8.2_
 
