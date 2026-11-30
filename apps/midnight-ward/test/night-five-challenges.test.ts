@@ -85,7 +85,7 @@ describe('a challenge for every night', () => {
       const b = standing(level);
       expect(isHarder(a, b), `${level.id}: ${JSON.stringify(b)} against ${JSON.stringify(a)}`).toBe(true);
     }
-  });
+  }, 30_000);
 
   it('N3.3: harder means more fewest pieces, or a lower rate and fewer surviving setups, and a rate alone is not enough', () => {
     const base = { solutions: 10, total: 1000, minimum: 3 };

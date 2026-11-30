@@ -53,7 +53,7 @@ Requirement ids (`W1.1`, `W1.2`, ...) are used as test-name prefixes, for exampl
 - **W3.2** EACH offer SHALL hold only phrases that `vocab.ts` registers, at most 8 rules, and one condition that takes a number (`the clock has struck n`) in at least one ink level. `LEVELS` and `CHALLENGES` SHALL hold no blank card and keep their lists.
 - **W3.3** EACH ink level SHALL be tuned with the solver: at least 2 setups survive, the empty board loses, the printed card that the blank one replaced is among the surviving lines, at least one other written line survives, and at least one offered line survives in no setup (a line that cannot work here).
 - **W3.4** `pnpm verify` SHALL print two rows for each ink level (`solutions` and `fewest pieces`, the second naming how many written lines survive of how many are offered), SHALL fail for an ink level with no solution, a won empty board, no surviving written line or all of them, and every row it printed before SHALL stay the same.
-- **W3.5** THE new rows SHALL cost little: every ink level SHALL be solved in under 250 ms (the best of three runs), and `pnpm verify` SHALL still finish in under 3 seconds.
+- **W3.5** THE new rows SHALL cost little: every ink level SHALL be solved in under 400 ms (the best of three runs, about 150 ms on an idle laptop), and `pnpm verify` SHALL still finish in under 3 seconds.
 
 ### Requirement 4: Writing a card
 

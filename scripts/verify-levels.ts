@@ -6,8 +6,9 @@ import type { LevelDef } from '../apps/midnight-ward/src/levels';
 import { CHALLENGES, baseOf } from '../apps/midnight-ward/src/levels-challenges';
 import { INK_LEVELS } from '../apps/midnight-ward/src/levels-ink';
 import { offeredRules } from '../apps/midnight-ward/src/plan';
-import { levelSetups, setupBudget, standing } from '../apps/midnight-ward/src/pieces';
-import { emptyBoard, isHarder, solveLevel } from '../apps/midnight-ward/src/solve';
+import { forgetSetups, levelSetups, setupBudget } from '../apps/midnight-ward/src/pieces';
+import { emptyBoard, isHarder } from '../apps/midnight-ward/src/solve';
+import type { Standing } from '../apps/midnight-ward/src/solve';
 import { CARDS, checkScareCue } from '../apps/scare-cue/src/level';
 import type { CardInsert } from '../apps/scare-cue/src/level';
 import { lintSpecs, totals } from './spec-lint-specs';
@@ -71,11 +72,26 @@ export interface VerifyOptions {
 
 export function verify(options: VerifyOptions = {}): Report {
   const targets = options.targets ?? TARGETS;
+  // Each level is searched once per run. `levelSetups` lists every surviving setup for every number of items; the ones with every item placed are what
+  // `solveLevel` counts (a test compares the two for every level), and `setupBudget` counts all the setups without running the engine. So the search that
+  // gives the fewest pieces gives the count too, and a challenge is compared with its night without searching either again.
+  const solved = new Map<LevelDef, { solutions: number; total: number }>();
+  const solve = (level: LevelDef): { solutions: number; total: number } => {
+    let found = solved.get(level);
+    if (!found) {
+      // The cache of `levelSetups` is by level id, and a check may hand over a variant of a level under its id: it is searched afresh.
+      forgetSetups(level.id);
+      const { setups } = levelSetups(level);
+      solved.set(level, (found = { solutions: setups.filter((s) => s.items.length === level.items.length).length, total: setupBudget(level, Infinity).full }));
+    }
+    return found;
+  };
+  const standingOf = (level: LevelDef): Standing => ({ solutions: solve(level).solutions, total: solve(level).total, minimum: levelSetups(level).minimum });
   const rows: Row[] = [];
   const failures: string[] = [];
 
   for (const level of options.levels ?? LEVELS) {
-    const { value: found, ms } = timed(() => solveLevel(level));
+    const { value: found, ms } = timed(() => solve(level));
     const empty = emptyBoard(level);
     rows.push({
       app: 'midnight-ward',
@@ -122,7 +138,7 @@ export function verify(options: VerifyOptions = {}): Report {
   // The challenges (N3.3, N3.4): a solution, an empty board that loses, and harder than the night they vary.
   for (const level of options.challenges ?? CHALLENGES) {
     const base = baseOf(level);
-    const { value: found, ms } = timed(() => solveLevel(level));
+    const { value: found, ms } = timed(() => solve(level));
     const empty = emptyBoard(level);
     rows.push({ app: 'midnight-ward', level: level.name, mode: 'solutions', result: `${fmt(found.solutions)} of ${fmt(found.total)}`, detail: `empty board: ${empty}`, ms });
     if (found.solutions === 0) failures.push(`${level.name} has no solution`);
@@ -130,19 +146,13 @@ export function verify(options: VerifyOptions = {}): Report {
     const { value: setups, ms: setupMs } = timed(() => levelSetups(level));
     rows.push({ app: 'midnight-ward', level: level.name, mode: 'fewest pieces', result: String(setups.minimum), detail: `${fmt(setups.setups.length)} surviving setups, with every number of items`, ms: setupMs });
     if (!base) failures.push(`${level.name} names no night it varies`);
-    else if (found.solutions > 0 && !isHarder(standing(base), standing(level))) failures.push(`${level.name} is not harder than ${base.name}`);
+    else if (found.solutions > 0 && !isHarder(standingOf(base), standingOf(level))) failures.push(`${level.name} is not harder than ${base.name}`);
   }
 
   // The levels with a blank card (rule-forge W3.4): the solver enumerates every rule the blank card may hold. A solution, an empty board that
   // loses, and a blank card that matters: some written line is used by a surviving setup, and some offered line is not.
   for (const level of options.inks ?? INK_LEVELS) {
-    // The search of a level with a blank card is the dearest one, so it runs once: `levelSetups` lists every surviving setup for every number of
-    // items, the ones with every item placed are the solver's count (a test compares it with `solveLevel`), and `setupBudget` counts all setups
-    // without running the engine.
-    const { value: found, ms } = timed(() => {
-      const setups = levelSetups(level);
-      return { setups, solutions: setups.setups.filter((s) => s.items.length === level.items.length).length, total: setupBudget(level, Infinity).full };
-    });
+    const { value: found, ms } = timed(() => solve(level));
     const empty = emptyBoard(level);
     rows.push({ app: 'midnight-ward', level: level.name, mode: 'solutions', result: `${fmt(found.solutions)} of ${fmt(found.total)}`, detail: `empty board: ${empty}`, ms });
     if (found.solutions === 0) failures.push(`${level.name} has no solution`);

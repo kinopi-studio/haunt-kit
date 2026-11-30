@@ -82,7 +82,7 @@ Step 3 compares cards by index, actor, line and, for a blank card, rule. If the 
 | 1 | a lit candle is near, the girl is near | stay still, move toward the girl |
 | 2 | the clock has struck 4 and 8, the bell is near | stay still, move away from the girl |
 
-`levelOf` sets `blanks` from them. `setupBudget` passes the blanks to `boardChoices` and so counts them. The share code adds, after the cards and before the padding, one tail that exists only when there is a blank card: a `1` flag bit, 1 bit for the count minus one, and 2 bits for each offer. A code with no blank card has no tail, and its bytes are those of before; padding is zeros, so the decoder reads the tail only when the next bit is `1`, and the check `encode(decode(code)) === code` still makes the code unique. The longest code is 34 + 3 = 37 characters. `drawingOfLevel` returns `null` for a level with `blanks` (the offers of the ink levels are not the editor's three).
+`levelOf` sets `blanks` from them. `setupBudget` passes the blanks to `boardChoices` and so counts them. The share code adds, after the cards and before the padding, one tail that exists only when there is a blank card: a `1` flag bit, 1 bit for the count minus one, and 2 bits for each offer. A code with no blank card has no tail, and its bytes are those of before; padding is zeros, so the decoder reads the tail only when the next bit is `1`, and the check `encode(decode(code)) === code` still makes the code unique. The longest code is still 34 characters: the tail is 4 bits more, which a byte boundary absorbs. `drawingOfLevel` returns `null` for a level with `blanks` (the offers of the ink levels are not the editor's three).
 
 ## Testing
 

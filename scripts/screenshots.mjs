@@ -160,7 +160,18 @@ async function challengeSealsClear(page, view) {
         return { x: r.left, y: r.top, w: r.width, h: r.height };
       };
       const seal = node.querySelector('.challenge-seal');
-      return { seal: seal ? box(seal) : null, others: ['.folio .seal', '.folio-pieces', '.folio-hinted', '.folio-stamp'].flatMap((s) => [...node.querySelectorAll(s)].map((n) => [s, box(n)])) };
+      const ink = node.querySelector('.ink-seal');
+      // The text itself, not the grid cell: a range over its contents.
+      const texts = ['.folio-label:not(.unseen)', '.folio-numeral', '.folio-concept', '.folio-lesson'].flatMap((q) => {
+        const n = node.querySelector(q);
+        if (!n) return [];
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        const r = range.getBoundingClientRect();
+        return [[q, { x: r.left, y: r.top, w: r.width, h: r.height }]];
+      });
+      const mark = node.querySelector('.folio-mark');
+      return { seal: seal ? box(seal) : null, ink: ink ? box(ink) : null, texts, mark: mark ? box(mark) : null, others: ['.folio .seal', '.folio-pieces', '.folio-hinted', '.folio-stamp'].flatMap((s) => [...node.querySelectorAll(s)].map((n) => [s, box(n)])) };
     });
     if (!found.seal) {
       fail(`${view.name}: a page has no challenge seal`);
@@ -168,6 +179,14 @@ async function challengeSealsClear(page, view) {
     }
     if (found.seal.w < 36 || found.seal.h < 36) fail(`${view.name}: a challenge seal is ${found.seal.w | 0}x${found.seal.h | 0}, under 36 px`);
     for (const [name, other] of found.others) if (other && overlap(found.seal, other)) fail(`${view.name}: a challenge seal meets ${name}`);
+    // The ink seal (rule-forge W5.2) is the same: whole, at least 36 px, and it meets neither the other seals, the fewest pieces nor the challenge seal.
+    if (found.ink) {
+      if (found.ink.w < 36 || found.ink.h < 36) fail(`${view.name}: an ink seal is ${found.ink.w | 0}x${found.ink.h | 0}, under 36 px`);
+      if (overlap(found.ink, found.seal)) fail(`${view.name}: an ink seal meets the challenge seal`);
+      for (const [name, other] of found.others) if (other && overlap(found.ink, other)) fail(`${view.name}: an ink seal meets ${name}`);
+      for (const [name, other] of found.texts) if (overlap(found.ink, other)) fail(`${view.name}: an ink seal meets the text of its page (${name})`);
+      if (found.mark && overlap(found.ink, found.mark)) fail(`${view.name}: an ink seal meets the drawing of its page`);
+    }
   }
 }
 
@@ -530,6 +549,26 @@ async function night5Setup(page) {
   await page.click('.hk-spec[data-actor="snuffer"] .hk-slot[data-at="0"]');
 }
 
+/** Night V in ink: the player writes the blank card with the quill (a lit candle is near, stay still), then puts both cards at line 1 and the bell at (5, 4). */
+async function inkSetup(page) {
+  await page.click('[data-tool="bell"]');
+  await page.focus('canvas#room');
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowLeft');
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowUp');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.click('[data-quill="1"]');
+  await page.click('.ink-slip .nib[data-part="cond"][data-key="candle_near"]');
+  await page.click('.ink-slip .nib[data-part="act"][data-key="stay"]');
+  await page.keyboard.press('Escape');
+  await page.click('[data-card="0"]');
+  await page.click('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]');
+  // The blank card is picked up by its frame (`IF`), not by a word: a word opens its slip.
+  await page.click('[data-card="1"]', { position: { x: 16, y: 12 } });
+  await page.click('.hk-spec[data-actor="snuffer"] .hk-slot[data-at="0"]');
+}
+
 async function night3WastefulSetup(page) {
   await page.click('[data-tool="candle"]');
   await page.focus('canvas#room');
@@ -703,6 +742,65 @@ async function fullGame(browser, base, view) {
     const { page, context, errors } = await open(browser, view, `${base}/#/night/night1-challenge`);
     await page.waitForSelector('a.folio');
     if (!/#\/nights$/.test(page.url())) fail(`${view.name}: a locked challenge did not lead to the level select (${page.url()})`);
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // A blank card being written (rule-forge W7.1): Night V in ink, a word tapped, the slip of its words open under the card.
+  {
+    const storage = { 'mw.cleared': ['prologue', 'night1', 'night2', 'night3', 'night4', 'night5'] };
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night5-ink`, { storage });
+    await page.waitForSelector('.card.blank');
+    await page.waitForTimeout(600);
+    if (!/Write the line yourself/.test((await page.textContent('.coach .text')) ?? '')) fail(`${view.name}: the first step of a blank card is not on the slip`);
+    await mustBeVisible(page, 'blank card: the first step points at it', '.guide-arrow', view);
+    // Tapping a word opens the slip of its choices and ends the step.
+    await page.click('.card.blank .word[data-part="act"]');
+    await page.waitForSelector('.ink-slip');
+    await page.locator('.ink-slip').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(400);
+    if (view.name !== '1920x1080') await shot(page, 'midnight-ward-ink-writing', view);
+    await mustBeVisible(page, 'blank card: the card', '.card.blank', view);
+    await mustBeVisible(page, 'blank card: the quill', '.quill', view);
+    await mustBeVisible(page, 'blank card: the slip', '.ink-slip', view);
+    await mustBeVisible(page, 'blank card: its words', '.ink-slip .nib', view, 2);
+    if ((await page.locator('select').count()) !== 0) fail(`${view.name}: a blank card uses a select`);
+    const small = await page.$$eval('.ink-slip .nib, .quill', (n) => n.filter((e) => e.getBoundingClientRect().height < 36 || e.getBoundingClientRect().width < 36).length);
+    if (small > 0) fail(`${view.name}: ${small} word(s) of the slip or the quill are under 36 px`);
+    if ((await page.locator('.coach:not([hidden]) .text', { hasText: 'Write the line yourself' }).count()) !== 0) fail(`${view.name}: the step stays after a word was tapped`);
+    if (view.desktop) {
+      await mustBeVisible(page, 'blank card: the board', 'canvas#room', view);
+      await mustBeVisible(page, 'blank card: Ring midnight', '#ring', view);
+    }
+    for (const e of errors) fail(`${view.name}: console error: ${e}`);
+    await context.close();
+  }
+  // The dawn after a written line fired: the blank card written (a lit candle is near, stay still), put at line 1 of the snuffer, the bell where it must be.
+  {
+    const storage = { 'mw.cleared': ['prologue', 'night1', 'night2', 'night3', 'night4', 'night5'] };
+    const { page, context, errors } = await open(browser, view, `${base}/#/night/night5-ink`, { storage });
+    await page.waitForSelector('.card.blank');
+    await page.waitForTimeout(500);
+    await inkSetup(page);
+    await page.click('#ring');
+    await page.waitForSelector('#next', { timeout: 40000 });
+    await page.waitForTimeout(2300);
+    // The snuffer's page holds the written line: show it, gold, in the book.
+    await page.evaluate(() => document.querySelector('.hk-spec[data-actor="snuffer"]')?.scrollIntoView({ block: 'nearest' }));
+    await page.waitForTimeout(300);
+    if (view.name !== '1920x1080') await shot(page, 'midnight-ward-ink-dawn', view);
+    if ((await page.textContent('#next')) !== 'Back to the nights') fail(`${view.name}: the dawn of an ink level offers "${await page.textContent('#next')}"`);
+    const gold = await page.$$eval('.hk-line.hk-written.hk-mark-gold', (n) => n.length);
+    if (gold !== 1) fail(`${view.name}: ${gold} written lines are gold at dawn, expected 1`);
+    const earned = await page.$$eval('.verdict .seal.earned', (n) => n.length);
+    if (earned !== 3) fail(`${view.name}: the dawn of Night V in ink shows ${earned} earned seals, expected 3`);
+    if (view.desktop) {
+      for (const [label, selector, min] of [['board', 'canvas#room', 1], ['win headline', '.verdict .head', 1], ['seals', '.verdict .seal', 3], ['the way back', '#next', 1], ['replay bar', '.hk-replay', 1]]) {
+        await mustBeVisible(page, `ink dawn: ${label}`, selector, view, min);
+      }
+      await noPageScroll(page, 'ink dawn', view);
+      await frameHugsCanvas(page, 'ink dawn', view);
+      await bookReachable(page, 'ink dawn', view);
+    }
     for (const e of errors) fail(`${view.name}: console error: ${e}`);
     await context.close();
   }

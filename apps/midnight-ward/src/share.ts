@@ -15,7 +15,7 @@ import type { LevelDef } from './levels';
  *   0-7 bits  zero padding up to a whole byte
  *   8 bits    the check byte: CRC-8 (polynomial 0x07) of every byte before it
  *
- * The longest code, with a room of 9 rows, 3 cards and the tail of a blank card, is 35 characters. One drawing has one code: a decoded code is encoded again and must be
+ * The longest code, with a room of 9 rows, 3 cards and the tail of a blank card, is 34 characters (a tail of 4 bits more than a code with no blank card, which a byte boundary absorbs). One drawing has one code: a decoded code is encoded again and must be
  * the code it came from, so that padding that is not zero, or a template for a kind with no ghost, is rejected and no night has two spellings.
  */
 export const VERSION = 1;
