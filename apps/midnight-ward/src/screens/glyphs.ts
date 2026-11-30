@@ -32,6 +32,8 @@ export const GLYPH = {
   tick: glyph('<path d="M5.5 12.8l4.2 4.2L18.6 7.6"/>'),
   /** One piece of a setup (an item or a card): a small jigsaw piece. */
   piece: glyph('<path d="M6 9h3.2a2.1 2.1 0 1 1 4.2 0H17v3.3a2.1 2.1 0 1 1 0 4.2V19.5H6z"/>'),
+  /** A proofreader's caret with a stem: an open line in a spec page, where a card can be written (`insert here`). */
+  caret: glyph('<path d="M5.5 18 12 10l6.5 8M12 10V4.5"/>'),
   /** A plus: an open line in a spec page, where a card can be written. */
   plus: glyph('<path d="M12 6.5v11M6.5 12h11"/>'),
   play: glyph('<path d="M8 5.5v13L18.5 12z"/>'),

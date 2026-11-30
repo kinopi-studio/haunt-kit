@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { glowTiles, strongTile } from '../src/glow';
 import type { Trail } from '../src/intent';
+import { LEVELS, PROLOGUE } from '../src/levels';
+import { floorTiles, freshPlan, placeItem } from '../src/plan';
+import { WHISPER_MS } from '../src/screens/play';
 import { mountPlay } from '../src/screens/play';
 import type { Screen } from '../src/app';
 import { testServices } from './fixtures/services';
@@ -75,5 +81,117 @@ describe('first-night: footprints on the play screen', () => {
     open('prologue');
     q<HTMLButtonElement>('#ring').click();
     expect(trails()).toEqual([]);
+  });
+});
+
+const marksOf = (): { glow: { x: number; y: number }[]; strong: unknown } => marks() as never;
+const live = () => q('#live').textContent;
+const whisper = () => q('.whisper');
+const pointer = (target: Element, type: string, x: number, y: number, pointerType = 'mouse') =>
+  target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y }), { pointerId: 1, pointerType }));
+
+describe('first-night: affordances', () => {
+  it('F5.1: with an item selected every free floor tile glows, and with nothing or a card selected none does', () => {
+    for (const level of LEVELS) {
+      const plan = freshPlan(level);
+      expect(glowTiles(level, plan, null)).toEqual([]);
+      expect(glowTiles(level, plan, { kind: 'card', card: 0 })).toEqual([]);
+      const type = level.items[0]!;
+      expect(glowTiles(level, plan, { kind: 'item', type })).toEqual(floorTiles(level).map((t) => ({ x: t.x, y: t.y })));
+    }
+    open('prologue');
+    expect(marksOf().glow).toEqual([]);
+    q('[data-tool="salt"]').click();
+    expect(marksOf().glow).toHaveLength(floorTiles(PROLOGUE).length);
+    tapTile(4, 3);
+    expect(marksOf().glow).toEqual([]);
+  });
+
+  it('F5.1: a tile that holds an item does not glow', () => {
+    const plan = placeItem(LEVELS[1]!, freshPlan(LEVELS[1]!), 'bell', 4, 3)!;
+    expect(glowTiles(LEVELS[1]!, { ...plan }, { kind: 'item', type: 'bell' }).some((t) => t.x === 4 && t.y === 3)).toBe(false);
+  });
+
+  it('F2.4: only the Prologue has a strongest tile, and it is the gap in the wall', () => {
+    expect(strongTile(PROLOGUE, freshPlan(PROLOGUE), 'salt')).toEqual({ x: 4, y: 3 });
+    expect(strongTile(LEVELS[1]!, freshPlan(LEVELS[1]!), 'bell')).toBeNull();
+    expect(strongTile(PROLOGUE, placeItem(PROLOGUE, freshPlan(PROLOGUE), 'salt', 4, 3)!, 'salt')).toBeNull();
+  });
+
+  it('F5.1: the pointer carries the selected item over the board, for a mouse and not for a touch, and lets go on leaving', () => {
+    open('prologue');
+    const carry = q('.carry');
+    expect(carry.hidden).toBe(true);
+    q('[data-tool="salt"]').click();
+    pointer(q('canvas'), 'pointermove', 120, 80, 'touch');
+    expect(carry.hidden).toBe(true);
+    pointer(q('canvas'), 'pointermove', 120, 80);
+    expect(carry.hidden).toBe(false);
+    expect(carry.querySelector('svg')).not.toBeNull();
+    expect([carry.style.left, carry.style.top]).toEqual(['120px', '80px']);
+    pointer(q('canvas'), 'pointerleave', 0, 0);
+    expect(carry.hidden).toBe(true);
+    pointer(q('canvas'), 'pointermove', 5, 5);
+    expect(carry.hidden).toBe(false);
+    q('[data-tool="salt"]').click();
+    expect(carry.hidden).toBe(true);
+  });
+
+  it('F5.2: with a card selected every slot of every page shows a caret and `insert here`, and with none selected there are no slots', () => {
+    open('night1');
+    expect(root.querySelectorAll('.hk-slot')).toHaveLength(0);
+    q('[data-card="0"]').click();
+    const slots = [...root.querySelectorAll<HTMLElement>('.hk-slot')];
+    expect(slots).toHaveLength(6);
+    for (const slot of slots) {
+      expect(slot.textContent).toBe('insert here');
+      expect(slot.querySelector('svg')).not.toBeNull();
+      expect(slot.getAttribute('aria-label')).toMatch(/^Insert at line \d+$/);
+    }
+    expect(new Set(slots.map((s) => s.dataset.actor))).toEqual(new Set(['girl', 'wisp', 'wisp-2']));
+  });
+
+  it('F5.3: a tap that does nothing gives a whisper, in the live region, and the whisper goes away by itself', () => {
+    open('prologue');
+    expect(whisper().hidden).toBe(true);
+    // Nothing selected, a floor tile: the tray.
+    tapTile(2, 3);
+    expect(whisper().hidden).toBe(false);
+    expect(whisper().textContent).toBe('Pick something from the tray first.');
+    expect(live()).toBe('Pick something from the tray first.');
+    vi.advanceTimersByTime(WHISPER_MS + 10);
+    expect(whisper().hidden).toBe(true);
+    // The salt in hand, a wall.
+    q('[data-tool="salt"]').click();
+    tapTile(0, 0);
+    expect(whisper().textContent).toBe('Salt goes on bare floor. Tap a glowing tile.');
+    // The salt in hand, a spec page.
+    q('.hk-spec[data-actor="wisp"] .hk-txt').click();
+    expect(whisper().textContent).toBe('That page takes cards. Tap a tile on the board.');
+    // The salt placed, and the tile taken: the item is back in hand after a pick up, and a second tile is a floor tile.
+    tapTile(4, 3);
+    tapTile(2, 3);
+    expect(whisper().textContent).toBe('Everything is placed. Ring midnight when you are ready.');
+  });
+
+  it('F5.3: a card in hand and a tap on the board, or on a page but not on a caret, each get a whisper', () => {
+    open('night1');
+    q('[data-card="0"]').click();
+    tapTile(3, 3);
+    expect(whisper().textContent).toBe('A card goes into a spec. Tap a line in a spec page.');
+    q('.hk-spec[data-actor="wisp"] .hk-txt').click();
+    expect(whisper().textContent).toBe('Tap a caret to put the card there.');
+    // A caret itself is not a mistake: it writes the card and gives no whisper.
+    vi.advanceTimersByTime(WHISPER_MS + 10);
+    q('.hk-spec[data-actor="wisp"] .hk-slot[data-at="0"]').click();
+    expect(whisper().hidden).toBe(true);
+  });
+
+  it('F5.3: the whisper is not in the way: it takes no pointer, and it is out of the accessibility tree', () => {
+    open('prologue');
+    expect(whisper().getAttribute('aria-hidden')).toBe('true');
+    const css = readFileSync(join(import.meta.dirname, '../src/styles.css'), 'utf8');
+    expect(/\n\.whisper \{([^}]*)\}/.exec(css)![1]).toContain('pointer-events: none');
+    expect(/\n\.carry \{([^}]*)\}/.exec(css)![1]).toContain('pointer-events: none');
   });
 });

@@ -5,6 +5,7 @@ import { coachStep, hasCoach } from '../coach';
 import type { CoachTarget } from '../coach';
 import { GOAL, JOURNAL, levelInfo, makeNames, playLesson } from '../content';
 import type { Names } from '../content';
+import { glowTiles } from '../glow';
 import { footprints, trailLimit } from '../intent';
 import type { Trail } from '../intent';
 import { buildWorld } from '../levels';
@@ -47,6 +48,9 @@ import { makeDraggable } from './drag';
 import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
 const BELLS = 12;
+
+/** How long a whisper stays under the board, in milliseconds. It is a note that goes away, not a step that waits. */
+export const WHISPER_MS = 3500;
 
 /** The window width from which the play screen is one page that fills the window (P1.1). Below it, the screen is stacked. */
 export const DESKTOP_QUERY = '(min-width: 861px)';
@@ -106,6 +110,8 @@ class PlayScreen implements Screen {
     bar: null as unknown as HTMLElement,
     dawn: null as unknown as HTMLElement,
     bookBox: null as unknown as HTMLElement,
+    carry: null as unknown as HTMLElement,
+    whisper: null as unknown as HTMLElement,
   };
   private bar!: ReplayBar;
   private fx!: FxApi;
@@ -115,6 +121,9 @@ class PlayScreen implements Screen {
   private preview: World;
   /** Where each ghost will walk with the plan on the board (F4). Recomputed by the engine at every change of the plan. */
   private trails: Trail[] = [];
+  private whisperTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Where a mouse or a pen is over the board, for the item it carries. A touch has none. */
+  private pointerAt: { x: number; y: number } | null = null;
 
   constructor(
     private readonly root: HTMLElement,
@@ -136,7 +145,7 @@ class PlayScreen implements Screen {
       onSlot: (actor, at) => this.insert(actor, at),
       onRemove: (lineId) => this.removeLine(lineId),
       onActorFocus: (id) => this.setFocus(id),
-    }, { glyphs: { slot: GLYPH.plus, remove: GLYPH.close, tally: tallyMarks } });
+    }, { glyphs: { slot: GLYPH.caret, slotText: 'insert here', remove: GLYPH.close, tally: tallyMarks } });
     this.scene = services.makeScene(this.els.canvas, this.preview);
     this.scene.setGirlLabel('girl');
     this.fxCanvas = el(this.doc, 'canvas', 'fx-layer');
@@ -160,6 +169,7 @@ class PlayScreen implements Screen {
   destroy(): void {
     this.scene.stop();
     this.clearTimers();
+    this.clearWhisper();
     this.bar.destroy();
     this.fx.stop();
     this.fxCanvas.remove();
@@ -246,7 +256,18 @@ class PlayScreen implements Screen {
     // The slot is what the layout gives the board; the frame (`canvas-box`) is as big as the canvas drawn in it, so
     // that no bar of empty glass is left at the sides (A10.1).
     const slot = el(doc, 'div', 'board-slot');
-    slot.append(box);
+    // A whisper: one gentle line, after a tap that did nothing (F5.3). The live region says it too, so it is hidden from the tree.
+    const whisper = el(doc, 'div', 'whisper');
+    whisper.setAttribute('aria-hidden', 'true');
+    whisper.hidden = true;
+    whisper.append(el(doc, 'span', 'slip'));
+    // The item in hand follows the pointer over the board (F5.1).
+    const carry = el(doc, 'div', 'carry');
+    carry.setAttribute('aria-hidden', 'true');
+    carry.hidden = true;
+    this.els.whisper = whisper;
+    this.els.carry = carry;
+    slot.append(box, whisper);
     this.els.dawn = dawn;
     this.els.box = slot;
     this.els.canvas = canvas;
@@ -313,7 +334,7 @@ class PlayScreen implements Screen {
     live.setAttribute('aria-live', 'polite');
     this.els.live = live;
 
-    page.append(bar, lesson, stage, dock, live);
+    page.append(bar, lesson, stage, dock, live, carry);
     this.root.append(page);
   }
 
@@ -338,6 +359,8 @@ class PlayScreen implements Screen {
 
     on<MouseEvent>(canvas, 'click', (e) => this.tapBoard(this.scene.hit(e.clientX, e.clientY)));
     on<PointerEvent>(canvas, 'pointermove', (e) => {
+      this.pointerAt = e.pointerType === 'touch' ? null : { x: e.clientX, y: e.clientY };
+      this.updateCarry();
       const hit = this.scene.hit(e.clientX, e.clientY);
       const moved = hit.tile?.x !== this.hover?.x || hit.tile?.y !== this.hover?.y;
       this.hover = hit.tile;
@@ -345,6 +368,8 @@ class PlayScreen implements Screen {
       if (moved) this.syncScene();
     });
     on(canvas, 'pointerleave', () => {
+      this.pointerAt = null;
+      this.updateCarry();
       this.hover = null;
       this.setFocus(null);
       this.syncScene();
@@ -378,6 +403,9 @@ class PlayScreen implements Screen {
         onCancel: () => this.cancelDrag(),
       }),
     );
+
+    // A tap on a page that does not take what is in hand says so (F5.3).
+    on<MouseEvent>(this.els.bookBox, 'click', (e) => this.tapBook(e.target as Element | null));
 
     // The spec book scrolls inside its column when its pages are taller than the room the outcome leaves (G13.1).
     on(this.els.bookBox, 'scroll', () => this.updateMore());
@@ -558,7 +586,10 @@ class PlayScreen implements Screen {
       focus: this.focus,
       coach: this.hint?.target?.kind === 'tile' ? { x: this.hint.target.x, y: this.hint.target.y } : this.coachTile,
       trails: this.trails,
+      glow: glowTiles(this.level, plan, selection),
+      strong: null,
     });
+    this.updateCarry();
   }
 
   private setFocus(id: string | null): void {
@@ -612,7 +643,7 @@ class PlayScreen implements Screen {
     if (sel?.kind !== 'item') return false;
     const next = placeItem(this.level, this.plan, sel.type, x, y);
     if (!next) {
-      this.announce('That tile is not free.');
+      this.whisper(pieceAt(this.plan, x, y) ? 'That tile is taken. Tap a glowing tile.' : `${ITEM_LABEL[sel.type] ?? sel.type} goes on bare floor. Tap a glowing tile.`);
       return false;
     }
     this.plan = next;
@@ -641,7 +672,54 @@ class PlayScreen implements Screen {
       return;
     }
     if (this.phase === 'plan' && hit.item !== null && hit.tile && this.pickUp(hit.tile.x, hit.tile.y)) return;
-    if (hit.actor) this.setFocus(this.focus === hit.actor ? null : hit.actor);
+    if (hit.actor) {
+      this.setFocus(this.focus === hit.actor ? null : hit.actor);
+      return;
+    }
+    if (this.phase !== 'plan') return;
+    if (this.selection?.kind === 'card') this.whisper('A card goes into a spec. Tap a line in a spec page.');
+    else if (this.selection === null) {
+      const left = itemTypes(this.level).some((t) => remaining(this.level, this.plan, t) > 0) || usedCards(this.plan).size < this.level.cards.length;
+      this.whisper(left ? 'Pick something from the tray first.' : 'Everything is placed. Ring midnight when you are ready.');
+    }
+  }
+
+  /** A tap in the spec book that is not on a slot or a remove cross: with something in hand, say what that page takes. */
+  private tapBook(target: Element | null): void {
+    if (this.phase !== 'plan' || !target || target.closest('.hk-rm') || target.closest('.hk-slot')) return;
+    if (this.selection?.kind === 'item') this.whisper('That page takes cards. Tap a tile on the board.');
+    else if (this.selection?.kind === 'card') this.whisper('Tap a caret to put the card there.');
+  }
+
+  /** One gentle line under the board for a tap that did nothing. It is announced, and it goes away by itself. */
+  private whisper(text: string): void {
+    const { whisper } = this.els;
+    whisper.firstElementChild!.textContent = text;
+    whisper.hidden = false;
+    this.announce(text);
+    if (this.whisperTimer) clearTimeout(this.whisperTimer);
+    this.whisperTimer = setTimeout(() => this.clearWhisper(), WHISPER_MS);
+  }
+
+  private clearWhisper(): void {
+    if (this.whisperTimer) clearTimeout(this.whisperTimer);
+    this.whisperTimer = null;
+    this.els.whisper.hidden = true;
+  }
+
+  /** The item in hand rides with a mouse or a pen over the board, and rests when none is selected. */
+  private updateCarry(): void {
+    const { carry } = this.els;
+    const sel = this.selection;
+    const show = this.phase === 'plan' && sel?.kind === 'item' && this.pointerAt !== null;
+    carry.hidden = !show;
+    if (!show || !sel || !this.pointerAt) return;
+    if (carry.dataset.type !== sel.type) {
+      carry.dataset.type = sel.type;
+      carry.innerHTML = ICONS[sel.type] ?? '';
+    }
+    carry.style.left = `${this.pointerAt.x}px`;
+    carry.style.top = `${this.pointerAt.y}px`;
   }
 
   private insert(actor: string, at: number): void {
@@ -936,6 +1014,8 @@ class PlayScreen implements Screen {
     this.phase = 'night';
     this.selection = null;
     this.hover = null;
+    this.clearWhisper();
+    this.updateCarry();
     this.cursor = 0;
     this.els.canvas.blur();
     this.bar.reset(this.run.bells);
@@ -998,7 +1078,7 @@ class PlayScreen implements Screen {
     this.scene.setPhase(won ? 'dawn' : lost ? 'caught' : 'night');
     this.scene.setNumerals(Object.fromEntries(frame.actors.map((a) => [a.id, this.names.numeral(a.id)])));
     this.scene.setChips(chips);
-    this.scene.setMarks({ hover: null, preview: null, cursor: null, coach: null, focus: this.focus, trails: [] });
+    this.scene.setMarks({ hover: null, preview: null, cursor: null, coach: null, focus: this.focus, trails: [], glow: [], strong: null });
     this.scene.setWorld(frame, { animate: forward, tickMs: (speed === 2 ? 260 : 620) - 60 });
     this.renderTray();
     this.renderClock();

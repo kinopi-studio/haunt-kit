@@ -58,6 +58,9 @@ export interface SceneMarks {
   focus: string | null;
   /** The footprints of the ghosts with the plan on the board. Drawn while planning only. */
   trails: readonly Trail[];
+  /** The tiles an item may go to, and the strongest of them (while an item is selected, and in the guide's tile step). */
+  glow: readonly Tile[];
+  strong: Tile | null;
 }
 
 export interface Hit {
@@ -140,7 +143,7 @@ export class Scene {
   private chips = new Map<string, number>();
   private numerals: Record<string, string> = {};
   private girlLabel = '';
-  private marks: SceneMarks = { coach: null, cursor: null, hover: null, preview: null, focus: null, trails: [] };
+  private marks: SceneMarks = { coach: null, cursor: null, hover: null, preview: null, focus: null, trails: [], glow: [], strong: null };
   private phase: ScenePhase = 'plan';
   private darkness = DARKNESS.plan;
   private phaseSince = 0;
@@ -373,6 +376,8 @@ export class Scene {
       cursor: this.marks.cursor,
       hover: this.marks.hover,
       trails: this.phase === 'plan' ? this.marks.trails : [],
+      glow: this.phase === 'plan' ? this.marks.glow : [],
+      strong: this.phase === 'plan' ? this.marks.strong : null,
       pulse: reduced ? 1 : Math.sin(now / 240) * 0.5 + 0.5,
     });
     const ctx = this.ctx;

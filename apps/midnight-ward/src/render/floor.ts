@@ -34,6 +34,9 @@ export interface FloorInput {
   pulse: number;
   /** The footprints of the ghosts (F4). Left out, there are none. */
   trails?: readonly Trail[];
+  /** The tiles an item may go to (F5.1), and the one that glows strongest (F2.4). Left out, there are none. */
+  glow?: readonly Tile[];
+  strong?: Tile | null;
 }
 
 /** The ink of a footprint: the ghost's teal, faint. The bar that ends a blocked trail is parchment. */
@@ -74,6 +77,26 @@ export function drawTrails(ctx: CanvasRenderingContext2D, trails: readonly Trail
       ctx.stroke();
       ctx.lineCap = 'butt';
     }
+  }
+}
+
+/** A tile an item may go to: a soft amber fill and a thin ink-amber ring. The strongest tile is filled and ringed more, and pulses. */
+export function drawGlow(ctx: CanvasRenderingContext2D, glow: readonly Tile[], strong: Tile | null, pulse: number, T: number): void {
+  for (const { x, y } of glow) {
+    if (strong && strong.x === x && strong.y === y) continue;
+    ctx.fillStyle = 'rgba(242, 165, 65, .09)';
+    ctx.fillRect(x * T + 14, y * T + 14, T - 28, T - 28);
+    ctx.strokeStyle = 'rgba(255, 205, 130, .38)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x * T + 14, y * T + 14, T - 28, T - 28);
+  }
+  if (strong) {
+    const { x, y } = strong;
+    ctx.fillStyle = `rgba(255, 190, 90, ${0.34 + 0.2 * pulse})`;
+    ctx.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
+    ctx.strokeStyle = `rgba(255, 226, 160, ${0.8 + 0.2 * pulse})`;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(x * T + 6, y * T + 6, T - 12, T - 12);
   }
 }
 
@@ -210,7 +233,7 @@ export class FloorLayer {
     }
 
     const trails = input.trails ?? [];
-    const any = input.ranges.length > 0 || !!input.coach || !!input.hover || !!input.cursor || trails.some((t) => t.prints.length > 0);
+    const any = input.ranges.length > 0 || !!input.coach || !!input.hover || !!input.cursor || trails.some((t) => t.prints.length > 0) || (input.glow?.length ?? 0) > 0 || !!input.strong;
     if (!any && !this.marked) return;
     const ctx = ctxOf(this.marks);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -218,6 +241,7 @@ export class FloorLayer {
     ctx.clearRect(0, 0, map.w * T, map.h * T);
     this.marked = any;
     for (const mark of input.ranges) diamond(ctx, map, mark);
+    drawGlow(ctx, input.glow ?? [], input.strong ?? null, input.pulse, T);
     drawTrails(ctx, trails, T);
 
     if (input.coach) {

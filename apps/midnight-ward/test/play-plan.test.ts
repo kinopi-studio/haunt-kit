@@ -100,7 +100,7 @@ describe('play screen: items', () => {
     q('[data-tool="bell"]').click();
     for (const [x, y] of [[0, 0], [1, 1], [4, 4]] as const) {
       tapTile(scene, x, y);
-      expect(live()).toBe('That tile is not free.');
+      expect(live()).toBe('Bell goes on bare floor. Tap a glowing tile.');
       expect(q('[data-tool="bell"]').getAttribute('aria-label')).toContain('1 left');
     }
     expect(q('[data-tool="bell"]').getAttribute('aria-pressed')).toBe('true');

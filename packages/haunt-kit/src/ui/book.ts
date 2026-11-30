@@ -19,6 +19,8 @@ export interface SpecBookHandlers {
  */
 export interface BookGlyphs {
   slot?: string;
+  /** Words written beside the slot picture (`insert here`). They are drawn only; the button keeps its `aria-label`. */
+  slotText?: string;
   remove?: string;
   tally?: (count: number) => string;
 }
@@ -171,6 +173,8 @@ export class SpecBook {
           button.type = 'button';
           if (glyph) {
             button.insertAdjacentHTML('beforeend', glyph);
+            const words = this.options.glyphs?.slotText;
+            if (words) button.append(h(doc, 'span', 'hk-slot-text', words));
             button.setAttribute('aria-label', row.label);
             button.dataset.tip = row.label;
           }

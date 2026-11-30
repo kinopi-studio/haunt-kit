@@ -21,7 +21,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `intent.test.ts`: 3 moves, stop where blocked with the bar, the whole path on the Prologue, updates with the plan, none in the night.
   - _Requirements: F4.1, F4.2, F4.3, F4.4, F4.5, F4.6_
 
-- [ ] 5.1 Glow, the carried item, carets and whispers
+- [x] 5.1 Glow, the carried item, carets and whispers
   - `glow.ts` (new), `render/floor.ts` (`glow`, `strong`), `screens/play.ts` (the carried item, whispers), `screens/glyphs.ts` (the caret), `styles.css`.
   - Tests: every free tile glows with an item selected, the carry follows a mouse and not a touch, every slot of every page has a caret and `insert here`, each wrong tap gives its whisper, the whisper goes away.
   - _Requirements: F5.1, F5.2, F5.3_

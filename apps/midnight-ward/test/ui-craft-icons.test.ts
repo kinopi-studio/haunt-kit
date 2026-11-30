@@ -548,13 +548,13 @@ describe('ui-craft icons: the dock, the hint, the replay bar, the book, the diar
     expect(css).not.toContain('.dock .hk-position');
   });
 
-  it('U14.3: the open line of a spec page is a plus, the remove control of a card a cross, and the page badge is read and not drawn', () => {
+  it('U14.3: the open line of a spec page is an ink caret with `insert here` (F5.2), the remove control of a card a cross, and the page badge is read and not drawn', () => {
     play();
     host.querySelector<HTMLElement>('.card')!.click();
     const slots = [...host.querySelectorAll<HTMLElement>('.hk-slot')];
     expect(slots.length).toBeGreaterThan(2);
     for (const slot of slots) {
-      expect(slot.textContent).toBe('');
+      expect(slot.textContent).toBe('insert here');
       expect(slot.querySelector('svg')).not.toBeNull();
       expect(slot.getAttribute('aria-label')).toMatch(/^Insert at line \d+$/);
     }
