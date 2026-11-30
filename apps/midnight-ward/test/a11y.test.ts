@@ -94,6 +94,6 @@ describe('accessibility and small screens', () => {
 
   it('M9.5: the stylesheet turns off its own animations and transitions for reduced motion', () => {
     const calm = media('(prefers-reduced-motion: reduce)');
-    for (const part of ['.pulse { animation: none; }', '.dawn-card', '.folio, .btn, .pip, .ink, .toggle, .toggle .caption { transition: none; }']) expect(calm).toContain(part);
+    for (const part of ['.pulse { animation: none; }', '.dawn-card', '.folio, .btn, .pip, .ink, .toggle, .toggle .caption, .menu-item { transition: none; }']) expect(calm).toContain(part);
   });
 });

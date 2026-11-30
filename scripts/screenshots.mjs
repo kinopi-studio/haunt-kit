@@ -173,8 +173,11 @@ async function midnightWard(browser, base) {
       if (!view.desktop) await shot(page, 'midnight-ward-night1-plan-full', view, { fullPage: true });
 
       // The sound toggle.
-      const sound = await page.locator('.btn.mute').first().textContent();
-      if (!/^\s*\S*\s*Sound: (on|off)\s*$/.test(sound ?? '')) fail(`${view.name}: sound button reads "${sound}"`);
+      const sound = page.locator('.toggle.mute').first();
+      const [soundName, soundPressed] = [await sound.getAttribute('aria-label'), await sound.getAttribute('aria-pressed')];
+      if (soundName !== 'Sound' || !/^(true|false)$/.test(soundPressed ?? '')) fail(`${view.name}: the sound toggle is named "${soundName}" with aria-pressed "${soundPressed}"`);
+      const soundBox = await sound.boundingBox();
+      if (!soundBox || soundBox.width < 36 || soundBox.height < 36) fail(`${view.name}: the sound toggle is smaller than 36 px`);
 
       // Mid-replay: the board and the book stay together.
       await page.click('#ring');
@@ -226,7 +229,7 @@ async function midnightWard(browser, base) {
         const { page, context, errors } = await open(browser, view, `${base}/${hash}`);
         await page.waitForTimeout(wait);
         await shot(page, `midnight-ward-${name}`, view);
-        await mustBeVisible(page, `${name}: sound button`, '.btn.mute', view);
+        await mustBeVisible(page, `${name}: sound toggle`, '.toggle.mute', view);
         if (name === 'title') await mustBeVisible(page, 'title: Begin', 'button.primary', view);
         else {
           await mustBeVisible(page, 'nights: pages', 'a.folio', view, 5);

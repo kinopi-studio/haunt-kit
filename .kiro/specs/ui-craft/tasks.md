@@ -12,7 +12,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the older sound tests read the new name and state; the caption is not in the name; the cross is drawn only when off; persistence.
   - _Requirements: U3.1, U3.2, U3.3, U3.4, U3.5, U3.6_
 
-- [ ] 3.1 The title menu
+- [x] 3.1 The title menu
   - `screens/title.ts`, `styles.css`: `Begin`, `Continue`, `The nights` as words with a candle flame; no boxes; the credit at the lower left; balanced text.
   - Tests: the menu items and their routes, `Continue` only after a cleared night, no border on an item, the flame is under reduced motion still.
   - _Requirements: U2.1, U2.2, U2.3, U2.4, U2.5, U2.6_

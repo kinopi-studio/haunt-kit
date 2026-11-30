@@ -154,21 +154,45 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
 /* Title: a picture of its own, drawn on a canvas that fills the window, with the name of the game lit by the candle. */
 .title { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; overflow: hidden; isolation: isolate; background: #060403; --glow: 1; }
 .title-stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
-.title-card { align-self: center; justify-self: start; margin-left: clamp(24px, 6vw, 110px); padding: 24px 0; display: grid; gap: 14px; justify-items: start; text-align: left; max-width: min(560px, 46vw); }
+.title-card { align-self: center; justify-self: start; margin-left: clamp(24px, 6vw, 110px); padding: var(--s3) 0; display: grid; gap: var(--s2); justify-items: start; text-align: left; max-width: min(560px, 46vw); }
 .corner { position: absolute; top: var(--s3); right: max(var(--s3), env(safe-area-inset-right, 0px)); z-index: 3; display: flex; gap: var(--s1); }
-.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--teal); text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
 .title h1 {
-  font-weight: 400; font-size: clamp(48px, 8.2vw, 124px); line-height: .94; letter-spacing: .01em; color: #f3e6c4; text-wrap: balance;
+  font-weight: 400; font-size: clamp(48px, 8.2vw, 124px); line-height: .94; letter-spacing: .01em; color: #f3e6c4; text-wrap: balance; margin-left: -.04em;
   /* Lit by the candle: a warm halo whose size and strength follow the flame (--glow is about 1). */
   text-shadow: 0 2px 0 rgba(0, 0, 0, .65), 0 0 calc(26px * var(--glow)) rgba(242, 165, 65, calc(.42 * var(--glow))), 0 0 calc(70px * var(--glow)) rgba(242, 165, 65, calc(.2 * var(--glow)));
 }
-.tagline { font-style: italic; font-size: clamp(20px, 2.6vw, 34px); color: var(--amber); text-shadow: 0 1px 8px rgba(0, 0, 0, .85); }
-.blurb { color: #cdbd98; max-width: 40ch; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
-.title-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.tagline { font-style: italic; font-size: clamp(20px, 2.6vw, 34px); color: var(--amber); text-shadow: 0 1px 8px rgba(0, 0, 0, .85); text-wrap: balance; }
+.blurb .phrase { display: inline-block; }
+.blurb { color: #d3c4a0; max-width: 40ch; text-shadow: 0 1px 8px rgba(0, 0, 0, .9); text-wrap: balance; }
+/* The menu: words, no boxes. The first is the way in and the strongest thing on the page; the others are one step smaller and dimmer.
+   A candle flame stands in the margin beside the word that has the pointer or the focus. */
+.title-actions { margin-top: var(--s4); }
+.menu { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); justify-items: start; }
+.menu li[hidden] { display: none; }
+.menu-item {
+  position: relative; font: inherit; font-size: clamp(26px, 2.7vw, 34px); line-height: 1.15; color: #d3c4a0; background: none; border: 0; border-radius: 3px;
+  margin: 0; padding: 2px 0; min-height: 40px; cursor: pointer; text-align: left; text-shadow: 0 1px 8px rgba(0, 0, 0, .9);
+  transition: color .18s, transform .08s;
+}
+.menu-item.primary {
+  font-size: clamp(38px, 4.4vw, 54px); color: #f7ecd0;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 calc(18px * var(--glow)) rgba(242, 165, 65, calc(.5 * var(--glow))), 0 0 calc(44px * var(--glow)) rgba(242, 165, 65, calc(.22 * var(--glow)));
+}
+.menu-item::before {
+  content: ""; position: absolute; left: -.9em; top: 50%; width: .5em; height: .9em; margin-top: -.45em; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 28'%3E%3Cpath d='M8 1c4.2 5.2 6.4 9.2 6.4 14.2a6.4 6.4 0 0 1-12.8 0c0-3.2 1.6-5.4 3.2-7.4.4 2.2 1 3.2 2.1 3.8C6.6 8.4 6 4.6 8 1z' fill='%23f2a541'/%3E%3Cpath d='M8 14c2.2 2.4 3.2 3.8 3.2 5.6a3.2 3.2 0 0 1-6.4 0C4.8 17.8 5.8 16.4 8 14z' fill='%23fff2c8'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(242, 165, 65, .85)); transform-origin: 50% 100%; opacity: 0; transition: opacity .15s;
+}
+.menu-item:hover, .menu-item:focus-visible { color: var(--amber); }
+.menu-item:hover::before, .menu-item:focus-visible::before { opacity: 1; animation: menu-flicker 2.4s ease-in-out infinite; }
+.menu-item:active { color: #c98a36; transform: translateY(1px); }
+@keyframes menu-flicker { 0%, 100% { transform: scale(1) rotate(0); } 18% { transform: scale(.94, 1.06) rotate(-3deg); } 41% { transform: scale(1.04, .95) rotate(2deg); } 66% { transform: scale(.96, 1.04) rotate(-1.5deg); } 84% { transform: scale(1.02, .98) rotate(2.5deg); } }
+.credit { position: absolute; left: clamp(24px, 6vw, 110px); bottom: var(--s3); z-index: 2; font-style: italic; font-size: 15px; color: #b7a782; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
 @media (max-aspect-ratio: 21/20) {
   .title-card { align-self: start; justify-self: center; margin: 6vh 20px 0; justify-items: center; text-align: center; max-width: 92vw; }
-  .title h1 { font-size: clamp(46px, 15vw, 96px); }
-  .title-actions { justify-content: center; }
+  .title h1 { font-size: clamp(46px, 15vw, 96px); margin-left: 0; }
+  .menu { justify-items: center; }
+  .credit { left: var(--s3); right: auto; top: 22px; bottom: auto; }
 }
 
 /* Level select: three pages of paper on the desk, each a little crooked, each lifting toward you when you reach for it. */
@@ -525,7 +549,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .folio:focus-visibl
   .pip.now svg { animation: none; }
   .dawn-card { animation: none; opacity: 1; }
   .journal { animation: none; }
-  .folio, .btn, .pip, .ink, .toggle, .toggle .caption { transition: none; }
+  .folio, .btn, .pip, .ink, .toggle, .toggle .caption, .menu-item { transition: none; }
+  .menu-item:hover::before, .menu-item:focus-visible::before { animation: none; }
   .seal-wax { transition: none; }
   .folio:hover, .folio:focus-visible { transform: none; }
   .card, .card:hover:not(:disabled), .card:focus-visible { transition: none; }

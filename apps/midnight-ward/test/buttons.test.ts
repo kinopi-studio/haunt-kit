@@ -50,11 +50,11 @@ describe('buttons', () => {
     expect(css).toMatch(/\.btn:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
   });
 
-  it('A7.1: the primary buttons are brass on every screen: Begin, Ring midnight, Try again and the way on share one look', () => {
+  it('A7.1: the primary buttons are brass on the play screen, in the ledger and on the ending: Ring midnight, Try again and the way on share one look (the title\'s primary is the first menu word, U2.2)', () => {
     expect(rule('.btn.primary')).toMatch(/linear-gradient\(180deg, #f7cf7a/);
     const title = testServices();
     screen = mountTitle(root, title.services, () => {}, { screen: 'title' });
-    expect(root.querySelector('button.primary')!.className).toContain('btn primary');
+    expect(root.querySelector('button.primary')!.className).toContain('menu-item primary');
     screen.destroy();
     root.replaceChildren();
     const play = testServices();
