@@ -443,6 +443,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .pulse.hk-spec::before, .pulse.hk-slot::before, .verdict .page-action.pulse::before, .journal-page .page-action.pulse::before { background: var(--ink-paper); }
 .pulse.hk-spec::before { inset: 3px 6px; }
 .pulse.page-action::before { inset: -9px -16px; }
+/* One pen circle at a time (parchment PM5.2): while the guide's own circle is drawn, the circle of the coach on the same thing is not, so that two loops never lie one over the other like a double outline. */
+body:has(.guide:not([hidden]) [data-guide-aim]:not([hidden])) .pulse::before { display: none; }
 /* The focus of a page action is the same pen circle that the coach draws, not a box (object-ui O1.4): the keyboard still sees where it is. */
 .page-action:focus-visible { outline: 0; }
 .page-action:focus-visible::before {

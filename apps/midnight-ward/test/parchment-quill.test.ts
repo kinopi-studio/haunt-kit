@@ -84,6 +84,10 @@ describe('parchment: quill marks', () => {
     expect(css).toContain('--guide-ink: var(--ink-paper)');
   });
 
+  it('PM5.2: never two loops one over the other: while the guide draws its circle the coach\u2019s ring on the same thing is not drawn', () => {
+    expect(css).toContain('body:has(.guide:not([hidden]) [data-guide-aim]:not([hidden])) .pulse::before { display: none; }');
+  });
+
   it('PM5.3: the arrow is a thin quill stroke: at most 3 px at the tail, a point at the head, no outline, and it can be made shorter', () => {
     for (const length of [72, 56, 40, 28]) {
       const { shaft, head, tip, line } = penArrow(seedOf('x'), length);

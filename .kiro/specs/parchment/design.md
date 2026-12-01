@@ -70,6 +70,39 @@ A seal not earned is the blob outline and the emblem outline twice: a light line
 
 `.play[data-phase="won"] .hk-spec, .play[data-phase="lost"] .hk-spec` get `transform: translateY(3px) scale(.985)`, a smaller softer shadow (`filter: drop-shadow(0 1px 2px ...)`) and `color` mixed toward the paper by `saturate(.8)` on the text only (`.hk-line` has `filter: saturate(.75)`), so the ink is a little paler and no layer covers them. The steps whose spot is the verdict have `dim: false` in `guide.ts`; the veil of the other steps is `rgba(18, 11, 6, .52)`.
 
+## Look passes
+
+Each pass asked of every shot (the dawn, the loss, the Prologue's guide steps, Night I, the level select, the diary, the editor, the ending, at the three sizes): *does this look like real parchment and ink, or a generated UI?*
+
+**Pass 1** (after tasks 2.1 to 9.1) found, and the fix list of this task made right:
+1. The ledger had no ruling at all after the notebook lines went, and when it came back as one tile under the whole page its lines ran through the text of the loss (`2 cards are still in your hand` looked struck). Fix: the drypoint lines are drawn under each block of text, anchored to its foot, so they follow the text wherever the layout puts it (`.verdict p`, `.verdict .head`, `.draw-ledger p`, `.draw-ledger .target`), 0.8 px under the baseline.
+2. The pen circle round `Go to Night I` and `Try again` reached out over the dark wood, where ink on the desk cannot be seen. Fix: its width is clamped to the paper the action is written on (`.verdict`, `.journal-page`, `.draw-ledger`), and its height is a fifth smaller so that it does not touch the line above.
+3. The arrow of the dawn was a 28 px stub from below, beside `The girl`. Fix: every side is tried at one length before the arrow is shortened, so a free side at full length (here: to the right, over empty paper) wins over a stub.
+4. The seals were round discs of one colour whose emblem could not be read. Fix: 11 lumpier points (up to 17 percent), a darker body, an emblem 0.86 of the seal with a lit upper-left edge at 0.95.
+5. The challenge seal sat on the third seal at 1280 px. Fix: seals of a folio are 31 px on a desk, the challenge seal is 8 px from the edge.
+6. The diary shot was taken half faded in and the pen circle half drawn. Fix: the screenshot waits 700 ms.
+
+**Pass 2** (after the fixes, the full set retaken) found, and fixed:
+1. Two loops one over the other at the dawn of Night I (the coach's `.pulse` ring and the guide's circle). Fix: `body:has(.guide ... [data-guide-aim])` hides the coach's ring while the guide draws its own.
+2. The fold of a spec page was a hard dark triangle, a UI dog-ear. Fix: a softer fold, parchment to shadow over four stops.
+3. The flat light band behind a struck line (`--mk-struck-bg`) was nearly white. Fix: `rgba(238, 226, 192, .8)`.
+
+What still reads as a little generated, and is left: the spec page's `hk-mark-lit` band (a dark strip with amber text) in the replay is the kit's own mark and keeps its CCTV-like look; the brass rivets of the board's frame are CSS radial gradients (not a seal).
+
+Measured, not guessed: a texture takes a median of 3.40 ms to paint in the browser (`data-parchment-ms`) and under 5 ms in the test; the guide's arrow was checked against every text box at 45 steps over the three sizes (sides taken: above 27, right 12, below 3, left 3); `pnpm perf` held 60.2 frames per second; the Prologue is won in 8 clicks.
+
 ## Before and after
 
-Filled in by the last task.
+| Surface | Before | After |
+|---|---|---|
+| Ledger (loss and dawn) | Flat cream with blue-grey notebook lines, a zig-zag edge, glossy orange seals, a marker underline | Painted vellum with foxing and a burnt wavy edge, drypoint lines under each line of text and one red-brown margin line, iron-gall ink, dark amber wax seals, a 5 px tapering quill underline |
+| Spec pages | One cream, zig-zag edge, dimmed by the guide's grey veil under an open ledger | Own variant of the painted vellum each; under a ledger they lie 4 px lower, softer shadow, paler ink, no veil |
+| Cards | The same cream and ruling, four zig-zag edges | Four variants of the wide vellum, wavy edges, tilt kept |
+| Tutorial and hint slips | Cream slip with torn polygon | Wide vellum, the ghost's hint in teal iron-gall ink on it |
+| Diary | Cream, notebook lines, one deckle | Page vellum with a burnt edge, no ruling |
+| Level-select pages | Six cream pages with six polygons, gradient stamps and orange seals | Six variants of page vellum, wax stamps and seals, blind impressions for what is not earned, challenge and ink seals as impressions or wax |
+| Editor | Ruled cream count, cream room grid | The count is a ledger (drypoint, margin line), the room grid is vellum |
+| Tooltips | A flat cream tag with a polygon edge | A small parchment tag of the wide vellum with a soft drop shadow |
+| Ending | Cream strips with orange seals | Vellum strips with wax seals and blind impressions |
+| Pen circle | Three loops over a dark under-stroke, white, like a sticker border | One thin loop that crosses itself once, ink on paper, chalk on the desk |
+| Arrow | A thick white brush arrow that crossed `The girl` | A thin quill arrow, routed to a free side or shortened or left out; checked against every text box |
