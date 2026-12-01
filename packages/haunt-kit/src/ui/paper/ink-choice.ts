@@ -12,7 +12,7 @@ export interface InkChoiceOptions {
   value?: string;
   /** A name the app can find the word by (`data-field`). */
   field?: string;
-  /** What the word shows in its sentence, when it differs from the label in the list (`the jump-scare` is `jump-scare` after THE). */
+  /** What the word shows in its sentence, when it differs from the label in the list (`the lamp` is `lamp` after THE). */
   display?: (option: ChoiceOption) => string;
   /** The player chose a word, by tap or by key. It is not called by `value = ...`. */
   onChange(value: string): void;
