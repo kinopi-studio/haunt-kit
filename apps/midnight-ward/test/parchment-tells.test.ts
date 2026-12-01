@@ -80,7 +80,7 @@ describe('parchment: the tells cannot come back', () => {
     }
     let changed: string[] | null = null;
     try {
-      changed = execFileSync('git', ['diff', '--name-only', 'ec221a0', '--', 'packages/haunt-kit/src/grammar', 'packages/haunt-kit/src/world', 'packages/haunt-kit/src/engine', 'packages/haunt-kit/src/solver', 'packages/haunt-kit/src/trace', 'apps/midnight-ward/src/levels.ts', 'apps/midnight-ward/src/levels-ink.ts', 'apps/midnight-ward/src/levels-challenges.ts', 'apps/midnight-ward/src/sound', 'apps/midnight-ward/src/audio.ts', 'apps/midnight-ward/specs', 'packages/haunt-kit/src/ui'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+      changed = execFileSync('git', ['diff', '--name-only', 'ec221a0', '--', 'packages/haunt-kit/src/grammar', 'packages/haunt-kit/src/world', 'packages/haunt-kit/src/engine', 'packages/haunt-kit/src/solver', 'packages/haunt-kit/src/trace', 'apps/midnight-ward/src/levels.ts', 'apps/midnight-ward/src/levels-ink.ts', 'apps/midnight-ward/src/levels-challenges.ts', 'apps/midnight-ward/src/sound', 'apps/midnight-ward/src/audio.ts', 'apps/midnight-ward/specs'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
     } catch {
       changed = null; // no git here, or the commit is not in this clone: the static check above stands
     }

@@ -79,13 +79,13 @@ describe('object-ui: the hand', () => {
   });
 
   it('O3.1: the edge of a paper is no longer a polygon of the hand: the hand makes no edge, and the stylesheet has no --edge-N (parchment P1.6)', () => {
-    const source = read('apps/midnight-ward/src/screens/hand.ts');
+    const source = read('packages/haunt-kit/src/ui/paper/quill.ts');
     expect(source).not.toMatch(/export function edge|EDGES|edgeDeclarations/);
     expect(read('apps/midnight-ward/src/styles.css')).not.toMatch(/--edge-\d/);
   });
 
   it('O3.5: the edges and tilts are fixed: no random and no clock in the hand, and none under the screens that use it at render time', () => {
-    const source = read('apps/midnight-ward/src/screens/hand.ts').replace(/\/\*[\s\S]*?\*\//g, '');
+    const source = read('packages/haunt-kit/src/ui/paper/quill.ts').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(source).not.toMatch(/Math\.random|Date\.now|new Date|performance\.now|crypto/);
   });
 

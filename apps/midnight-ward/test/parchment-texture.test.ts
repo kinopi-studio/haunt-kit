@@ -34,7 +34,7 @@ describe('parchment texture (render/parchment.ts)', () => {
   });
 
   it('PM1.2: the painter reads no clock, no Math.random and no DOM', () => {
-    const source = readFileSync(join(import.meta.dirname, '../src/render/parchment.ts'), 'utf8');
+    const source = readFileSync(join(import.meta.dirname, '../../../packages/haunt-kit/src/ui/paper/parchment.ts'), 'utf8');
     const code = source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(code).not.toMatch(/Math\.random|Date\.|performance\.|document\.|window\.|new Image|canvas/i);
   });

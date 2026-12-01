@@ -25,6 +25,8 @@ export interface BookActorView {
   title: string;
   /** Small text right of the title, such as a file name. */
   badge?: string;
+  /** Words in italic right after the title (`its spec`), drawn as part of the heading. */
+  subtitle?: string;
   /** 0 to 1. Sets `--hk-tension` on the page, which curls its corner. */
   tension?: number;
   lines: BookLineView[];
@@ -40,6 +42,8 @@ export interface BookView {
   bleed?: ReadonlySet<number>;
   /** Show an insertion slot before every line and after the last. */
   slots?: boolean;
+  /** With `slots`: only the pages of these actors get slots. Absent: every page. */
+  slotActors?: readonly string[];
   /** Give lines with origin `card` a remove control. */
   removable?: boolean;
   /** Play the burn, gild, bleed and strike animations. */
@@ -111,6 +115,7 @@ export interface ActorModel {
   id: string;
   title: string;
   badge: string;
+  subtitle: string | undefined;
   tension: number;
   rows: BookRow[];
   notes: BookNote[];
@@ -127,7 +132,7 @@ export function bookModel(view: BookView): BookModel {
     actors: view.actors.map((actor) => {
       const rows: BookRow[] = [];
       const slot = (at: number): void => {
-        if (view.slots) rows.push({ kind: 'slot', actor: actor.id, at, label: `Insert at line ${at + 1}` });
+        if (view.slots && (view.slotActors === undefined || view.slotActors.includes(actor.id))) rows.push({ kind: 'slot', actor: actor.id, at, label: `Insert at line ${at + 1}` });
       };
       actor.lines.forEach((line, index) => {
         slot(index);
@@ -161,6 +166,7 @@ export function bookModel(view: BookView): BookModel {
         id: actor.id,
         title: actor.title,
         badge: actor.badge ?? '',
+        subtitle: actor.subtitle,
         tension: Number.isFinite(tension) ? Math.min(1, Math.max(0, tension)) : 0,
         rows,
         notes: actor.notes ?? [],

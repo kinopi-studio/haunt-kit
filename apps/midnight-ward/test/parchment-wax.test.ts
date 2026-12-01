@@ -9,7 +9,7 @@ import { seedOf } from '../src/screens/hand';
 import { blob, blobPoints, waxSeal } from '../src/screens/wax';
 
 const css = readFileSync(join(import.meta.dirname, '../src/styles.css'), 'utf8');
-const source = readFileSync(join(import.meta.dirname, '../src/screens/wax.ts'), 'utf8');
+const source = readFileSync(join(import.meta.dirname, '../../../packages/haunt-kit/src/ui/paper/wax.ts'), 'utf8');
 
 describe('parchment: wax seals', () => {
   it('PM4.1: an earned seal is an irregular blob of dark amber wax with a raised rim, and has no gradient and no round disc', () => {

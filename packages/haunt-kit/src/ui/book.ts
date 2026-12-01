@@ -94,8 +94,9 @@ export class SpecBook {
     const model = bookModel(view);
     const structure = JSON.stringify([
       view.slots === true,
+      view.slotActors ?? null,
       view.removable === true,
-      model.actors.map((a) => [a.id, a.rows.map((r) => (r.kind === 'line' ? r.id : `s${r.at}`))]),
+      model.actors.map((a) => [a.id, a.subtitle !== undefined, a.rows.map((r) => (r.kind === 'line' ? r.id : `s${r.at}`))]),
     ]);
     if (structure !== this.structure) {
       this.rebuild(model.actors);
@@ -109,6 +110,8 @@ export class SpecBook {
       page.style.setProperty('--hk-tension', String(actor.tension));
       page.querySelector('.hk-title')!.textContent = actor.title;
       page.querySelector('.hk-badge')!.textContent = actor.badge;
+      const subtitle = page.querySelector('.hk-subtitle');
+      if (subtitle) subtitle.textContent = actor.subtitle ?? '';
       this.patchNotes(actor, page);
       for (const row of actor.rows) {
         if (row.kind === 'line') this.patchLine(row, order++);
@@ -220,7 +223,9 @@ export class SpecBook {
       const page = h(doc, 'article', 'hk-spec');
       page.dataset.actor = actor.id;
       const head = h(doc, 'h3', 'hk-head');
-      head.append(h(doc, 'span', 'hk-title'), h(doc, 'span', 'hk-badge'));
+      head.append(h(doc, 'span', 'hk-title'));
+      if (actor.subtitle !== undefined) head.append(h(doc, 'span', 'hk-subtitle'));
+      head.append(h(doc, 'span', 'hk-badge'));
       const list = h(doc, 'ol', 'hk-lines');
       for (const row of actor.rows) {
         const item = h(doc, 'li');

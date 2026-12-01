@@ -123,7 +123,7 @@ describe('the challenge seal on the level select', () => {
       expect(GLYPH[name]).toContain('aria-hidden="true"');
       expect(GLYPH[name]).toContain('currentColor');
     }
-    const glyphs = readFileSync(join(import.meta.dirname, '../src/screens/glyphs.ts'), 'utf8');
+    const glyphs = readFileSync(join(import.meta.dirname, '../../../packages/haunt-kit/src/ui/paper/glyphs.ts'), 'utf8');
     expect(glyphs).toMatch(/challenge: \{ contour:/);
     expect(glyphs).toMatch(/lock: \{\s+contour:/);
     expect(readFileSync(join(import.meta.dirname, '../src/screens/dom.ts'), 'utf8')).not.toMatch(/<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3\.6l/);

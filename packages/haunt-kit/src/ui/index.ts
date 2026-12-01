@@ -9,3 +9,4 @@ export { SpecBook } from './book';
 export type { BookGlyphs, BookTerms, SlotRef, SpecBookHandlers, SpecBookOptions, TermRef } from './book';
 export { DEFAULT_INTERVAL_MS, ReplayBar, replayBarModel } from './replay-bar';
 export type { ReplayBarModel, ReplayBarOptions, ReplayGlyphs, ReplaySpeed } from './replay-bar';
+export * from './paper/index';

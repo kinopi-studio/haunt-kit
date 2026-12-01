@@ -94,7 +94,7 @@ describe('parchment: ink, ruling and the margin line', () => {
     expect(lines.body).toContain('background: var(--drypoint) 0 100% / 256px 92px repeat');
     expect(rules().find((r2) => r2.selector === '.verdict .head, .draw-ledger .draw-count')!.body).toContain('var(--drypoint-one) 0 100% / 256px 23px repeat-x');
     expect(css).not.toContain('--rule-y');
-    const source = readFileSync(join(import.meta.dirname, '../src/screens/hand.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const source = readFileSync(join(import.meta.dirname, '../../../packages/haunt-kit/src/ui/paper/quill.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(source).not.toMatch(/Math\.random|Date\.now/);
   });
 });
