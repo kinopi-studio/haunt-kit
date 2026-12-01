@@ -40,10 +40,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `apps/midnight-ward/test/parchment-everywhere-tells.test.ts`: the seven tells over the three apps and the theme, with fixtures that prove it bites.
   - _Requirements: PE6.1, PE6.2, PE6.3_
 
-- [ ] 9.1 Look at it, fix it, look again
+- [x] 9.1 Look at it, fix it, look again
   - `pnpm build`, `pnpm screenshots`: all three apps at the three sizes, two passes with the question `does this look like parchment and ink in a real workshop, or a generated web UI?`; list what still looked generated, fix it, retake; update `manifest.json`; fill the before and after list in the design.
   - _Requirements: PE7.2, PE7.4, PE7.5_
 
-- [ ] 10.1 Final checks
+- [x] 10.1 Final checks
   - `test/parchment-everywhere-coverage.test.ts`: every id has a test, every task is ticked; `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/new-player.mjs` pass.
   - _Requirements: PE7.1, PE7.3_
