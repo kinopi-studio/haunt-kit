@@ -125,7 +125,7 @@ describe('Scare Cue on a desktop window', () => {
     const stage = root.querySelector('.sc-stage')!;
     expect(names(stage)).toEqual(['sc-left', 'sc-right']);
     const left = root.querySelector('.sc-left')!;
-    expect([...left.children].map((c) => c.className)).toEqual(['sc-monitor', 'sc-controls']);
+    expect([...left.children].map((c) => c.className)).toEqual(['sc-bezel', 'sc-controls']);
     expect(left.querySelector('.sc-check')).not.toBeNull();
     const right = root.querySelector('.sc-right')!;
     expect([...right.children].map((c) => c.className.split(' ')[0])).toEqual(['sc-verdict', 'sc-composer', 'sc-book', 'sc-safety', 'sc-report']);
@@ -152,7 +152,7 @@ describe('Scare Cue on a desktop window', () => {
 
   it('P5.5: on desktop the three presets stand in one row and the composer is compact', () => {
     expect(rule(desktop, '.sc-presets')).toMatch(/grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-    expect(rule(desktop, '.sc-composer')).toMatch(/padding: 8px 10px/);
+    expect(rule(desktop, '.sc-composer')).toMatch(/padding: 12px 18px 12px/);
     mount();
     expect(root.querySelectorAll('.sc-presets .sc-preset')).toHaveLength(3);
     // Below 861 px the presets keep their single column.

@@ -13,3 +13,4 @@ export { InkChoice } from './ink-choice';
 export type { ChoiceOption, InkChoiceOptions } from './ink-choice';
 export { PAPER_THEME_STYLE_ID, installPaperTheme, paperThemeCss } from './theme';
 export { DESK_PLANKS } from './desk';
+export { manicule, sealMark, stampButton } from './parts';

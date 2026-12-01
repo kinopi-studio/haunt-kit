@@ -6,6 +6,7 @@ import { safeStorage } from '../src/storage';
 import type { StorageLike } from '../src/storage';
 import { fakeCtx } from './fixtures/fake-ctx';
 import { testServices } from './fixtures/services';
+import { words } from './fixtures/words';
 import type { TestServices } from './fixtures/services';
 
 let root: HTMLElement;
@@ -89,9 +90,7 @@ describe('coach view', () => {
     click('[data-preset="jump-scare-fix"]');
     click('.sc-insert');
     click('[data-preset="exit-light-fix"]');
-    const at = q<HTMLSelectElement>('.sc-composer [data-field="at"]');
-    at.value = '1';
-    at.dispatchEvent(new Event('change', { bubbles: true }));
+    words(root).choose('at', '1');
     click('.sc-insert');
     run();
     expect(text()).toContain('Your rule is shadowed');

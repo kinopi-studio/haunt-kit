@@ -50,7 +50,7 @@ describe('Scare Cue on a phone', () => {
   });
 
   it('P5.4: it takes its own place in the page, between the monitor and the Check button', () => {
-    expect(order(stacked, '.sc-monitor')).toBeLessThan(order(stacked, '.sc-coach'));
+    expect(order(stacked, '.sc-bezel')).toBeLessThan(order(stacked, '.sc-coach'));
     expect(order(stacked, '.sc-coach')).toBeLessThan(order(stacked, '.sc-controls'));
     const rest = ['.sc-controls', '.sc-verdict', '.sc-composer', '.sc-book', '.sc-safety', '.sc-report'].map((s) => order(stacked, s));
     expect(rest).toEqual([...rest].sort((a, b) => a - b));

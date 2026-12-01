@@ -12,6 +12,8 @@ export interface InkChoiceOptions {
   value?: string;
   /** A name the app can find the word by (`data-field`). */
   field?: string;
+  /** What the word shows in its sentence, when it differs from the label in the list (`the jump-scare` is `jump-scare` after THE). */
+  display?: (option: ChoiceOption) => string;
   /** The player chose a word, by tap or by key. It is not called by `value = ...`. */
   onChange(value: string): void;
 }
@@ -195,8 +197,9 @@ export class InkChoice {
 
   private paint(): void {
     const chosen = this.opts.find((o) => o.value === this.current);
-    this.button.textContent = chosen?.label ?? '';
+    this.button.textContent = chosen ? (this.config.display?.(chosen) ?? chosen.label) : '';
     this.button.dataset.value = this.current;
+    this.button.value = this.current;
     for (const item of this.list.children) item.setAttribute('aria-selected', String((item as HTMLElement).dataset.value === this.current));
   }
 

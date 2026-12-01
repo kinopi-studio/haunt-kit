@@ -116,7 +116,7 @@ export function paperThemeCss(): string {
   content: ""; position: static; translate: none; flex: 0 0 110px; height: 6px; margin-top: 12px; padding: 0; z-index: auto; box-shadow: none; border-radius: 0; opacity: 1; pointer-events: none;
   background: currentColor; -webkit-mask: var(--caret-line) 0 0 / 100% 100% no-repeat; mask: var(--caret-line) 0 0 / 100% 100% no-repeat; transform: scaleY(1); transform-origin: left center; transition: transform .15s;
 }
-.hk-paper .hk-slot.hk-hot::after { transform: scaleY(1.8); }
+.hk-paper .hk-slot.hk-hot::after { transform: scaleY(1.25); }
 .hk-paper .hk-slot svg, .hk-paper .hk-rm svg { width: 18px; height: 18px; display: block; }
 .hk-paper .hk-slot-text { font-style: italic; margin-left: var(--s1); opacity: 0; transition: opacity .15s; }
 .hk-paper .hk-slot:focus-visible .hk-slot-text, .hk-paper .hk-slot.hk-hot .hk-slot-text { opacity: 1; }
@@ -285,7 +285,38 @@ ${variants}
 .hk-paper .hk-subtitle { font-style: italic; font-size: 16px; color: var(--ink-label); }
 .hk-paper .hk-head { align-items: baseline; flex-wrap: wrap; }
 
+/* The replay bar on paper: engraved glyphs in ink, a brass rule engraved with twelve ticks and a wax thumb. A native range input, so the pointer and the keys work as they do everywhere. */
+.hk-paper .hk-replay { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--ink-bright); font-family: var(--font-rule); }
+.hk-paper .hk-replay button {
+  position: relative; margin: 0; min-width: 36px; min-height: 36px; padding: 4px 6px; font: inherit; font-size: 20px; color: var(--ink-bright); background-color: transparent; border: 0; border-radius: 0; box-shadow: none; cursor: pointer;
+  transition: color .15s, background-color .15s;
+}
+.hk-paper .hk-replay button::before {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 4px; height: 6px; pointer-events: none; background: currentColor; -webkit-mask: var(--ink-line) 0 0 / 100% 100% no-repeat; mask: var(--ink-line) 0 0 / 100% 100% no-repeat;
+  transform: scaleX(0); transform-origin: left center; transition: transform .22s ease-out;
+}
+.hk-paper .hk-replay button:hover:not(:disabled)::before, .hk-paper .hk-replay button:focus-visible::before { transform: scaleX(1); }
+.hk-paper .hk-replay button:hover:not(:disabled), .hk-paper .hk-replay button:focus-visible { color: #fff3d2; }
+.hk-paper .hk-replay button:active:not(:disabled) { color: var(--ink-quiet); transform: translateY(1px); transition-duration: .05s; }
+.hk-paper .hk-replay button:disabled { opacity: 1; cursor: default; }
+.hk-paper .hk-replay button:disabled > * { opacity: .4; }
+.hk-paper .hk-replay .hk-play { padding-inline: 10px; color: #fff3d2; }
+.hk-paper .hk-replay .hk-play::before { background: currentColor; transform: scaleX(1); }
+.hk-paper .hk-replay .hk-speed { font-family: var(--font-mono); font-size: 13px; }
+.hk-paper .hk-replay .hk-speed[aria-pressed="true"] { color: #fff3d2; }
+.hk-paper .hk-replay button svg { width: 20px; height: 20px; display: block; }
+.hk-paper .hk-scrub {
+  -webkit-appearance: none; appearance: none; flex: 1 1 140px; min-width: 90px; height: 36px; margin: 0; padding: 0; cursor: pointer; background-color: transparent;
+  background-image: var(--replay-ticks), var(--replay-bar); background-repeat: no-repeat; background-position: 7px 50%, 0 50%; background-size: calc(100% - 14px) 20px, 100% 12px;
+}
+.hk-paper .hk-scrub::-webkit-slider-runnable-track { height: 36px; background: transparent; border-radius: 0; }
+.hk-paper .hk-scrub::-moz-range-track { height: 36px; background: transparent; border-radius: 0; }
+.hk-paper .hk-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 20px; margin-top: 8px; border-radius: 50% 50% 50% 50% / 36% 36% 64% 64%; background: var(--wax-thumb); border: 1.5px solid #3a1f08; border-top-color: #c4883a; border-left-color: #b07a34; box-shadow: none; }
+.hk-paper .hk-scrub::-moz-range-thumb { width: 11px; height: 17px; border-radius: 50% 50% 50% 50% / 36% 36% 64% 64%; background: var(--wax-thumb); border: 1.5px solid #3a1f08; border-top-color: #c4883a; border-left-color: #b07a34; box-shadow: none; }
+@media (pointer: coarse) { .hk-paper .hk-replay button { min-width: 44px; min-height: 44px; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .hk-paper .hk-replay button, .hk-paper .hk-replay button::before,
   .hk-paper .hk-ink, .hk-paper .hk-ink::before, .hk-paper .hk-stamp-seal, .hk-paper .hk-word { transition: none; }
   .hk-paper [data-guide-aim]::after { animation: none; }
   .hk-paper .hk-slot::after { transition: none; }

@@ -1,4 +1,4 @@
-import { ReplayBar } from 'haunt-kit';
+import { ReplayBar, UI_GLYPH } from 'haunt-kit';
 import type { ReplayAction, ReplayState } from 'haunt-kit';
 import type { Services } from '../app';
 import { el } from '../dom';
@@ -18,6 +18,8 @@ const NOISE_EVERY_MS = 80;
 
 export interface MonitorOptions {
   onReplay(state: ReplayState, action: ReplayAction): void;
+  /** Where the replay bar stands. Absent: inside the monitor, under the screen. Scare Cue puts it on the bezel, in ink (parchment-everywhere PE4.6). */
+  replayRoot?: HTMLElement;
 }
 
 /**
@@ -55,15 +57,20 @@ export class MonitorView {
     this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'CCTV view of the garage haunt');
     const bar = el(this.doc, 'div', 'sc-monitor-bar');
-    const replay = el(this.doc, 'div', 'sc-replay');
+    const replay = options.replayRoot ?? el(this.doc, 'div', 'sc-replay');
     this.status = el(this.doc, 'p', 'sc-status');
     this.status.setAttribute('role', 'status');
-    bar.append(replay, this.status);
+    if (!options.replayRoot) bar.append(replay);
+    bar.append(this.status);
     // The screen is the box the picture is fitted to. On desktop it takes the height the other parts leave.
     this.screen = el(this.doc, 'div', 'sc-screen');
     this.screen.append(this.canvas);
     root.append(this.screen, bar);
-    this.replay = new ReplayBar(replay, { tickWord: 'Bell', length: 0, onChange: options.onReplay });
+    // On the bezel the controls are engraved glyphs in ink, as in Midnight Ward; inside the monitor they are the text buttons of the kit.
+    const glyphs = options.replayRoot
+      ? { start: UI_GLYPH.toStart, back: UI_GLYPH.stepBack, play: UI_GLYPH.play, pause: UI_GLYPH.pause, replay: UI_GLYPH.replay, step: UI_GLYPH.stepForward, end: UI_GLYPH.toEnd }
+      : undefined;
+    this.replay = new ReplayBar(replay, { tickWord: 'Bell', length: 0, onChange: options.onReplay, glyphs });
     this.noise = createNoiseTile(this.doc);
     this.noise?.refresh(0.12);
     this.ctx = this.canvas.getContext('2d');

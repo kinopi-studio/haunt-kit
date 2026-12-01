@@ -67,7 +67,8 @@ describe('build and boundaries', () => {
 
   it('C1.3: the css loads nothing from the network', () => {
     const css = readFileSync(join(app, 'src/styles.css'), 'utf8');
-    expect(css).not.toMatch(/url\(|@import/);
+    // A drawing in a data URI (a screw) is not a request: nothing is fetched.
+    expect(css).not.toMatch(/url\((?!["']?data:)|@import/);
   });
 
   it('C1.4: localStorage is read and written only in storage.ts', () => {

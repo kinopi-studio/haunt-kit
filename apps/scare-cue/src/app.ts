@@ -1,4 +1,4 @@
-import { SpecBook, bookState, recordMoves } from 'haunt-kit';
+import { SpecBook, UI_GLYPH, bookState, recordMoves, stampButton } from 'haunt-kit';
 import type { Recording, ReplayAction, ReplayState } from 'haunt-kit';
 import { coachStep } from './coach';
 import type { CoachInput, CoachTarget } from './coach';
@@ -78,10 +78,10 @@ export class ScareCueApp {
     this.doc = root.ownerDocument;
     this.progress = new Progress(services.storage);
     this.coachShown = !this.progress.coachDone();
-    this.element = el(this.doc, 'div', 'sc-app');
+    this.element = el(this.doc, 'div', 'sc-app hk-paper');
 
     const top = el(this.doc, 'header', 'sc-top');
-    const kit = el(this.doc, 'span', 'sc-kit', 'Same rule engine and spec book as ');
+    const kit = el(this.doc, 'span', 'sc-kit', 'The same rule engine and spec book as ');
     const link = el(this.doc, 'a', '', 'Midnight Ward');
     link.href = '../midnight-ward/';
     kit.append(link);
@@ -100,14 +100,18 @@ export class ScareCueApp {
 
     const monitorRoot = el(this.doc, 'section');
     const controls = el(this.doc, 'div', 'sc-controls');
-    this.checkButton = el(this.doc, 'button', 'sc-btn primary sc-check', 'Check all visitor paths');
-    this.checkButton.type = 'button';
-    this.clearButton = el(this.doc, 'button', 'sc-btn sc-clear', 'Remove all rules');
+    // The one primary of the screen is a wax stamp; the other action is ink.
+    this.checkButton = stampButton(this.doc, 'Check all visitor paths', UI_GLYPH.tick, 'sc-check');
+    this.clearButton = el(this.doc, 'button', 'hk-ink sc-clear', 'Remove all rules');
     this.clearButton.type = 'button';
     controls.append(this.checkButton, this.clearButton);
     const verdictRoot = el(this.doc, 'section');
     const reportRoot = el(this.doc, 'section');
-    left.append(monitorRoot, controls);
+    // The monitor stands in its bezel on the bench.
+    const bezel = el(this.doc, 'div', 'sc-bezel');
+    const replayRoot = el(this.doc, 'div', 'sc-replay');
+    bezel.append(monitorRoot, replayRoot);
+    left.append(bezel, controls);
 
     const composerRoot = el(this.doc, 'form', '');
     const bookRoot = el(this.doc, 'section', 'sc-book');
@@ -124,7 +128,7 @@ export class ScareCueApp {
     this.element.append(top, lede, coachRoot, stage, foot);
     root.replaceChildren(this.element);
 
-    this.monitor = new MonitorView(monitorRoot, services, { onReplay: (state, action) => this.onReplay(state, action) });
+    this.monitor = new MonitorView(monitorRoot, services, { onReplay: (state, action) => this.onReplay(state, action), replayRoot });
     this.coach = new CoachView(coachRoot, {
       onHide: () => {
         this.progress.markCoachDone();
@@ -145,7 +149,18 @@ export class ScareCueApp {
         this.render();
       },
     });
-    this.book = new SpecBook(bookRoot, { onRemove: (lineId) => this.removeLine(lineId) });
+    this.book = new SpecBook(
+      bookRoot,
+      {
+        onRemove: (lineId) => this.removeLine(lineId),
+        // The caret of the line a rule goes at: a mark in the margin of the page of the prop being written.
+        onSlot: (actor, at) => {
+          this.composer = clampLine({ ...this.composer, actor, at }, this.rules);
+          this.render();
+        },
+      },
+      { glyphs: { slot: UI_GLYPH.caret, slotText: 'insert here', remove: UI_GLYPH.close } },
+    );
     this.safety = new SafetyPanel(safetyRoot);
     this.checkButton.addEventListener('click', () => this.check());
     this.clearButton.addEventListener('click', () => this.changeRules(clearRules(this.rules)));
@@ -239,8 +254,9 @@ export class ScareCueApp {
     const struck = footage && this.failure?.blamed && cursor === recording.traces.length ? [this.failure.blamed.lineId] : [];
     const state = footage ? bookState(recording, cursor, { struck }) : null;
     this.book.update(
-      propsBookView(recording.frames[cursor]!, registry, { marks: state?.marks, tally: state?.tally, animate: !this.services.reducedMotion() }),
+      propsBookView(recording.frames[cursor]!, registry, { marks: state?.marks, tally: state?.tally, animate: !this.services.reducedMotion(), slotsFor: this.composer.actor }),
     );
+    this.book.setHotSlot({ actor: this.composer.actor, at: this.composer.at });
 
     this.safety.update(footage ? this.outcome!.properties : null);
     this.verdict.update(footage ? this.outcome : null, this.failure);
@@ -304,6 +320,7 @@ export class ScareCueApp {
 
   destroy(): void {
     this.coach.show(null, null, false);
+    this.coach.destroy();
     this.cancelBeat?.();
     this.monitor.destroy();
     this.book.destroy();

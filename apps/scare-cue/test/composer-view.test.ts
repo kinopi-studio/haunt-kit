@@ -6,6 +6,7 @@ import { registry } from '../src/level';
 import { composerOptions } from '../src/composer';
 import { LIMIT_TEXT } from '../src/view/composer';
 import { testServices } from './fixtures/services';
+import { words } from './fixtures/words';
 
 let root: HTMLElement;
 let app: ScareCueApp;
@@ -20,21 +21,24 @@ afterEach(() => app.destroy());
 
 const q = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
 const qa = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
-const field = (name: string) => q<HTMLSelectElement>(`.sc-composer [data-field="${name}"]`);
-const choose = (name: string, value: string) => {
-  const select = field(name);
-  select.value = value;
-  select.dispatchEvent(new Event('change', { bubbles: true }));
-};
+const field = (name: string) => words(root).field(name);
+const choose = (name: string, value: string) => words(root).choose(name, value);
+const options = (name: string) => words(root).options(name);
 const insert = () => q<HTMLButtonElement>('.sc-insert').click();
 const preset = (id: string) => q<HTMLButtonElement>(`[data-preset="${id}"]`).click();
 const lines = (actor: string) => qa(`.hk-spec[data-actor="${actor}"] .hk-txt`).map((n) => n.textContent);
-const options = (name: string) => [...field(name).options].map((o) => [o.value, o.textContent]);
 
 describe('composer view', () => {
-  it('C2.1: there is a dropdown for the keyword, the condition, the prop, the action and the line', () => {
-    expect(qa('.sc-composer select').map((s) => s.dataset.field)).toEqual(['kw', 'cond', 'actor', 'act', 'at']);
-    for (const select of qa('.sc-composer select')) expect(select.getAttribute('aria-label')).toBeTruthy();
+  it('C2.1: the keyword, the condition, the prop and the action are ink words of the sentence, and the line is a caret in the margin of the prop\'s page', () => {
+    expect(qa('.sc-composer select')).toHaveLength(0);
+    expect(qa('.sc-composer .hk-word').map((s) => s.dataset.field)).toEqual(['kw', 'cond', 'actor', 'act']);
+    for (const word of qa('.sc-composer .hk-word')) {
+      expect(word.tagName).toBe('BUTTON');
+      expect(word.getAttribute('aria-label')).toBeTruthy();
+      expect(word.getAttribute('aria-haspopup')).toBe('listbox');
+    }
+    expect(qa('.hk-spec[data-actor="jump-scare"] .hk-slot').map((b) => b.getAttribute('aria-label'))).toEqual(['Insert at line 1', 'Insert at line 2']);
+    expect(qa('.hk-spec[data-actor="fog machine"] .hk-slot')).toHaveLength(0);
     expect(q('.sc-composer').getAttribute('aria-label')).toBe('Rule composer');
   });
 

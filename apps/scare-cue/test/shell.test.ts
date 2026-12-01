@@ -28,11 +28,12 @@ const qa = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector
 const q = (selector: string) => root.querySelector<HTMLElement>(selector)!;
 
 describe('page shell', () => {
-  it('C6.1: the three props are shown with the kit\'s spec book, each titled and badged with its spec file', () => {
+  it('C6.1: the three props are shown with the kit\'s spec book, each titled by the prop\'s name with its spec in italic', () => {
     const pages = qa('.sc-book .hk-spec');
     expect(pages.map((p) => p.dataset.actor)).toEqual(['jump-scare', 'fog machine', 'exit light']);
     expect(pages.map((p) => p.querySelector('.hk-title')!.textContent)).toEqual(['The jump-scare', 'The fog machine', 'The exit light']);
-    expect(pages.map((p) => p.querySelector('.hk-badge')!.textContent)).toEqual(['specs/props.md', 'specs/props.md', 'specs/props.md']);
+    expect(pages.map((p) => p.querySelector('.hk-subtitle')!.textContent)).toEqual(['its spec', 'its spec', 'its spec']);
+    expect(qa('.sc-book').map((b) => b.textContent).join('')).not.toMatch(/specs\/props\.md/);
     expect(pages.map((p) => p.querySelectorAll('.hk-line').length)).toEqual([1, 2, 2]);
     expect(q('.sc-book').classList.contains('hk-book')).toBe(true);
   });
@@ -40,7 +41,7 @@ describe('page shell', () => {
   it('C6.1: every prop has a note about how far near and adjacent reach, with the numbers of the vocabulary', () => {
     const notes = qa('.sc-book .hk-note').map((n) => n.textContent);
     expect(notes).toEqual([REACH_NOTE, REACH_NOTE, REACH_NOTE]);
-    expect(REACH_NOTE).toBe('near = within 2 steps of the prop \u00B7 adjacent = within 1 step');
+    expect(REACH_NOTE).toBe('near means within 2 steps of the prop. adjacent means within 1 step.');
   });
 
   it('C6.1: the lines are numbered from 1 in each prop', () => {

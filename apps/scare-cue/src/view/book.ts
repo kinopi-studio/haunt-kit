@@ -3,12 +3,14 @@ import type { BookView, LineMark, Registry, World } from 'haunt-kit';
 import { PROPS } from '../level';
 import { ADJACENT, NEAR } from '../vocab';
 
-export const REACH_NOTE = `near = within ${NEAR} steps of the prop \u00B7 adjacent = within ${ADJACENT} step`;
+export const REACH_NOTE = `near means within ${NEAR} steps of the prop. adjacent means within ${ADJACENT} step.`;
 
 export interface PropsBookOptions {
   marks?: ReadonlyMap<number, LineMark>;
   tally?: ReadonlyMap<number, number>;
   animate?: boolean;
+  /** Show a caret in the margin of the page of this prop, at every line and after the last (the line a new rule is inserted at). */
+  slotsFor?: string;
 }
 
 /**
@@ -21,11 +23,18 @@ export function propsBookView(world: World, registry: Registry, options: PropsBo
     return {
       id: prop.id,
       title: prop.title,
-      badge: prop.file,
+      subtitle: 'its spec',
       lines: (actor?.lines ?? []).map((l) => ({ id: l.id, text: printRule(prop.id, l.rule, registry), origin: l.origin })),
       notes: [{ tone: 'hint' as const, text: REACH_NOTE }],
     };
   });
-  return { actors, removable: true, animate: options.animate ?? false, marks: options.marks, tally: options.tally };
+  return {
+    actors,
+    removable: true,
+    animate: options.animate ?? false,
+    marks: options.marks,
+    tally: options.tally,
+    ...(options.slotsFor ? { slots: true, slotActors: [options.slotsFor] } : {}),
+  };
 }
 

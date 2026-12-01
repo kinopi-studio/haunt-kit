@@ -50,10 +50,11 @@ export class SafetyPanel {
   constructor(root: HTMLElement) {
     this.doc = root.ownerDocument;
     this.element = root;
-    root.classList.add('sc-safety');
+    root.classList.add('sc-safety', 'hk-leaf', 'hk-ledger');
+    root.dataset.tex = '5';
     root.setAttribute('aria-label', 'Safety rules');
     const head = el(this.doc, 'h3', 'sc-head');
-    head.append(el(this.doc, 'span', 'sc-title', 'Safety rules'), el(this.doc, 'span', 'sc-badge', 'specs/safety.md'));
+    head.append(el(this.doc, 'span', 'sc-title', 'Safety rules'), el(this.doc, 'span', 'hk-subtitle', 'the house rules'));
     this.list = el(this.doc, 'ol', 'sc-rules');
     root.append(head, this.list, el(this.doc, 'p', 'sc-note', SAFETY_NOTE));
     this.update(null);

@@ -10,6 +10,7 @@ import { COPIED, COPY_FALLBACK } from '../src/view/verdict';
 import { fakeCtx } from './fixtures/fake-ctx';
 import type { FakeCtx } from './fixtures/fake-ctx';
 import { testServices } from './fixtures/services';
+import { words } from './fixtures/words';
 import type { TestServices } from './fixtures/services';
 
 let root: HTMLElement;
@@ -41,11 +42,7 @@ afterEach(() => {
 const q = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
 const qa = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
 const click = (selector: string) => q(selector).click();
-const choose = (name: string, value: string) => {
-  const select = q<HTMLSelectElement>(`.sc-composer [data-field="${name}"]`);
-  select.value = value;
-  select.dispatchEvent(new Event('change', { bubbles: true }));
-};
+const choose = (name: string, value: string) => words(root).choose(name, value);
 const check = () => click('.sc-check');
 /** Starts a check and lets the beat pass, so that the footage has begun. */
 const run = () => {
@@ -88,14 +85,14 @@ describe('check flow', () => {
 
   it('C3.2: with the default rules the footage of the shortest counterexample starts playing, bell by bell, on the kit\'s replay bar', () => {
     run();
-    expect(q('.sc-monitor .hk-replay')).not.toBeNull();
+    expect(q('.sc-bezel .hk-replay')).not.toBeNull();
     expect(position()).toBe('Bell 0 of 2');
-    expect(q('.hk-play').textContent).toBe('Pause');
+    expect(q('.hk-play').getAttribute('aria-label')).toBe('Pause');
     rig.advance(620);
     expect(position()).toBe('Bell 1 of 2');
     rig.advance(620);
     expect(position()).toBe('Bell 2 of 2');
-    expect(q('.hk-play').textContent).toBe('Replay');
+    expect(q('.hk-play').getAttribute('aria-label')).toBe('Replay');
   });
 
   it('C3.2: while the footage plays the lit line of each bell follows the cursor, and the tally counts the bells it ran', () => {
@@ -134,7 +131,7 @@ describe('check flow', () => {
     );
     expect(items[1]).toBe('The shortest walk that does it takes 2 bells.');
     const stats = qa('.sc-verdict .sc-stat').map((s) => s.textContent);
-    expect(stats[0]).toMatch(/^Shortest failing walk: 2 bells \u00B7 [\d,]+ states searched$/);
+    expect(stats[0]).toMatch(/^Shortest failing walk: 2 bells\. [\d,]+ states searched\.$/);
     expect(stats[1]).toBe('Also broken: S1 at bell 5.');
   });
 
@@ -238,7 +235,7 @@ describe('check flow', () => {
     expect(states()).toEqual(['not checked', 'not checked']);
     expect(position()).toBe('Bell 0 of 0');
     expect(qa('.hk-line').every((l) => l.dataset.mark === 'idle')).toBe(true);
-    expect(q('.hk-play').textContent).toBe('Play');
+    expect(q('.hk-play').getAttribute('aria-label')).toBe('Play');
     rig.advance(620 * 5);
     expect(position()).toBe('Bell 0 of 0');
   });
@@ -289,7 +286,7 @@ describe('check flow', () => {
     check();
     rig.advance(0);
     expect(position()).toBe('Bell 2 of 2');
-    expect(q('.hk-play').textContent).toBe('Replay');
+    expect(q('.hk-play').getAttribute('aria-label')).toBe('Replay');
     expect(qa('.hk-mark-struck')).toHaveLength(1);
     rig.advance(620 * 5);
     expect(position()).toBe('Bell 2 of 2');
