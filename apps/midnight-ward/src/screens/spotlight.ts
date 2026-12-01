@@ -1,5 +1,5 @@
 import { el } from './dom';
-import { penArrow, penCircle, seedOf } from './hand';
+import { ARROW_BOX, penArrow, penLoop, seedOf } from './hand';
 
 /** A rectangle in window pixels. */
 export interface Rect {
@@ -25,46 +25,117 @@ export interface SpotModel {
    * `shape` 2 is an ellipse (a bell), 4 a rounded rectangle (a line of words).
    */
   around?: { width: number; height: number; shape?: number };
+  /** The line boxes of every text on the screen: the arrow goes through the space between them (parchment PM5.4). Empty where the page has no layout. */
+  avoid?: readonly Box[];
+  /** Which ink a mark is drawn in at a point: `paper` (iron-gall ink) on a paper, `desk` (pale chalk) on the dark wood. */
+  surfaceAt?: (x: number, y: number) => 'paper' | 'desk';
 }
 
-export type Side = 'above' | 'below';
+export type Side = 'above' | 'below' | 'left' | 'right';
+
+/** A box in window pixels. */
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
 /** How much room the arrow needs above the aim, in pixels. Nearer the top of the window the arrow comes from below. */
 export const ARROW_ROOM = 110;
-/** The distance from the aim to the tip of the arrow. */
-export const ARROW_GAP = 26;
-const ARROW = 72;
-/** The size of the standard pen circle. */
-const AIM = 56;
+/** The distance from the edge of the pen circle to the tip of the arrow. */
+export const ARROW_GAP = 5;
+/** The lengths an arrow may have, longest first: it is shortened before it is given up. */
+export const ARROW_LENGTHS = [72, 56, 40, 28] as const;
+/** How far a line of text is thickened when an arrow is checked against it, and how far from the window's edge an arrow stays. */
+const CLEAR = 3;
+const EDGE = 4;
 /** How far a lit region reaches beyond its rectangle, and how rounded it is. */
 const PAD = 8;
 
 /** The side the arrow comes from: above the aim, unless there is no room for it there. */
 export const arrowSide = (aim: { y: number }): Side => (aim.y >= ARROW_ROOM ? 'above' : 'below');
 
-/** Where the arrow's box goes so that its tip is `ARROW_GAP` from the aim. The arrow is drawn pointing down and turned for `below`. */
-export function arrowBox(aim: { x: number; y: number }, prefer?: Side, halfHeight = AIM / 2): { left: number; top: number; side: Side } {
-  const side = prefer ?? arrowSide(aim);
-  // The tip stays ARROW_GAP from the aim's centre for the standard circle, and the same distance from the edge of a larger one.
-  const gap = ARROW_GAP + (halfHeight - AIM / 2);
-  const top = side === 'above' ? aim.y - gap - ARROW : aim.y + gap;
-  return { left: aim.x - ARROW / 2, top, side };
+/** The turn of the arrow's box for each side, in degrees: it is drawn pointing down. */
+const TURN: Record<Side, number> = { above: 0, below: 180, left: -90, right: 90 };
+
+/** Where an arrow of `length` goes: its box, its turn, and its path and its tip in window pixels. */
+export interface ArrowPlan {
+  side: Side;
+  length: number;
+  /** The unturned box's left and top: the arrow is turned about the middle of it. */
+  left: number;
+  top: number;
+  turn: number;
+  tip: { x: number; y: number };
+  /** The centre line, 24 points, in window pixels. */
+  path: { x: number; y: number }[];
+}
+
+/** The plan of an arrow of `length` on `side` of an aim (its centre, and the half width and half height of its circle). */
+export function placeArrow(seed: number, aim: { x: number; y: number }, half: { w: number; h: number }, side: Side, length: number): ArrowPlan {
+  const { tip, line } = penArrow(seed, length);
+  const turn = (TURN[side] * Math.PI) / 180;
+  const cx = ARROW_BOX / 2;
+  const cy = length / 2;
+  const turned = (p: { x: number; y: number }): { x: number; y: number } => ({
+    x: cx + (p.x - cx) * Math.cos(turn) - (p.y - cy) * Math.sin(turn),
+    y: cy + (p.x - cx) * Math.sin(turn) + (p.y - cy) * Math.cos(turn),
+  });
+  const target =
+    side === 'above' ? { x: aim.x, y: aim.y - half.h - ARROW_GAP }
+    : side === 'below' ? { x: aim.x, y: aim.y + half.h + ARROW_GAP }
+    : side === 'left' ? { x: aim.x - half.w - ARROW_GAP, y: aim.y }
+    : { x: aim.x + half.w + ARROW_GAP, y: aim.y };
+  const t = turned(tip);
+  const left = target.x - t.x;
+  const top = target.y - t.y;
+  return { side, length, left, top, turn: TURN[side], tip: target, path: line.map((p) => ({ x: left + turned(p).x, y: top + turned(p).y })) };
+}
+
+/** True when a point, thickened by `reach`, lies in the box. */
+const within = (p: { x: number; y: number }, b: Box, reach: number): boolean => p.x > b.left - reach && p.x < b.right + reach && p.y > b.top - reach && p.y < b.bottom + reach;
+
+/**
+ * The arrow goes through empty space (parchment PM5.4): the sides are tried in order (the preferred one, then above, below, right and left) and at each
+ * side the lengths from the longest down. The first plan whose path crosses no box of `avoid` and stays in the window is returned. When no side is
+ * free the arrow is not drawn (`null`) and the circle alone points. `avoid` holds the line boxes of every text on the screen.
+ */
+export function routeArrow(
+  seed: number,
+  aim: { x: number; y: number },
+  half: { w: number; h: number },
+  prefer: Side | undefined,
+  view: { width: number; height: number },
+  avoid: readonly Box[],
+): ArrowPlan | null {
+  const first = prefer ?? arrowSide(aim);
+  const order = [first, ...(['above', 'below', 'right', 'left'] as const).filter((s) => s !== first)];
+  for (const side of order) {
+    for (const length of ARROW_LENGTHS) {
+      const plan = placeArrow(seed, aim, half, side, length);
+      const inWindow = plan.path.every((p) => p.x >= EDGE && p.y >= EDGE && p.x <= view.width - EDGE && p.y <= view.height - EDGE);
+      if (!inWindow) continue;
+      // The path is sampled in 24 points; between two of them the box of the segment is checked as well, so that a thin line of text cannot slip between.
+      const dense = plan.path.flatMap((p, i) => (i === 0 ? [p] : [{ x: (plan.path[i - 1]!.x + p.x) / 2, y: (plan.path[i - 1]!.y + p.y) / 2 }, p]));
+      if (dense.some((p) => avoid.some((b) => within(p, b, CLEAR)))) continue;
+      return plan;
+    }
+  }
+  return null;
 }
 
 let counter = 0;
 
-/** The ink circle round the place to tap: three loops of a pen, thick strokes first, over a thin dark under-stroke so that it reads on the desk and on paper (object-ui O5.1). */
+/** The ink circle round the place to tap: one thin loop of a pen that overlaps itself once (parchment PM5.2). Its ink is chosen by the surface it is on. */
 function aimSvg(seed: number, w: number, h: number, shape: number): string {
-  const loops = penCircle(seed, w, h, 3, shape);
-  const under = loops.map((d, i) => `<path class="under" d="${d}" stroke-width="${[7, 6, 5][i]}" pathLength="1"/>`).join('');
-  const ink = loops.map((d, i) => `<path class="pen" d="${d}" stroke-width="${[3.2, 2.6, 2][i]}" pathLength="1"/>`).join('');
-  return `<svg viewBox="0 0 ${w} ${h}" focusable="false">${under}${ink}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" focusable="false"><path class="pen" d="${penLoop(seed, w, h, shape)}" stroke-width="2.2" pathLength="1"/></svg>`;
 }
 
-/** The arrow of the guide: a brush shaft, thick at the tail and thin at the head, and a head of two strokes, drawn from a seed (object-ui O5.2). */
-function arrowSvg(seed: number): string {
-  const { shaft, head } = penArrow(seed);
-  return `<svg viewBox="0 0 72 72" focusable="false"><path class="shaft" d="${shaft}"/><path class="head-under" d="${head}"/><path class="head-ink" d="${head}"/></svg>`;
+/** The arrow of the guide: a thin quill shaft, thick at the tail and a point at the head, and a head of two thin strokes, drawn from a seed (parchment PM5.3). */
+function arrowSvg(seed: number, length: number): string {
+  const { shaft, head } = penArrow(seed, length);
+  return `<svg viewBox="0 0 ${ARROW_BOX} ${length}" width="${ARROW_BOX}" height="${length}" focusable="false"><path class="shaft" d="${shaft}"/><path class="head-ink" d="${head}"/></svg>`;
 }
 
 /**
@@ -142,14 +213,24 @@ export class Spotlight {
     if (seed !== this.aimSeed) {
       this.aimSeed = seed;
       this.aim.innerHTML = aimSvg(seed, w, h, around?.shape ?? 2);
-      this.arrow.innerHTML = arrowSvg(seedOf(`${model.id} arrow`));
     }
     this.aim.style.left = `${Math.round(aim.x)}px`;
     this.aim.style.top = `${Math.round(aim.y)}px`;
-    const box = arrowBox(aim, model.side, around ? around.height / 2 : undefined);
-    this.arrow.dataset.side = box.side;
-    this.arrow.style.left = `${Math.round(box.left)}px`;
-    this.arrow.style.top = `${Math.round(box.top)}px`;
+    this.aim.dataset.surface = model.surfaceAt?.(aim.x, aim.y) ?? 'desk';
+    // The arrow goes through empty space: the free side and length are found from the text boxes of the page.
+    const plan = routeArrow(seedOf(`${model.id} arrow`), aim, { w: w / 2, h: h / 2 }, model.side, view, model.avoid ?? []);
+    this.arrow.hidden = !plan;
+    if (!plan) return;
+    this.arrow.dataset.side = plan.side;
+    this.arrow.dataset.length = String(plan.length);
+    this.arrow.innerHTML = arrowSvg(seedOf(`${model.id} arrow`), plan.length);
+    this.arrow.style.width = `${ARROW_BOX}px`;
+    this.arrow.style.height = `${plan.length}px`;
+    this.arrow.style.left = `${Math.round(plan.left)}px`;
+    this.arrow.style.top = `${Math.round(plan.top)}px`;
+    this.arrow.style.transform = plan.turn === 0 ? '' : `rotate(${plan.turn}deg)`;
+    const mid = plan.path[Math.floor(plan.path.length / 2)]!;
+    this.arrow.dataset.surface = model.surfaceAt?.(mid.x, mid.y) ?? 'desk';
   }
 
   destroy(): void {

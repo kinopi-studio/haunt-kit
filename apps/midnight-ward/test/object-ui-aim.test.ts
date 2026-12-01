@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { penCircle } from '../src/screens/hand';
-import { ARROW_GAP, arrowBox } from '../src/screens/spotlight';
+import { ARROW_GAP, placeArrow } from '../src/screens/spotlight';
 
 const css = readFileSync(join(import.meta.dirname, '../src/styles.css'), 'utf8');
 const pairs = (d: string): [number, number][] => {
@@ -31,9 +31,10 @@ describe('object-ui: the pen goes round a thing, not over its words', () => {
   });
 
   it('O5.5: the arrow stops ARROW_GAP from the edge of a larger circle, as it does from the centre of the standard one', () => {
-    expect(arrowBox({ x: 100, y: 300 }).top + 72 + ARROW_GAP).toBe(300);
-    expect(arrowBox({ x: 100, y: 300 }, undefined, 47).top + 72 + ARROW_GAP).toBe(300 - 47 + 28);
-    expect(arrowBox({ x: 100, y: 300 }, 'below', 47).top).toBe(300 + ARROW_GAP + 47 - 28);
+    expect(placeArrow(3, { x: 100, y: 300 }, { w: 28, h: 28 }, 'above', 72).tip.y).toBe(300 - 28 - ARROW_GAP);
+    expect(placeArrow(3, { x: 100, y: 300 }, { w: 28, h: 47 }, 'above', 72).tip.y).toBe(300 - 47 - ARROW_GAP);
+    expect(placeArrow(3, { x: 100, y: 300 }, { w: 28, h: 47 }, 'below', 72).tip.y).toBe(300 + 47 + ARROW_GAP);
+    expect(placeArrow(3, { x: 100, y: 300 }, { w: 90, h: 20 }, 'right', 72).tip.x).toBe(100 + 90 + ARROW_GAP);
   });
 
   it('O2.8: the bell and its label keep 8 px from the foot of the window: the desk dock leaves 12 px under the bell and the phone dock does not pull it down', () => {

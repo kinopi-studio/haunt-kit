@@ -340,11 +340,11 @@ describe('object-ui: marks, ink circles and no glow', () => {
     expect(host.querySelector('.tool')!.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('O4.5: the ink circle is at least two overlapping strokes of the hand, and it does not move: no animation on a circle, whatever the motion setting', () => {
+  it('O4.5: the ink circle is one thin loop of the hand that overlaps itself once, and it does not move: no animation on a circle, whatever the motion setting', () => {
     const marks = markDeclarations();
     for (const name of ['--ink-ring-tool', '--ink-ring-wide', '--ink-ring-square']) {
       const line = marks.find((m) => m.startsWith(`${name}:`))!;
-      expect(decodeURIComponent(line).match(/<path /g)!.length, name).toBeGreaterThanOrEqual(2);
+      expect(decodeURIComponent(line).match(/<path /g)!.length, name).toBe(1);
       expect(css, name).toContain(line);
     }
     for (const { selector, body } of rules()) if (/::before/.test(selector) && /--ink-ring/.test(body)) expect(body, selector).not.toMatch(/animation/);
@@ -452,15 +452,15 @@ describe('object-ui: the tutorial points like a hand', () => {
     vi.useRealTimers();
   });
 
-  it('O5.1: the aim is a pen circle of three overlapping strokes with an under-stroke, drawn once from a seed, in ink', () => {
+  it('O5.1: the aim is one thin pen loop that overlaps itself once, with no under-stroke, drawn once from a seed, in ink', () => {
     const { layer } = guided();
     const aim = layer.querySelector<HTMLElement>('[data-guide-aim]')!;
-    expect(aim.querySelectorAll('path.pen')).toHaveLength(3);
-    expect(aim.querySelectorAll('path.under')).toHaveLength(3);
+    expect(aim.querySelectorAll('path.pen')).toHaveLength(1);
+    expect(aim.querySelectorAll('path.under')).toHaveLength(0);
     const first = aim.innerHTML;
     window.dispatchEvent(new Event('resize'));
     expect(layer.querySelector('[data-guide-aim]')!.innerHTML, 'it is not drawn again when the window moves a little').toBe(first);
-    expect(css).toMatch(/\.guide-aim \.pen \{ stroke: #f3e6c4;/);
+    expect(css).toMatch(/\.guide-aim \.pen \{ stroke: var\(--guide-ink\);/);
     const body = rule('.guide-aim');
     expect(body).not.toMatch(/box-shadow|border|animation|filter|radius/);
   });
@@ -470,18 +470,18 @@ describe('object-ui: the tutorial points like a hand', () => {
     for (const { selector, body } of [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim(), body: m[2]! })).filter((r) => /guide/.test(r.selector))) {
       expect(body, selector).not.toMatch(/box-shadow|rgba\((242, 165, 65|232, 184, 90)/);
     }
-    expect(calm).toMatch(/\.guide-aim \.pen, \.guide-aim \.under \{ animation: none; stroke-dashoffset: 0; \}/);
+    expect(calm).toMatch(/\.guide-aim \.pen \{ animation: none; stroke-dashoffset: 0; \}/);
     expect(calm).toMatch(/\.guide-aim, \.guide-arrow svg \{ animation: none; \}/);
   });
 
-  it('O5.2: the arrow is a brush shaft and a head of two strokes, in ink with a dark under-stroke, and it comes from above or below as before', () => {
+  it('O5.2: the arrow is a quill shaft and a head of two thin strokes, in the ink of the surface with no outline, and it comes from the side that is free', () => {
     const { layer } = guided();
     const arrow = layer.querySelector<HTMLElement>('.guide-arrow')!;
     expect(arrow.querySelector('path.shaft')!.getAttribute('d')).toMatch(/^M.*Z$/);
     expect(arrow.querySelector('path.head-ink')!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
-    expect(arrow.querySelector('path.head-under')).not.toBeNull();
-    expect(['above', 'below']).toContain(arrow.dataset.side);
-    expect(rule('.guide-arrow .shaft')).toMatch(/fill: #f3e6c4; stroke: rgba\(13, 11, 10, \.85\)/);
+    expect(arrow.querySelector('path.head-under')).toBeNull();
+    expect(['above', 'below', 'left', 'right']).toContain(arrow.dataset.side);
+    expect(rule('.guide-arrow .shaft')).toMatch(/fill: var\(--guide-ink\); stroke: none/);
   });
 
   it('O5.3: the layer takes no pointer event, keeps its dim at 0.6 or less and exactly one data-guide-aim', () => {
@@ -491,9 +491,10 @@ describe('object-ui: the tutorial points like a hand', () => {
     expect(layer.querySelectorAll('[data-guide-aim]')).toHaveLength(1);
   });
 
-  it('O5.4: both marks have a dark under-stroke, so that the light ink reads on the desk and the dark under-stroke on paper', () => {
-    expect(rule('.guide-aim .under')).toMatch(/stroke: rgba\(13, 11, 10, \.85\)/);
-    expect(rule('.guide-arrow .head-under')).toMatch(/stroke: rgba\(13, 11, 10, \.85\); stroke-width: 7/);
+  it('O5.4: both marks are drawn in the ink of the surface under them: pale chalk on the desk, iron-gall ink on paper, with no under-stroke', () => {
+    expect(rule('.guide-aim[data-surface="paper"], .guide-arrow[data-surface="paper"]')).toContain('--guide-ink: var(--ink-paper)');
+    expect(rule('.guide-aim, .guide-arrow')).toContain('--guide-ink: #e9dfc4');
+    expect(css).not.toMatch(/\.under|head-under/);
   });
 });
 

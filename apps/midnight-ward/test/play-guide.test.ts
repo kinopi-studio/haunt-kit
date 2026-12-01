@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SAY } from '../src/guide';
 import { mountPlay } from '../src/screens/play';
-import { arrowBox, arrowSide, ARROW_GAP } from '../src/screens/spotlight';
+import { arrowSide, placeArrow, routeArrow } from '../src/screens/spotlight';
 import type { Screen } from '../src/app';
 import { MemoryStorage, testServices } from './fixtures/services';
 import type { StubScene, TestServices } from './fixtures/services';
@@ -316,10 +316,13 @@ describe('first-night: the spotlight layer', () => {
     expect(layer().querySelectorAll('[data-guide-aim]')).toHaveLength(1);
     expect(arrowSide({ y: 300 })).toBe('above');
     expect(arrowSide({ y: 40 })).toBe('below');
-    const above = arrowBox({ x: 200, y: 300 });
-    expect(above.top + 72 + ARROW_GAP).toBe(300);
-    expect(arrowBox({ x: 200, y: 40 }).top).toBe(40 + ARROW_GAP);
-    expect(arrowBox({ x: 200, y: 300 }, 'below').side).toBe('below');
+    const view = { width: 1280, height: 720 };
+    const half = { w: 28, h: 28 };
+    expect(routeArrow(1, { x: 200, y: 300 }, half, undefined, view, [])!.side).toBe('above');
+    expect(routeArrow(1, { x: 200, y: 40 }, half, undefined, view, [])!.side).toBe('below');
+    expect(routeArrow(1, { x: 200, y: 300 }, half, 'below', view, [])!.side).toBe('below');
+    // The tip stops 5 px from the edge of the circle.
+    expect(placeArrow(1, { x: 200, y: 300 }, half, 'above', 72).tip).toEqual({ x: 200, y: 300 - 28 - 5 });
   });
 
   it('F3.3: the layer follows the page: it is laid out again when the window is resized or scrolled', () => {
@@ -337,7 +340,7 @@ describe('first-night: the spotlight layer', () => {
     expect(block).toMatch(/\.guide-aim, \.guide-arrow svg \{ animation: none; \}/);
     // The ring is a pen circle drawn once (object-ui O5.1): it does not pulse, and under reduced motion it is drawn at once.
     expect(/\n\.guide-aim \{([^}]*)\}/.exec(css)![1]).not.toMatch(/animation|box-shadow/);
-    expect(block).toMatch(/\.guide-aim \.pen, \.guide-aim \.under \{ animation: none; stroke-dashoffset: 0; \}/);
+    expect(block).toMatch(/\.guide-aim \.pen \{ animation: none; stroke-dashoffset: 0; \}/);
   });
 
   it('F3.5: the sentence is on the tutorial slip, which is a live region, with `I know how to play` as an ink button', () => {

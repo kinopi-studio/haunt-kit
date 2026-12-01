@@ -26,7 +26,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `parchment-wax.test.ts` (blob differs by seed, relief copies on opposite sides, no gradient, blind impression has no fill and no dash, names and captions kept, shapes differ between earned and not).
   - _Requirements: PM4.1, PM4.2, PM4.3, PM4.4, PM4.5, P4.6_
 
-- [ ] 6.1 Quill marks
+- [x] 6.1 Quill marks
   - `hand.ts` (`penLoop`, `penArrow(seed, length)`, the ring masks), `dom.ts` (underline), `spotlight.ts` (one loop, `data-surface`), `styles.css`.
   - Tests: `parchment-quill.test.ts` (underline height and taper, one loop that crosses itself once, no under-stroke, no box-shadow ring on the guide, the arrow is a thin shape).
   - _Requirements: PM5.1, PM5.2, P5.3_

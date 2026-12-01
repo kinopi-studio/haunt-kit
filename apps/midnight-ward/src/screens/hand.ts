@@ -89,6 +89,43 @@ export function penCircle(seed: number, w: number, h: number, loops = 3, shape =
   return out;
 }
 
+/**
+ * One thin pen loop in a box of `w` by `h` (parchment PM5.2): a single line that runs a little more than once round, so that it overlaps itself once.
+ * The radius swells as the hand goes round and comes back as it closes, so that the end of the line crosses the start exactly once. It drifts and
+ * wobbles by a seeded hand. `shape` is the exponent of the curve (2 an ellipse, 4 a rounded rectangle, which goes round a wide thing).
+ */
+export function penLoop(seed: number, w: number, h: number, shape = 2): string {
+  const rnd = mulberry32(seed);
+  const cx = w / 2;
+  const cy = h / 2;
+  const swell = shape > 2 ? Math.min(0.07, 4 / (Math.max(w, h) / 2)) : 0.07;
+  const rx = w / 2 - 3 + (rnd() - 0.5) * 1.5;
+  const ry = h / 2 - 3 + (rnd() - 0.5) * 1.5;
+  const start = -Math.PI * (0.35 + rnd() * 0.5);
+  const turns = 1.1 + rnd() * 0.04;
+  const count = 28;
+  const pts: Pt[] = [];
+  let wobbleX = 0;
+  let wobbleY = 0;
+  for (let i = 0; i <= count; i++) {
+    const t = i / count;
+    const a = start + Math.PI * 2 * turns * t;
+    wobbleX = wobbleX * 0.5 + (rnd() - 0.5) * 0.45;
+    wobbleY = wobbleY * 0.5 + (rnd() - 0.5) * 0.45;
+    // The line is round at the start; it swells a little as the hand goes round; and over the last tenth of a turn, where it lies beside its own start, it comes
+    // from outside the start to inside it, so that the end crosses the start once and cleanly.
+    const ramp = Math.min(1, Math.max(0, (t - 1 / turns) / (1 - 1 / turns)));
+    const rise = Math.min(1, Math.max(0, (t - (1 / turns - 0.18)) / 0.18));
+    const radius = 1 + 0.03 * Math.sin(Math.PI * t) + swell * (rise * rise * (3 - 2 * rise)) * (1 - 2 * ramp);
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    const cu = shape === 2 ? c : Math.sign(c) * Math.abs(c) ** (2 / shape);
+    const su = shape === 2 ? sn : Math.sign(sn) * Math.abs(sn) ** (2 / shape);
+    pts.push({ x: cx + cu * rx * radius + wobbleX, y: cy + su * ry * radius + wobbleY });
+  }
+  return smooth(pts);
+}
+
 /** A smooth open path through points: quadratic curves from midpoint to midpoint. */
 function smooth(pts: readonly Pt[]): string {
   if (pts.length < 3) return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${n(p.x)} ${n(p.y)}`).join('');
@@ -102,17 +139,22 @@ function smooth(pts: readonly Pt[]): string {
   return `${d}L${n(last.x)} ${n(last.y)}`;
 }
 
+/** The size of the box of an arrow at its full length: 72 wide and 72 tall. */
+export const ARROW_BOX = 72;
+
 /**
- * A curved arrow in a box of 72 by 72 that points down, from the top (36, 6) to a tip near (36, 63). The shaft is a filled brush shape,
- * thick at the tail and thin at the head; the head is two short strokes. `shaft` is to be filled and `head` to be stroked.
+ * A curved quill arrow in a box 72 wide and `length` tall (72 at most), pointing down from the top to a tip near the foot. The shaft is a filled stroke
+ * that is 2.6 px thick where the pen lands and comes to a point; the head is two thin strokes (parchment PM5.3). `shaft` is to be filled, `head` to be
+ * stroked 1.8 px, `tip` is where the point is and `line` is the centre line sampled in 24 points, all in the box's own coordinates.
  */
-export function penArrow(seed: number): { shaft: string; head: string } {
+export function penArrow(seed: number, length = ARROW_BOX): { shaft: string; head: string; tip: Pt; line: Pt[] } {
   const rnd = mulberry32(seed);
-  const bend = (rnd() < 0.5 ? -1 : 1) * (11 + rnd() * 7);
-  const p0: Pt = { x: 36 + (rnd() - 0.5) * 3, y: 6 };
-  const p1: Pt = { x: 36 + bend, y: 24 };
-  const p2: Pt = { x: 36 - bend * 0.8, y: 42 };
-  const p3: Pt = { x: 36 + (rnd() - 0.5) * 2, y: 61 };
+  const k = length / ARROW_BOX;
+  const bend = (rnd() < 0.5 ? -1 : 1) * (11 + rnd() * 7) * Math.sqrt(k);
+  const p0: Pt = { x: 36 + (rnd() - 0.5) * 3, y: 6 * k };
+  const p1: Pt = { x: 36 + bend, y: 24 * k };
+  const p2: Pt = { x: 36 - bend * 0.8, y: 42 * k };
+  const p3: Pt = { x: 36 + (rnd() - 0.5) * 2, y: 61 * k };
   const at = (t: number): Pt => {
     const u = 1 - t;
     return {
@@ -130,7 +172,7 @@ export function penArrow(seed: number): { shaft: string; head: string } {
     const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const nx = -(b.y - a.y) / len;
     const ny = (b.x - a.x) / len;
-    const half = lerp(2.4, 0.7, t) * (0.9 + rnd() * 0.2);
+    const half = lerp(1.3, 0.2, t) * (0.9 + rnd() * 0.2);
     const c = at(t);
     left.push({ x: c.x + nx * half, y: c.y + ny * half });
     right.push({ x: c.x - nx * half, y: c.y - ny * half });
@@ -140,8 +182,9 @@ export function penArrow(seed: number): { shaft: string; head: string } {
     .map((p) => `L${n(p.x)} ${n(p.y)}`)
     .join('')}Z`;
   const tip = at(1);
-  const wing = (side: number): string => `M${n(tip.x + side * (10 + rnd() * 2))} ${n(tip.y - 11 - rnd() * 2)}Q${n(tip.x + side * 4)} ${n(tip.y - 4)} ${n(tip.x + 0.4)} ${n(tip.y + 2)}`;
-  return { shaft, head: `${wing(-1)}${wing(1)}` };
+  const wing = (side: number): string => `M${n(tip.x + side * (9 + rnd() * 2))} ${n(tip.y - 10 - rnd() * 2)}Q${n(tip.x + side * 3.5)} ${n(tip.y - 3.5)} ${n(tip.x + 0.3)} ${n(tip.y + 1.5)}`;
+  const line = Array.from({ length: 24 }, (_, i) => at(i / 23));
+  return { shaft, head: `${wing(-1)}${wing(1)}`, tip: { x: tip.x, y: tip.y + 1.5 }, line };
 }
 
 /**
@@ -216,13 +259,9 @@ export const MANICULE: { contour: string; fine: string } = {
 const svgUrl = (width: number, height: number, inner: string): string =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${inner}</svg>`)}")`;
 
-/** The strokes of an ink circle in a box of `w` by `h`, as an SVG that is used as a mask: three loops, the first the thickest. */
+/** The stroke of an ink circle in a box of `w` by `h`, as an SVG that is used as a mask: one thin loop that overlaps itself once (parchment PM5.2). */
 function ringSvg(seed: number, w: number, h: number): string {
-  const widths = [2.6, 2, 1.5];
-  const loops = penCircle(seed, w, h, 3)
-    .map((d, i) => `<path d="${d}" fill="none" stroke="#000" stroke-width="${widths[i]}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`)
-    .join('');
-  return svgUrl(w, h, loops);
+  return svgUrl(w, h, `<path d="${penLoop(seed, w, h)}" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`);
 }
 
 /** The hand-drawn underline as a mask (`fill` is only its shape) or, with a colour, as an image of its own. */

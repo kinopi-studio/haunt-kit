@@ -58,6 +58,9 @@ import { waxSeal } from './wax';
 import type { Rect, SpotModel } from './spotlight';
 import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
+/** The selector of every paper surface: a mark over one of these is drawn in ink, and over anything else in chalk. */
+const PAPER_SURFACES = '.verdict, .hk-spec, .card, .slip, .journal-page, .bell-label, .folio, .note, .idea, .draw-ledger';
+
 const BELLS = 12;
 
 /** How long a whisper stays under the board, in milliseconds. It is a note that goes away, not a step that waits. */
@@ -1423,7 +1426,10 @@ class PlayScreen implements Screen {
     // Under happy-dom nothing has a size: the layer still says which step it is.
     // The buttons of the ledger sit under the words of the outcome: their arrow comes from below, so that it does not cover the note.
     const side = step.aim?.kind === 'retry' || step.aim?.kind === 'next' ? 'below' : undefined;
-    this.spotlight.render({ id: step.id, dim: step.dim, holes, aim: point, side, around }, { width: win.innerWidth, height: win.innerHeight });
+    // The arrow goes through the space between the lines of text of the whole screen, and a mark is drawn in the ink of the surface under it (parchment PM5).
+    const avoid = [...this.wordBoxes(this.root), ...Array.from(this.root.querySelectorAll('.seals')).flatMap((e) => this.rectOf(e) ?? []).map((r) => ({ left: r.left, top: r.top, right: r.left + r.width, bottom: r.top + r.height }))];
+    const surfaceAt = (x: number, y: number): 'paper' | 'desk' => (this.doc.elementsFromPoint?.(x, y) ?? []).some((e) => e.closest?.(PAPER_SURFACES)) ? 'paper' : 'desk';
+    this.spotlight.render({ id: step.id, dim: step.dim, holes, aim: point, side, around, avoid, surfaceAt }, { width: win.innerWidth, height: win.innerHeight });
   }
 
   // ---- the night ----

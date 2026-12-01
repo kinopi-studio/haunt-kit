@@ -49,9 +49,9 @@ const MANICULE_SVG =
   `<svg class="manicule" viewBox="0 0 32 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">` +
   `<path d="${wobble(MANICULE.contour, seedOf('manicule'), 0.2)}" stroke-width="1.7"/><path d="${wobble(MANICULE.fine, seedOf('manicule fine'), 0.15)}" stroke-width=".9"/></svg>`;
 
-/** The hand-drawn underline of a page action: a brush stroke that is thick where it starts and thin where it ends, the same for the same words. */
+/** The hand-drawn underline of a page action: a quill stroke at most 5 px high, thick where it starts and thin where it ends, the same for the same words. */
 const underline = (text: string): string =>
-  `<svg class="stroke" viewBox="0 0 160 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${brush(seedOf(text), 160, 10, 0.25)}" fill="currentColor"/></svg>`;
+  `<svg class="stroke" viewBox="0 0 160 5" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${brush(seedOf(text), 160, 5, 0.06)}" fill="currentColor"/></svg>`;
 
 /**
  * A page action (object-ui O1): the primary action of a page written as a line of ink, with a small pointing hand at its left and a hand-drawn
