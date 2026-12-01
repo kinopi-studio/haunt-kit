@@ -73,6 +73,12 @@ export const UI_ART = {
     fine: 'M12 14.4v1.8',
     hatch: 'M8.6 17.8l1.6-1.8M10.6 18.6l2.2-2.4M13 18.8l2.2-2.2',
   },
+  /** A circle shaded on one half with a fine hatch: something that is only half true (a line that never takes effect). */
+  half: {
+    contour: 'M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z',
+    fine: 'M12 4.5v15',
+    hatch: 'M14.2 8l3-1.4M14.4 11l4.4-1.6M14.4 14l4.2 1.6M14.2 17l2.8 1.6',
+  },
   /** A tick, thick where the pen lands and thin where it lifts: a card that is in a spec, the seal Clean spec, a thing that is cleared. */
   tick: { contour: 'M5.5 12.8l4.2 4.2', fine: 'M9.7 17 18.6 7.6' },
   /** One piece of a setup (an item or a card): a small jigsaw piece. */
@@ -116,3 +122,9 @@ export const UI_ART = {
 export type UiGlyphName = keyof typeof UI_ART;
 
 export const UI_GLYPH = Object.fromEntries(Object.entries(UI_ART).map(([name, art]) => [name, engrave(name, art)])) as Record<UiGlyphName, string>;
+
+/** An engraved icon as the image of a CSS mask (a data URI): the shape in black, to be filled with the ink of the place it is used. */
+export function glyphMask(svg: string): string {
+  const plain = svg.replace(/currentColor/g, '#000').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  return `url("data:image/svg+xml,${encodeURIComponent(plain)}")`;
+}

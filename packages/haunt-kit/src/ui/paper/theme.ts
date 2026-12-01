@@ -5,6 +5,7 @@
 import { DESK_PLANKS } from './desk';
 import { installParchment } from './install';
 import { PARCHMENT_VARIANTS } from './parchment';
+import { UI_GLYPH, glyphMask } from './glyphs';
 import { paperMarks } from './quill';
 
 export const PAPER_THEME_STYLE_ID = 'hk-paper-theme';
@@ -16,7 +17,8 @@ let cached = '';
 /** The stylesheet. Built once: the drawn marks are made from their seeds when it is first asked for. */
 export function paperThemeCss(): string {
   if (cached) return cached;
-  const marks = `/* marks:begin */\n${paperMarks().map((m) => `  ${m}`).join('\n')}\n  /* marks:end */`;
+  const glyphs = (['tick', 'close', 'half'] as const).map((name) => `--glyph-${name}: ${glyphMask(UI_GLYPH[name])};`);
+  const marks = `/* marks:begin */\n${paperMarks().map((m) => `  ${m}`).join('\n')}\n  /* marks:end */\n  ${glyphs.join('\n  ')}`;
   cached = String.raw`:root {
   --ink: #0d0b0a;
   --ink-2: #171310;
@@ -47,12 +49,14 @@ export function paperThemeCss(): string {
   --parch-page-0: var(--parch-fallback); --parch-page-1: var(--parch-fallback); --parch-page-2: var(--parch-fallback); --parch-page-3: var(--parch-fallback); --parch-page-4: var(--parch-fallback); --parch-page-5: var(--parch-fallback);
   /* The drawn marks (object-ui): the ink line under an ink button, the ink circles, the caret line of an open slot. The same script writes them. */
   ${marks}
+  --wash-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4C18 .6 38 3.2 58 1.1S88 2.6 100 .7L99.2 9.6 100 18.7C76 19.8 52 17.6 30 19.3S7 17.8 0 19.2L.9 10z'/%3E%3C/svg%3E");
   /* The text colours of the marks of a line on paper, and their backgrounds. Checked for contrast by a test. */
   --mk-false: #2a1d12;
   --mk-skipped: #31231a;
   --mk-shadowed: #232b0d;
   --mk-shadowed-bg: rgba(111, 127, 69, .26);
   --wax-thumb: #7a4a14;
+  --mk-fault-bg: rgba(200, 130, 40, .24);
   --mk-lit: #2a1d12;
   --mk-lit-bg: rgba(238, 170, 66, .58);
   --mk-lit-glow: rgba(255, 205, 110, .55);
@@ -166,8 +170,8 @@ export function paperThemeCss(): string {
 .hk-paper .hk-mark-lit, .hk-paper .hk-mark-shadowed, .hk-paper .hk-mark-gold, .hk-paper .hk-mark-ash, .hk-paper .hk-mark-struck { isolation: isolate; background: none; }
 .hk-paper .hk-mark-lit::before, .hk-paper .hk-mark-shadowed::before, .hk-paper .hk-mark-gold::before, .hk-paper .hk-mark-ash::before, .hk-paper .hk-mark-struck::before {
   content: ""; position: absolute; inset: -1px -3px; z-index: -1; pointer-events: none; background: var(--hl);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4C18 .6 38 3.2 58 1.1S88 2.6 100 .7L99.2 9.6 100 18.7C76 19.8 52 17.6 30 19.3S7 17.8 0 19.2L.9 10z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4C18 .6 38 3.2 58 1.1S88 2.6 100 .7L99.2 9.6 100 18.7C76 19.8 52 17.6 30 19.3S7 17.8 0 19.2L.9 10z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--wash-mask) 0 0 / 100% 100% no-repeat;
+  mask: var(--wash-mask) 0 0 / 100% 100% no-repeat;
 }
 .hk-paper .hk-origin-card { background: rgba(242, 165, 65, .2); }
 .hk-paper .hk-origin-rewrite { background: rgba(140, 28, 19, .1); }
@@ -267,6 +271,10 @@ ${variants}
 .hk-paper .hk-ledger .hk-entry { margin-inline: -14px; padding-inline: 14px; font-size: 26px; line-height: 46px; color: var(--ink-head); -webkit-text-stroke: .25px currentColor; background: var(--drypoint-one) 0 100% / 256px 23px repeat-x; text-wrap: balance; }
 .hk-paper .hk-ledger.hk-bad .hk-entry { color: var(--ink-blood-paper); }
 .hk-paper .hk-ledger .hk-figure { font-family: var(--font-mono); font-size: 13px; color: var(--ink-label); }
+
+/* A book that marks the lines it finds fault with (hk-wash): a line that is false gets the same hand-wobbled wash, in an amber ink. */
+.hk-paper .hk-wash .hk-mark-false { isolation: isolate; background: none; --hl: var(--mk-fault-bg); }
+.hk-paper .hk-wash .hk-mark-false::before { content: ""; position: absolute; inset: -1px -3px; z-index: -1; pointer-events: none; background: var(--hl); -webkit-mask: var(--wash-mask) 0 0 / 100% 100% no-repeat; mask: var(--wash-mask) 0 0 / 100% 100% no-repeat; }
 
 /* The pen circle round the thing the tutorial points at: one thin loop that overlaps itself once, in ink on paper and chalk on the desk. */
 .hk-paper [data-guide-aim] { position: relative; }

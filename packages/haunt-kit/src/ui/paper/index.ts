@@ -5,7 +5,7 @@ export { PARCHMENT_KINDS, installParchment, parchmentVar } from './install';
 export { blob, blobPoints, waxSeal } from './wax';
 export type { WaxState } from './wax';
 export { ARROW_BOX, MANICULE, brush, drypoint, lineSvg, marginLine, paperMarks, penArrow, penCircle, penLoop, replayRule, RULE_TICKS, ringSvg, svgUrl, wobble } from './quill';
-export { FINE, HATCH, STROKE, UI_ART, UI_GLYPH, WOBBLE, engrave, glyph } from './glyphs';
+export { FINE, HATCH, STROKE, UI_ART, UI_GLYPH, WOBBLE, engrave, glyph, glyphMask } from './glyphs';
 export type { Engraving, UiGlyphName } from './glyphs';
 export { ARROW_GAP, ARROW_LENGTHS, ARROW_ROOM, arrowSide, placeArrow, routeArrow, within } from './route';
 export type { ArrowPlan, Box, Side } from './route';

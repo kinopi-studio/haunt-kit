@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { paperThemeCss } from 'haunt-kit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SpecLintApp } from '../src/app';
 import { analyse } from '../src/lint';
@@ -105,15 +106,17 @@ describe('the page', () => {
     const css = readFileSync(join(src, 'styles.css'), 'utf8');
     expect(css).not.toMatch(/text-transform:\s*uppercase|letter-spacing|--font-mono/);
     expect(css).not.toMatch(/url\(|@import/);
-    expect(css).toMatch(/\.ink\s*\{[^}]*min-height: 36px/);
-    expect(css).toMatch(/\(pointer: coarse\)[^}]*min-height: 44px/);
+    // The ink actions are the kit's paper theme (parchment-everywhere PE5.4): 36 px, and 44 px for a touch.
+    const theme = paperThemeCss();
+    expect(theme).toMatch(/\.hk-paper \.hk-ink \{[^}]*min-height: 36px/);
+    expect(theme).toMatch(/\(pointer: coarse\) \{ \.hk-paper \.hk-ink \{[^}]*min-height: 44px/);
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
     expect(css).toMatch(/outline: 2px solid var\(--amber\)/);
     new SpecLintApp(root);
     const visible = root.textContent!;
     expect(visible).not.toContain('·');
     for (const label of root.querySelectorAll('label, .sl-tag, .sl-private, .sl-key, h1, button, nav a')) expect(label.textContent, label.className).not.toMatch(/^[A-Za-z ]+: /);
-    expect([...root.querySelectorAll('button, nav a')].every((b) => b.classList.contains('ink'))).toBe(true);
+    expect([...root.querySelectorAll('button, nav a')].every((b) => b.classList.contains('hk-ink'))).toBe(true);
     expect(root.querySelector('nav')!.getAttribute('aria-label')).toBeTruthy();
     expect([...root.querySelectorAll('nav a')].map((a) => a.getAttribute('href'))).toEqual(['../midnight-ward/', '../scare-cue/']);
     expect(root.querySelector('[aria-live]')).not.toBeNull();

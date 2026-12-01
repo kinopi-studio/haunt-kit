@@ -1,4 +1,4 @@
-import { SpecBook } from 'haunt-kit';
+import { SpecBook, UI_GLYPH } from 'haunt-kit';
 import { analyse } from './lint';
 import { SAMPLE } from './sample';
 import { pageView } from './view';
@@ -28,13 +28,13 @@ export class SpecLintApp {
     initial: string = SAMPLE,
   ) {
     const doc = root.ownerDocument;
-    this.element = el(doc, 'div', 'sl-app');
+    this.element = el(doc, 'div', 'sl-app hk-paper');
 
     const top = el(doc, 'header', 'sl-top');
     const links = el(doc, 'nav', 'sl-links');
     links.setAttribute('aria-label', 'The other Haunt Kit apps');
     for (const [name, href] of [['Midnight Ward', '../midnight-ward/'], ['Scare Cue', '../scare-cue/']] as const) {
-      const link = el(doc, 'a', 'ink', name);
+      const link = el(doc, 'a', 'hk-ink', name);
       link.href = href;
       links.append(link);
     }
@@ -50,37 +50,51 @@ export class SpecLintApp {
     const left = el(doc, 'section', 'sl-left');
     const label = el(doc, 'label', 'sl-label', 'Your requirements.md');
     label.htmlFor = 'sl-source';
+    // The sheet is a leaf of vellum on the desk; the text area on it has no box of its own.
+    const sheet = el(doc, 'div', 'sl-sheet hk-leaf');
+    sheet.dataset.tex = '2';
     this.source = el(doc, 'textarea', 'sl-source');
     this.source.id = 'sl-source';
     this.source.spellcheck = false;
     this.source.setAttribute('autocomplete', 'off');
     this.source.value = initial;
     const tools = el(doc, 'div', 'sl-tools');
-    const sample = el(doc, 'button', 'ink', 'Load the sample');
+    const sample = el(doc, 'button', 'hk-ink', 'Load the sample');
     sample.type = 'button';
     sample.dataset.action = 'sample';
-    const clear = el(doc, 'button', 'ink', 'Clear');
+    const clear = el(doc, 'button', 'hk-ink', 'Clear');
     clear.type = 'button';
     clear.dataset.action = 'clear';
     tools.append(sample, clear, el(doc, 'span', 'sl-private', 'Nothing leaves this page.'));
-    left.append(label, this.source, tools);
+    sheet.append(this.source);
+    left.append(label, sheet, tools);
 
     const right = el(doc, 'section', 'sl-right');
+    // The summary is one line of a ledger: drypoint under it, a margin line, the engraved mark of the worst finding and the sentence.
+    const ledger = el(doc, 'div', 'sl-ledger hk-sheet hk-ledger');
+    ledger.dataset.tex = '3';
     this.summary = el(doc, 'p', 'sl-summary');
     this.summary.setAttribute('aria-live', 'polite');
     this.glyph = el(doc, 'span', 'sl-glyph');
     this.glyph.setAttribute('aria-hidden', 'true');
     this.sentence = el(doc, 'span', 'sl-sentence');
     this.summary.append(this.glyph, this.sentence);
+    ledger.append(this.summary);
+    // The legend uses the engraved marks of the book; the text mark of each stays in the words for assistive technology.
     const key = el(doc, 'p', 'sl-key');
-    for (const [glyph, words] of [['\u25D0', 'never takes effect'], ['\u2717', 'contradicts a line, or is written wrongly'], ['\u2713', 'no finding']] as const) {
-      key.append(el(doc, 'span', '', `${glyph} ${words}`));
+    for (const [glyph, icon, words] of [['\u25D0', UI_GLYPH.half, 'never takes effect'], ['\u2717', UI_GLYPH.close, 'contradicts a line, or is written wrongly'], ['\u2713', UI_GLYPH.tick, 'no finding']] as const) {
+      const item = el(doc, 'span', 'sl-key-item');
+      const mark = el(doc, 'span', 'sl-key-mark');
+      mark.innerHTML = icon;
+      item.append(mark, el(doc, 'span', 'hk-sr', `${glyph} `), words);
+      key.append(item);
     }
     const bookRoot = el(doc, 'div', 'sl-book');
+    bookRoot.classList.add('hk-wash');
     bookRoot.tabIndex = 0;
     bookRoot.setAttribute('role', 'region');
     bookRoot.setAttribute('aria-label', 'The criteria, with what was found');
-    right.append(this.summary, key, bookRoot);
+    right.append(ledger, key, bookRoot);
     work.append(left, right);
 
     this.element.append(top, lede, work);
@@ -109,7 +123,8 @@ export class SpecLintApp {
     const { reading, report } = analyse(text);
     const view = pageView(text, reading, report);
     this.book.update(view.book);
-    this.glyph.textContent = view.summaryGlyph;
+    const icon = view.summaryGlyph === '✗' ? UI_GLYPH.close : view.summaryGlyph === '◐' ? UI_GLYPH.half : UI_GLYPH.tick;
+    this.glyph.innerHTML = `${icon}<span class="hk-sr">${view.summaryGlyph}</span>`;
     this.sentence.textContent = report.summary;
     this.summary.dataset.state = view.summaryGlyph === '✗' ? 'bad' : view.summaryGlyph === '◐' ? 'warn' : 'good';
   }

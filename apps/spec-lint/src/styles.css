@@ -1,104 +1,85 @@
-/* Spec Lint. The palette of game-feel.md (ink, parchment, amber, teal) and the spec book of the kit. The book brings its own styles from
-   haunt-kit; this file sets its --hk-* variables and styles the rest of the page. Words are IM Fell English; mono is only for the line
-   numbers (the kit's .hk-ln). Blood red is used only for a contradiction, which is a failure. */
-
-:root {
-  --ink: #0d0b0a;
-  --ink-2: #171310;
-  --parchment: #e8d9b5;
-  --parchment-dim: #b7a782;
-  --parchment-ink: #2a2118;
-  --amber: #f2a541;
-  --teal: #7fd1c7;
-  --mould: #a7b97a;
-  --font-rule: "IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 16px;
-  --s4: 32px;
-  color-scheme: dark;
-}
+/* Spec Lint: a clerk's desk (parchment-everywhere PE5). A sheet of vellum to paste on, and a ledger of what the clerk found, with marginal notes in red-brown
+   ink beside the lines. The vellum, the ink, the desk and the ink actions come from the kit's paper theme (hk-paper); the spec book is the kit's, on paper.
+   Words are IM Fell English; the line numbers are the kit's own figures. Blood red is used only for a contradiction, which is a failure. */
 
 * { box-sizing: border-box; }
-html { background: var(--ink); }
-body {
-  margin: 0; background: var(--ink); color: var(--parchment); font-family: var(--font-rule); font-size: 17px; line-height: 1.4;
-  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); overflow-x: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
+html { background: #0d0b0a; }
+body { margin: 0; background: #15100c; color: #e8d9b5; font-family: "IM Fell English", "Iowan Old Style", Palatino, Georgia, serif; font-size: 17px; line-height: 1.4; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); overflow-x: hidden; }
 h1, p { margin: 0; }
 button { font: inherit; }
 a:focus-visible, button:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 /* The page: one column on a phone, and on a laptop one screen whose two columns scroll by themselves. */
-.sl-app {
-  --hk-label-font: var(--font-rule); --hk-label-case: none; --hk-label-track: 0; --hk-label-size: 15px; --hk-label-style: italic;
-  --hk-note-font: var(--font-rule); --hk-ui-font: var(--font-rule);
-  max-width: 1280px; margin: 0 auto; padding: var(--s3); display: grid; gap: var(--s3); grid-template-rows: auto auto minmax(0, 1fr);
-}
-.sl-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); }
-.sl-top h1 { font-weight: 400; font-size: clamp(30px, 6vw, 42px); line-height: 1.1; }
-.sl-tag { font-style: italic; color: var(--parchment-dim); font-size: 18px; text-wrap: balance; }
-.sl-links { margin-left: auto; display: flex; gap: var(--s2); }
+.sl-app { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-rows: auto auto minmax(0, 1fr); }
+.sl-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.sl-top h1 { font-weight: 400; font-size: clamp(30px, 6vw, 42px); line-height: 1.1; color: var(--ink-bright); text-shadow: 0 2px 0 rgba(0, 0, 0, .65); }
+.sl-tag { font-style: italic; color: var(--ink-quiet); font-size: 18px; text-wrap: balance; }
+.sl-links { margin-left: auto; display: flex; gap: 8px; }
 .sl-lede { max-width: 62rem; color: var(--parchment); text-wrap: pretty; }
 
-/* The secondary actions are ink: no box. The word is the control, and an underline grows from the left. */
-.ink {
-  font: inherit; color: var(--parchment); background: none; border: 0; border-radius: 3px; margin: 0; padding: var(--s1) 6px; min-height: 36px; min-width: 36px;
-  cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; position: relative;
-  background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 6px calc(100% - 6px); background-size: 0 1px;
-  transition: background-size .22s ease-out, color .15s, background-color .15s;
-}
-.ink:hover, .ink:focus-visible { background-size: calc(100% - 12px) 1px; color: #fff3d2; }
-.ink:focus-visible { background-color: rgba(242, 165, 65, .1); }
-.ink:active { color: var(--parchment-dim); transform: translateY(1px); transition-duration: .05s; }
-@media (pointer: coarse) { .ink { min-height: 44px; min-width: 44px; } }
+.sl-work { display: grid; gap: 16px; grid-template-columns: 1fr; min-height: 0; }
+.sl-left, .sl-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.sl-label { font-style: italic; color: var(--ink-quiet); font-size: 18px; }
+/* The paste area is a sheet of vellum in the serif; the text area on it has no box of its own. The pasted markdown is source text, so it is read in the same serif at a readable size. */
+.sl-sheet { --tilt: -.25deg; display: flex; flex-direction: column; min-height: 0; padding: 14px 12px 16px; }
+.sl-source { width: 100%; height: 16rem; resize: vertical; margin: 0; padding: 8px 14px; border: 0; border-radius: 0; background: transparent; color: var(--ink-paper); font: 17px/1.45 var(--font-rule); tab-size: 2; }
+.sl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.sl-private { margin-left: auto; font-style: italic; color: var(--ink-quiet); font-size: 15px; }
 
-.sl-work { display: grid; gap: var(--s3); grid-template-columns: 1fr; min-height: 0; }
-.sl-left, .sl-right { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; min-height: 0; }
-.sl-label { font-style: italic; color: var(--parchment-dim); font-size: 18px; }
-.sl-source {
-  width: 100%; height: 16rem; resize: vertical; margin: 0; padding: 14px 16px; border: 0; border-radius: 2px;
-  background: var(--parchment); color: var(--parchment-ink); font: 16px/1.45 var(--font-rule);
-  box-shadow: 0 1px 0 #6b5a3e, 0 8px 24px rgba(0, 0, 0, .45); tab-size: 2;
-}
-.sl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
-.sl-private { margin-left: auto; font-style: italic; color: var(--parchment-dim); font-size: 15px; }
+/* What the run found, in one line of a ledger, with the engraved mark of the worst finding. */
+.sl-ledger { --tilt: .2deg; padding: 6px 18px 4px 28px; }
+.hk-paper .sl-ledger::before { inset: 4px 8px 4px 6px; }
+.sl-summary { display: flex; gap: 8px; align-items: baseline; font-size: 20px; line-height: 30px; color: var(--ink-head); text-wrap: pretty; }
+.hk-paper .sl-ledger .sl-summary { margin-inline: 0; padding-inline: 0; }
+.sl-glyph { flex: none; width: 22px; height: 22px; align-self: center; position: relative; }
+.sl-glyph svg { display: block; width: 22px; height: 22px; }
+.sl-summary[data-state="bad"] .sl-glyph { color: var(--ink-blood-paper); }
+.sl-summary[data-state="warn"] .sl-glyph { color: #5a3a08; }
+.sl-summary[data-state="good"] .sl-glyph { color: #26401a; }
+.sl-key { display: flex; flex-wrap: wrap; gap: 0 16px; font-style: italic; font-size: 16px; color: var(--ink-quiet); }
+.sl-key-item { display: inline-flex; align-items: center; gap: 6px; }
+.sl-key-mark svg { display: block; width: 18px; height: 18px; }
+.sl-book { min-width: 0; padding: 2px 2px 8px; }
 
-/* What the run found, in one sentence, with its text mark. */
-.sl-summary { display: flex; gap: var(--s2); align-items: baseline; font-size: 20px; line-height: 1.3; text-wrap: pretty; }
-.sl-glyph { flex: none; width: 1.2em; text-align: center; font-size: 22px; }
-.sl-summary[data-state="bad"] .sl-glyph { color: #e0705f; }
-.sl-summary[data-state="warn"] .sl-glyph { color: var(--amber); }
-.sl-summary[data-state="good"] .sl-glyph { color: var(--mould); }
-.sl-key { display: flex; flex-wrap: wrap; gap: 0 var(--s3); font-style: italic; font-size: 15px; color: var(--parchment-dim); }
-.sl-book { min-width: 0; padding: 2px 2px var(--s2); }
-
-/* The kit's book, in this page: line numbers are the numbers of the file, so the column is wider; a line with no finding is quiet,
-   a line with a form fault is amber ink with no strike, and an item that was not read is dimmed. */
-.sl-book .hk-line { grid-template-columns: 40px minmax(0, 1fr) 0 16px auto; column-gap: 6px; }
-.sl-book .hk-mark-gold { background: none; box-shadow: none; color: var(--parchment-ink); }
-.sl-book .hk-mark-gold .hk-glyph { color: #4a5530; }
-.sl-book .hk-mark-false { opacity: 1; background: rgba(176, 112, 32, .16); box-shadow: inset 2px 0 0 #b07020; }
+/* The kit's book on paper. A line that is true and clean is plain ink with its tick; a line with a form fault has an amber wash; a line that never takes effect is moss; a contradiction
+   is red. The glyph of each line is the engraved mark of the legend: the text mark stays in the line for assistive technology and is not drawn. */
+.sl-book .hk-line { grid-template-columns: 40px minmax(0, 1fr) 0 22px; column-gap: 6px; }
+.sl-book .hk-glyph { font-size: 0; width: 20px; height: 20px; position: relative; padding: 0; }
+.sl-book .hk-glyph::before { content: ""; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--glyph-tick) 0 0 / 100% 100% no-repeat; mask: var(--glyph-tick) 0 0 / 100% 100% no-repeat; }
+.sl-book .hk-line[data-mark="false"] .hk-glyph::before, .sl-book .hk-line[data-mark="struck"] .hk-glyph::before { -webkit-mask-image: var(--glyph-close); mask-image: var(--glyph-close); }
+.sl-book .hk-line[data-mark="shadowed"] .hk-glyph::before { -webkit-mask-image: var(--glyph-half); mask-image: var(--glyph-half); }
+.sl-book .hk-line { box-shadow: none; }
+.sl-book .hk-mark-gold { color: var(--ink-paper); }
+.sl-book .hk-mark-gold::before { display: none; }
+.sl-book .hk-mark-gold .hk-glyph { color: #26401a; }
 .sl-book .hk-mark-false .hk-txt { text-decoration: none; }
-.sl-book .hk-mark-false .hk-find { color: #6b3f0e; }
-.sl-book .hk-mark-idle { opacity: .72; }
-.sl-book .hk-find { margin-top: 2px; }
+.sl-book .hk-mark-false .hk-glyph { color: #5a3a08; }
+.sl-book .hk-mark-idle { opacity: .8; }
 .sl-book .hk-title { font-size: 21px; }
 .sl-book .hk-head { flex-wrap: wrap; }
+.sl-book .hk-badge { margin-left: auto; font-size: 16px; font-style: italic; color: var(--ink-label); }
+
+/* A finding is a marginal note in red-brown ink beside its line, with a small quill mark: in a margin column of its own on a wide page, under the line on a narrow one. */
+.sl-book .hk-find { grid-column: 2 / -1; position: relative; margin-top: 2px; padding-left: 16px; font-size: 15px; font-style: italic; line-height: 1.3; color: #5e2410; }
+.sl-book .hk-find::before { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 5px; background: currentColor; transform: rotate(-58deg); pointer-events: none; -webkit-mask: var(--ink-line) 0 0 / 100% 100% no-repeat; mask: var(--ink-line) 0 0 / 100% 100% no-repeat; }
+.sl-book .hk-mark-shadowed .hk-find, .sl-book .hk-mark-struck .hk-find, .sl-book .hk-mark-false .hk-find { color: #5e2410; }
+.sl-book .hk-mark-struck .hk-find { color: var(--ink-blood-paper); }
 
 @media (min-width: 900px) {
   html, body { height: 100%; }
   .sl-app { height: 100dvh; min-height: 0; }
   .sl-work { grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); }
+  .sl-sheet { flex: 1 1 auto; }
   .sl-source { flex: 1 1 auto; height: auto; min-height: 0; resize: none; }
   .sl-right { overflow: hidden; }
   .sl-book { overflow: auto; flex: 1 1 auto; overscroll-behavior: contain; scrollbar-color: #6b5a3e var(--ink); scrollbar-width: thin; }
+  .sl-book .hk-line { grid-template-columns: 40px minmax(0, 1fr) 0 22px minmax(0, 34%); }
+  .sl-book .hk-find { grid-column: 5; grid-row: 1; margin-top: 0; padding-top: 1px; }
 }
 @media (max-width: 899px) {
   .sl-links { margin-left: 0; width: 100%; }
+  .sl-book .hk-find { margin-left: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ink { transition: none; }
-  .ink:active { transform: none; }
+  .sl-app *, .sl-app *::before, .sl-app *::after { transition: none !important; animation: none !important; }
 }
