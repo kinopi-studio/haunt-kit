@@ -337,8 +337,8 @@ describe('ui-craft: slips, the hint and the tray', () => {
     expect(block).toMatch(/font-style: italic/);
     expect(block).toMatch(/width: min\(var\(--board-w, 100%\), 640px, 100%\)/);
     expect(Math.abs(Number(/--tilt: (-?[\d.]+)deg/.exec(block)![1]))).toBeLessThanOrEqual(1.2);
-    expect(rule('.slip::before')).toMatch(/var\(--paper-surface\)/);
-    expect(rule('.slip::before')).toMatch(/clip-path: var\(--edge, var\(--edge-0\)\)/);
+    expect(rule('.slip')).toMatch(/background: var\(--tex\) 0 0 \/ 100% 100% no-repeat/);
+    expect(rule('.slip')).not.toMatch(/clip-path/);
     screen.destroy();
   });
 
@@ -474,8 +474,8 @@ describe('ui-craft: ledger entries and the diary', () => {
 
   it('U4.6: the outcome is ruled paper written in ink: the paper surface, a 23 px line height that sits on the ruled lines, no left border', () => {
     const verdict = rule('.verdict');
-    expect(verdict).toContain('background: var(--paper-surface)');
-    expect(verdict).toContain('clip-path: var(--edge-2)');
+    expect(verdict).toContain('background: var(--parch-page-2)');
+    expect(verdict).not.toContain('clip-path');
     expect(verdict).toMatch(/line-height: 23px/);
     expect(verdict).not.toMatch(/border/);
     expect(rule('.verdict .head')).toMatch(/line-height: 46px/);
@@ -665,8 +665,8 @@ describe('ui-craft: rhythm and craft', () => {
     expect(read('scripts/screenshots.mjs')).toContain('async function dockCovers');
   });
 
-  it('U8.4: the paper of a slip, a ledger entry and a card is the one paper surface; no other background paints paper', () => {
-    for (const selector of ['.slip::before', '.verdict', '.card', '.folio', '.idea', '.journal-page']) expect(rule(selector), selector).toContain('var(--paper-surface)');
+  it('U8.4: the paper of a slip, a ledger entry and a card is the one paper surface; no other background paints paper (the parchment pictures)', () => {
+    for (const selector of ['.slip', '.verdict', '.card', '.folio', '.idea', '.journal-page']) expect(rule(selector), selector).toMatch(/var\(--(tex|parch-(wide|page)-\d)/);
   });
 });
 

@@ -674,27 +674,24 @@ describe('object-ui: engraved icons', () => {
 describe('object-ui: paper has hand-made edges', () => {
   const rules = (): { selector: string; body: string }[] => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim(), body: m[2]! }));
 
-  it('O3.2: every paper uses one of the six edges, and no paper is clipped by the old single deckle', () => {
-    expect(css).not.toMatch(/--deckle/);
-    const clipped = rules().filter((r) => /clip-path:\s*var\(--edge/.test(r.body)).map((r) => r.selector);
-    for (const paper of ['.slip::before', '.folio', '.card', '.verdict', '.journal-page', '.idea', '.draw-ledger', '.play .hk-spec', '.bell-label::before']) {
-      expect(clipped, paper).toContain(paper);
+  it('O3.2: every paper takes its silhouette from its parchment picture (parchment P1.6): none is clipped by a polygon, and the six zig-zag edges are gone', () => {
+    expect(css).not.toMatch(/--deckle|--edge-\d|--edge:|clip-path:\s*var\(--edge/);
+    for (const r of rules().filter((r) => /^(\.slip|\.card|\.verdict|\.folio|\.idea|\.journal-page|\.draw-ledger|\.note|\.play \.hk-spec)$/.test(r.selector))) expect(r.body, r.selector).not.toMatch(/clip-path/);
+    const textured = rules().filter((r) => /var\(--(tex|parch-(wide|page)-\d)/.test(r.body) && /background:/.test(r.body)).map((r) => r.selector);
+    for (const paper of ['.slip', '.folio', '.card', '.verdict', '.journal-page', '.idea', '.draw-ledger', '.play .hk-spec', '.bell-label::before']) {
+      expect(textured, paper).toContain(paper);
     }
-    // Every `--edge` that a rule sets is one of the six.
-    for (const m of css.matchAll(/--edge: var\(--edge-(\d)\)/g)) expect(Number(m[1])).toBeLessThanOrEqual(5);
-    for (const m of css.matchAll(/clip-path:\s*var\(--edge-(\d)\)/g)) expect(Number(m[1])).toBeLessThanOrEqual(5);
   });
 
-  it('O3.2: the pages, the cards and the slips take their edge from their position, so that it is fixed and no two neighbours are cut alike', () => {
-    const folioEdges = [...css.matchAll(/\.folios li:nth-child\((\d)\) \.folio \{ --tilt: (-?[\d.]+)deg; --edge: var\(--edge-(\d)\); \}/g)].map((m) => m[3]);
-    expect(folioEdges).toHaveLength(6);
-    folioEdges.forEach((edge, i) => expect(edge, `folio ${i + 1}`).not.toBe(folioEdges[i - 1]));
-    const cardEdges = [...css.matchAll(/\.card\[data-card="(\d)"\] \{ --tilt: (-?[\d.]+)deg; --edge: var\(--edge-(\d)\); \}/g)].map((m) => m[3]);
-    expect(new Set(cardEdges).size).toBe(4);
-    expect(css).toContain('.play .hk-spec:nth-child(3n+2) { --edge: var(--edge-2); }');
-    // The torn edges are for the notes in the margin: the hint, the whisper and the note.
-    expect(css).toMatch(/\.hint \{[^}]*--edge: var\(--edge-4\)/);
-    expect(css).toMatch(/\.whisper \.slip \{[^}]*--edge: var\(--edge-5\)/);
+  it('O3.2: the pages, the cards and the slips take their picture from their position, so that it is fixed and no two neighbours are alike', () => {
+    const folioTex = [...css.matchAll(/\.folios li:nth-child\((\d)\) \.folio \{ --tilt: (-?[\d.]+)deg; --tex: var\(--parch-page-(\d)\); \}/g)].map((m) => m[3]);
+    expect(folioTex).toHaveLength(6);
+    folioTex.forEach((tex, i) => expect(tex, `folio ${i + 1}`).not.toBe(folioTex[i - 1]));
+    const cardTex = [...css.matchAll(/\.card\[data-card="(\d)"\] \{ --tilt: (-?[\d.]+)deg; --tex: var\(--parch-wide-(\d)\); \}/g)].map((m) => m[3]);
+    expect(new Set(cardTex).size).toBe(4);
+    expect(css).toContain('.play .hk-spec:nth-child(3n+2) { --tex: var(--parch-wide-2); }');
+    expect(css).toMatch(/\.hint \{[^}]*--tex: var\(--parch-wide-4\)/);
+    expect(css).toMatch(/\.whisper \.slip \{[^}]*--tex: var\(--parch-wide-5\)/);
   });
 
   it('O3.2: every paper is tilted by at most 1.2 degrees, and by a fixed angle', () => {
@@ -713,7 +710,7 @@ describe('object-ui: paper has hand-made edges', () => {
   it('O3.5: the edges and the tilts are the same on every visit: the page does not set them with a script', () => {
     for (const file of ['play.ts', 'levels.ts', 'ending.ts', 'title.ts', 'dom.ts', 'editor.ts', 'drawn.ts']) {
       const source = read(`apps/midnight-ward/src/screens/${file}`);
-      expect(source, file).not.toMatch(/Math\.random|--tilt|--edge/);
+      expect(source, file).not.toMatch(/Math\.random|--tilt|--edge|--tex/);
     }
   });
 });

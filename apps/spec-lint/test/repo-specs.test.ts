@@ -40,7 +40,7 @@ describe('the report on the repository\'s own specs', () => {
   });
 
   it('L12.2: the old specs were not edited to make the run come out: the 14 that existed before spec-lint have no finding but the one judged, and the file the run read is the file on disk', () => {
-    const before = runs.filter((r) => r.spec !== 'spec-lint' && r.spec !== 'night-five' && r.spec !== 'level-editor' && r.spec !== 'rule-forge' && r.spec !== 'object-ui');
+    const before = runs.filter((r) => r.spec !== 'spec-lint' && r.spec !== 'night-five' && r.spec !== 'level-editor' && r.spec !== 'rule-forge' && r.spec !== 'object-ui' && r.spec !== 'parchment');
     expect(before).toHaveLength(14);
     expect(before.flatMap((r) => r.report.findings.map((f) => `${r.spec}:${f.line} ${f.kind}`))).toEqual(['scare-cue:69 repeated-trigger']);
     expect(runs.find((r) => r.spec === 'spec-lint')!.report.findings).toEqual([]);

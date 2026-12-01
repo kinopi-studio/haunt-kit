@@ -33,8 +33,8 @@ describe('the level select', () => {
       expect(page.querySelector('.folio-lesson')!.textContent!.length).toBeGreaterThan(0);
     }
     const folio = rule('.folio');
-    expect(folio).toContain('background: var(--paper-surface)');
-    expect(folio).toContain('clip-path: var(--edge, var(--edge-0))');
+    expect(folio).toContain('background: var(--tex, var(--parch-page-0))');
+    expect(folio).not.toContain('clip-path');
     expect(folio).toContain('color: var(--ink-paper)');
     expect(folio).toContain('transform: rotate(var(--tilt, 0deg))');
     // The page rests on the dark desk of the body, and casts its shadow on it.
@@ -42,7 +42,7 @@ describe('the level select', () => {
   });
 
   it('A8.4: the pages are crooked, each a different way, and lift on hover and on keyboard focus', () => {
-    const tilts = [...css.matchAll(/\.folios li:nth-child\((\d)\) \.folio \{ --tilt: (-?[\d.]+)deg; --edge: var\(--edge-\d\); \}/g)].map((m) => Number(m[2]));
+    const tilts = [...css.matchAll(/\.folios li:nth-child\((\d)\) \.folio \{ --tilt: (-?[\d.]+)deg; --tex: var\(--parch-page-\d\); \}/g)].map((m) => Number(m[2]));
     expect(tilts).toHaveLength(6);
     expect(new Set(tilts).size).toBe(6);
     for (const t of tilts) expect(Math.abs(t)).toBeLessThanOrEqual(2);
@@ -78,7 +78,7 @@ describe('the level select', () => {
     expect(root.querySelector('button.mute')).not.toBeNull();
     expect(root.querySelector('a.back')!.className).toBe('ink back');
     expect(css).not.toMatch(/\.nights-screen \{[^}]*background/);
-    const hasPaper = [rule('.card'), rule('.folio')].every((r) => r.includes('var(--paper-surface)') || r.includes('--paper-surface'));
+    const hasPaper = [rule('.card'), rule('.folio')].every((r) => /var\(--(tex|parch-page-\d|parch-wide-\d)/.test(r));
     expect(hasPaper).toBe(true);
   });
 });

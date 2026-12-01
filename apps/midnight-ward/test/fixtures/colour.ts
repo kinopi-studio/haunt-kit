@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PARCHMENT_VARIANTS, paintParchment, parchmentSeed } from '../../src/render/parchment';
 
 /** Colour arithmetic for the contrast tests: the colours are read from the stylesheet, not typed again. */
 export const css = readFileSync(join(import.meta.dirname, '../../src/styles.css'), 'utf8');
@@ -29,23 +30,25 @@ export const ratio = (a: Rgba, b: Rgba): number => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-/** The data URI of a variable as SVG text, and the most opaque its drawing can be (its colour matrix: alpha = k * a + b, at a = 1). */
-export function drawing(name: string): { svg: string; maxAlpha: number; colour: Rgba } {
-  const uri = new RegExp(`${name}: url\\("data:image/svg\\+xml,([^"]+)"\\)`).exec(css)![1]!;
-  const svg = decodeURIComponent(uri);
-  const values = /feColorMatrix values='([^']+)'/.exec(svg)![1]!.split(/\s+/).map(Number);
-  const [r, g, b] = [values[4]!, values[9]!, values[14]!].map((v) => Math.round(v * 255));
-  return { svg, maxAlpha: values[18]! + values[19]!, colour: [r!, g!, b!, 1] };
+/** The lightest and the darkest interior pixels (8 px or more from the edge) of every painted parchment: the papers that text can lie on. */
+export function paintedExtremes(): { lightest: Rgba; darkest: Rgba } {
+  let lightest: Rgba = [0, 0, 0, 1];
+  let darkest: Rgba = [255, 255, 255, 1];
+  for (const kind of ['wide', 'page'] as const) {
+    for (let index = 0; index < PARCHMENT_VARIANTS; index++) {
+      const p = paintParchment(parchmentSeed(kind, index), kind);
+      for (let i = 0; i < p.width * p.height; i++) {
+        const x = i % p.width;
+        const y = Math.floor(i / p.width);
+        if (Math.min(x, y, p.width - 1 - x, p.height - 1 - y) < 8) continue;
+        const c: Rgba = [p.data[i * 4]!, p.data[i * 4 + 1]!, p.data[i * 4 + 2]!, 1];
+        if (lum(c) < lum(darkest)) darkest = c;
+        if (lum(c) > lum(lightest)) lightest = c;
+      }
+    }
+  }
+  return { lightest, darkest };
 }
 
-/** The darkest the paper can be: the corner shade, the ruled line, the stain and the grain all at their most opaque, one on the other. */
-export function darkestPaper(): Rgba {
-  let c = colour(variable('--paper'));
-  c = over([150, 105, 45, 0.16], c);
-  c = over([92, 62, 28, 0.1], c);
-  const stain = drawing('--paper-stain');
-  c = over([stain.colour[0], stain.colour[1], stain.colour[2], stain.maxAlpha], c);
-  const noise = drawing('--paper-noise');
-  return over([noise.colour[0], noise.colour[1], noise.colour[2], noise.maxAlpha], c);
-}
-
+/** The darkest paper the text can lie on: the darkest interior pixel of the painted parchment. */
+export const darkestPaper = (): Rgba => paintedExtremes().darkest;

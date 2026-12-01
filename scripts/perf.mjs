@@ -83,6 +83,7 @@ try {
   page.on('pageerror', (e) => errors.push(String(e)));
   if (THROTTLE > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: THROTTLE });
   await page.goto('http://127.0.0.1:4183/#/night/night1', { waitUntil: 'load' });
+  await page.waitForFunction(() => ['ready', 'static'].includes(document.documentElement.dataset.parchment ?? ''), null, { timeout: 10000 }).catch(() => {});
   await page.waitForSelector('canvas#room');
   await page.waitForTimeout(600);
   await winningSetup(page);

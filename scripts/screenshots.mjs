@@ -219,6 +219,8 @@ async function open(browser, view, url, { unread = false, storage = {} } = {}) {
   });
   await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts?.ready).catch(() => {});
+  // The pictures of the paper are painted after the first frame (parchment P1.4): a shot waits for them, so that it shows the parchment and not the fallback.
+  await page.waitForFunction(() => ['ready', 'static'].includes(document.documentElement.dataset.parchment ?? ''), null, { timeout: 10000 }).catch(() => {});
   return { page, context, errors };
 }
 

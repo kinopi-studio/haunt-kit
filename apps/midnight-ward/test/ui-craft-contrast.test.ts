@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colour, css, darkestPaper, hex, over, ratio, variable } from './fixtures/colour';
+import { colour, css, darkestPaper, hex, over, paintedExtremes, ratio, variable } from './fixtures/colour';
 import type { Rgba } from './fixtures/colour';
 
 /** The colour a rule sets with `color:`, read from the stylesheet. */
@@ -15,7 +15,7 @@ const colorOf = (selector: string): Rgba => {
 // The lightest places the chrome sits on. The desk: the lightest plank under the lamp. The title: the wall of the picture, lit more than it is.
 const desk = over(colour('rgba(242, 165, 65, .15)'), hex('#1a1109'));
 const title = hex('#3a424d');
-const lightestPaper = over([255, 252, 235, 0.55], colour(variable('--paper-hi')));
+const lightestPaper = paintedExtremes().lightest;
 const darkPaper = darkestPaper();
 
 const fade = (ink: Rgba, opacity: number, ground: Rgba): Rgba => over([ink[0], ink[1], ink[2], opacity], ground);

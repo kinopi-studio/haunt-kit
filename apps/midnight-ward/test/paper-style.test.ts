@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SPEC_BOOK_CSS } from 'haunt-kit';
+import { PARCHMENT_VARIANTS } from '../src/render/parchment';
+import { paintedExtremes } from './fixtures/colour';
 
 const css = readFileSync(join(import.meta.dirname, '../src/styles.css'), 'utf8');
 
@@ -30,47 +32,18 @@ const ratio = (a: Rgba, b: Rgba): number => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-/** The data URI of a variable as SVG text, and the most opaque its drawing can be (its colour matrix: alpha = k * a + b, at a = 1). */
-function drawing(name: string): { svg: string; maxAlpha: number; colour: Rgba } {
-  const uri = new RegExp(`${name}: url\\("data:image/svg\\+xml,([^"]+)"\\)`).exec(css)![1]!;
-  const svg = decodeURIComponent(uri);
-  const values = /feColorMatrix values='([^']+)'/.exec(svg)![1]!.split(/\s+/).map(Number);
-  const [r, g, b] = [values[4]!, values[9]!, values[14]!].map((v) => Math.round(v * 255));
-  return { svg, maxAlpha: values[18]! + values[19]!, colour: [r!, g!, b!, 1] };
-}
-
-/** The darkest the paper can be: the corner shade, the ruled line, the stain and the grain all at their most opaque, one on the other. */
-function darkestPaper(): Rgba {
-  let c = colour(variable('--paper'));
-  c = over([150, 105, 45, 0.16], c);
-  c = over([92, 62, 28, 0.1], c);
-  const stain = drawing('--paper-stain');
-  c = over([stain.colour[0], stain.colour[1], stain.colour[2], stain.maxAlpha], c);
-  const noise = drawing('--paper-noise');
-  return over([noise.colour[0], noise.colour[1], noise.colour[2], noise.maxAlpha], c);
-}
-
 describe('paper', () => {
-  it('A6.2: the paper is a texture drawn by feTurbulence in an inline data URI, with a stain, ruled lines, an uneven edge and a curled corner', () => {
-    const noise = drawing('--paper-noise');
-    const stain = drawing('--paper-stain');
-    expect(noise.svg).toContain('feTurbulence');
-    expect(stain.svg).toContain('feTurbulence');
-    expect(noise.svg).toMatch(/baseFrequency='0\.8'/);
-    expect(stain.svg).toMatch(/baseFrequency='0\.011'/);
-    const surface = css.slice(css.indexOf('--paper-surface:'), css.indexOf('/* The six edges of the paper'));
-    expect(surface).toContain('var(--paper-noise)');
-    expect(surface).toContain('var(--paper-stain)');
-    expect(surface).toContain('repeating-linear-gradient(to bottom');
-    // An uneven edge: a polygon of many points, a few pixels off the straight line.
-    for (const edge of ['--edge-0', '--edge-1', '--edge-2', '--edge-3', '--edge-4', '--edge-5']) {
-      const polygon = variable(edge);
-      expect(polygon.startsWith('polygon('), edge).toBe(true);
-      expect(polygon.split(',').length, edge).toBeGreaterThan(40);
+  it('A6.2: the paper is a parchment picture painted at load (render/parchment.ts), with a mottle, foxing, a burnt edge and a wavy silhouette; the surfaces use it and none is clipped by a polygon', () => {
+    expect(css).not.toMatch(/--paper-surface|--paper-noise|--paper-stain|--edge-\d/);
+    expect(css).toContain('--parch-fallback:');
+    for (let i = 0; i < PARCHMENT_VARIANTS; i++) {
+      expect(css).toContain(`--parch-wide-${i}: var(--parch-fallback)`);
+      expect(css).toContain(`--parch-page-${i}: var(--parch-fallback)`);
     }
     // Cards and pages use all of it.
-    expect(css).toMatch(/\.card \{[^}]*background: var\(--paper-surface\)[^}]*clip-path: var\(--edge, var\(--edge-0\)\)/);
-    expect(css).toMatch(/\.play \.hk-spec \{[^}]*clip-path: var\(--edge, var\(--edge-1\)\)[^}]*background: var\(--paper-surface\)/);
+    expect(css).toMatch(/\.card \{[^}]*background: var\(--tex, var\(--parch-wide-0\)\) 0 0 \/ 100% 100% no-repeat/);
+    expect(css).toMatch(/\.play \.hk-spec \{[^}]*background: var\(--tex, var\(--parch-wide-1\)\) 0 0 \/ 100% 100% no-repeat/);
+    expect(css).not.toMatch(/\.(card|slip|verdict|folio|idea|journal-page|draw-ledger|note)[^{]*\{[^}]*clip-path: (var|polygon)/);
     // The curled page corner: the kit's corner triangle, restyled as a folded corner with a shadow.
     expect(css).toMatch(/\.play \.hk-spec::after \{[^}]*drop-shadow/);
     // The shadow is on the container, because a clip-path would cut the paper's own.
@@ -85,7 +58,7 @@ describe('paper', () => {
 
   it('A6.3: a card is tilted a little, a different way for each, and lifts on hover and on keyboard focus, then settles', () => {
     expect(css).toMatch(/\.card \{[^}]*transform: rotate\(var\(--tilt, 0deg\)\)[^}]*transition: transform \.16s/);
-    const tilts = [...css.matchAll(/\.card\[data-card="\d"\] \{ --tilt: (-?[\d.]+)deg; --edge: var\(--edge-\d\); \}/g)].map((m) => Number(m[1]));
+    const tilts = [...css.matchAll(/\.card\[data-card="\d"\] \{ --tilt: (-?[\d.]+)deg; --tex: var\(--parch-wide-\d\); \}/g)].map((m) => Number(m[1]));
     expect(tilts.length).toBeGreaterThanOrEqual(3);
     expect(new Set(tilts).size).toBe(tilts.length);
     for (const t of tilts) expect(Math.abs(t)).toBeLessThanOrEqual(1.2);
@@ -117,9 +90,8 @@ describe('paper', () => {
     expect(css).toMatch(/100% \{ color: var\(--mk-ash\); opacity: \.96; \}/);
   });
 
-  it('A6.5: the text on paper has a contrast of at least 4.5 to 1 against the lightest and the darkest paper (WCAG AA)', () => {
-    const lightest = over([255, 252, 235, 0.55], colour(variable('--paper-hi')));
-    const darkest = darkestPaper();
+  it('A6.5: the text on paper has a contrast of at least 4.5 to 1 against the lightest and the darkest pixel of the painted parchment (WCAG AA)', () => {
+    const { lightest, darkest } = paintedExtremes();
     expect(lum(lightest)).toBeGreaterThan(lum(darkest));
     const papers = { lightest, darkest };
     const text = (name: string, ink: string, background?: string, opacity = 1) => ({ name, ink, background, opacity });
@@ -164,6 +136,7 @@ describe('paper', () => {
     expect(SPEC_BOOK_CSS).toContain('.hk-spec {');
     expect(SPEC_BOOK_CSS).not.toContain('clip-path: var');
     expect(SPEC_BOOK_CSS).not.toContain('feTurbulence');
+    expect(SPEC_BOOK_CSS).not.toContain('--parch');
     // Every paper rule of the app is scoped to the play screen, so that nothing leaks into another page of the app.
     for (const m of css.matchAll(/^(\.play \.hk-[a-z-]+[^{]*)\{/gm)) expect(m[1]!.startsWith('.play '), m[1]).toBe(true);
     expect(css).not.toMatch(/^\.hk-spec/m);

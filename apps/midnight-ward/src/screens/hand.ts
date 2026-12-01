@@ -144,59 +144,6 @@ export function penArrow(seed: number): { shaft: string; head: string } {
   return { shaft, head: `${wing(-1)}${wing(1)}` };
 }
 
-/** How the edge of a piece of paper is cut: a small, even deckle, or a tear with larger bites on every side. */
-export type EdgeKind = 'deckled' | 'torn';
-
-/** The seeds and kinds of the six edges of `styles.css` (`--edge-0` to `--edge-5`). Four are deckled and two are torn. */
-export const EDGES: readonly { seed: number; kind: EdgeKind }[] = [
-  { seed: 11, kind: 'deckled' },
-  { seed: 23, kind: 'deckled' },
-  { seed: 37, kind: 'deckled' },
-  { seed: 41, kind: 'deckled' },
-  { seed: 53, kind: 'torn' },
-  { seed: 67, kind: 'torn' },
-];
-
-const fromEnd = (px: number): string => (px === 0 ? '100%' : `calc(100% - ${px}px)`);
-
-/**
- * The outline of a piece of paper as a `clip-path` polygon. The points run clockwise round the box: along the top edge in percent
- * with a depth in pixels, down the right edge, back along the bottom and up the left. A deckled edge is a small even fray of 0 to 3 px;
- * a torn edge has uneven steps and bites of up to 7 px.
- */
-export function edge(seed: number, kind: EdgeKind): string {
-  const rnd = mulberry32(seed);
-  const depth = kind === 'torn' ? 7 : 3;
-  const bite = (): number => {
-    const base = Math.floor(rnd() * (depth + 1));
-    // A tear now and then takes a larger bite.
-    return kind === 'torn' && rnd() < 0.18 ? Math.min(depth, base + 2) : base;
-  };
-  const along = (): number[] => {
-    const xs = [0];
-    const step = kind === 'torn' ? () => 2 + Math.floor(rnd() * 6) : () => 5;
-    for (let x = step(); x < 100; x += step()) xs.push(x);
-    return xs;
-  };
-  const side = (): number[] => {
-    const ys: number[] = [];
-    const count = kind === 'torn' ? 9 : 7;
-    for (let i = 0; i < count; i++) ys.push(Math.round(((i + 0.5) * 100) / count));
-    return ys;
-  };
-  const pts: string[] = [];
-  for (const x of along()) pts.push(`${x}% ${bite()}px`);
-  pts.push(`100% ${bite()}px`);
-  for (const y of side()) pts.push(`${fromEnd(Math.min(bite(), 3))} ${y}%`);
-  for (const x of along().reverse()) pts.push(`${x}% ${fromEnd(bite())}`);
-  pts.push(`0% ${fromEnd(bite())}`);
-  for (const y of side().reverse()) pts.push(`${Math.min(bite(), 3)}px ${y}%`);
-  return `polygon(${pts.join(', ')})`;
-}
-
-/** The six edges of the stylesheet, as `--edge-N: polygon(...)` declarations in order. */
-export const edgeDeclarations = (): string[] => EDGES.map(({ seed, kind }, i) => `--edge-${i}: ${edge(seed, kind)};`);
-
 /**
  * Moves every point of a path by a seeded offset of at most `amount` units, so that an engraved curve is not quite true. Relative
  * commands are corrected by the offset of the point they start from, so the drawn point never strays from where it was by more than

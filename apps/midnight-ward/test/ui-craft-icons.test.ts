@@ -110,7 +110,7 @@ describe('ui-craft icons: the caption', () => {
     expect(shared).toContain('font-family: var(--font-rule)');
     expect(shared).toMatch(/font-style: italic/);
     expect(shared).toContain('color: var(--ink-paper)');
-    expect(shared).toContain('background: var(--paper-noise), var(--paper)');
+    expect(shared).toContain('background: var(--parch-wide-4)');
     expect(shared).toMatch(/opacity: 0/);
     expect(css).toContain('[data-tip]:focus-visible::after, .toggle:focus-visible .caption');
     expect(css).toContain('@media (hover: hover) { [data-tip]:hover::after');

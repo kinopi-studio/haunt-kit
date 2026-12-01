@@ -11,7 +11,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `parchment-texture.test.ts`: deterministic, variants differ, under 5 ms, the edge darker than the middle, the interior luminance floor, the silhouette is soft (alpha steps) and has chips, no `Math.random`.
   - _Requirements: P1.1, P1.2, P1.4, P1.6, P1.8, P3.3_
 
-- [ ] 3.1 The installer and the paper surfaces
+- [x] 3.1 The installer and the paper surfaces
   - `src/screens/parchment.ts`, `main.ts`, `styles.css`: `--parch-*`, the fallback, the grouped paper rule, `--tex` by place for the ledger, spec pages, cards, slips, diary, folios, ideas, editor, note and tags; the six `--edge-N` and `--paper-surface` are removed; `hand.ts` loses `edge`.
   - Tests: `parchment-surfaces.test.ts` (every paper uses a texture, none a clip-path polygon, neighbours differ, the fallback exists, the installer is cached and idempotent); the old paper tests are rewritten.
   - _Requirements: P1.3, P1.4, P1.5, P1.6, P1.7, P7.1, P8.1_

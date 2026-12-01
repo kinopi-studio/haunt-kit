@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EDGES, MANICULE, brush, chalkLoop, chalkTicks, edge, edgeDeclarations, penArrow, penCircle, seedOf, wobble } from '../src/screens/hand';
+import { MANICULE, brush, chalkLoop, chalkTicks, penArrow, penCircle, seedOf, wobble } from '../src/screens/hand';
 
 const root = join(import.meta.dirname, '../../..');
 const read = (file: string): string => readFileSync(join(root, file), 'utf8');
-const css = read('apps/midnight-ward/src/styles.css');
 
 /** The numbers of a path, in order. */
 const numbersOf = (d: string): number[] => (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
@@ -17,7 +16,6 @@ describe('object-ui: the hand', () => {
     expect(penCircle(5, 60, 60)).toEqual(penCircle(5, 60, 60));
     expect(penCircle(5, 60, 60)).not.toEqual(penCircle(6, 60, 60));
     expect(penArrow(3)).toEqual(penArrow(3));
-    expect(edge(11, 'deckled')).toBe(edge(11, 'deckled'));
     expect(chalkLoop(4, 64, 6)).toEqual(chalkLoop(4, 64, 6));
   });
 
@@ -80,30 +78,10 @@ describe('object-ui: the hand', () => {
     }
   });
 
-  it('O3.1: the stylesheet has six edges, four deckled and two torn, and they are the ones the hand makes from its seeds', () => {
-    expect(EDGES.map((e) => e.kind)).toEqual(['deckled', 'deckled', 'deckled', 'deckled', 'torn', 'torn']);
-    const made = edgeDeclarations();
-    expect(made).toHaveLength(6);
-    for (const line of made) expect(css, line.slice(0, 30)).toContain(line);
-    const between = css.slice(css.indexOf('/* edges:begin */'), css.indexOf('/* edges:end */'));
-    expect([...between.matchAll(/--edge-(\d):/g)].map((m) => m[1])).toEqual(['0', '1', '2', '3', '4', '5']);
-  });
-
-  it('O3.1: an edge is a polygon whose points stay near the box: a deckle by at most 3 px, a tear by at most 7 px', () => {
-    for (const { seed, kind } of EDGES) {
-      const polygon = edge(seed, kind);
-      expect(polygon).toMatch(/^polygon\(.+\)$/);
-      const depths = [...polygon.matchAll(/(\d+)px/g)].map((m) => Number(m[1]));
-      expect(Math.max(...depths)).toBeLessThanOrEqual(kind === 'torn' ? 7 : 3);
-      expect(polygon.split(', ').length).toBeGreaterThan(40);
-    }
-    // A tear is not as even as a deckle: its steps along the top differ.
-    const steps = (d: string): Set<number> => {
-      const xs = [...d.matchAll(/(\d+)% \d+px/g)].map((m) => Number(m[1]));
-      return new Set(xs.slice(1).map((x, i) => x - xs[i]!).filter((s) => s > 0));
-    };
-    expect(steps(edge(37, 'deckled')).size).toBe(1);
-    expect(steps(edge(53, 'torn')).size).toBeGreaterThan(2);
+  it('O3.1: the edge of a paper is no longer a polygon of the hand: the hand makes no edge, and the stylesheet has no --edge-N (parchment P1.6)', () => {
+    const source = read('apps/midnight-ward/src/screens/hand.ts');
+    expect(source).not.toMatch(/export function edge|EDGES|edgeDeclarations/);
+    expect(read('apps/midnight-ward/src/styles.css')).not.toMatch(/--edge-\d/);
   });
 
   it('O3.5: the edges and tilts are fixed: no random and no clock in the hand, and none under the screens that use it at render time', () => {

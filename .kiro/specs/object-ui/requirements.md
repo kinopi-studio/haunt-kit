@@ -71,7 +71,7 @@ These requirements of earlier specs are replaced here, and their tests are updat
 
 #### Acceptance Criteria
 
-- **O3.1** THE stylesheet SHALL define six edges, `--edge-0` to `--edge-5`, four deckled and two torn, each a `clip-path` polygon. A test SHALL regenerate them from `screens/hand.ts` with the fixed seeds and fail when the stylesheet differs.
+- **O3.1** THE edge of a paper SHALL be hand-made and fixed. (Superseded by `parchment` P1.6: the six zig-zag `clip-path` polygons `--edge-0` to `--edge-5` are gone; the silhouette is the wavy alpha edge of the parchment picture.)
 - **O3.2** EVERY paper in the chrome (a slip, a card, a folio, a spec page, a ledger entry, the diary page, an idea strip, a note and the editor's ledger) SHALL use one of the six edges, chosen by its position in its list (so it is fixed), and a tilt of at most 1.2 degrees.
 - **O3.3** EVERY `border-radius` in the stylesheet SHALL be `0` or an irregular ellipse in the eight-value form (`a b c d / e f g h`). NO `border-radius` of one length and no `50%` SHALL remain.
 - **O3.4** NO control SHALL have a dashed or dotted `border` or `outline`, except the stamp of a night not yet cleared (`.folio-stamp.empty`) and a seal not earned (`.seal.missed .wax`), which are empty seals by definition (U11.4) and are drawn as an irregular ring.
