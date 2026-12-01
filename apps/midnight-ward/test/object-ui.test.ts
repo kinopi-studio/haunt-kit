@@ -378,13 +378,13 @@ describe('object-ui: marks, ink circles and no glow', () => {
     expect(css).toMatch(/\.folio:focus-visible::before \{[^}]*mask: var\(--ink-ring-wide\)/);
   });
 
-  it('O7.5: the thumb of the scrubber is a small irregular drop of ink: no glow, no ring of shadow', () => {
+  it('O7.5: the thumb of the scrubber is a small irregular drop of wax: no glow, no ring of shadow', () => {
     for (const selector of ['.dock .hk-scrub::-webkit-slider-thumb', '.dock .hk-scrub::-moz-range-thumb']) {
       const body = rule(selector);
       expect(body, selector).toMatch(/border-radius: 50% 50% 50% 50% \/ 36% 36% 64% 64%/);
       expect(body, selector).toMatch(/box-shadow: none/);
-      expect(body, selector).toContain('var(--ink-bright)');
-      expect(body, selector).not.toMatch(/amber/);
+      expect(body, selector).toContain('var(--wax-thumb)');
+      expect(body, selector).not.toMatch(/amber|ink-bright/);
     }
   });
 });
@@ -619,26 +619,26 @@ describe('object-ui: engraved icons', () => {
     expect(tool.querySelectorAll('.pip-mark')).toHaveLength(1);
   });
 
-  it('O6.4: the editor\'s more and less are an ink tick and a strike, named as before, keyboard operable and 36 px', () => {
+  it('O6.4: the editor\'s more and less are an ink plus and an ink minus, named add one and remove one, keyboard operable and 36 px', () => {
     document.body.innerHTML = '<div id="app"></div>';
     const host = document.getElementById('app')!;
     const rig = testServices();
     screen = mountEditor(host, rig.services, () => {}, { screen: 'draw' });
     const more = host.querySelector<HTMLButtonElement>('[data-key="item-bell-more"]')!;
     const less = host.querySelector<HTMLButtonElement>('[data-key="item-bell-less"]')!;
-    expect(more.getAttribute('aria-label')).toBe('One bell more');
-    expect(less.getAttribute('aria-label')).toBe('One bell less');
+    expect(more.getAttribute('aria-label')).toBe('Add one bell');
+    expect(less.getAttribute('aria-label')).toBe('Remove one bell');
     const parsed = (svg: string): string => {
       const t = document.createElement('div');
       t.innerHTML = svg;
       return t.innerHTML;
     };
-    expect(more.querySelector('svg')!.outerHTML).toBe(parsed(GLYPH.more));
-    expect(less.querySelector('svg')!.outerHTML).toBe(parsed(GLYPH.less));
+    expect(more.querySelector('svg')!.outerHTML).toBe(parsed(GLYPH.plus));
+    expect(less.querySelector('svg')!.outerHTML).toBe(parsed(GLYPH.minus));
     expect(more.tagName).toBe('BUTTON');
     expect(more.disabled).toBe(false);
     expect(rule('.ink')).toMatch(/min-height: 36px; min-width: 36px/);
-    expect(read('apps/midnight-ward/src/screens/editor.ts')).not.toMatch(/GLYPH\.(plus|minus)\b/);
+    expect(read('apps/midnight-ward/src/screens/editor.ts')).not.toMatch(/GLYPH\.(more|less)\b.*step|step\(.*GLYPH\.(more|less)/);
     // More adds one: the tally grows.
     const before = host.querySelector('.item-tally')!.innerHTML;
     more.click();
@@ -938,7 +938,7 @@ describe('object-ui: the banned tells cannot come back', () => {
   });
 
   it('O9.2: an icon drawn with one even weight fails: every icon of glyphs.ts has at least two line weights and a seeded wobble', () => {
-    const source = read('apps/midnight-ward/src/screens/glyphs.ts');
+    const source = read('packages/haunt-kit/src/ui/paper/glyphs.ts');
     expect(source).not.toMatch(/export const STROKE = 1\.8/);
     for (const [name, svg] of Object.entries({ ...GLYPH, ...SEAL_ICONS })) {
       const widths = new Set([...svg.matchAll(/stroke-width="([\d.]+)"/g)].map((m) => m[1]));

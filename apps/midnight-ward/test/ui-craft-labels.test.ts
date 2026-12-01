@@ -10,7 +10,7 @@ import { TAG_INK, chipSize, drawChip, tagFonts } from '../src/render/sprites';
 import { mountPlay } from '../src/screens/play';
 import { TIP_GAP, installTips, placeTip, preferredPlace, tipRect, tipSize } from '../src/screens/tips';
 import type { Screen } from '../src/app';
-import { fakeContext, fakeSurface } from './fixtures/fake-canvas';
+import { fakeContext, fakeSurface, strayStrokes, tagBoxes } from './fixtures/fake-canvas';
 import type { Call } from './fixtures/fake-canvas';
 import { hex, ratio } from './fixtures/colour';
 import { testServices } from './fixtures/services';
@@ -173,14 +173,14 @@ describe('ui-craft: the labels on the board are paper tags', () => {
   it('U18.1: every tag is paper with a soft shadow and ink, and has no stroke or outline', () => {
     for (const [tone, text] of [['line', 'L1'], ['girl', 'L1'], ['numeral', 'II'], ['name', 'girl']] as const) {
       const calls = tag(tone, text);
-      expect(calls.some((c) => c[0] === 'stroke' || c[0] === 'set:strokeStyle'), tone).toBe(false);
+      expect(strayStrokes(calls), tone).toEqual([]);
       expect(calls.some((c) => c[0] === 'set:shadowBlur' && (c[1] as number) > 0), tone).toBe(true);
       const ink = calls.findIndex((c) => c[0] === 'set:fillStyle' && c[1] === TAG_INK);
       expect(ink, tone).toBeGreaterThan(calls.findIndex((c) => c[0] === 'fill'));
       expect(calls.findIndex((c) => c[0] === 'fillText'), tone).toBeGreaterThan(ink);
     }
     for (const paper of PAPERS) expect(ratio(hex(TAG_INK), hex(paper)), paper).toBeGreaterThanOrEqual(4.5);
-    // The foot of a tag is a little darker than its top, and the ink still reads on it.
+    // The burnt edge is a little darker than the paper, and the ink still reads on it.
     const darkest = PAPERS.map((p) => hex(p).slice(0, 3).map((v) => Math.round((v as number) * 0.86)));
     for (const [r, g, b] of darkest) expect(ratio(hex(TAG_INK), [r!, g!, b!, 1]), `${r},${g},${b}`).toBeGreaterThanOrEqual(4.5);
   });
@@ -215,7 +215,7 @@ describe('ui-craft: the labels on the board are paper tags', () => {
       expect(px(font)).toBeGreaterThanOrEqual(10);
     }
     const merged = tag('line', 'L1', 11, 'II');
-    expect(merged.filter((c) => c[0] === 'roundRect')).toHaveLength(1);
+    expect(tagBoxes(merged)).toHaveLength(1);
     expect(merged.filter((c) => c[0] === 'fillText').map((c) => c[1])).toEqual(['II', 'L1']);
     expect(fontOf(merged, 'II')).toContain('IM Fell English SC');
     expect(fontOf(merged, 'II')).not.toMatch(MONO);
@@ -240,7 +240,7 @@ describe('ui-craft: the labels on the board are paper tags', () => {
       const calls = record('caught');
       const texts = calls.filter((c) => c[0] === 'fillText');
       const leads = texts.filter((c, i) => /^I+$/.test(String(c[1])) && String(texts[i + 1]?.[1]).startsWith('L') && texts[i + 1]![3] === c[3]).length;
-      const tags = calls.filter((c) => c[0] === 'roundRect').slice(-(texts.length - leads)).map((c) => ({ x: c[1] as number, y: c[2] as number, w: c[3] as number, h: c[4] as number }));
+      const tags = tagBoxes(calls).slice(-(texts.length - leads));
       expect(tags.length, String(width)).toBeGreaterThanOrEqual(2);
       tags.forEach((a, i) => {
         for (const b of tags.slice(i + 1)) {

@@ -6,7 +6,7 @@ import { Scene, mapInfo } from '../src/render/scene';
 import { GIRL_FLAME, drawChip, drawGirl, drawSalt, drawWisp } from '../src/render/sprites';
 import { TAG_INK } from '../src/render/sprites';
 import { AMBER, TEAL } from '../src/render/theme';
-import { fakeContext, fakeSurface } from './fixtures/fake-canvas';
+import { fakeContext, fakeSurface, strayStrokes } from './fixtures/fake-canvas';
 import type { Call } from './fixtures/fake-canvas';
 
 const TEAL_RGBA = /127,\s*209,\s*199/;
@@ -123,7 +123,7 @@ describe('the girl on the board', () => {
     expect(record().some((c) => c[0] === 'fillText')).toBe(false);
     const { ctx, calls } = fakeContext();
     drawChip(ctx, { text: 'girl', X: 50, Y: 50, size: 11, tone: 'name' });
-    expect(calls.some((c) => c[0] === 'stroke')).toBe(false);
+    expect(strayStrokes(calls)).toEqual([]);
     expect(calls.filter((c) => c[0] === 'set:fillStyle').map((c) => c[1])).toContain(TAG_INK);
     expect(calls.some((c) => c[0] === 'fillText' && c[1] === 'girl')).toBe(true);
   });

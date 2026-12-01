@@ -42,6 +42,8 @@
   --ink-ring-square: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M21.37%204.22Q27.75%202.91%2031.3%202.98Q34.84%203.06%2038.19%204.1Q41.53%205.14%2044.51%206.9Q47.49%208.65%2049.73%2011.31Q51.96%2013.97%2053.69%2016.96Q55.42%2019.95%2056.25%2023.28Q57.08%2026.62%2057.17%2030.19Q57.27%2033.76%2056.22%2037.15Q55.17%2040.53%2053.44%2043.79Q51.7%2047.04%2049.39%2049.66Q47.07%2052.28%2043.93%2054.17Q40.78%2056.06%2037.39%2056.96Q33.99%2057.87%2030.54%2058.04Q27.1%2058.2%2023.63%2057.21Q20.16%2056.23%2017.15%2054.57Q14.14%2052.92%2011.49%2050.47Q8.84%2048.03%206.9%2044.97Q4.95%2041.91%204.05%2038.46Q3.16%2035.02%202.98%2031.55Q2.81%2028.08%203.3%2024.54Q3.79%2020.99%205.03%2017.59Q6.26%2014.19%208.56%2011.23Q10.86%208.28%2013.7%206.07Q16.55%203.86%2019.97%202.87Q23.39%201.88%2026.95%202.04Q30.52%202.2%2033.81%203.32Q37.1%204.44%2039.88%206.34L42.65%208.24%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
   --drypoint: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%2092%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2022.2L16%2021.97L32%2022.1L48%2022.04L64%2022.47L80%2022.24L96%2021.95L112%2022.25L128%2021.9L144%2022.23L160%2021.96L176%2022.43L192%2021.92L208%2022.49L224%2022.43L240%2022.03L256%2022.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.19%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2045.2L16%2044.96L32%2044.96L48%2045.19L64%2045.17L80%2045.49L96%2045.47L112%2045.41L128%2045.36L144%2045.48L160%2044.95L176%2044.97L192%2044.95L208%2045.22L224%2045.3L240%2045.11L256%2045.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2068.2L16%2068.06L32%2068.18L48%2068.3L64%2068.28L80%2068.23L96%2068.26L112%2068.48L128%2068.55L144%2068.23L160%2068.55L176%2068.54L192%2068.37L208%2068.51L224%2068.19L240%2068.05L256%2068.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.19%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2091.2L16%2091.39L32%2091.24L48%2091.52L64%2090.95L80%2091.38L96%2091.55L112%2090.96L128%2090.9L144%2091.15L160%2091.03L176%2090.89L192%2091.11L208%2091.45L224%2090.91L240%2091L256%2091.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%22.9%22%2F%3E%3C%2Fsvg%3E");
   --drypoint-one: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%2023%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2022.2L16%2022.39L32%2022.24L48%2022.52L64%2021.95L80%2022.38L96%2022.55L112%2021.96L128%2021.9L144%2022.15L160%2022.03L176%2021.89L192%2022.11L208%2022.45L224%2021.91L240%2022L256%2022.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%22.9%22%2F%3E%3C%2Fsvg%3E");
+  --replay-bar: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%204.2H400V8H0Z%22%20fill%3D%22%239a7630%22%2F%3E%3Cpath%20d%3D%22M0%204.32L25%204.26L50%204.51L75%204.52L100%204.43L125%204.53L150%204.34L175%204.48L200%204.48L225%204.48L250%204.53L275%204.49L300%204.3L325%204.47L350%204.38L375%204.33L400%204.35%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%22.9%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%208.01L25%208.15L50%208.16L75%208.06L100%208.14L125%208.04L150%208.12L175%208.12L200%208.18L225%208.06L250%208.11L275%208.09L300%208.19L325%208.21L350%207.97L375%207.95L400%208.14%22%20fill%3D%22none%22%20stroke%3D%22%233d2a0c%22%20stroke-width%3D%221%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M3%208L7%204M397%208L393%204M6.4%208L10.4%204M393.6%208L389.6%204M9.8%208L13.8%204M390.2%208L386.2%204M13.2%208L17.2%204M386.8%208L382.8%204%22%20fill%3D%22none%22%20stroke%3D%22%233d2a0c%22%20stroke-width%3D%22.7%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
+  --replay-ticks: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%2020%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20class%3D%22stop%22%20d%3D%22M1.5%202V18M1.5%2010H9%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M100.23%203.81L100.16%2016.56%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M199.44%203.44L199.35%2016.84%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M299.96%203.3L299.91%2016.49%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M400.49%203.35L400.19%2016.47%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M500.36%203.58L500.18%2016.55%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M599.92%201.37L599.96%2018.12%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M700.21%203.37L700.16%2016.86%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M799.63%203.7L799.52%2016.41%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M899.95%203.84L900.07%2016.18%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M999.56%203.63L999.79%2016.19%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M1100.23%203.64L1100.09%2016.7%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.3%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20class%3D%22tick%22%20d%3D%22M1198.5%201.62L1198.72%2018.55%22%20fill%3D%22none%22%20stroke%3D%22%23e6c374%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
   --margin-line: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%20256%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M1.5%200L1.72%2016L1.35%2032L1.64%2048L1.57%2064L1.53%2080L1.56%2096L1.63%20112L1.46%20128L1.68%20144L1.7%20160L1.51%20176L1.27%20192L1.63%20208L1.25%20224L1.74%20240L1.5%20256%22%20fill%3D%22none%22%20stroke%3D%22%238a3b28%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fsvg%3E");
   --wall-hatch: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%208%208%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M-1%207.6L7.4%20-1M1.4%209L9%201.4%22%20fill%3D%22none%22%20stroke%3D%22rgba(232%2C217%2C181%2C.16)%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
   /* marks:end */
@@ -50,6 +52,10 @@
   --mk-skipped: #31231a;
   --mk-shadowed: #232b0d;
   --mk-shadowed-bg: rgba(111, 127, 69, .26);
+  --wax-thumb: #7a4a14;
+  --mk-lit: #2a1d12;
+  --mk-lit-bg: rgba(238, 170, 66, .58);
+  --mk-lit-glow: rgba(255, 205, 110, .55);
   --mk-gold: #3d2900;
   --mk-gold-bg: rgba(232, 184, 90, .38);
   --mk-ash: #21170e;
@@ -659,17 +665,21 @@ body:has(.guide:not([hidden]) [data-guide-aim]:not([hidden])) .pulse::before { d
 .dock .hk-replay button:disabled { opacity: 1; }
 .dock .hk-replay button:disabled > * { opacity: .4; }
 .dock .hk-replay .hk-play { font-size: 20px; padding-inline: 10px; color: #fff3d2; }
-.dock .hk-replay .hk-play::before { background: var(--amber); transform: scaleX(1); }
+.dock .hk-replay .hk-play::before { background: currentColor; transform: scaleX(1); }
 .dock .hk-replay .hk-speed { font-family: var(--font-mono); font-size: 13px; }
-.dock .hk-replay .hk-speed[aria-pressed="true"] { color: var(--amber); }
+.dock .hk-replay .hk-speed[aria-pressed="true"] { color: #fff3d2; }
 /* The replay controls are icons: 20 px, in the ink of the button. The position (Bell 4 of 12) is read, not drawn: the bells above the board say it. */
 .dock .hk-replay button svg { width: 20px; height: 20px; display: block; }
-/* The scrubber is a thin line with an amber thumb. */
-.dock .hk-scrub { -webkit-appearance: none; appearance: none; background: transparent; height: 36px; accent-color: var(--amber); }
-.dock .hk-scrub::-webkit-slider-runnable-track { height: 2px; background: rgba(201, 184, 143, .6); border-radius: 0; }
-.dock .hk-scrub::-moz-range-track { height: 2px; background: rgba(201, 184, 143, .6); border-radius: 0; }
-.dock .hk-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 17px; margin-top: -8px; border-radius: 50% 50% 50% 50% / 36% 36% 64% 64%; background: var(--ink-bright); border: 1.5px solid #0d0b0a; box-shadow: none; }
-.dock .hk-scrub::-moz-range-thumb { width: 13px; height: 17px; border-radius: 50% 50% 50% 50% / 36% 36% 64% 64%; background: var(--ink-bright); border: 1.5px solid #0d0b0a; box-shadow: none; }
+/* The scrubber is a brass rule engraved with twelve ticks (the bells), and its thumb a drop of wax (parchment-everywhere PE2.3). The ticks lie over the thumb's
+   travel (7 px in from each end), so that the thumb stops on a tick. The control is still a native range input: the pointer, the arrow keys, Home and End all work. */
+.dock .hk-scrub {
+  -webkit-appearance: none; appearance: none; height: 36px; margin: 0; padding: 0; cursor: pointer; background-color: transparent;
+  background-image: var(--replay-ticks), var(--replay-bar); background-repeat: no-repeat; background-position: 7px 50%, 0 50%; background-size: calc(100% - 14px) 20px, 100% 12px;
+}
+.dock .hk-scrub::-webkit-slider-runnable-track { height: 36px; background: transparent; border-radius: 0; }
+.dock .hk-scrub::-moz-range-track { height: 36px; background: transparent; border-radius: 0; }
+.dock .hk-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 20px; margin-top: 8px; border-radius: 50% 50% 50% 50% / 36% 36% 64% 64%; background: var(--wax-thumb); border: 1.5px solid #3a1f08; border-top-color: #c4883a; border-left-color: #b07a34; box-shadow: none; }
+.dock .hk-scrub::-moz-range-thumb { width: 11px; height: 17px; border-radius: 50% 50% 50% 50% / 36% 36% 64% 64%; background: var(--wax-thumb); border: 1.5px solid #3a1f08; border-top-color: #c4883a; border-left-color: #b07a34; box-shadow: none; }
 .dock[data-phase="plan"] .dock-night, .dock:not([data-phase="plan"]) .dock-plan { display: none; }
 .dock-plan, .dock-night { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; width: 100%; justify-content: flex-end; }
 /* Ask the ghost is the left of the bar, apart from the two buttons that act on the board (G13.2). */
@@ -813,7 +823,12 @@ body:has(.guide:not([hidden]) [data-guide-aim]:not([hidden])) .pulse::before { d
 .play .hk-mark-ash .hk-txt { text-decoration: line-through; text-decoration-color: rgba(42, 33, 24, .55); }
 .play .hk-animate .hk-mark-ash { animation: art-burn 1.6s ease-in both; animation-delay: var(--hk-delay, 0s); }
 .play .hk-mark-struck { color: var(--mk-struck); --hl: var(--mk-struck-bg); }
-.play .hk-mark-lit { --hl: rgba(13, 11, 10, .9); background: none; }
+/* The line that ran is a candle-warm wash of ink over the page, with its text in iron-gall ink, a soft warm light behind the words and a thin quill mark in the margin
+   (parchment-everywhere PE2.1). It is not a dark bar and its text is not amber. */
+.play .hk-mark-lit { --hl: var(--mk-lit-bg); color: var(--mk-lit); background: none; }
+.play .hk-mark-lit .hk-ln, .play .hk-mark-lit .hk-tally { color: var(--mk-lit); }
+.play .hk-mark-lit .hk-txt::before { content: ""; position: absolute; inset: -3px -10px; z-index: -1; pointer-events: none; background: var(--mk-lit-glow); filter: blur(7px); }
+.play .hk-mark-lit::after { content: ""; position: absolute; left: -12px; top: 9px; width: 17px; height: 5px; pointer-events: none; background: var(--ink-paper); transform: rotate(-62deg); -webkit-mask: var(--ink-line) 0 0 / 100% 100% no-repeat; mask: var(--ink-line) 0 0 / 100% 100% no-repeat; }
 /* A marked line is a pen stroke laid under the words, not a box: the wash has a hand-wobbled edge (object-ui O5). */
 .play .hk-mark-lit, .play .hk-mark-shadowed, .play .hk-mark-gold, .play .hk-mark-ash, .play .hk-mark-struck { isolation: isolate; background: none; }
 .play .hk-mark-lit::before, .play .hk-mark-shadowed::before, .play .hk-mark-gold::before, .play .hk-mark-ash::before, .play .hk-mark-struck::before {
@@ -901,7 +916,7 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .draw-room-head { display: flex; gap: var(--s1); margin-left: -6px; }
 .room-scroll { max-width: 100%; overflow: auto; padding: 4px; margin: -4px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 /* The room is a plan on paper inside the thick walls of the room. The walls of the border are not tiles: they cannot be drawn on. */
-.room-plan { width: max-content; padding: 12px; border-radius: 0; background: #2e251d var(--wall-hatch); box-shadow: 0 8px 18px rgba(0, 0, 0, .55); }
+.room-plan { width: max-content; padding: 12px; border-radius: 0; background: #2b1d12; box-shadow: inset 0 0 0 1px #6b4a2c, inset 0 0 0 3px #1a110a, 0 0 0 1px #0d0b0a, 0 8px 18px rgba(0, 0, 0, .55); }
 .room-grid { display: grid; grid-template-columns: repeat(7, var(--tile)); grid-auto-rows: var(--tile); background: var(--parch-page-5) 0 0 / 100% 100% no-repeat; }
 .tile { position: relative; display: grid; place-items: center; width: var(--tile); height: var(--tile); margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink-paper); cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: inset 0 0 0 .5px rgba(80, 55, 25, .3); }
 .tile svg { width: 70%; height: 70%; display: block; }
@@ -967,6 +982,11 @@ select:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .draw-card-row .card:disabled:not([aria-pressed="true"]), .draw-blank-row .card:disabled:not([aria-pressed="true"]) { opacity: .5; }
 /* The tools: eight pictures in the dock. The pen in hand has the amber line under it, as an item in the tray has. */
 .draw-dock .dock-inner { flex-wrap: nowrap; justify-content: flex-start; gap: 2px; }
+/* The tools lie on a strip of parchment, written on in ink (parchment-everywhere PE3.3). */
+.draw-dock .dock-inner { --tilt: -.4deg; position: relative; width: max-content; max-width: 100%; padding: 6px 16px; color: var(--ink-label); background: var(--parch-wide-2) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); transform: rotate(var(--tilt)); }
+.draw-dock .tool { color: var(--ink-label); }
+.draw-dock .tool:hover:not(:disabled), .draw-dock .tool[aria-pressed="true"] { color: var(--ink-head); background-color: transparent; }
+.draw-dock .tool[aria-pressed="true"]::before, .draw-dock .tool.pulse::before { background: var(--ink-paper); }
 .pen { flex: 0 1 48px; min-width: 0; justify-content: center; padding: var(--s1) 0; }
 .pen svg { width: 28px; height: 28px; }
 @media (min-width: 861px) {

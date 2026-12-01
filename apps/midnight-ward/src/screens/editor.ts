@@ -648,8 +648,8 @@ class EditorScreen implements Screen {
       });
       return b;
     };
-    const less = step(-1, GLYPH.less, `One ${label} less`);
-    const more = step(1, GLYPH.more, `One ${label} more`);
+    const less = step(-1, GLYPH.minus, `Remove one ${label}`);
+    const more = step(1, GLYPH.plus, `Add one ${label}`);
     less.disabled = n <= 0;
     more.disabled = n >= LIMITS.perItem || itemTotal(this.drawing.items) >= LIMITS.items;
     row.append(icon, tally, less, more);

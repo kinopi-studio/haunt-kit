@@ -211,10 +211,10 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
     expect(css).toContain('.dock .hk-replay button:hover:not(:disabled)::before, .dock .hk-replay button:focus-visible::before { transform: scaleX(1); }');
   });
 
-  it('U5.6: Replay and Pause is an ink word with an amber underline, and the scrubber is a 2 px line with an amber thumb', () => {
-    expect(rule('.dock .hk-replay .hk-play::before')).toMatch(/background: var\(--amber\); transform: scaleX\(1\)/);
-    expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-runnable-track \{ height: 2px/);
-    expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-thumb \{[^}]*background: var\(--ink-bright\)/);
+  it('U5.6: Replay and Pause is an ink word with an ink underline, and the scrubber is a brass rule with a wax thumb (parchment-everywhere PE2.3)', () => {
+    expect(rule('.dock .hk-replay .hk-play::before')).toMatch(/background: currentColor; transform: scaleX\(1\)/);
+    expect(rule('.dock .hk-scrub')).toContain('var(--replay-ticks)');
+    expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-thumb \{[^}]*background: var\(--wax-thumb\)/);
   });
 
   it('U5.3: pressing the bell moves it down 1 px and rocks it (object-ui O2.3)', () => {

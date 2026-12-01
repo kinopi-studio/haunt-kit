@@ -63,7 +63,7 @@ import { dawnMotes, drawScorch, ghostFade, scorchAlpha } from '../src/render/amb
 import { LABEL_GAP, labelBox, layoutLabels, overlaps } from '../src/render/labels';
 import type { Box, LabelRequest } from '../src/render/labels';
 import { Scene, mapInfo } from '../src/render/scene';
-import { fakeContext, fakeSurface } from './fixtures/fake-canvas';
+import { fakeContext, fakeSurface, tagBoxes } from './fixtures/fake-canvas';
 import type { Call } from './fixtures/fake-canvas';
 
 function sceneOf(level: (typeof LEVELS)[number], reduced = false, move?: (world: ReturnType<typeof buildWorld>) => void) {
@@ -102,7 +102,15 @@ function alphaOf(calls: Call[], text: string): number {
   const at = calls.findIndex((c) => c[0] === 'fillText' && c[1] === text);
   if (at < 0) return 0;
   const set = calls.slice(0, at).filter((c) => c[0] === 'set:globalAlpha').at(-1);
-  const restore = calls.slice(0, at).map((c) => c[0]).lastIndexOf('save');
+  // The save that opened the chip: the nearest `save` before the text that no `restore` has closed (the burnt edge saves and restores inside it).
+  let restore = -1;
+  for (let i = at - 1, depth = 0; i >= 0; i--) {
+    if (calls[i]![0] === 'restore') depth++;
+    else if (calls[i]![0] === 'save' && depth-- === 0) {
+      restore = i;
+      break;
+    }
+  }
   const inChip = calls.slice(restore, at).filter((c) => c[0] === 'set:globalAlpha').at(-1);
   return Number((inChip ?? (restore >= 0 ? undefined : set))?.[1] ?? 1);
 }
@@ -241,9 +249,9 @@ describe('A10.3: labels never overlap each other or a face', () => {
       });
       scene.setPhase('caught', 0);
       const calls = record(5000);
-      // The chips: every roundRect is one chip, at its place.
+      // The chips: every filled wavy path is one chip, at its place.
       const shown = tagTexts(calls);
-      const chips = calls.filter((c) => c[0] === 'roundRect').slice(-shown.length).map((c) => ({ x: c[1] as number, y: c[2] as number, w: c[3] as number, h: c[4] as number }));
+      const chips = tagBoxes(calls).slice(-shown.length);
       expect(chips.length, level.id).toBe(shown.length);
       // Only a level with two wisps has numerals to merge into the chips.
       if (world.actors.some((a) => a.id === 'wisp')) expect(shown.some((t) => t.startsWith('I L')), level.id).toBe(true);

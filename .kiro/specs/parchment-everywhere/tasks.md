@@ -6,17 +6,17 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `.kiro/specs/parchment-everywhere/` (requirements, design, tasks); `game-feel.md`: Scare Cue's exemption narrows to the monitor, the banned tells apply to all three apps.
   - _Requirements: PE7.5_
 
-- [ ] 2.1 One paper layer
+- [x] 2.1 One paper layer
   - `packages/haunt-kit/src/ui/paper/` (rng, parchment, install, wax, quill, glyphs, theme); Midnight Ward's modules re-export them; the tests that read their source read the kit's.
   - Tests: `paper-layer` (exports, no game word, no random, no clock, same seed same picture, the theme's desk and marks equal Midnight Ward's, the theme is scoped to `hk-paper`).
   - _Requirements: PE1.1, PE1.2, PE1.3, PE1.4, PE1.5_
 
-- [ ] 3.1 Midnight Ward: the replay
+- [x] 3.1 Midnight Ward: the replay
   - `styles.css` (the lit wash, the brass rule with twelve ticks, the wax-drop thumb, ink underline of play), `render/sprites.ts` + `render/labels.ts` (the tags with a thread).
   - Tests: `parchment-everywhere-replay`: lit wash and ink, other marks keep glyph and name, the rule picture has twelve ticks, the scrubber is still a range with its aria values and keyboard, reduced motion, the tags are wavy with a thread and no gradient.
   - _Requirements: PE2.1, PE2.2, PE2.3, PE2.4, PE2.5_
 
-- [ ] 4.1 Midnight Ward: the editor
+- [x] 4.1 Midnight Ward: the editor
   - `styles.css`, `screens/editor.ts`: the frame without stripes, plus and minus, the tool row on a strip.
   - Tests: `parchment-everywhere-editor`.
   - _Requirements: PE3.1, PE3.2, PE3.3_

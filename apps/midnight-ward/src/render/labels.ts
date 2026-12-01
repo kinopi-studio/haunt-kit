@@ -88,3 +88,28 @@ export function layoutLabels(requests: LabelRequest[], obstacles: Box[], bounds:
   }
   return out;
 }
+
+/**
+ * The outline of a paper tag of `w` by `h` pixels: the corners of the rectangle and points along each side, each moved by a seeded wobble of at most
+ * `amount` pixels, so that the edge of a tag is a little wavy and not a rounded rectangle (parchment-everywhere PE2.5). Pure: the same seed gives
+ * the same outline. The points go clockwise from the top left, relative to the tag's top left corner.
+ */
+export function tagOutline(seed: number, w: number, h: number, amount = 1.1): { x: number; y: number }[] {
+  let a = seed >>> 0;
+  const rnd = (): number => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const jitter = (): number => (rnd() * 2 - 1) * amount;
+  const across = Math.max(2, Math.round(w / 9));
+  const down = Math.max(1, Math.round(h / 9));
+  const out: { x: number; y: number }[] = [];
+  for (let i = 0; i < across; i++) out.push({ x: (w * i) / across + jitter() * 0.6, y: jitter() * 0.6 });
+  for (let i = 0; i < down; i++) out.push({ x: w + jitter() * 0.6, y: (h * i) / down + jitter() * 0.6 });
+  for (let i = 0; i < across; i++) out.push({ x: w - (w * i) / across + jitter() * 0.6, y: h + jitter() * 0.6 });
+  for (let i = 0; i < down; i++) out.push({ x: jitter() * 0.6, y: h - (h * i) / down + jitter() * 0.6 });
+  return out;
+}

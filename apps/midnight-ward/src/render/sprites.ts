@@ -1,5 +1,7 @@
 import { PITCH, project } from './camera';
 import type { Camera } from './camera';
+import { tagOutline } from './labels';
+import { seedOf } from './rng';
 import { AMBER, FONT_LABEL, FONT_MONO, INK, PARCHMENT, ROOM } from './theme';
 
 // Sprites are drawn upright in tile units: the origin is the middle of the feet, x runs east and y runs up the
@@ -763,20 +765,54 @@ export function drawChip(ctx: CanvasRenderingContext2D, chip: Chip): void {
   const y = chip.Y - h;
   ctx.save();
   if (alpha < 1) ctx.globalAlpha = alpha;
-  // Paper: a soft shadow lifts it off the room, a light top to a warmer foot gives it body. No outline.
+  // Parchment: a soft shadow lifts it off the room; the edge is a little wavy (seeded by its words) and darkens inward like a handled edge; no outline and no gradient.
+  const outline = tagOutline(seedOf(`${chip.tone} ${chip.lead ?? ''} ${chip.text}`), w, h);
+  const wavy = (): void => {
+    ctx.beginPath();
+    const at = (i: number): { x: number; y: number } => outline[i % outline.length]!;
+    const mid = (i: number): { x: number; y: number } => ({ x: x + (at(i).x + at(i + 1).x) / 2, y: y + (at(i).y + at(i + 1).y) / 2 });
+    const start = mid(outline.length - 1);
+    ctx.moveTo(start.x, start.y);
+    for (let i = 0; i < outline.length; i++) ctx.quadraticCurveTo(x + at(i).x, y + at(i).y, mid(i).x, mid(i).y);
+    ctx.closePath();
+  };
   ctx.shadowColor = 'rgba(0, 0, 0, .55)';
   ctx.shadowBlur = 3;
   ctx.shadowOffsetY = 1;
-  const paper = ctx.createLinearGradient(0, y, 0, y + h);
-  paper.addColorStop(0, TAG_PAPER[chip.tone]);
-  paper.addColorStop(1, shade(TAG_PAPER[chip.tone]));
-  ctx.fillStyle = paper;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 2);
+  ctx.fillStyle = TAG_PAPER[chip.tone];
+  wavy();
   ctx.fill();
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
+  ctx.save();
+  wavy();
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(112, 72, 30, .55)';
+  ctx.lineWidth = 3;
+  wavy();
+  ctx.stroke();
+  ctx.restore();
+  // The thread: a hole near the top left corner and a loop of linen thread through it, tied in a small knot.
+  const hx = x + Math.min(6, w * 0.16);
+  const hy = y + Math.min(5, h * 0.3);
+  ctx.fillStyle = '#3a2814';
+  ctx.beginPath();
+  ctx.arc(hx, hy, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(214, 196, 150, .95)';
+  ctx.lineWidth = 1.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(hx, hy);
+  ctx.bezierCurveTo(hx - 3, hy - 9, hx - 11, hy - 8, hx - 9, hy - 1);
+  ctx.moveTo(hx, hy);
+  ctx.quadraticCurveTo(hx + 3, hy - 8, hx + 9, hy - 6);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(214, 196, 150, .95)';
+  ctx.beginPath();
+  ctx.arc(hx - 9, hy - 0.5, 1.3, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = TAG_INK;
   ctx.textBaseline = 'middle';
   const mid = y + h / 2 + 0.5;
@@ -802,9 +838,3 @@ export function drawChip(ctx: CanvasRenderingContext2D, chip: Chip): void {
   ctx.restore();
 }
 
-/** The paper a little darker, for the foot of a tag. */
-function shade(hex: string): string {
-  const n = parseInt(hex.slice(1), 16);
-  const k = 0.86;
-  return `rgb(${Math.round(((n >> 16) & 255) * k)}, ${Math.round(((n >> 8) & 255) * k)}, ${Math.round((n & 255) * k)})`;
-}
