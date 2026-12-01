@@ -45,7 +45,7 @@ export const mountLevels: Mount = (root, services, go) => {
       stamp,
       mark,
       label,
-      el(doc, 'span', 'folio-numeral', info.numeral),
+      el(doc, 'span', info.numeral.length > 4 ? 'folio-numeral word' : 'folio-numeral', info.numeral),
       el(doc, 'span', 'folio-concept', info.concept),
       el(doc, 'span', 'folio-lesson', info.lesson),
       el(doc, 'span', 'folio-state sr-only', cleared ? 'Cleared' : 'Not yet cleared'),

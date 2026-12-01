@@ -296,7 +296,7 @@ describe('object-ui: page actions are written on the page', () => {
     expect(contrast('#14100b', DARK_PAPER)).toBeGreaterThanOrEqual(4.5);
     expect(contrast('#3d0a05', DARK_PAPER)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(variable('--ink-bright'), DESK)).toBeGreaterThanOrEqual(4.5);
-    expect(css).toMatch(/\.verdict \.page-action, \.journal-page \.page-action \{ color: var\(--ink-label\); \}/);
+    expect(css).toMatch(/\.verdict \.page-action, \.journal-page \.page-action, \.draw-ledger \.page-action \{ color: var\(--ink-label\); \}/);
     expect(css).toMatch(/\.verdict\.lost \.page-action \{ color: var\(--ink-blood-paper\); \}/);
   });
 });

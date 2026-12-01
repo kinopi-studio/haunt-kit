@@ -111,6 +111,7 @@ button { font: inherit; }
   font: inherit; font-size: 24px; line-height: 1.1; color: var(--ink-bright); -webkit-tap-highlight-color: transparent; transition: color .15s;
 }
 .page-action.big { font-size: 28px; }
+.page-action.big .words { white-space: normal; text-wrap: balance; }
 .page-action .manicule { flex: none; width: 32px; height: 20px; display: block; }
 .page-action .written { position: relative; display: block; padding-bottom: 9px; }
 .page-action .words { display: block; white-space: nowrap; }
@@ -119,18 +120,21 @@ button { font: inherit; }
 .page-action:hover .stroke, .page-action:focus-visible .stroke { transform: scaleX(1); }
 .page-action:active { transform: translateY(1px); }
 /* On paper (a ledger entry, the diary, a slip) the ink is dark, and it darkens. */
-.verdict .page-action, .journal-page .page-action { color: var(--ink-label); }
-.verdict .page-action:hover, .verdict .page-action:focus-visible, .journal-page .page-action:hover, .journal-page .page-action:focus-visible { color: #14100b; }
+.verdict .page-action, .journal-page .page-action, .draw-ledger .page-action { color: var(--ink-label); }
+/* In a ledger the written line is a little smaller, so that the dawn and the pages under it keep their room (object-ui O1). */
+.verdict .page-action { font-size: 22px; min-height: 36px; padding-block: 0; }
+.verdict .page-action .written { padding-bottom: 8px; }
+.verdict .page-action:hover, .verdict .page-action:focus-visible, .journal-page .page-action:hover, .journal-page .page-action:focus-visible, .draw-ledger .page-action:hover, .draw-ledger .page-action:focus-visible { color: #14100b; }
 .verdict.lost .page-action { color: var(--ink-blood-paper); }
 .verdict.lost .page-action:hover, .verdict.lost .page-action:focus-visible { color: #3d0a05; }
 
 /* Ring midnight is a brass hand bell standing on the desk (object-ui O2). Its words are on a small paper label beside it. It has no plate, no
    gradient and no glow: only a dark shadow on the wood under it. Hover tilts it, a press rocks it, disabled it lies on its side. */
 .bell-object {
-  position: relative; display: inline-flex; align-items: flex-end; margin: 0; padding: 0 4px 0 0; min-width: 44px; min-height: 70px; border: 0; background: none; color: var(--ink-paper);
+  position: relative; display: inline-flex; align-items: flex-end; margin: 0; padding: 0 4px 0 0; min-width: 44px; min-height: 64px; border: 0; background: none; color: var(--ink-paper);
   font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .55));
 }
-.bell-art { display: block; flex: none; width: 63px; height: 71px; transform-origin: 50% 8%; transition: transform .18s ease-out, opacity .18s; }
+.bell-art { display: block; flex: none; width: 57px; height: 64px; transform-origin: 50% 8%; transition: transform .18s ease-out, opacity .18s; }
 .bell-label {
   position: relative; isolation: isolate; margin: 0 0 6px -8px; padding: 5px 12px 6px 14px; font-size: 17px; line-height: 1.1; white-space: nowrap; transform: rotate(-1deg); transition: opacity .18s;
 }
@@ -161,7 +165,7 @@ button { font: inherit; }
 .toggle .caption, [data-tip]::after {
   position: absolute; z-index: 30; white-space: nowrap; pointer-events: none; padding: 1px 8px 3px; border-radius: 0; text-align: left; text-indent: 0; text-transform: none;
   font-family: var(--font-rule); font-style: italic; font-weight: 400; font-size: 15px; line-height: 1.3; letter-spacing: 0;
-  color: var(--ink-paper); background: var(--paper-noise), var(--paper); box-shadow: 0 0 0 1px rgba(60, 40, 15, .4), 0 4px 8px rgba(0, 0, 0, .55);
+  color: var(--ink-paper); background: var(--paper-noise), var(--paper); clip-path: var(--edge-4); box-shadow: none;
   opacity: 0; transform: translateY(2px); transition: opacity .18s, transform .18s;
 }
 [data-tip]::after { content: attr(data-tip); bottom: calc(100% + 4px); left: 50%; translate: -50% 0; }
@@ -241,6 +245,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   filter: drop-shadow(0 0 5px rgba(242, 165, 65, .85)); transform-origin: 50% 100%; opacity: 0; transition: opacity .15s;
 }
 .menu-item:hover, .menu-item:focus-visible { color: var(--amber); }
+/* The keyboard sees the same candle flame in the margin and the lit word, so the menu has no box round the focused word. */
+.menu-item:focus-visible { outline: 0; }
 .menu-item:hover::before, .menu-item:focus-visible::before { opacity: 1; animation: menu-flicker 2.4s ease-in-out infinite; }
 .menu-item:active { color: #c98a36; transform: translateY(1px); }
 @keyframes menu-flicker { 0%, 100% { transform: scale(1) rotate(0); } 18% { transform: scale(.94, 1.06) rotate(-3deg); } 41% { transform: scale(1.04, .95) rotate(2deg); } 66% { transform: scale(.96, 1.04) rotate(-1.5deg); } 84% { transform: scale(1.02, .98) rotate(2.5deg); } }
@@ -283,6 +289,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .folio-mark svg { width: 100%; height: 100%; display: block; }
 .folio-label { font-family: var(--font-label); font-size: 17px; line-height: 1; color: var(--ink-label); }
 .folio-numeral { font-size: clamp(44px, 6vw, 62px); line-height: 1; }
+.folio-numeral.word { font-size: clamp(30px, 3vw, 38px); }
 .folio-concept { font-style: italic; font-size: 20px; color: #4a2e0f; }
 .folio-lesson { font-size: 16px; color: var(--ink-paper); }
 .folio-foot { grid-row: 7; display: grid; gap: 8px; }
@@ -298,7 +305,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 /* The state of a night is a stamp in the corner: gold wax with a tick pressed into it when cleared, an empty dashed seal when not.
    The two differ in shape and not only in colour. The words are in the page for assistive technology (.folio-state). */
 .folio-stamp {
-  position: absolute; top: 14px; right: 16px; width: 46px; height: 46px; display: grid; place-items: center; transform: rotate(8deg);
+  position: absolute; top: 10px; right: 12px; width: 42px; height: 42px; display: grid; place-items: center; transform: rotate(8deg);
   color: #3c2008; border-radius: var(--blob-a);
   background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
   box-shadow: inset 0 0 0 3px rgba(80, 44, 12, .5), inset 2px 3px 4px rgba(255, 232, 190, .45), 0 3px 4px rgba(0, 0, 0, .45);
@@ -462,6 +469,14 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .pulse.hk-spec::before, .pulse.hk-slot::before, .pulse.page-action::before { -webkit-mask-image: var(--ink-ring-wide); mask-image: var(--ink-ring-wide); }
 .pulse.hk-spec::before, .pulse.hk-slot::before, .verdict .page-action.pulse::before, .journal-page .page-action.pulse::before { background: var(--ink-paper); }
 .pulse.hk-spec::before { inset: 3px 6px; }
+.pulse.page-action::before { inset: -9px -16px; }
+/* The focus of a page action is the same pen circle that the coach draws, not a box (object-ui O1.4): the keyboard still sees where it is. */
+.page-action:focus-visible { outline: 0; }
+.page-action:focus-visible::before {
+  content: ""; position: absolute; inset: -9px -16px; pointer-events: none; background: var(--ink-bright);
+  -webkit-mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat;
+}
+.verdict .page-action:focus-visible::before, .journal-page .page-action:focus-visible::before, .draw-ledger .page-action:focus-visible::before { background: var(--ink-paper); }
 .ink.pulse::before { left: -6px; right: -6px; top: -4px; bottom: -4px; height: auto; }
 
 .stage { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s3); align-items: start; }
@@ -582,7 +597,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .card .tag { position: absolute; top: 50%; right: 10px; width: 20px; height: 20px; margin-top: -10px; color: var(--ink-label); }
 .card .tag svg { display: block; width: 20px; height: 20px; }
 .card.used { padding-right: 38px; }
-.card[aria-pressed="true"]::before, .card:focus-visible::before, .card.pulse::before { inset: 2px 4px; background: var(--ink-paper); -webkit-mask-image: var(--ink-ring-wide); mask-image: var(--ink-ring-wide); }
+.card { isolation: isolate; }
+.card[aria-pressed="true"]::before, .card:focus-visible::before, .card.pulse::before { inset: 1px 3px; z-index: -1; opacity: .7; background: var(--ink-paper); -webkit-mask-image: var(--ink-ring-wide); mask-image: var(--ink-ring-wide); }
 .card.pulse { outline-color: transparent !important; }
 .card.used, .card:disabled { opacity: .5; cursor: default; filter: saturate(.5) brightness(.85); transform: rotate(0deg) translateY(2px); }
 .drag-ghost { position: fixed; z-index: 40; pointer-events: none; opacity: .92; transform: translate(-50%, -60%) rotate(-2deg); box-shadow: 0 12px 28px rgba(0, 0, 0, .6); }
@@ -669,6 +685,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .dock-plan, .dock-night { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; width: 100%; justify-content: flex-end; }
 /* Ask the ghost is the left of the bar, apart from the two buttons that act on the board (G13.2). */
 .dock-plan .ask { margin: 0 auto 0 -6px; color: var(--ink-teal); }
+.dock-plan .bell-object { margin-block: -2px; }
 .dock-plan { gap: var(--s3); }
 .ink.ask:hover:not(:disabled), .ink.ask:focus-visible { color: #cdf3ec; }
 .ink.ask svg { width: 28px; height: 28px; }
@@ -712,7 +729,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .verdict .head { font-size: 26px; }
   .verdict .actions { margin-top: var(--s1); }
   .play[data-phase="night"] .tray { display: none; }
-  .dock { position: static; margin: 0 -16px; padding: 6px 16px 10px; background: none; }
+  .dock { position: static; margin: 0 -16px; padding: 2px 16px 4px; background: none; }
   .dock-inner { justify-content: flex-end; }
 }
 
@@ -735,6 +752,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .bar-tools { flex: none; flex-wrap: nowrap; }
 }
 @media (max-width: 420px) {
+  .page-action.big { font-size: 22px; }
   .dock .hk-start, .dock .hk-end { display: none; }
   .dock .hk-replay { gap: var(--s1); flex: 1 1 0; min-width: 0; }
   .dock-night { flex-wrap: nowrap; }
@@ -793,12 +811,20 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 /* The states of a line on paper. Each keeps its text mark (\2713 \2717 \25D0). They stay readable: ink on paper, never faded below AA. */
 .play .hk-mark-false { opacity: .94; color: var(--mk-false); }
 .play .hk-mark-skipped, .play .hk-mark-idle.hk-ever { opacity: .95; color: var(--mk-skipped); }
-.play .hk-mark-shadowed { color: var(--mk-shadowed); background: var(--mk-shadowed-bg); }
-.play .hk-mark-gold { color: var(--mk-gold); background: var(--mk-gold-bg); }
-.play .hk-mark-ash { color: var(--mk-ash); background: var(--mk-ash-bg); opacity: .96; }
+.play .hk-mark-shadowed { color: var(--mk-shadowed); --hl: var(--mk-shadowed-bg); }
+.play .hk-mark-gold { color: var(--mk-gold); --hl: var(--mk-gold-bg); }
+.play .hk-mark-ash { color: var(--mk-ash); --hl: var(--mk-ash-bg); opacity: .96; }
 .play .hk-mark-ash .hk-txt { text-decoration: line-through; text-decoration-color: rgba(42, 33, 24, .55); }
 .play .hk-animate .hk-mark-ash { animation: art-burn 1.6s ease-in both; animation-delay: var(--hk-delay, 0s); }
-.play .hk-mark-struck { color: var(--mk-struck); background: var(--mk-struck-bg); }
+.play .hk-mark-struck { color: var(--mk-struck); --hl: var(--mk-struck-bg); }
+.play .hk-mark-lit { --hl: rgba(13, 11, 10, .9); background: none; }
+/* A marked line is a pen stroke laid under the words, not a box: the wash has a hand-wobbled edge (object-ui O5). */
+.play .hk-mark-lit, .play .hk-mark-shadowed, .play .hk-mark-gold, .play .hk-mark-ash, .play .hk-mark-struck { isolation: isolate; background: none; }
+.play .hk-mark-lit::before, .play .hk-mark-shadowed::before, .play .hk-mark-gold::before, .play .hk-mark-ash::before, .play .hk-mark-struck::before {
+  content: ""; position: absolute; inset: -1px -3px; z-index: -1; pointer-events: none; background: var(--hl);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4C18 .6 38 3.2 58 1.1S88 2.6 100 .7L99.2 9.6 100 18.7C76 19.8 52 17.6 30 19.3S7 17.8 0 19.2L.9 10z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 2.4C18 .6 38 3.2 58 1.1S88 2.6 100 .7L99.2 9.6 100 18.7C76 19.8 52 17.6 30 19.3S7 17.8 0 19.2L.9 10z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
 .play .hk-origin-card { background: rgba(242, 165, 65, .2); }
 .play .hk-origin-rewrite { background: rgba(140, 28, 19, .1); }
 @keyframes art-burn {

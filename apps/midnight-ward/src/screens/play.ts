@@ -1337,7 +1337,8 @@ class PlayScreen implements Screen {
     const rect = target.getBoundingClientRect();
     if (rect.height === 0) return;
     const dock = this.els.dock.getBoundingClientRect();
-    const floor = dock.height > 0 && dock.top > 0 ? dock.top - 12 : win.innerHeight - 100;
+    // The pen circle round the thing is a little larger than the thing: leave room for it above the dock.
+    const floor = dock.height > 0 && dock.top > 0 ? dock.top - 26 : win.innerHeight - 100;
     let by = rect.bottom > floor ? rect.bottom - floor : rect.top < 8 ? rect.top - 8 : 0;
     if (by !== 0) win.scrollBy({ top: by, behavior: this.services.reduced() ? 'auto' : 'smooth' });
   }

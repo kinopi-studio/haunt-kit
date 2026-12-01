@@ -116,7 +116,30 @@ Hover tilt, swing, stroke growth and the draw-in of the aim are off under `prefe
 
 ## Control by control: before and after
 
-Filled in by the last task, from the final screenshots.
+Read from the screenshots in `docs/screenshots/` (after) and from the screenshots at the commit before this spec (before). Two look-and-fix passes were made over every Midnight Ward and first-night shot at 1280x720, 1920x1080 and 375x812.
+
+| Control | Before | After |
+| --- | --- | --- |
+| Ring midnight | amber gradient pill with a glow | a brass hand bell engraving at the desk edge, words on a paper label, tilts on hover, swings on press, lies on its side when disabled |
+| Try again, Go to Night N, Turn the page, Play it, ending action | the same gradient pill (`.btn.primary`) | serif ink line, manicule at the left, hand-drawn stroke under the words; focus is a pen circle, not a box |
+| Secondary actions (Back, Share, Read the code) | outlined rounded boxes | ink words with a hand underline that runs out on hover |
+| Replay buttons and scrubber | round boxes, glowing thumb | engraved icons, an ink underline for the pressed one, a plain thumb with a dark shadow |
+| Selected tool, selected card | amber border and glow | ink circle (three loops); on a card it is drawn under the words |
+| Open slot | dashed amber rectangle | a caret and a short ink line; "insert here" in italic on hover and focus only |
+| Tutorial spotlight | perfect pulsing circle and straight arrow | rough pen circle of three loops drawn once, brush arrow |
+| Icons | one even-stroke pack | engravings with thick and thin parts, hatching, imperfect curves |
+| Hint pips | three circles | three small hint candles |
+| Editor more/less | +/- squares | ink tick and strike marks, keyboard operable |
+| Speaker and note | even-stroke icons | engraved, same sizes |
+| Seals on the nights | dashed empty seals, perfect circles | wax with an irregular edge; empty ones a thin solid ring |
+| Paper (cards, pages, slips, captions) | uniform rounded boxes | six seeded torn edges, tilt at most 1.2 degrees; captions are torn slips |
+| Marked lines in a spec page (lit, gold, shadowed, ash) | flat rectangles | a pen wash with a hand-wobbled edge |
+| Floor marks | dashed squares, perfect diamond and circle | seeded chalk loops |
+| Title and menu | glow as emphasis | light only: the title is lit by the candle, a flame stands beside the focused word |
+
+Found and fixed in the passes: the dock covered the tutorial aim at 375px, the ring on a card crossed its words, `Play it` was pale cream on paper (now dark ink), the focus box on a page action, the Prologue title under its seal, rectangular washes on marked lines, and box captions.
+
+Still true after the passes: the arrow of a tutorial step can cover a few letters of the slip above it at 375px, and the keyboard focus of tools, toggles and ink buttons is a plain 2 px outline. Both are transient or keyboard-only and are kept for the visible-focus rule.
 
 ## Testing
 
