@@ -31,7 +31,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `parchment-quill.test.ts` (underline height and taper, one loop that crosses itself once, no under-stroke, no box-shadow ring on the guide, the arrow is a thin shape).
   - _Requirements: PM5.1, PM5.2, P5.3_
 
-- [ ] 7.1 The arrow goes through empty space
+- [x] 7.1 The arrow goes through empty space
   - `spotlight.ts` (`routeArrow`), `play.ts` (`layoutGuide` passes the text boxes and the surface), `scripts/screenshots.mjs` (`guideStaysOffTheWords` checks the arrow's path against every text box, at three sizes).
   - Tests: `parchment-route.test.ts` (a free side is taken, a blocked side is skipped, a long arrow is shortened, none free hides it).
   - _Requirements: PM5.4, P5.5_

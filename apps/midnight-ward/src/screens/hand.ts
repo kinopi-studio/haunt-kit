@@ -147,7 +147,7 @@ export const ARROW_BOX = 72;
  * that is 2.6 px thick where the pen lands and comes to a point; the head is two thin strokes (parchment PM5.3). `shaft` is to be filled, `head` to be
  * stroked 1.8 px, `tip` is where the point is and `line` is the centre line sampled in 24 points, all in the box's own coordinates.
  */
-export function penArrow(seed: number, length = ARROW_BOX): { shaft: string; head: string; tip: Pt; line: Pt[] } {
+export function penArrow(seed: number, length = ARROW_BOX): { shaft: string; head: string; tip: Pt; line: Pt[]; wings: Pt[] } {
   const rnd = mulberry32(seed);
   const k = length / ARROW_BOX;
   const bend = (rnd() < 0.5 ? -1 : 1) * (11 + rnd() * 7) * Math.sqrt(k);
@@ -182,9 +182,22 @@ export function penArrow(seed: number, length = ARROW_BOX): { shaft: string; hea
     .map((p) => `L${n(p.x)} ${n(p.y)}`)
     .join('')}Z`;
   const tip = at(1);
-  const wing = (side: number): string => `M${n(tip.x + side * (9 + rnd() * 2))} ${n(tip.y - 10 - rnd() * 2)}Q${n(tip.x + side * 3.5)} ${n(tip.y - 3.5)} ${n(tip.x + 0.3)} ${n(tip.y + 1.5)}`;
+  // The two strokes of the head: from the outer end, by a bend, to the tip. Their points are kept so that the route of the arrow can keep them off the text too.
+  const wings: Pt[] = [];
+  const wing = (side: number): string => {
+    const ex = tip.x + side * (9 + rnd() * 2);
+    const ey = tip.y - 10 - rnd() * 2;
+    const bx = tip.x + side * 3.5;
+    const by = tip.y - 3.5;
+    for (const t of [0, 0.35, 0.7, 1]) {
+      const u = 1 - t;
+      wings.push({ x: u * u * ex + 2 * u * t * bx + t * t * (tip.x + 0.3), y: u * u * ey + 2 * u * t * by + t * t * (tip.y + 1.5) });
+    }
+    return `M${n(ex)} ${n(ey)}Q${n(bx)} ${n(by)} ${n(tip.x + 0.3)} ${n(tip.y + 1.5)}`;
+  };
   const line = Array.from({ length: 24 }, (_, i) => at(i / 23));
-  return { shaft, head: `${wing(-1)}${wing(1)}`, tip: { x: tip.x, y: tip.y + 1.5 }, line };
+  const head = `${wing(-1)}${wing(1)}`;
+  return { shaft, head, tip: { x: tip.x, y: tip.y + 1.5 }, line, wings };
 }
 
 /**

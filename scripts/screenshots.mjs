@@ -443,40 +443,60 @@ async function bellInsideWindow(page, label, view) {
 }
 
 /**
- * object-ui O5.1: the guide's pen circle never lies on the words of the control it points at, and nor does its arrow. The words are the line boxes of the
- * control's text; the circle is its pen strokes, sampled along their length; the arrow is the boxes of its two drawn parts.
+ * object-ui O5.1 and parchment PM5.5: the guide's pen circle never lies on the words of the control it points at, and the arrow's path crosses no text on the
+ * screen at all (not only the target's words). The words are the line boxes of the visible text; the circle is its pen stroke and the arrow its shaft and its
+ * head, sampled along their length. An arrow that is not drawn (no side was free) crosses nothing.
  */
 async function guideStaysOffTheWords(page, label, view) {
   const m = await page.evaluate(() => {
+    const lineBoxes = (root) => {
+      const out = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const parent = n.parentElement;
+        if (!n.textContent.trim() || !parent || parent.closest('.sr-only, [hidden], .guide')) continue;
+        const style = getComputedStyle(parent);
+        if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+      }
+      return out;
+    };
+    const sample = (selector) => {
+      const points = [];
+      for (const path of document.querySelectorAll(selector)) {
+        const ctm = path.getScreenCTM();
+        const length = path.getTotalLength();
+        for (let i = 0; i <= 120; i++) { const p = path.getPointAtLength((length * i) / 120); points.push({ x: ctm.a * p.x + ctm.c * p.y + ctm.e, y: ctm.b * p.x + ctm.d * p.y + ctm.f }); }
+      }
+      return points;
+    };
     const aim = document.querySelector('[data-guide-aim]');
     if (!aim || aim.hidden) return null;
     const a = aim.getBoundingClientRect();
     const target = document.elementsFromPoint(a.left + a.width / 2, a.top + a.height / 2).find((e) => e.matches('button, a, [data-tool], [data-card], .hk-spec, .hk-slot'));
-    if (!target) return null;
-    const words = [];
-    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      if (!n.textContent.trim() || n.parentElement.closest('.sr-only, [hidden]')) continue;
-      const range = document.createRange();
-      range.selectNodeContents(n);
-      for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) words.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
-    }
-    const points = [];
-    for (const path of aim.querySelectorAll('path.pen')) {
-      const m = path.getScreenCTM();
-      const length = path.getTotalLength();
-      for (let i = 0; i <= 160; i++) { const p = path.getPointAtLength((length * i) / 160); points.push({ x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f }); }
-    }
-    const arrow = [...document.querySelectorAll('.guide-arrow .shaft, .guide-arrow .head-ink')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
-    return { name: target.id || target.className.toString().split(' ')[0] || target.tagName, words, points, arrow };
+    const arrow = document.querySelector('.guide-arrow');
+    return {
+      name: target ? target.id || target.className.toString().split(' ')[0] || target.tagName : 'the aim',
+      own: target ? lineBoxes(target) : [],
+      all: lineBoxes(document.body),
+      circle: sample('[data-guide-aim] path.pen'),
+      arrow: arrow && !arrow.hidden ? sample('.guide-arrow .shaft, .guide-arrow .head-ink') : [],
+      side: arrow && !arrow.hidden ? arrow.dataset.side : 'none',
+    };
   });
-  if (!m || m.words.length === 0) return;
+  if (!m) return;
   const reach = 1.6; // half the pen's line
-  const onWords = m.points.filter((p) => m.words.some((w) => p.x > w.left - reach && p.x < w.right + reach && p.y > w.top - reach && p.y < w.bottom + reach));
-  if (onWords.length > 0) fail(`${view.name}: ${label}: the pen circle lies on the words of ${m.name} (${onWords.length} of ${m.points.length} points of its strokes)`);
-  const hit = m.arrow.some((r) => m.words.some((w) => r.left < w.right && w.left < r.right && r.top < w.bottom && w.top < r.bottom));
-  if (hit) fail(`${view.name}: ${label}: the arrow crosses the words of ${m.name}`);
+  const onBox = (p, w) => p.x > w.left - reach && p.x < w.right + reach && p.y > w.top - reach && p.y < w.bottom + reach;
+  const onWords = m.circle.filter((p) => m.own.some((w) => onBox(p, w)));
+  if (onWords.length > 0) fail(`${view.name}: ${label}: the pen circle lies on the words of ${m.name} (${onWords.length} of ${m.circle.length} points of its stroke)`);
+  const crossed = m.arrow.filter((p) => m.all.some((w) => onBox(p, w)));
+  if (crossed.length > 0) fail(`${view.name}: ${label}: the arrow (from the ${m.side}) crosses text: ${crossed.length} of ${m.arrow.length} points of its path lie on a line of words`);
+  guideArrowSides.push(`${view.name} ${label}: ${m.side}`);
 }
+/** The side each arrow came from at each step, kept for the report at the end of the run. */
+const guideArrowSides = [];
 
 /**
  * first-night F8.3: a stranger plays through the guide at this size, and at each step the screen is checked: the thing it points at is
@@ -1137,6 +1157,11 @@ if (!only) {
   writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
+if (guideArrowSides.length > 0) {
+  const count = {};
+  for (const line of guideArrowSides) { const side = line.split(': ').pop(); count[side] = (count[side] ?? 0) + 1; }
+  console.log(`\nguide arrows checked against every text box: ${guideArrowSides.length} steps; sides ${JSON.stringify(count)}`);
+}
 if (problems.length > 0) {
   console.error(`\nscreenshots: ${problems.length} problem(s)`);
   process.exit(1);

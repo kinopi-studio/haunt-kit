@@ -48,7 +48,7 @@ export const ARROW_GAP = 5;
 /** The lengths an arrow may have, longest first: it is shortened before it is given up. */
 export const ARROW_LENGTHS = [72, 56, 40, 28] as const;
 /** How far a line of text is thickened when an arrow is checked against it, and how far from the window's edge an arrow stays. */
-const CLEAR = 3;
+const CLEAR = 4;
 const EDGE = 4;
 /** How far a lit region reaches beyond its rectangle, and how rounded it is. */
 const PAD = 8;
@@ -70,11 +70,13 @@ export interface ArrowPlan {
   tip: { x: number; y: number };
   /** The centre line, 24 points, in window pixels. */
   path: { x: number; y: number }[];
+  /** The points of the two strokes of the head, in window pixels. */
+  head: { x: number; y: number }[];
 }
 
 /** The plan of an arrow of `length` on `side` of an aim (its centre, and the half width and half height of its circle). */
 export function placeArrow(seed: number, aim: { x: number; y: number }, half: { w: number; h: number }, side: Side, length: number): ArrowPlan {
-  const { tip, line } = penArrow(seed, length);
+  const { tip, line, wings } = penArrow(seed, length);
   const turn = (TURN[side] * Math.PI) / 180;
   const cx = ARROW_BOX / 2;
   const cy = length / 2;
@@ -90,7 +92,7 @@ export function placeArrow(seed: number, aim: { x: number; y: number }, half: { 
   const t = turned(tip);
   const left = target.x - t.x;
   const top = target.y - t.y;
-  return { side, length, left, top, turn: TURN[side], tip: target, path: line.map((p) => ({ x: left + turned(p).x, y: top + turned(p).y })) };
+  return { side, length, left, top, turn: TURN[side], tip: target, path: line.map((p) => ({ x: left + turned(p).x, y: top + turned(p).y })), head: wings.map((p) => ({ x: left + turned(p).x, y: top + turned(p).y })) };
 }
 
 /** True when a point, thickened by `reach`, lies in the box. */
@@ -114,11 +116,11 @@ export function routeArrow(
   for (const side of order) {
     for (const length of ARROW_LENGTHS) {
       const plan = placeArrow(seed, aim, half, side, length);
-      const inWindow = plan.path.every((p) => p.x >= EDGE && p.y >= EDGE && p.x <= view.width - EDGE && p.y <= view.height - EDGE);
+      const inWindow = [...plan.path, ...plan.head].every((p) => p.x >= EDGE && p.y >= EDGE && p.x <= view.width - EDGE && p.y <= view.height - EDGE);
       if (!inWindow) continue;
       // The path is sampled in 24 points; between two of them the box of the segment is checked as well, so that a thin line of text cannot slip between.
       const dense = plan.path.flatMap((p, i) => (i === 0 ? [p] : [{ x: (plan.path[i - 1]!.x + p.x) / 2, y: (plan.path[i - 1]!.y + p.y) / 2 }, p]));
-      if (dense.some((p) => avoid.some((b) => within(p, b, CLEAR)))) continue;
+      if ([...dense, ...plan.head].some((p) => avoid.some((b) => within(p, b, CLEAR)))) continue;
       return plan;
     }
   }
