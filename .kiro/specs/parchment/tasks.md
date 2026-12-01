@@ -53,3 +53,8 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `test/parchment-coverage.test.ts`: every requirement id has a test whose name starts with it, every task is ticked.
   - `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/new-player.mjs` pass; fit checks at the three sizes; the before and after list of every surface is in `docs/devlog.md`.
   - _Requirements: PM9.2_
+
+- [x] 12.1 The pen goes round the line it points at
+  - `spotlight.ts` (`ellipseAround`), `play.ts` (`layoutGuide` aims a page at its line, a slot at its caret and ink line; `markAimedPage`), `styles.css` (`[data-aimed]`: room above and under the circled line), `scripts/screenshots.mjs` (the circle contains the centre of its target's text box and stays on the paper). The blank card's step was checked and already circles the word to tap; the other steps point at controls and tiles.
+  - Tests: `parchment-aim.test.ts`. First-night screenshots retaken and looked at, `manifest.json` updated.
+  - _Requirements: PM5.6, PM5.7_

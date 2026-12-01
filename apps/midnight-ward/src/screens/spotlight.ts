@@ -98,6 +98,56 @@ export function placeArrow(seed: number, aim: { x: number; y: number }, half: { 
 /** True when a point, thickened by `reach`, lies in the box. */
 const within = (p: { x: number; y: number }, b: Box, reach: number): boolean => p.x > b.left - reach && p.x < b.right + reach && p.y > b.top - reach && p.y < b.bottom + reach;
 
+/** An ellipse of the pen: its centre and the size of the box of the circle (the stroke included). */
+export interface Ellipse {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The room the pen leaves between its stroke and the edge of the paper (the stroke, its swell where the loop crosses itself, and a little more). */
+const PAPER_MARGIN = 6;
+const PAPER_MARGIN_Y = 7;
+
+/**
+ * The ellipse round a line of words (parchment PM5.6): it contains the whole of `box` (a little thickened, `pad`) and lies inside `paper`, so that the
+ * stroke is never on the dark desk. It is as wide as the paper allows (up to 1.3 times the half width of the line) and as low as that lets it be; its
+ * centre moves along the paper, not off it. Its stroke keeps off the boxes of `avoid` (the other words of the page). `null` when no ellipse fits (the page is too narrow or too low): the caller then goes round the line with a rounded rectangle.
+ */
+export function ellipseAround(box: Box, paper: Box, avoid: readonly Box[] = [], pad = { x: 6, y: 4 }): Ellipse | null {
+  const hw = (box.right - box.left) / 2 + pad.x;
+  const hh = (box.bottom - box.top) / 2 + pad.y;
+  const bx = (box.left + box.right) / 2;
+  const by = (box.top + box.bottom) / 2;
+  const left = paper.left + PAPER_MARGIN;
+  const right = paper.right - PAPER_MARGIN;
+  const top = paper.top + PAPER_MARGIN_Y;
+  const bottom = paper.bottom - PAPER_MARGIN_Y;
+  const a = Math.min(hw * 1.3, (right - left) / 2);
+  const clamp = (v: number, lo: number, hi: number): number => (lo > hi ? (lo + hi) / 2 : Math.min(Math.max(v, lo), hi));
+  const cx = clamp(bx, left + a, right - a);
+  // The four corners of the thickened box must lie inside the ellipse: for each height of the centre the least `b` that holds them is found, and the centre
+  // that gives the lowest ellipse that stays on the paper and off the other words is taken.
+  const corners = [-1, 1].flatMap((sx) => [-1, 1].map((sy) => ({ x: bx + sx * hw - cx, y: sy * hh })));
+  if (corners.some((c) => (c.x / a) ** 2 >= 0.9)) return null;
+  let best: Ellipse | null = null;
+  let bestB = Infinity;
+  for (let cy = Math.ceil(top); cy <= bottom; cy++) {
+    const b = Math.max(hh, ...corners.map((c) => Math.abs(by + c.y - cy) / Math.sqrt(1 - (c.x / a) ** 2)));
+    if (cy - b < top || cy + b > bottom || b >= bestB - 0.01) continue;
+    let clear = true;
+    for (let k = 0; k < 96 && clear; k++) {
+      const t = (k / 96) * Math.PI * 2;
+      clear = !avoid.some((w) => within({ x: cx + a * Math.cos(t), y: cy + b * Math.sin(t) }, w, 2));
+    }
+    if (!clear) continue;
+    bestB = b;
+    best = { x: cx, y: cy, width: Math.round(2 * a + 6), height: Math.round(2 * b + 6) };
+  }
+  return best;
+}
+
 /**
  * The arrow goes through empty space (parchment PM5.4): the lengths are tried from the longest down and at each length the sides in order (the preferred one, then above, below, right and left). The first plan whose path crosses no box of `avoid` and stays in the window is returned. When no side is
  * free the arrow is not drawn (`null`) and the circle alone points. `avoid` holds the line boxes of every text on the screen.

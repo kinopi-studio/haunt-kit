@@ -472,6 +472,43 @@ async function guideStaysOffTheWords(page, label, view) {
       }
       return points;
     };
+    const union = (boxes) => (boxes.length === 0 ? null : { left: Math.min(...boxes.map((b) => b.left)), top: Math.min(...boxes.map((b) => b.top)), right: Math.max(...boxes.map((b) => b.right)), bottom: Math.max(...boxes.map((b) => b.bottom)) });
+    const step0 = document.querySelector('.guide')?.dataset.step ?? '';
+    const pageOf = () => document.querySelector('.hk-spec[data-actor="wisp"]');
+    const aimedBox = () => {
+      if (step0 === 'spec') {
+        const line = pageOf()?.querySelector('.hk-line');
+        return line ? union([...lineBoxes(line.querySelector('.hk-ln')), ...lineBoxes(line.querySelector('.hk-txt'))]) : null;
+      }
+      if (step0 === 'ink') {
+        const w = document.querySelector('[data-card] .word');
+        const r = w?.getBoundingClientRect();
+        return r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+      }
+      if (step0 === 'cards-slots' || step0.startsWith('slot-')) {
+        const ar = document.querySelector('[data-guide-aim]')?.getBoundingClientRect();
+        const mid = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+        // The slot nearest the pen circle (the circle is round the ink of its slot, so the slot's own middle is within a few lines of it).
+        const slot = ar ? [...document.querySelectorAll('.hk-slot')].filter((e) => e.getBoundingClientRect().width > 0).sort((p, q) => Math.abs(mid(p).y - (ar.top + ar.height / 2)) - Math.abs(mid(q).y - (ar.top + ar.height / 2)))[0] : null;
+        const caret = slot?.querySelector('svg')?.getBoundingClientRect();
+        if (!slot || !caret) return null;
+        const text = slot.querySelector('.hk-slot-text')?.getBoundingClientRect();
+        const gap = parseFloat(getComputedStyle(slot).columnGap) || 0;
+        const line = parseFloat(getComputedStyle(slot, '::after').width) || 110;
+        return { left: caret.left, top: caret.top, right: (text && text.width > 0 ? text.right : caret.right) + gap + line, bottom: caret.bottom };
+      }
+      return null;
+    };
+    const aimedPaper = () => {
+      if (step0 === 'spec') { const r = pageOf()?.getBoundingClientRect(); return r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null; }
+      if (step0 === 'cards-slots' || step0.startsWith('slot-')) {
+        const b = aimedBox();
+        const page = b && document.elementsFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2).find((e) => e.matches('.hk-spec'));
+        const r = page?.getBoundingClientRect();
+        return r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+      }
+      return null;
+    };
     const aim = document.querySelector('[data-guide-aim]');
     if (!aim || aim.hidden) return null;
     const a = aim.getBoundingClientRect();
@@ -482,6 +519,10 @@ async function guideStaysOffTheWords(page, label, view) {
       own: target ? lineBoxes(target) : [],
       all: lineBoxes(document.body),
       circle: sample('[data-guide-aim] path.pen'),
+      step: document.querySelector('.guide')?.dataset.step ?? '',
+      // The text box of what the step points at (parchment PM5.7): the line number and the sentence of a spec line, what is drawn on an open line, or the word to tap.
+      aimed: aimedBox(),
+      paper: aimedPaper(),
       arrow: arrow && !arrow.hidden ? sample('.guide-arrow .shaft, .guide-arrow .head-ink') : [],
       side: arrow && !arrow.hidden ? arrow.dataset.side : 'none',
     };
@@ -491,6 +532,25 @@ async function guideStaysOffTheWords(page, label, view) {
   const onBox = (p, w) => p.x > w.left - reach && p.x < w.right + reach && p.y > w.top - reach && p.y < w.bottom + reach;
   const onWords = m.circle.filter((p) => m.own.some((w) => onBox(p, w)));
   if (onWords.length > 0) fail(`${view.name}: ${label}: the pen circle lies on the words of ${m.name} (${onWords.length} of ${m.circle.length} points of its stroke)`);
+  // parchment PM5.7: the circle goes round the text it points at. The centre of the target's text box lies inside the loop, and where the step aims at a spec line
+  // or an open line the loop stays on the page it is written on, so that its stroke is on paper and the arrow comes in from free space.
+  if (m.aimed) {
+    const cx = (m.aimed.left + m.aimed.right) / 2;
+    const cy = (m.aimed.top + m.aimed.bottom) / 2;
+    let inside = false;
+    for (let i = 0, j = m.circle.length - 1; i < m.circle.length; j = i++) {
+      const p = m.circle[i];
+      const q = m.circle[j];
+      if (p.y > cy !== q.y > cy && cx < ((q.x - p.x) * (cy - p.y)) / (q.y - p.y) + p.x) inside = !inside;
+    }
+    if (!inside) fail(`${view.name}: ${label}: the pen circle does not contain the centre of the text it points at (${m.step}: ${Math.round(cx)},${Math.round(cy)})`);
+    if (m.paper) {
+      const off = m.circle.filter((p) => p.x < m.paper.left || p.x > m.paper.right || p.y < m.paper.top || p.y > m.paper.bottom);
+      if (off.length > 0) fail(`${view.name}: ${label}: the pen circle leaves the paper of its page (${off.length} of ${m.circle.length} points of its stroke)`);
+    }
+  } else if (m.step === 'spec' || m.step === 'ink' || m.step === 'cards-slots' || m.step.startsWith('slot-')) {
+    fail(`${view.name}: ${label}: the text box of what step ${m.step} points at was not found`);
+  }
   const crossed = m.arrow.filter((p) => m.all.some((w) => onBox(p, w)));
   if (crossed.length > 0) fail(`${view.name}: ${label}: the arrow (from the ${m.side}) crosses text: ${crossed.length} of ${m.arrow.length} points of its path lie on a line of words`);
   guideArrowSides.push(`${view.name} ${label}: ${m.side}`);

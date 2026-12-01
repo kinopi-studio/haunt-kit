@@ -52,10 +52,10 @@ import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
 import { appendNumbered, bellObject, el, pageAction, numbered, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
 import { GLYPH, candles, tallyMarks, ticks } from './glyphs';
 import { makeDraggable } from './drag';
-import { Spotlight } from './spotlight';
+import { Spotlight, ellipseAround } from './spotlight';
 import { seedOf } from './hand';
 import { waxSeal } from './wax';
-import type { Rect, SpotModel } from './spotlight';
+import type { Box, Rect, SpotModel } from './spotlight';
 import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
 /** The selector of every paper surface: a mark over one of these is drawn in ink, and over anything else in chalk. */
@@ -1304,6 +1304,7 @@ class PlayScreen implements Screen {
     if (!guide && aim?.kind === 'tile') this.coachTile = { x: aim.x, y: aim.y };
     const selector = aim ? this.selectorOf(aim) : null;
     const target = selector ? this.root.querySelector<HTMLElement>(selector) : null;
+    this.markAimedPage(target, aim?.kind);
     // The first and last steps of the guide do not pulse the page; the arrow and the ring are its pointing.
     if (!guide) target?.classList.add('pulse');
     this.aimStep = guide
@@ -1348,6 +1349,12 @@ class PlayScreen implements Screen {
     if (by !== 0) win.scrollBy({ top: by, behavior: this.services.reduced() ? 'auto' : 'smooth' });
   }
 
+  /** The page whose line is circled has room above and under the line, so that the loop is an ellipse that stays on the paper (parchment PM5.6). Marked before the page is measured or scrolled to. */
+  private markAimedPage(target: Element | null, kind: string | undefined): void {
+    for (const page of Array.from(this.root.querySelectorAll('.hk-spec[data-aimed]'))) if (page !== target || kind !== 'page') page.removeAttribute('data-aimed');
+    if (target && kind === 'page') target.setAttribute('data-aimed', '');
+  }
+
   /** The line boxes of the words inside an element, in window pixels. Empty where the page has no layout. */
   private wordBoxes(element: Element | null): { left: number; top: number; right: number; bottom: number }[] {
     const out: { left: number; top: number; right: number; bottom: number }[] = [];
@@ -1361,6 +1368,40 @@ class PlayScreen implements Screen {
       for (const r of Array.from(range.getClientRects())) if (r.width > 1 && r.height > 1) out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
     }
     return out;
+  }
+
+  /** The box that holds all of `boxes`, or `null` for none. */
+  private unionOf(boxes: readonly Box[]): Box | null {
+    if (boxes.length === 0) return null;
+    return { left: Math.min(...boxes.map((b) => b.left)), top: Math.min(...boxes.map((b) => b.top)), right: Math.max(...boxes.map((b) => b.right)), bottom: Math.max(...boxes.map((b) => b.bottom)) };
+  }
+
+  /** What is drawn on an open line: the caret and the ink line after it (the hidden words `insert here` lie between them). */
+  private slotInk(slot: Element | null): Box | null {
+    if (!slot) return null;
+    const caret = this.rectOf(slot.querySelector('svg'));
+    if (!caret) return null;
+    const win = this.doc.defaultView;
+    const text = slot.querySelector('.hk-slot-text')?.getBoundingClientRect();
+    const style = win?.getComputedStyle(slot);
+    const gap = parseFloat(style?.columnGap ?? '') || 0;
+    const line = parseFloat(win?.getComputedStyle(slot, '::after').width ?? '') || 110;
+    const right = (text && text.width > 0 ? text.right : caret.left + caret.width) + gap + line;
+    return { left: caret.left, top: caret.top, right, bottom: caret.top + caret.height };
+  }
+
+  /**
+   * Where the pen goes round a line of words: an ellipse that holds the whole of `words` and lies on `paper`, or where none fits a rounded
+   * rectangle that hugs them. The centre of the circle is then inside the words' box, and never on the empty end of the paper.
+   */
+  private aroundLine(words: Box | null, fallback: Rect, paper: Rect, page: readonly Box[]): { point: { x: number; y: number }; around?: SpotModel['around'] } {
+    if (!words) return { point: { x: fallback.left + fallback.width / 2, y: fallback.top + fallback.height / 2 } };
+    // The other words of the page are the ones that are not part of the line itself.
+    const others = page.filter((w) => !((w.left + w.right) / 2 > words.left && (w.left + w.right) / 2 < words.right && (w.top + w.bottom) / 2 > words.top && (w.top + w.bottom) / 2 < words.bottom));
+    const e = ellipseAround(words, { left: paper.left, top: paper.top, right: paper.left + paper.width, bottom: paper.top + paper.height }, others);
+    if (e) return { point: { x: e.x, y: e.y }, around: { width: e.width, height: e.height, shape: 2 } };
+    const point = { x: (words.left + words.right) / 2, y: (words.top + words.bottom) / 2 };
+    return { point, around: { width: words.right - words.left + 20, height: words.bottom - words.top + 14, shape: 4 } };
   }
 
   /** The window rectangle of an element, or `null` when it is not drawn. */
@@ -1381,12 +1422,21 @@ class PlayScreen implements Screen {
     }
     const selector = step.aim ? this.selectorOf(step.aim) : null;
     const aimEl = selector ? this.root.querySelector<HTMLElement>(selector) : null;
+    this.markAimedPage(step.aim ? aimEl : null, step.aim?.kind);
     const aimRect = this.rectOf(aimEl);
     let point: { x: number; y: number } | null = null;
     let around: SpotModel['around'];
     if (step.aim?.kind === 'tile') point = this.scene.tilePoint(step.aim.x, step.aim.y);
-    // A page is aimed at on its title row, at the right end where there is only paper: the ring never sits on the rule it points at.
-    else if (aimRect && step.aim?.kind === 'page') point = { x: aimRect.left + aimRect.width - 40, y: aimRect.top + 26 };
+    // A page is aimed at by its line: the pen goes round the line number and the sentence, on the paper (parchment PM5.6).
+    else if (aimRect && step.aim?.kind === 'page') {
+      const line = aimEl?.querySelector('.hk-line') ?? null;
+      const words = this.unionOf([...this.wordBoxes(line?.querySelector('.hk-ln') ?? null), ...this.wordBoxes(line?.querySelector('.hk-txt') ?? null)]);
+      ({ point, around } = this.aroundLine(words, aimRect, aimRect, this.wordBoxes(aimEl)));
+    }
+    // An open line is aimed at by what is drawn on it, the caret and the short ink line, and not by the empty paper at its middle.
+    else if (aimRect && step.aim?.kind === 'slot') {
+      ({ point, around } = this.aroundLine(this.slotInk(aimEl), aimRect, this.rectOf(aimEl?.closest('.hk-spec') ?? null) ?? aimRect, this.wordBoxes(aimEl?.closest('.hk-spec') ?? null)));
+    }
     // A card is aimed at on its right end, past the words of the rule.
     else if (aimRect && step.aim?.kind === 'blank') {
       // The first word of the blank card: the arrow points at what to tap.

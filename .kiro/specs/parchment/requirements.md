@@ -82,6 +82,8 @@ Requirement ids (`PM1.1`, `PM1.2`, ...) are scoped by this spec folder. The test
 3. PM5.3: THE guide's arrow SHALL be a thin quill stroke (thin at the head, at most 3 px at the tail) in the same ink as the circle, with no outline.
 4. PM5.4: THE arrow SHALL be routed through empty space: from the side of the aim (above, below, left or right) where its path, at its full length or shortened, crosses no text box on the screen. IF no side is free, THE arrow SHALL not be drawn and the circle SHALL remain.
 5. PM5.5: `scripts/screenshots.mjs` SHALL check at the three sizes that no sampled point of the arrow's path lies inside any visible text box of the page (not only the target's own words).
+6. PM5.6: WHEN a guide or coach step aims at a spec line (the Prologue's `spec` step) or an open line (Night I's slot step), THE pen circle SHALL be an ellipse round the words or the ink that the step is about (the line number and the sentence of the line; the caret and the short ink line of the slot), lying wholly on the paper of its page and on none of the other words of the page. The page that holds the circled line SHALL have room above and under it for the ellipse. Where no ellipse fits, a rounded rectangle SHALL go round the same box. The blank card's step circles the word to tap.
+7. PM5.7: `scripts/screenshots.mjs` SHALL check at the three sizes, at each step that aims at a spec line, an open line or a word of the blank card, that the pen circle contains the centre of the text box of its target, and that the circle of a line or a slot stays inside the paper of its page.
 
 ### PM6 Receding pages
 

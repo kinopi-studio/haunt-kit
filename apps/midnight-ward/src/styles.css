@@ -793,6 +793,9 @@ body:has(.guide:not([hidden]) [data-guide-aim]:not([hidden])) .pulse::before { d
 .play .hk-spec:nth-child(3n+2) { --tex: var(--parch-wide-2); }
 .play .hk-spec:nth-child(3n) { --tex: var(--parch-wide-3); }
 .play .hk-spec:hover { transform: translateY(-2px); filter: brightness(1.05); }
+/* The page whose line the guide circles has room above and under the line, so that the pen's ellipse lies on the paper (parchment PM5.6). */
+.play .hk-spec[data-aimed] { padding-bottom: 32px; }
+.play .hk-spec[data-aimed] .hk-head { margin-bottom: 14px; }
 .play .hk-spec.hk-focus .hk-head { background: var(--ink-line-teal) 0 100% / 100% 5px no-repeat; padding-bottom: 6px; }
 .play .hk-spec::after { background: linear-gradient(135deg, #d8c690 0 44%, #a58d58 49%, rgba(30, 20, 10, .62) 55%, rgba(30, 20, 10, .4)); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
 .play .hk-title { color: var(--ink-paper); }
