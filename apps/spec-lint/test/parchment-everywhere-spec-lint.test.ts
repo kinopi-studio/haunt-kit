@@ -36,7 +36,7 @@ describe('parchment-everywhere: Spec Lint is a clerk\'s desk', () => {
     const note = q('.hk-line[data-line="16"] .hk-find');
     expect(note.textContent).toBe('Line 16 never takes effect: line 15 is true whenever line 16 is, and says the opposite.');
     const find = rule('.sl-book .hk-find');
-    expect(find).toMatch(/color: #5e2410/);
+    expect(find).toMatch(/color: #431608/);
     expect(find).toContain('font-style: italic');
     expect(rule('.sl-book .hk-find::before')).toContain('var(--ink-line)');
     expect(css).toMatch(/@media \(min-width: 900px\)[\s\S]*\.sl-book \.hk-find \{[^}]*grid-column: 5; grid-row: 1/);

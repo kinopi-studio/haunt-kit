@@ -89,8 +89,40 @@ body.hk-paper (the bench: desk planks, lamp pool)
 
 ## Look passes
 
-Written at the end of the work (tasks 9.1 and 10.1): each pass asks of every screenshot of the three apps, at the three sizes, *does this look like parchment and ink in a real workshop, or a generated web UI?*
+Each pass asked of every screenshot of the three apps, at the three sizes (1920x1080, 1280x720, 375x812), *does this look like parchment and ink in a real workshop, or a generated web UI?* The set was retaken once per pass (`pnpm screenshots`).
+
+**Pass 1** (after tasks 2.1 to 8.1) found, and the fix list of the next commit made right:
+1. In the replay, the line that ran was a loud saturated orange block. Fix: the wash is `rgba(238, 172, 70, .48)` (the ink on it keeps 4.5 to 1 over the darkest painted pixel).
+2. A thick white stroke stood under the pause glyph all the time (the play button's underline, kept on from before, now in the colour of the ink). It read as a leftover of the old orange underline. Fix: the play button grows its quill stroke on hover and focus like every other ink action; there is no standing underline.
+3. The tools of the editor were squeezed to 28 px wide by the parchment strip (the browser check failed 24 times at three sizes). Fix: the strip has 8 px of padding, no gap, and a pen keeps 36 px.
+4. In Scare Cue the pen circle round the pressed preset cut through the preset's italic title. Fix: the ring lies 9 px outside the card.
+5. The insert caret's ink line was a thick black dash. Fix: 4 px high, and the chosen one 1.2 times, not 1.8.
+6. In Spec Lint a thin yellow and a thin green bar stood at the left of the lines (the kit's `inset` shadow marks, which the wash had replaced). Fix: `box-shadow: none` on the lines of that book.
+7. The composer card of Scare Cue used the strip of vellum, stretched four times, so its edge was thick and wavy like a torn board. Fix: it takes the page vellum (`hk-leaf`).
+
+**Pass 2** (after the fixes, all three apps retaken) found, and fixed:
+1. In a real Chrome the three preset cards of Scare Cue were blank: the text did not paint in a card that has its own `filter: drop-shadow` inside a card that has one. Fix: the presets have no filter of their own (the shadow of the composer carries them); a pixel check of the retaken shot (`525, 588 and 629` dark pixels of ink in the three cards) and of the slip that opens under an ink word (1,021) shows the text is there.
+
+What still reads as a little generated, and is left: the ink line under each ink word of the sentence is the same stroke every time (one seed per word kind); the three screws of the bezel are the same drawing; the legend icons of Spec Lint are smaller than the words next to them.
+
+Measured, not guessed: the browser checks of `scripts/screenshots.mjs` passed with no problem at the three sizes (the Prologue was won in 8 clicks; the guide's arrow was checked against every text box at 45 steps); the paint of a texture took a median under 5 ms in the test; `pnpm verify` printed the same numbers (the spec-lint row gains the new spec's 26 criteria and 1 item not read, as it did when `parchment` was added).
 
 ## Before and after
 
-Filled in by task 10.1.
+| Screen | Before | After |
+|---|---|---|
+| Midnight Ward, replay: the line that ran | A dark bar with amber text | A candle-warm ink wash over the line on the parchment, iron-gall ink, a soft warm light behind the words and a thin quill mark in the margin |
+| Midnight Ward, replay bar | A thin slider with an orange underline | A brass rule engraved with twelve ticks, a wax drop for a thumb, engraved glyphs in ink, a quill stroke that grows on hover |
+| Midnight Ward, board tags | Rounded gradient chips | Tiny parchment tags with a wavy edge, a hole and a linen thread, iron-gall ink |
+| Midnight Ward, editor | Diagonal stripes on the room frame, a hash mark and a bar for plus and minus, tools on the bare desk, a native select for the page of a ghost | A dark walnut frame with plain corners, an ink plus and minus named `Add one bell` and `Remove one bell`, the tools on a strip of parchment, an ink word that opens a slip |
+| Scare Cue, page | A dark web page with green and amber chrome | A workbench of dark wood with one lamp, the monitor in a bezel with four screws, a notebook of vellum |
+| Scare Cue, Write a rule | A dashed amber box, uppercase mono labels, five native selects | A parchment card with the sentence in ink: four ink words that open slips (listbox, arrows, Escape), the line chosen by a caret in the margin of the page |
+| Scare Cue, presets | Cream buttons with an uppercase mono tag | Small tilted parchment cards with an italic title, circled in ink when pressed |
+| Scare Cue, actions | Neon green and grey buttons | One wax stamp (Check all visitor paths), ink actions for Insert, Remove all rules, Copy report and Got it; the replay is engraved glyphs on the bezel |
+| Scare Cue, results | A red box, a green box | A ledger entry in blood-red ink, a ledger entry with a wax seal when safe, the safety rules as a ledger page, the report on a parchment sheet |
+| Scare Cue, tutorial | A green bar with an uppercase label and green pulsing outlines | A parchment slip with a quill, a pen circle round the control and a quill arrow through empty space |
+| Scare Cue, spec pages | `SPECS/PROPS.MD` in uppercase mono | The prop's name with `its spec` in italic; mono only for numbers |
+| Spec Lint, paste area | A flat cream rectangle | A leaf of vellum with the text in the serif, on the desk |
+| Spec Lint, findings | A column of cards with a note under each line | The book on parchment with a marginal note in red-brown ink and a quill mark beside each line (under it on a phone) |
+| Spec Lint, legend and summary | Three text glyphs and a heading | The engraved icons with italic words, and a ledger line with drypoint and a margin line |
+| Spec Lint, actions | Underlined text buttons | Ink actions in the kit's quill stroke |

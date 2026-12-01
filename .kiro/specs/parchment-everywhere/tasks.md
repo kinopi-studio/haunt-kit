@@ -45,5 +45,5 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - _Requirements: PE7.2, PE7.4, PE7.5_
 
 - [ ] 10.1 Final checks
-  - `test/parchment-everywhere-coverage.test.ts`: every id has a test, every task is ticked; `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/new-player.mjs` pass; devlog entry.
+  - `test/parchment-everywhere-coverage.test.ts`: every id has a test, every task is ticked; `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/new-player.mjs` pass.
   - _Requirements: PE7.1, PE7.3_

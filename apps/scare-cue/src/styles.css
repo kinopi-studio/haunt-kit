@@ -106,7 +106,7 @@ a:focus-visible, button:focus-visible, textarea:focus-visible, [tabindex]:focus-
 .sc-text { overflow-wrap: anywhere; }
 .sc-state { grid-column: 2; font-style: italic; font-size: 15px; display: inline-flex; gap: 6px; align-items: baseline; color: var(--ink-label); }
 .sc-glyph { font-style: normal; font-size: 15px; }
-.sc-state-holds .sc-state { color: #26401a; }
+.sc-state-holds .sc-state { color: #1a2e10; }
 .sc-state-violated { color: var(--ink-blood-paper); }
 .sc-state-violated .sc-state, .sc-state-violated .sc-id { color: var(--ink-blood-paper); }
 .sc-note { margin-top: 8px; font-style: italic; font-size: 15px; color: var(--ink-label); }
