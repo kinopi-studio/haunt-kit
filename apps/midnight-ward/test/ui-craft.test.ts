@@ -787,6 +787,8 @@ describe('ui-craft: the spec is covered', () => {
     expect(feel).toContain('## Interface (Midnight Ward)');
     expect(feel).toContain('### Banned tells');
     for (const tell of ['monospace face', 'eyebrow label', '`·`', 'bordered box', '`key: value`', 'file path as a heading']) expect(feel, tell).toContain(tell);
+    // object-ui adds five more; `test/object-ui.test.ts` fails the build on each of them.
+    for (const tell of ['gradient pill button', 'uniform border-radius box', 'dashed or dotted rectangle', 'glow halo as emphasis', 'even-stroke icon pack']) expect(feel, tell).toContain(tell);
     for (const file of ['requirements.md', 'design.md', 'tasks.md']) expect(read(`${spec}/${file}`).length, file).toBeGreaterThan(1500);
   });
 });

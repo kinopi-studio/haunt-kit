@@ -52,7 +52,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: no dashed square, deterministic per tile, heavier strokes for the coach and the strongest tile, no `Math.random`.
   - _Requirements: O8.1, O8.2, O8.3_
 
-- [ ] 11.1 The tells cannot come back
+- [x] 11.1 The tells cannot come back
   - `test/object-ui.test.ts` (and `ui-craft.test.ts`): reads the stylesheet and the sources and fails on a gradient in a control, a dashed slot, a warm glow, a uniform radius, a gradient pill and an even-stroke icon. The coverage test of this spec.
   - _Requirements: O9.1, O9.2_
 

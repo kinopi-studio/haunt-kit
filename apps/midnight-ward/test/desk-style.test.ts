@@ -27,7 +27,7 @@ describe('the desk and the diorama frame', () => {
     expect(box).toMatch(/box-shadow: 0 0 0 2px #090604, 0 0 0 8px #2b1d12, 0 0 0 9px #5a4028/);
     expect(box).toContain('inset 0 0 70px');
     expect(box).toContain('inset 0 1px 0 rgba(255, 226, 170');
-    const corners = css.slice(css.indexOf('\n.canvas-box::after'), css.indexOf('\n', css.indexOf('inset 0 0 0 1px rgba(255, 220, 160, .08)')));
+    const corners = css.slice(css.indexOf('\n.canvas-box::after'), css.indexOf('\n.canvas-box canvas'));
     expect(corners.match(/radial-gradient\(circle at/g)).toHaveLength(4);
     expect(corners).toContain('pointer-events: none');
   });
