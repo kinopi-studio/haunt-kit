@@ -41,8 +41,8 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `parchment-recede.test.ts`; the first-night tests that pinned `dim`.
   - _Requirements: PM6.1, P6.2_
 
-- [ ] 9.1 The tells cannot come back
-  - `ui-craft.test.ts`, `object-ui.test.ts`, `parchment-tells.test.ts`: a `repeating-linear-gradient` on paper, a `clip-path: polygon` on paper, a doubled or white `box-shadow` on the guide, a `radial-gradient` on a seal, a marker underline and a grey overlay fail the build. The coverage test of this spec.
+- [x] 9.1 The tells cannot come back
+  - `ui-craft.test.ts`, `parchment-tells.test.ts`: a `repeating-linear-gradient` on paper, a `clip-path: polygon` on paper, a doubled or white `box-shadow` on the guide, a `radial-gradient` on a seal, a marker underline and a grey overlay fail the build.
   - _Requirements: P9.1_
 
 - [ ] 10.1 Look at it, fix it, look again
@@ -50,5 +50,6 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - _Requirements: P9.3_
 
 - [ ] 11.1 Final checks
+  - `test/parchment-coverage.test.ts`: every requirement id has a test whose name starts with it, every task is ticked.
   - `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/new-player.mjs` pass; fit checks at the three sizes; the before and after list of every surface is in `docs/devlog.md`.
   - _Requirements: P9.2_

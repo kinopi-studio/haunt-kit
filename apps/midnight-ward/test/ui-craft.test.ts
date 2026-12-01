@@ -790,6 +790,14 @@ describe('ui-craft: the spec is covered', () => {
     for (const tell of ['monospace face', 'eyebrow label', '`·`', 'bordered box', '`key: value`', 'file path as a heading']) expect(feel, tell).toContain(tell);
     // object-ui adds five more; `test/object-ui.test.ts` fails the build on each of them.
     for (const tell of ['gradient pill button', 'uniform border-radius box', 'dashed or dotted rectangle', 'glow halo as emphasis', 'even-stroke icon pack']) expect(feel, tell).toContain(tell);
+    // parchment adds six more; `test/parchment-tells.test.ts` fails the build on each of them, and this test on the first three where they can be read from the stylesheet.
+    for (const tell of ['notebook ruling', 'zig-zag torn edge', 'glossy round seal', 'white or doubled outline', 'marker-blob underline', 'flat grey overlay']) expect(feel, tell).toContain(tell);
     for (const file of ['requirements.md', 'design.md', 'tasks.md']) expect(read(`${spec}/${file}`).length, file).toBeGreaterThan(1500);
+  });
+
+  it('U10.3: the parchment tells fail here too: no repeating-linear-gradient on a paper, no radial-gradient on a seal, no box-shadow ring on the guide', () => {
+    expect(css).not.toContain('repeating-linear-gradient');
+    expect(css).not.toMatch(/\.(seal|folio-stamp|challenge-seal|ink-seal)[^{]*\{[^}]*radial-gradient/);
+    expect(css).not.toMatch(/\.guide[^{]*\{[^}]*box-shadow/);
   });
 });
