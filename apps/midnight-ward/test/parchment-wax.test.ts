@@ -14,8 +14,8 @@ const source = readFileSync(join(import.meta.dirname, '../src/screens/wax.ts'), 
 describe('parchment: wax seals', () => {
   it('PM4.1: an earned seal is an irregular blob of dark amber wax with a raised rim, and has no gradient and no round disc', () => {
     const svg = waxSeal(7, SEAL_ICONS.survive, 'earned');
-    expect(svg).toContain('fill="#7a4a14"');
-    expect(svg).toMatch(/fill="#86521a" stroke="#4e2c0a"/);
+    expect(svg).toContain('fill="#6c3f10"');
+    expect(svg).toMatch(/fill="#774813" stroke="#4e2c0a"/);
     expect(svg).not.toMatch(/gradient|<circle|<ellipse|filter/);
     // Irregular: the points of the blob are not on one circle.
     const radii = blobPoints(7, 16.5).map((p) => Math.hypot(p.x - 20, p.y - 20));
@@ -27,7 +27,7 @@ describe('parchment: wax seals', () => {
 
   it('PM4.2: the emblem is in relief: a shade down and to the right, a highlight up and to the left, and the face between, with a half rim lit on the upper left only', () => {
     const svg = waxSeal(7, SEAL_ICONS.lean, 'earned');
-    const offsets = [...svg.matchAll(/<g transform="translate\(([\d.-]+) ([\d.-]+)\) scale\(\.8\)" color="(#[0-9a-f]{6})"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), colour: m[3]! }));
+    const offsets = [...svg.matchAll(/<g transform="translate\(([\d.-]+) ([\d.-]+)\) scale\(\.86\)" color="(#[0-9a-f]{6})"/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), colour: m[3]! }));
     expect(offsets).toHaveLength(3);
     const [shade, light, face] = offsets as [typeof offsets[0], typeof offsets[0], typeof offsets[0]];
     expect(shade.x).toBeGreaterThan(face.x);
@@ -46,10 +46,10 @@ describe('parchment: wax seals', () => {
     expect(paths.size).toBe(6);
     expect(blob(5, 16.5)).toBe(blob(5, 16.5));
     const row = sealRow(document, ['survive', 'lean', 'clean'], '', false, 'night1');
-    const blobs = [...row.querySelectorAll('.wax-art')].map((s) => s.querySelector('path[fill="#7a4a14"]')!.getAttribute('d'));
+    const blobs = [...row.querySelectorAll('.wax-art')].map((s) => s.querySelector('path[fill="#6c3f10"]')!.getAttribute('d'));
     expect(new Set(blobs).size).toBe(3);
     const other = sealRow(document, ['survive', 'lean', 'clean'], '', false, 'night2');
-    expect(other.querySelector('.wax-art path[fill="#7a4a14"]')!.getAttribute('d')).not.toBe(blobs[0]);
+    expect(other.querySelector('.wax-art path[fill="#6c3f10"]')!.getAttribute('d')).not.toBe(blobs[0]);
   });
 
   it('PM4.4: a seal not earned is a blind impression: a light edge and a dark edge, offset, with no fill, no dash and no ring', () => {
@@ -71,7 +71,7 @@ describe('parchment: wax seals', () => {
     expect(items.map((i) => i.dataset.tip)).toEqual([sealName('survive', false), sealName('lean', true), sealName('clean', false)]);
     expect(row.dataset.tip).toBe('1 of 3 seals');
     expect(row.getAttribute('aria-label')).toBe('Seals');
-    expect(items.map((i) => Boolean(i.querySelector('path[fill="#7a4a14"]')))).toEqual([false, true, false]);
+    expect(items.map((i) => Boolean(i.querySelector('path[fill="#6c3f10"]')))).toEqual([false, true, false]);
     expect(items.every((i) => i.querySelector('.wax')!.getAttribute('aria-hidden') === 'true')).toBe(true);
   });
 
@@ -82,7 +82,7 @@ describe('parchment: wax seals', () => {
       const ink = inkSeal(document, state, 'Night V is survived', '#/night/night5-ink');
       for (const seal of [challenge, ink]) {
         expect(seal.querySelector('svg.wax-art'), state).not.toBeNull();
-        expect(Boolean(seal.querySelector('path[fill="#7a4a14"]')), state).toBe(state === 'earned');
+        expect(Boolean(seal.querySelector('path[fill="#6c3f10"]')), state).toBe(state === 'earned');
         expect(seal.getAttribute('aria-label')).toBe(seal.dataset.tip);
       }
     }

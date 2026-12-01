@@ -15,14 +15,14 @@ interface Pt {
 
 const n = (value: number): string => String(Math.round(value * 100) / 100);
 
-/** The points of a poured blob of mean radius `r` about (20, 20): 14 points on a circle, each moved in and out by up to 12 percent, and the whole a little squashed. */
+/** The points of a poured blob of mean radius `r` about (20, 20): 11 points on a circle, each moved in and out by up to 17 percent, and the whole a little squashed. */
 export function blobPoints(seed: number, r: number): Pt[] {
   const rnd = mulberry32(seed);
-  const squash = 0.92 + rnd() * 0.16;
+  const squash = 0.9 + rnd() * 0.18;
   const turn = rnd() * Math.PI * 2;
-  return Array.from({ length: 14 }, (_, i) => {
-    const a = turn + (i / 14) * Math.PI * 2 + (rnd() - 0.5) * 0.12;
-    const radius = r * (0.88 + rnd() * 0.24);
+  return Array.from({ length: 11 }, (_, i) => {
+    const a = turn + (i / 11) * Math.PI * 2 + (rnd() - 0.5) * 0.2;
+    const radius = r * (0.83 + rnd() * 0.34);
     return { x: 20 + Math.cos(a) * radius, y: 20 + Math.sin(a) * radius * squash };
   });
 }
@@ -65,7 +65,7 @@ const innerOf = (svg: string): string => /^<svg[^>]*>([\s\S]*)<\/svg>$/.exec(svg
 
 /** The emblem at the middle of the seal, 19 units wide, moved by (dx, dy), in the ink `colour`. */
 const emblemAt = (svg: string, colour: string, dx: number, dy: number, opacity = 1): string =>
-  `<g transform="translate(${n(10.4 + dx)} ${n(10.4 + dy)}) scale(.8)" color="${colour}" opacity="${opacity}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${innerOf(svg)}</g>`;
+  `<g transform="translate(${n(9.6 + dx)} ${n(9.6 + dy)}) scale(.86)" color="${colour}" opacity="${opacity}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${innerOf(svg)}</g>`;
 
 /**
  * One seal. `emblem` is the `<svg>` of an engraved icon. `earned` is wax; `blind` and `open` are impressions in the paper (`open` is the deeper one,
@@ -88,13 +88,13 @@ export function waxSeal(seed: number, emblem: string, state: WaxState): string {
   return (
     `${open}` +
     `<path d="${closed(outer)}" transform="translate(1.1 1.5)" fill="#2a1608" fill-opacity=".38"/>` +
-    `<path d="${closed(outer)}" fill="#7a4a14"/>` +
-    `<path d="${closed(inner)}" fill="#86521a" stroke="#4e2c0a" stroke-width="1.4" stroke-linejoin="round"/>` +
+    `<path d="${closed(outer)}" fill="#6c3f10"/>` +
+    `<path d="${closed(inner)}" fill="#774813" stroke="#4e2c0a" stroke-width="1.4" stroke-linejoin="round"/>` +
     `<path d="${arc(outer, 190, 290)}" fill="none" stroke="#c4883a" stroke-width="1.4" stroke-linecap="round" stroke-opacity=".85"/>` +
     `<path d="${arc(inner, 10, 110)}" fill="none" stroke="#3a1f08" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".6"/>` +
     emblemAt(emblem, '#3a1f08', 0.7, 0.8, 0.85) +
-    emblemAt(emblem, '#d9a65c', -0.6, -0.7, 0.8) +
-    emblemAt(emblem, '#6a3e10', 0, 0) +
+    emblemAt(emblem, '#d9a65c', -0.6, -0.7, 0.95) +
+    emblemAt(emblem, '#52300c', 0, 0) +
     '</svg>'
   );
 }

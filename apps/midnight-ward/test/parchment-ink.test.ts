@@ -58,15 +58,16 @@ describe('parchment: ink, ruling and the margin line', () => {
     // The lines are 23 px apart and waver by less than a pixel, and a line is not straight.
     const ys = tile.lines.map((d) => [...d.matchAll(/L\d+ ([\d.]+)/g)].map((m) => Number(m[1])));
     ys.forEach((line, k) => {
-      expect(Math.min(...line)).toBeGreaterThan(21.5 + 23 * k - 0.5);
-      expect(Math.max(...line)).toBeLessThan(21.5 + 23 * k + 0.5);
+      expect(Math.min(...line)).toBeGreaterThan(22.2 + 23 * k - 0.5);
+      expect(Math.max(...line)).toBeLessThan(22.2 + 23 * k + 0.5);
       expect(new Set(line).size).toBeGreaterThan(3);
     });
     const [r, g, b] = colour('#6e4c24');
     expect(r).toBeGreaterThan(g);
     expect(g).toBeGreaterThan(b);
-    const users = rules().filter((r2) => r2.body.includes('var(--drypoint)')).map((r2) => r2.selector);
-    expect(users).toEqual(['.verdict::before, .draw-ledger::before']);
+    const users = rules().filter((r2) => /var\(--drypoint(-one)?\)/.test(r2.body)).map((r2) => r2.selector.replace(/^[\s\S]*\*\/\s*/, ''));
+    expect(users.length).toBeGreaterThan(0);
+    for (const selector of users) for (const part of selector.split(',')) expect(part.trim(), selector).toMatch(/^\.(verdict|draw-ledger)\b/);
   });
 
   it('PM2.3: the ledger has exactly one thin red-brown margin line, a hand-wobbled tile, and nothing else has one', () => {
@@ -81,14 +82,18 @@ describe('parchment: ink, ruling and the margin line', () => {
     expect(g).toBeGreaterThanOrEqual(b);
     expect(Number(/stroke-width="([\d.]+)"/.exec(uri)![1])).toBeLessThanOrEqual(1.2);
     const users = rules().filter((r2) => r2.body.includes('var(--margin-line)')).map((r2) => r2.selector);
-    expect(users).toEqual(['.verdict::before, .draw-ledger::before']);
+    expect(users.map((u) => u.replace(/^[\s\S]*\*\/\s*/, ''))).toEqual(['.verdict::before, .draw-ledger::before']);
     expect(rule('.verdict::before, .draw-ledger::before')).toMatch(/3px 256px repeat-y/);
   });
 
   it('PM2.2: the ledger texts sit on the ruling: the line height is 23 px and the tile joins itself every 92 px', () => {
     expect(css).toMatch(/\.verdict \{[^}]*line-height: 23px/);
     expect(css).toMatch(/\.draw-ledger \{[^}]*line-height: 23px/);
-    expect(rule('.verdict::before, .draw-ledger::before')).toMatch(/var\(--drypoint\) 0 var\(--rule-y\) \/ 256px 92px repeat/);
+    // The lines are drawn under each block of text, anchored to its foot, so that they follow the text wherever the layout puts it and never run through it.
+    const lines = rules().find((r2) => r2.selector.endsWith('.verdict p, .draw-ledger p, .draw-ledger .target'))!;
+    expect(lines.body).toContain('background: var(--drypoint) 0 100% / 256px 92px repeat');
+    expect(rules().find((r2) => r2.selector === '.verdict .head, .draw-ledger .draw-count')!.body).toContain('var(--drypoint-one) 0 100% / 256px 23px repeat-x');
+    expect(css).not.toContain('--rule-y');
     const source = readFileSync(join(import.meta.dirname, '../src/screens/hand.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(source).not.toMatch(/Math\.random|Date\.now/);
   });

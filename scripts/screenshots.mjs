@@ -834,7 +834,8 @@ async function fullGame(browser, base, view) {
     await page.waitForSelector('.card.blank');
     await page.waitForTimeout(600);
     if (!/Write the line yourself/.test((await page.textContent('.coach .text')) ?? '')) fail(`${view.name}: the first step of a blank card is not on the slip`);
-    await mustBeVisible(page, 'blank card: the first step points at it', '.guide-arrow', view);
+    // The arrow is drawn only where a side is free of text (parchment PM5.4); the pen circle always points.
+    await mustBeVisible(page, 'blank card: the first step points at it', '[data-guide-aim]', view);
     // Tapping a word opens the slip of its choices and ends the step.
     await page.click('.card.blank .word[data-part="act"]');
     await page.waitForSelector('.ink-slip');

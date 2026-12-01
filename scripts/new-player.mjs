@@ -102,6 +102,8 @@ export async function newPlayer(options = {}) {
     const shot = async (level, step) => {
       if (!options.shots || (options.keep && !options.keep(level, step))) return;
       mkdirSync(options.shots, { recursive: true });
+      // The pen circle draws itself in half a second and the diary fades in: the shot is taken when both are finished.
+      await page.waitForTimeout(700);
       await page.screenshot({ path: join(options.shots, `first-night-${level}-${step}-${label}.png`) });
     };
 

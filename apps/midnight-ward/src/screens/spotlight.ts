@@ -99,8 +99,7 @@ export function placeArrow(seed: number, aim: { x: number; y: number }, half: { 
 const within = (p: { x: number; y: number }, b: Box, reach: number): boolean => p.x > b.left - reach && p.x < b.right + reach && p.y > b.top - reach && p.y < b.bottom + reach;
 
 /**
- * The arrow goes through empty space (parchment PM5.4): the sides are tried in order (the preferred one, then above, below, right and left) and at each
- * side the lengths from the longest down. The first plan whose path crosses no box of `avoid` and stays in the window is returned. When no side is
+ * The arrow goes through empty space (parchment PM5.4): the lengths are tried from the longest down and at each length the sides in order (the preferred one, then above, below, right and left). The first plan whose path crosses no box of `avoid` and stays in the window is returned. When no side is
  * free the arrow is not drawn (`null`) and the circle alone points. `avoid` holds the line boxes of every text on the screen.
  */
 export function routeArrow(
@@ -113,8 +112,9 @@ export function routeArrow(
 ): ArrowPlan | null {
   const first = prefer ?? arrowSide(aim);
   const order = [first, ...(['above', 'below', 'right', 'left'] as const).filter((s) => s !== first)];
-  for (const side of order) {
-    for (const length of ARROW_LENGTHS) {
+  // Longest first: a free side at full length is better than a stub on the preferred side, so every side is tried at one length before the arrow is shortened.
+  for (const length of ARROW_LENGTHS) {
+    for (const side of order) {
       const plan = placeArrow(seed, aim, half, side, length);
       const inWindow = [...plan.path, ...plan.head].every((p) => p.x >= EDGE && p.y >= EDGE && p.x <= view.width - EDGE && p.y <= view.height - EDGE);
       if (!inWindow) continue;

@@ -290,7 +290,7 @@ export function drypoint(seed: number): { width: number; height: number; lines: 
   const lines: string[] = [];
   const opacity: number[] = [];
   for (let k = 0; k < 4; k++) {
-    const y = 21.5 + 23 * k;
+    const y = 22.2 + 23 * k;
     const pts: string[] = [];
     for (let x = 0; x <= width; x += 16) {
       const dy = x === 0 || x === width ? 0 : (rnd() - 0.5) * 0.7;
@@ -322,6 +322,8 @@ export function markDeclarations(): string[] {
     `<path d="M-1 7.6L7.4 -1M1.4 9L9 1.4" fill="none" stroke="rgba(232,217,181,.16)" stroke-width="1" stroke-linecap="round"/>`,
   );
   const rule = drypoint(seedOf('drypoint'));
+  // One line of the same tile, for a heading that is two lines tall: its single line is the lowest.
+  const ruling1 = `<path d="${rule.lines[3]!.replace(/(\d+\.?\d*) (\d+\.?\d*)(?=[ML]|$)/g, (_m, x, y) => `${x} ${Math.round((Number(y) - 69) * 100) / 100}`)}" fill="none" stroke="#6e4c24" stroke-opacity="${rule.opacity[3]}" stroke-width=".9"/>`;
   const ruling = rule.lines.map((d, i) => `<path d="${d}" fill="none" stroke="#6e4c24" stroke-opacity="${rule.opacity[i]}" stroke-width=".9"/>`).join('');
   return [
     `--ink-line: ${lineSvg(seedOf('ink line'), 200, 8)};`,
@@ -334,6 +336,7 @@ export function markDeclarations(): string[] {
     `--ink-ring-wide: ${ringSvg(seedOf('ring wide'), 240, 48)};`,
     `--ink-ring-square: ${ringSvg(seedOf('ring square'), 60, 60)};`,
     `--drypoint: ${svgUrl(256, 92, ruling)};`,
+    `--drypoint-one: ${svgUrl(256, 23, ruling1)};`,
     `--margin-line: ${svgUrl(3, 256, `<path d="${marginLine(seedOf('margin line'))}" fill="none" stroke="#8a3b28" stroke-opacity=".6" stroke-width="1.1"/>`)};`,
     `--wall-hatch: ${hatch};`,
   ];

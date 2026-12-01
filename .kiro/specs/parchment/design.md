@@ -52,9 +52,9 @@ Cost: the `page` class is 77k pixels, the coarse noise is sampled from a lattice
 `blob(seed, r)` returns a closed path of 14 points on a circle of radius `r`, each moved by up to 12 percent, smoothed with quadratic curves. An earned seal is four layers in one `<svg viewBox="0 0 40 40">`:
 
 1. the shadow: the blob moved (1.2, 1.6), `#2a1608` at .35;
-2. the body: the blob, `#7a4a14`;
+2. the body: the blob, `#6c3f10`;
 3. the raised rim: the blob scaled .84 with a `#4e2c0a` stroke of 1.6 and, on the upper-left only, a lighter `#b07a34` arc (a half-stroke clipped by a rectangle);
-4. the emblem, three copies: shade (`#3a1f08`, offset +.7,+.8), highlight (`#c99650`, offset -.6,-.7, at .75) and the face (`#6a3e10`).
+4. the emblem, three copies: shade (`#3a1f08`, offset +.7,+.8), highlight (`#d9a65c`, offset -.6,-.7, at .75) and the face (`#52300c`).
 
 A seal not earned is the blob outline and the emblem outline twice: a light line (`#fff3d2` at .5) offset (-.7,-.7) and a dark line (`#3a2814` at .35) offset (+.7,+.8), no fill. The blob seed is `seedOf(kind + place)`. The challenge seal, the ink seal and the stamp use the same function with their own emblem (a star, a quill, a tick).
 

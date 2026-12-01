@@ -1410,11 +1410,13 @@ class PlayScreen implements Screen {
     // A page action is circled all round, hand and words, so that no stroke of the pen lies on the words (object-ui O5.1).
     else if (aimRect && (step.aim?.kind === 'retry' || step.aim?.kind === 'next')) {
       point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
-      // On a narrow window the pen circle is no wider than the window, and keeps inside it.
-      const room = win.innerWidth - 8;
-      const width = Math.min(aimRect.width * 1.3 + 30, room);
-      point.x = Math.min(Math.max(point.x, 4 + width / 2), win.innerWidth - 4 - width / 2);
-      around = { width, height: aimRect.height * 1.5 + 16, shape: 4 };
+      // The pen circle is no wider than the paper the action is written on (or the window), and keeps inside it, so that no stroke of it lies on the dark desk.
+      const holder = this.rectOf(aimEl?.closest('.verdict, .journal-page, .draw-ledger') ?? null);
+      const lo = (holder ? holder.left : 0) + 6;
+      const hi = (holder ? holder.left + holder.width : win.innerWidth) - 6;
+      const width = Math.min(aimRect.width * 1.3 + 30, hi - lo);
+      point.x = Math.min(Math.max(point.x, lo + width / 2), hi - width / 2);
+      around = { width, height: aimRect.height * 1.25 + 12, shape: 4 };
     } else if (aimRect) point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
     const spots: Record<NonNullable<GuideSpot>, Rect | null> = {
       aim: aimRect,

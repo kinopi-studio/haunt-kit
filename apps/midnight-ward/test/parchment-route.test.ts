@@ -32,12 +32,15 @@ describe('parchment: the arrow goes through empty space', () => {
     expect(routeArrow(11, aim, half, undefined, view, [...wall('above'), ...wall('below'), ...wall('right')])!.side).toBe('left');
   });
 
-  it('PM5.4: an arrow that does not fit at full length is shortened before another side is tried', () => {
-    const plan = routeArrow(11, aim, half, undefined, view, [blocking('above', 72)]);
-    // Above at 72 is blocked, but a shorter arrow above does not reach the box and so it is the one taken.
-    expect(plan!.side === 'above' ? plan!.length : 72).toBeLessThanOrEqual(72);
+  it('PM5.4: a free side at full length is preferred to a stub on the preferred side: the arrow is shortened only when no side is free at the longer length', () => {
     const text: Box = { left: 500, top: 360 - half.h - 5 - 50, right: 780, bottom: 360 - half.h - 5 - 40 };
-    const shortened = routeArrow(11, aim, half, undefined, view, [text])!;
+    // Above is blocked at 72, but below is free at 72: below is taken.
+    const other = routeArrow(11, aim, half, undefined, view, [text])!;
+    expect(other).toMatchObject({ side: 'below', length: 72 });
+    expect(crosses(other, [text])).toBe(false);
+    // With the other three sides blocked at every length, above is shortened until it clears the text.
+    const wall = (side: 'below' | 'left' | 'right'): Box[] => ARROW_LENGTHS.map((l) => blocking(side, l));
+    const shortened = routeArrow(11, aim, half, undefined, view, [text, ...wall('below'), ...wall('left'), ...wall('right')])!;
     expect(shortened.side).toBe('above');
     expect(shortened.length).toBeLessThan(72);
     expect(crosses(shortened, [text])).toBe(false);

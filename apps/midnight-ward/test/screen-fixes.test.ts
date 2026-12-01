@@ -169,8 +169,8 @@ describe('G13.3: the seals of the level select', () => {
     // Earned wax is a filled blob with its relief; a seal not earned is an outline pressed in the paper: the picture differs by shape, and no gradient is used.
     expect(css).not.toMatch(/\.seal\.(earned|missed) \.wax \{[^}]*(radial-gradient|border)/);
     const seals = sealRow(document, ['survive'], '', false, 'night1');
-    expect(seals.querySelector('.seal.earned .wax path[fill="#7a4a14"]')).not.toBeNull();
-    expect(seals.querySelector('.seal.missed .wax path[fill="#7a4a14"]')).toBeNull();
+    expect(seals.querySelector('.seal.earned .wax path[fill="#6c3f10"]')).not.toBeNull();
+    expect(seals.querySelector('.seal.missed .wax path[fill="#6c3f10"]')).toBeNull();
     expect(seals.querySelector('.seal.missed .wax path[fill]:not([fill="none"])')).toBeNull();
   });
 

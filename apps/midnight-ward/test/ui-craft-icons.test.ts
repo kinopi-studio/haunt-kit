@@ -207,9 +207,9 @@ describe('ui-craft icons: seals, stamps, pieces and hints without words', () => 
     nights((r) => r.services.progress.markCleared('night1'));
     const stamps = [...host.querySelectorAll<HTMLElement>('.folio-stamp')];
     expect(stamps.map((s) => s.classList.contains('empty'))).toEqual([true, false, true, true, true, true]);
-    expect(stamps[1]!.querySelector('svg.wax-art path[fill="#7a4a14"]')).not.toBeNull();
+    expect(stamps[1]!.querySelector('svg.wax-art path[fill="#6c3f10"]')).not.toBeNull();
     expect(stamps[0]!.querySelector('svg.wax-art')).not.toBeNull();
-    expect(stamps[0]!.querySelector('path[fill="#7a4a14"]')).toBeNull();
+    expect(stamps[0]!.querySelector('path[fill="#6c3f10"]')).toBeNull();
     expect(rule('.folio-stamp.empty')).not.toMatch(/border/);
     expect([...host.querySelectorAll('.folio-state')].map((s) => s.textContent)).toEqual(['Not yet cleared', 'Cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared']);
     for (const state of host.querySelectorAll('.folio-state')) expect(state.classList.contains('sr-only')).toBe(true);

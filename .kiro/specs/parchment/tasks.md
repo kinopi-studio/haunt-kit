@@ -45,7 +45,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `ui-craft.test.ts`, `parchment-tells.test.ts`: a `repeating-linear-gradient` on paper, a `clip-path: polygon` on paper, a doubled or white `box-shadow` on the guide, a `radial-gradient` on a seal, a marker underline and a grey overlay fail the build.
   - _Requirements: P9.1_
 
-- [ ] 10.1 Look at it, fix it, look again
+- [x] 10.1 Look at it, fix it, look again
   - `pnpm build`, `pnpm screenshots`: the dawn, the loss, the Prologue guide steps, Night I, the level select, the diary and the editor. For each ask `does this look like real parchment and ink, or a generated UI?`, list what still looks generated, fix it, retake. At least twice. Save the shots, update `manifest.json`, fill the before and after list below.
   - _Requirements: P9.3_
 

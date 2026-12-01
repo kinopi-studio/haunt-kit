@@ -62,9 +62,9 @@ describe('the level select', () => {
     expect(pages.map((p) => p.querySelector('.folio-stamp')!.classList.contains('empty'))).toEqual([true, false, true, true, true, true]);
     const stamp = pages[1]!.querySelector('.folio-stamp')!;
     // A cleared night is wax (a filled blob); a night not cleared is a blind impression in the paper (an outline, no fill).
-    expect(stamp.querySelector('svg.wax-art path[fill="#7a4a14"]')).not.toBeNull();
+    expect(stamp.querySelector('svg.wax-art path[fill="#6c3f10"]')).not.toBeNull();
     expect(pages[0]!.querySelector('.folio-stamp')!.querySelector('svg.wax-art')).not.toBeNull();
-    expect(pages[0]!.querySelector('.folio-stamp')!.querySelector('path[fill="#7a4a14"]')).toBeNull();
+    expect(pages[0]!.querySelector('.folio-stamp')!.querySelector('path[fill="#6c3f10"]')).toBeNull();
     expect(stamp.getAttribute('data-tip')).toBe('Cleared');
     expect(pages[1]!.querySelector('.folio-state')!.textContent).toBe('Cleared');
     expect(pages[0]!.querySelector('.folio-state')!.textContent).toBe('Not yet cleared');

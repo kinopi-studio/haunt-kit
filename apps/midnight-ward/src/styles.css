@@ -40,7 +40,8 @@
   --ink-ring-tool: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2056%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M70.52%205.84Q80.48%209.22%2084.47%2011.47Q88.45%2013.72%2091.17%2016.57Q93.89%2019.41%2095.24%2022.57Q96.59%2025.73%2096.43%2028.87Q96.28%2032.02%2094.67%2035.13Q93.07%2038.24%2090.15%2040.97Q87.24%2043.7%2083.03%2045.96Q78.83%2048.23%2073.64%2049.86Q68.46%2051.49%2062.7%2052.45Q56.94%2053.4%2050.99%2053.36Q45.03%2053.31%2039.26%2052.52Q33.5%2051.73%2028.22%2050.31Q22.95%2048.9%2018.36%2046.74Q13.76%2044.59%2010.48%2041.99Q7.2%2039.39%205.21%2036.27Q3.23%2033.16%202.9%2029.85Q2.57%2026.54%203.53%2023.37Q4.48%2020.2%207.1%2017.4Q9.71%2014.59%2013.36%2012.05Q17.02%209.52%2021.72%207.52Q26.42%205.53%2031.91%204.14Q37.41%202.75%2043.43%202.17Q49.45%201.6%2055.7%201.75Q61.94%201.9%2067.74%203.11Q73.54%204.32%2078.04%206.85Q82.55%209.39%2085.45%2012.08Q88.35%2014.78%2089.64%2017.89L90.93%2021.01%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
   --ink-ring-wide: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%2048%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M111.91%203.06Q141.73%203.08%20155.87%203.97Q170.01%204.86%20182.67%206.27Q195.34%207.68%20205.85%209.68Q216.36%2011.69%20223.73%2013.99Q231.09%2016.28%20234.85%2018.85Q238.61%2021.41%20238.85%2024.06Q239.1%2026.71%20235.47%2029.45Q231.85%2032.2%20224.4%2034.49Q216.95%2036.78%20206.44%2038.82Q195.92%2040.86%20183.08%2042.28Q170.24%2043.71%20155.77%2044.6Q141.3%2045.5%20126.03%2045.69Q110.76%2045.87%2095.79%2045.32Q80.82%2044.77%2067.15%2043.41Q53.47%2042.05%2041.93%2040.34Q30.38%2038.63%2021.62%2036.38Q12.86%2034.13%207.75%2031.48Q2.63%2028.83%201.18%2026.22Q-0.28%2023.6%201.95%2021.01Q4.17%2018.42%209.75%2015.79Q15.34%2013.16%2023.85%2010.77Q32.36%208.38%2044.11%206.52Q55.86%204.67%2070.04%203.45Q84.21%202.24%2099.88%201.91Q115.56%201.57%20130.85%202.22Q146.15%202.87%20159.17%204.19Q172.19%205.52%20182.31%207.31L192.42%209.1%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
   --ink-ring-square: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M21.37%204.22Q27.75%202.91%2031.3%202.98Q34.84%203.06%2038.19%204.1Q41.53%205.14%2044.51%206.9Q47.49%208.65%2049.73%2011.31Q51.96%2013.97%2053.69%2016.96Q55.42%2019.95%2056.25%2023.28Q57.08%2026.62%2057.17%2030.19Q57.27%2033.76%2056.22%2037.15Q55.17%2040.53%2053.44%2043.79Q51.7%2047.04%2049.39%2049.66Q47.07%2052.28%2043.93%2054.17Q40.78%2056.06%2037.39%2056.96Q33.99%2057.87%2030.54%2058.04Q27.1%2058.2%2023.63%2057.21Q20.16%2056.23%2017.15%2054.57Q14.14%2052.92%2011.49%2050.47Q8.84%2048.03%206.9%2044.97Q4.95%2041.91%204.05%2038.46Q3.16%2035.02%202.98%2031.55Q2.81%2028.08%203.3%2024.54Q3.79%2020.99%205.03%2017.59Q6.26%2014.19%208.56%2011.23Q10.86%208.28%2013.7%206.07Q16.55%203.86%2019.97%202.87Q23.39%201.88%2026.95%202.04Q30.52%202.2%2033.81%203.32Q37.1%204.44%2039.88%206.34L42.65%208.24%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
-  --drypoint: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%2092%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2021.5L16%2021.27L32%2021.4L48%2021.34L64%2021.77L80%2021.54L96%2021.25L112%2021.55L128%2021.2L144%2021.53L160%2021.26L176%2021.73L192%2021.22L208%2021.79L224%2021.73L240%2021.33L256%2021.5%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.19%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2044.5L16%2044.26L32%2044.26L48%2044.49L64%2044.47L80%2044.79L96%2044.77L112%2044.71L128%2044.66L144%2044.78L160%2044.25L176%2044.27L192%2044.25L208%2044.52L224%2044.6L240%2044.41L256%2044.5%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2067.5L16%2067.36L32%2067.48L48%2067.6L64%2067.58L80%2067.53L96%2067.56L112%2067.78L128%2067.85L144%2067.53L160%2067.85L176%2067.84L192%2067.67L208%2067.81L224%2067.49L240%2067.35L256%2067.5%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.19%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2090.5L16%2090.69L32%2090.54L48%2090.82L64%2090.25L80%2090.68L96%2090.85L112%2090.26L128%2090.2L144%2090.45L160%2090.33L176%2090.19L192%2090.41L208%2090.75L224%2090.21L240%2090.3L256%2090.5%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%22.9%22%2F%3E%3C%2Fsvg%3E");
+  --drypoint: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%2092%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2022.2L16%2021.97L32%2022.1L48%2022.04L64%2022.47L80%2022.24L96%2021.95L112%2022.25L128%2021.9L144%2022.23L160%2021.96L176%2022.43L192%2021.92L208%2022.49L224%2022.43L240%2022.03L256%2022.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.19%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2045.2L16%2044.96L32%2044.96L48%2045.19L64%2045.17L80%2045.49L96%2045.47L112%2045.41L128%2045.36L144%2045.48L160%2044.95L176%2044.97L192%2044.95L208%2045.22L224%2045.3L240%2045.11L256%2045.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2068.2L16%2068.06L32%2068.18L48%2068.3L64%2068.28L80%2068.23L96%2068.26L112%2068.48L128%2068.55L144%2068.23L160%2068.55L176%2068.54L192%2068.37L208%2068.51L224%2068.19L240%2068.05L256%2068.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.19%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2091.2L16%2091.39L32%2091.24L48%2091.52L64%2090.95L80%2091.38L96%2091.55L112%2090.96L128%2090.9L144%2091.15L160%2091.03L176%2090.89L192%2091.11L208%2091.45L224%2090.91L240%2091L256%2091.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%22.9%22%2F%3E%3C%2Fsvg%3E");
+  --drypoint-one: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%2023%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2022.2L16%2022.39L32%2022.24L48%2022.52L64%2021.95L80%2022.38L96%2022.55L112%2021.96L128%2021.9L144%2022.15L160%2022.03L176%2021.89L192%2022.11L208%2022.45L224%2021.91L240%2022L256%2022.2%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%22.9%22%2F%3E%3C%2Fsvg%3E");
   --margin-line: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%20256%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M1.5%200L1.72%2016L1.35%2032L1.64%2048L1.57%2064L1.53%2080L1.56%2096L1.63%20112L1.46%20128L1.68%20144L1.7%20160L1.51%20176L1.27%20192L1.63%20208L1.25%20224L1.74%20240L1.5%20256%22%20fill%3D%22none%22%20stroke%3D%22%238a3b28%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fsvg%3E");
   --wall-hatch: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%208%208%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M-1%207.6L7.4%20-1M1.4%209L9%201.4%22%20fill%3D%22none%22%20stroke%3D%22rgba(232%2C217%2C181%2C.16)%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
   /* marks:end */
@@ -54,7 +55,7 @@
   --mk-ash: #21170e;
   --mk-ash-bg: rgba(60, 50, 40, .12);
   --mk-struck: #7a160e;
-  --mk-struck-bg: rgba(246, 238, 216, .82);
+  --mk-struck-bg: rgba(238, 226, 192, .8);
   --font-rule: "IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   /* Small caps for the few labels that name a place or a page (Night, Before, Her diary). Not uppercase letters spread apart. */
@@ -325,7 +326,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .folio-concept { font-size: 18px; line-height: 1.15; }
   .folio-lesson { font-size: 14px; line-height: 1.3; }
   .folio-mark { width: 64px; height: 64px; }
-  .folios .challenge-seal { right: 16px; bottom: 44px; }
+  .folios .challenge-seal { right: 8px; bottom: 44px; }
+  .folio .seals { gap: 4px 5px; }
+  .folio .seal .wax { width: 31px; height: 31px; }
   .folios .ink-seal { left: 16px; bottom: 86px; }
 }
 @media (min-width: 1240px) {
@@ -619,12 +622,15 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .verdict .head, .folio-numeral, .play .hk-title, .idea h3, .note h2, .draw-count { color: var(--ink-head); -webkit-text-stroke: .25px currentColor; }
 
 /* The ledger is ruled with drypoint: faint wavering lines in the paper's own dark tone, and one thin red-brown margin line (parchment PM2). It is the only paper that is. */
-.verdict, .draw-ledger { position: relative; isolation: isolate; --rule-y: 18px; }
-.draw-ledger { --rule-y: 17px; }
+.verdict, .draw-ledger { position: relative; isolation: isolate; }
 .verdict::before, .draw-ledger::before {
   content: ""; position: absolute; inset: 7px 8px 7px 6px; z-index: -1; pointer-events: none;
-  background: var(--margin-line) 6px 0 / 3px 256px repeat-y, var(--drypoint) 0 var(--rule-y) / 256px 92px repeat;
+  background: var(--margin-line) 6px 0 / 3px 256px repeat-y;
 }
+/* Each line of text lies on a drypoint line of its own: the lines are drawn under the block that holds the text, anchored to its foot, so that they follow the text
+   wherever the layout puts it and never run through it. The lines reach 14 px out to each side, across the margin line, as a ledger's do. */
+.verdict p, .draw-ledger p, .draw-ledger .target { margin-inline: -14px; padding-inline: 14px; background: var(--drypoint) 0 100% / 256px 92px repeat; }
+.verdict .head, .draw-ledger .draw-count { background: var(--drypoint-one) 0 100% / 256px 23px repeat-x; }
 
 
 .side { display: grid; gap: var(--s2); min-width: 0; align-content: start; }
@@ -786,7 +792,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .play .hk-spec:nth-child(3n) { --tex: var(--parch-wide-3); }
 .play .hk-spec:hover { transform: translateY(-2px); filter: brightness(1.05); }
 .play .hk-spec.hk-focus .hk-head { background: var(--ink-line-teal) 0 100% / 100% 5px no-repeat; padding-bottom: 6px; }
-.play .hk-spec::after { background: linear-gradient(135deg, #cdb98a 0 46%, #8a7448 49%, rgba(13, 11, 10, .85) 53%); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
+.play .hk-spec::after { background: linear-gradient(135deg, #d8c690 0 44%, #a58d58 49%, rgba(30, 20, 10, .62) 55%, rgba(30, 20, 10, .4)); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
 .play .hk-title { color: var(--ink-paper); }
 .play .hk-head, .play .hk-ln, .play .hk-tally { color: var(--ink-label); }
 .play .hk-notes { border-top-color: rgba(42, 33, 24, .3); }

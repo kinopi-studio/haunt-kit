@@ -47,7 +47,7 @@ describe('the challenge seal on the level select', () => {
       expect(seal.closest('a.folio'), 'not inside the link of the page').toBeNull();
     }
     // Locked is a faint impression with a padlock, open a deeper one with a star, earned wax with a star: three shapes, from the picture itself.
-    const paint = (s: HTMLElement): string => (s.querySelector('path[fill="#7a4a14"]') ? 'wax' : /stroke-opacity="0\.75"/.test(s.innerHTML) ? 'deep' : 'faint');
+    const paint = (s: HTMLElement): string => (s.querySelector('path[fill="#6c3f10"]') ? 'wax' : /stroke-opacity="0\.75"/.test(s.innerHTML) ? 'deep' : 'faint');
     expect(seals.map(paint)).toEqual(['faint', 'deep', 'wax', 'faint', 'faint', 'faint']);
     expect(css).not.toMatch(/\.folios \.challenge-seal\.(locked|open|earned)\s*\{[^}]*(border|radial-gradient)/);
     expect(rule('.folios .challenge-seal')).not.toMatch(/8c1c13|blood/);
