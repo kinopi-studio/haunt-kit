@@ -137,14 +137,12 @@ describe('rule-forge: where the ink levels are', () => {
     expect(states(['night4', 'night5'], ['night4-challenge', 'night5-ink'])).toEqual(['none', 'none', 'none', 'none', 'open', 'earned']);
     for (const seal of host.querySelectorAll<HTMLElement>('.ink-seal')) {
       expect(seal.textContent, 'a picture and no word').toBe('');
-      expect(seal.querySelector('svg')).not.toBeNull();
+      expect(seal.querySelector('svg.wax-art')).not.toBeNull();
       expect(seal.closest('a.folio')).toBeNull();
     }
     const rule = (selector: string): string => must(new RegExp(`^${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`, 'm').exec(css))[1]!;
-    expect(rule('.folios .ink-seal.locked')).toMatch(/border: 1\.2px solid currentColor; opacity: \.55/);
-    expect(rule('.folios .ink-seal.open')).toMatch(/border: 2px solid/);
-    expect(rule('.folios .ink-seal.earned')).toContain('radial-gradient');
-    expect(rule('.folios .ink-seal')).toMatch(/width: 36px; height: 36px/);
+    expect(css).not.toMatch(/\.folios \.ink-seal\.(locked|open|earned)\s*\{[^}]*(border|radial-gradient)/);
+    expect(rule('.folios .ink-seal')).toMatch(/width: 40px; height: 40px/);
     expect(rule('.folios .ink-seal')).not.toMatch(/8c1c13|blood/);
     const coarse = css.slice(css.indexOf('@media (pointer: coarse)'));
     expect(coarse.slice(0, coarse.indexOf('\n}\n'))).toContain('.folios .ink-seal { width: 44px; height: 44px;');

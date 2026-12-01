@@ -43,17 +43,18 @@ describe('the challenge seal on the level select', () => {
     expect(seals.map((s) => s.className.replace('challenge-seal ', ''))).toEqual(['locked', 'open', 'earned', 'locked', 'locked', 'locked']);
     for (const seal of seals) {
       expect(seal.textContent, 'a picture and no word').toBe('');
-      expect(seal.querySelector('svg')).not.toBeNull();
+      expect(seal.querySelector('svg.wax-art')).not.toBeNull();
       expect(seal.closest('a.folio'), 'not inside the link of the page').toBeNull();
     }
-    expect(rule('.folios .challenge-seal.locked')).toMatch(/border: 1\.2px solid currentColor; opacity: \.55/);
-    expect(rule('.folios .challenge-seal.open')).toMatch(/border: 2px solid/);
-    expect(rule('.folios .challenge-seal.earned')).toContain('radial-gradient');
+    // Locked is a faint impression with a padlock, open a deeper one with a star, earned wax with a star: three shapes, from the picture itself.
+    const paint = (s: HTMLElement): string => (s.querySelector('path[fill="#7a4a14"]') ? 'wax' : /stroke-opacity="0\.75"/.test(s.innerHTML) ? 'deep' : 'faint');
+    expect(seals.map(paint)).toEqual(['faint', 'deep', 'wax', 'faint', 'faint', 'faint']);
+    expect(css).not.toMatch(/\.folios \.challenge-seal\.(locked|open|earned)\s*\{[^}]*(border|radial-gradient)/);
     expect(rule('.folios .challenge-seal')).not.toMatch(/8c1c13|blood/);
   });
 
   it('N4.2: the target is at least 36 px, and 44 px on touch, and the seal has the amber focus ring', () => {
-    expect(rule('.folios .challenge-seal')).toMatch(/width: 36px; height: 36px/);
+    expect(rule('.folios .challenge-seal')).toMatch(/width: 40px; height: 40px/);
     const coarse = css.slice(css.indexOf('@media (pointer: coarse)'));
     expect(coarse.slice(0, coarse.indexOf('\n}\n'))).toContain('.folios .challenge-seal { width: 44px; height: 44px; }');
     expect(css).toMatch(/\.challenge-seal:focus-visible[^{]*\{ outline: 2px solid var\(--amber\)/);

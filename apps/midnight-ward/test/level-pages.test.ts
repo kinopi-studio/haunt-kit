@@ -61,15 +61,17 @@ describe('the level select', () => {
     const pages = [...root.querySelectorAll<HTMLElement>('a.folio')];
     expect(pages.map((p) => p.querySelector('.folio-stamp')!.classList.contains('empty'))).toEqual([true, false, true, true, true, true]);
     const stamp = pages[1]!.querySelector('.folio-stamp')!;
-    expect(stamp.querySelector('svg')).not.toBeNull();
-    expect(pages[0]!.querySelector('.folio-stamp')!.querySelector('svg')).toBeNull();
+    // A cleared night is wax (a filled blob); a night not cleared is a blind impression in the paper (an outline, no fill).
+    expect(stamp.querySelector('svg.wax-art path[fill="#7a4a14"]')).not.toBeNull();
+    expect(pages[0]!.querySelector('.folio-stamp')!.querySelector('svg.wax-art')).not.toBeNull();
+    expect(pages[0]!.querySelector('.folio-stamp')!.querySelector('path[fill="#7a4a14"]')).toBeNull();
     expect(stamp.getAttribute('data-tip')).toBe('Cleared');
     expect(pages[1]!.querySelector('.folio-state')!.textContent).toBe('Cleared');
     expect(pages[0]!.querySelector('.folio-state')!.textContent).toBe('Not yet cleared');
-    expect(rule('.folio-stamp.empty')).toMatch(/background: none;[^}]*border: 1\.5px solid currentColor/);
+    expect(rule('.folio-stamp.empty')).not.toMatch(/border|dashed|background/);
     // The stamp is wax of the seal's colours, not blood red.
     expect(rule('.folio-stamp')).not.toMatch(/blood|8c1c13/);
-    expect(rule('.folio-stamp')).toContain('radial-gradient(circle at 34% 28%');
+    expect(rule('.folio-stamp')).not.toContain('gradient');
   });
 
   it('A8.5: the level select has the same sound button, the same back button and the same desk as the other screens', () => {

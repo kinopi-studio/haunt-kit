@@ -293,43 +293,27 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .folio-hinted svg { width: 20px; height: 20px; }
 .folio-label.unseen { visibility: hidden; }
 .folio-state { grid-row: 6; font-style: italic; font-size: 16px; color: var(--ink-label); }
-/* The state of a night is a stamp in the corner: gold wax with a tick pressed into it when cleared, an empty dashed seal when not.
+/* The state of a night is a stamp in the corner: wax with a tick pressed into it when cleared, a blind impression of the seal in the paper when not.
    The two differ in shape and not only in colour. The words are in the page for assistive technology (.folio-state). */
 .folio-stamp {
-  position: absolute; top: 10px; right: 12px; width: 42px; height: 42px; display: grid; place-items: center; transform: rotate(8deg);
-  color: #3c2008; border-radius: var(--blob-a);
-  background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
-  box-shadow: inset 0 0 0 3px rgba(80, 44, 12, .5), inset 2px 3px 4px rgba(255, 232, 190, .45), 0 3px 4px rgba(0, 0, 0, .45);
+  position: absolute; top: 6px; right: 8px; width: 46px; height: 46px; display: block; transform: rotate(8deg); color: #3c2008;
 }
-.folio-stamp svg { width: 26px; height: 26px; }
-.folio-stamp.empty { color: var(--ink-label); background: none; box-shadow: none; border: 1.5px solid currentColor; opacity: .6; }
+.folio-stamp .wax-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.folio-stamp.empty { opacity: .9; }
 
 /* The challenge seal of a night: a small picture at the right end of the row of the three seals, beside the page and not in its link.
-   Locked is a dashed ring with a padlock, open a solid ring with a star, beaten lit wax with the star. 36 px, 44 px for a touch. */
+   Locked is a faint impression with a padlock, open a deeper impression with a star, beaten wax with the star. 40 px, 44 px for a touch. */
 .folios > li { position: relative; }
 .folios .challenge-seal {
-  position: absolute; right: 22px; bottom: 50px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; box-sizing: border-box; border-radius: var(--blob-a);
+  position: absolute; right: 22px; bottom: 50px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box;
   color: #3d2900; text-decoration: none; transform: rotate(6deg); transition: transform .15s ease-out;
 }
-.folios .challenge-seal svg { width: 20px; height: 20px; }
-.folios .challenge-seal.open { border: 2px solid currentColor; }
-.folios .challenge-seal.locked { border: 1.2px solid currentColor; opacity: .55; }
-.folios .challenge-seal.earned {
-  background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410); color: #3c2008;
-  box-shadow: inset 0 0 0 2px rgba(80, 44, 12, .5), inset 1px 2px 3px rgba(255, 232, 190, .45), 0 2px 3px rgba(0, 0, 0, .45);
-}
+.folios .challenge-seal .wax-art, .folios .ink-seal .wax-art { display: block; width: 100%; height: 100%; overflow: visible; }
 .folios .challenge-seal.open:hover, .folios .challenge-seal.earned:hover { transform: rotate(0deg) scale(1.08); }
 /* The ink seal of a night, the quill beside the challenge seal: the same three shapes (dashed with a padlock, a ring, lit wax). */
 .folios .ink-seal {
-  position: absolute; left: 16px; bottom: 92px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; box-sizing: border-box; border-radius: var(--blob-b);
+  position: absolute; left: 16px; bottom: 92px; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; box-sizing: border-box;
   color: #3d2900; text-decoration: none; transform: rotate(-5deg); transition: transform .15s ease-out;
-}
-.folios .ink-seal svg { width: 20px; height: 20px; }
-.folios .ink-seal.open { border: 2px solid currentColor; }
-.folios .ink-seal.locked { border: 1.2px solid currentColor; opacity: .55; }
-.folios .ink-seal.earned {
-  background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410); color: #3c2008;
-  box-shadow: inset 0 0 0 2px rgba(80, 44, 12, .5), inset 1px 2px 3px rgba(255, 232, 190, .45), 0 2px 3px rgba(0, 0, 0, .45);
 }
 .folios .ink-seal.open:hover, .folios .ink-seal.earned:hover { transform: rotate(0deg) scale(1.08); }
 
@@ -353,13 +337,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
    so that it lines up with the row's left edge and cannot run out of the page it sits on. */
 .seals { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .seals .seal { position: static; display: grid; place-items: center; }
-.seal .wax { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--blob-a); }
-.seal .wax svg { width: 18px; height: 18px; }
-.seal.earned .wax {
-  color: #3c2008; background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
-  box-shadow: inset 0 0 0 2px rgba(80, 44, 12, .5), inset 1px 2px 3px rgba(255, 232, 190, .45), 0 2px 3px rgba(0, 0, 0, .45);
-}
-.seal.missed .wax { color: currentColor; opacity: .55; border: 1.5px solid currentColor; background: transparent; }
+.seal .wax { width: 36px; height: 36px; display: block; }
+.seal .wax .wax-art { display: block; width: 100%; height: 100%; overflow: visible; }
 .folio .seal, .idea .seal { color: #3d2900; }
 .verdict .seal { color: var(--ink-paper); }
 .seals .seal[data-tip]::after, .seals[data-tip]::after { left: 0; translate: 0 0; }
@@ -369,8 +348,8 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .verdict .seal-summary { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .verdict .seal-line { font-size: 15px; line-height: 23px; color: var(--ink-paper); text-wrap: pretty; }
 /* The lead of the reason a seal was missed is the seal itself, a small dashed one with its mark. */
-.verdict .seal-line .seal-word { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: var(--s2); vertical-align: -5px; border: 1.5px solid currentColor; border-radius: var(--blob-b); opacity: .7; color: var(--ink-label); }
-.verdict .seal-line .seal-word svg { width: 12px; height: 12px; }
+.verdict .seal-line .seal-word { display: inline-block; width: 22px; height: 22px; margin-right: var(--s2); vertical-align: -6px; }
+.verdict .seal-line .seal-word .wax-art { display: block; width: 100%; height: 100%; overflow: visible; }
 .verdict .seal-block { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s3); min-height: 46px; }
 
 /* Play screen */
@@ -422,7 +401,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .idea-night { margin-left: auto; white-space: nowrap; font-family: var(--font-label); font-size: 16px; color: var(--ink-label); }
 .idea-line { grid-column: 1; margin: 0; font-size: 16px; line-height: 1.3; }
 .idea .seals { grid-column: 2; grid-row: 1 / span 2; align-self: center; flex-wrap: nowrap; }
-.seals.small .seal .wax { width: 30px; height: 30px; }
+.seals.small .seal .wax { width: 34px; height: 34px; }
 /* On an idea strip the caption stands to the left of the seals, over the strip's own paper, so that the strip's edge does not cut it. */
 .idea .seals[data-tip]::after, .idea .seals .seal[data-tip]::after { bottom: auto; top: 50%; left: auto; right: calc(100% + 8px); translate: 0 -50%; }
 @media (max-width: 900px) {

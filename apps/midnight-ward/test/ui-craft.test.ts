@@ -494,7 +494,8 @@ describe('ui-craft: ledger entries and the diary', () => {
   it('U4.6: the seals in the ledger are wax in ink colours, and the missed ones say so in a sentence led by the dashed seal (no key: value)', () => {
     expect(rule('.verdict .seal')).toContain('color: var(--ink-paper)');
     expect(rule('.seals .seal')).not.toMatch(/font-mono|letter-spacing|uppercase/);
-    expect(rule('.verdict .seal-line .seal-word')).toMatch(/border: 1\.5px solid currentColor/);
+    expect(rule('.verdict .seal-line .seal-word')).not.toMatch(/border/);
+    expect(read('apps/midnight-ward/src/screens/play.ts')).toMatch(/waxSeal\(.*'blind'\)/);
   });
 
   it('U7.2: the fewest pieces are said as small piece icons, with the caption as few as 3 pieces, in the ledger and in a folio (U12.3 draws them)', () => {
@@ -549,7 +550,7 @@ describe('ui-craft: the level select and the ending', () => {
   });
 
   it('U7.3: a seal not earned keeps its dashed outline and its words for assistive technology (the visible names are gone, U12.1)', () => {
-    expect(rule('.seal.missed .wax')).toMatch(/border: 1\.5px solid currentColor/);
+    expect(css).not.toMatch(/\.seal\.missed \.wax \{[^}]*border/);
     document.body.innerHTML = '<div id="app"></div>';
     const host = document.getElementById('app')!;
     mountLevels(host, testServices().services, () => {}, { screen: 'nights' });

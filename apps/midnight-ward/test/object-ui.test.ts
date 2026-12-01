@@ -323,10 +323,10 @@ describe('object-ui: marks, ink circles and no glow', () => {
     // The guide's ring is the one exception that this task does not touch (object-ui task 7 draws it by hand).
   });
 
-  it('O3.4: no dashed or dotted line is left in the stylesheet: an empty seal is a thin ring, not a dashed one', () => {
+  it('O3.4: no dashed or dotted line is left in the stylesheet: an empty seal is a blind impression in the paper, not a ring and not a dashed one', () => {
     expect(css).not.toMatch(/\b(?:dashed|dotted)\b/);
-    expect(rule('.folio-stamp.empty')).toMatch(/border: 1\.5px solid currentColor/);
-    expect(rule('.seal.missed .wax')).toMatch(/border: 1\.5px solid currentColor/);
+    expect(rule('.folio-stamp.empty')).not.toMatch(/border/);
+    expect(css).not.toMatch(/\.seal\.missed \.wax \{[^}]*border/);
   });
 
   it('O4.4: a selected tool, a selected card and what the coach points at are circled in ink, with no coloured border, box shadow or amber fill', () => {

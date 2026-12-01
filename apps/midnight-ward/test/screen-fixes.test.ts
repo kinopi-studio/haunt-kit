@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Screen } from '../src/app';
+import { sealRow } from '../src/screens/dom';
 import { MORE_SLACK, mountPlay } from '../src/screens/play';
 import { testServices } from './fixtures/services';
 
@@ -165,8 +166,12 @@ describe('G13.3: the seals of the level select', () => {
   });
 
   it('G13.3: the state is shown by the wax: earned and missed wax differ by more than colour, filled and lit, or a dashed outline', () => {
-    expect(rule('.seal.missed .wax')).toMatch(/border: 1\.5px solid currentColor; background: transparent/);
-    expect(rule('.seal.earned .wax')).toContain('radial-gradient');
+    // Earned wax is a filled blob with its relief; a seal not earned is an outline pressed in the paper: the picture differs by shape, and no gradient is used.
+    expect(css).not.toMatch(/\.seal\.(earned|missed) \.wax \{[^}]*(radial-gradient|border)/);
+    const seals = sealRow(document, ['survive'], '', false, 'night1');
+    expect(seals.querySelector('.seal.earned .wax path[fill="#7a4a14"]')).not.toBeNull();
+    expect(seals.querySelector('.seal.missed .wax path[fill="#7a4a14"]')).toBeNull();
+    expect(seals.querySelector('.seal.missed .wax path[fill]:not([fill="none"])')).toBeNull();
   });
 
   it('G13.3: the dawn keeps its seals apart, with room', () => {

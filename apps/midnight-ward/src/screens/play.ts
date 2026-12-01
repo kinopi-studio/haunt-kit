@@ -53,6 +53,8 @@ import { appendNumbered, bellObject, el, pageAction, numbered, piecesBadge, seal
 import { GLYPH, candles, tallyMarks, ticks } from './glyphs';
 import { makeDraggable } from './drag';
 import { Spotlight } from './spotlight';
+import { seedOf } from './hand';
+import { waxSeal } from './wax';
 import type { Rect, SpotModel } from './spotlight';
 import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
@@ -1631,9 +1633,9 @@ class PlayScreen implements Screen {
       if (report[id].earned) continue;
       const line = el(doc, 'p', 'seal-line seal-missed');
       line.dataset.seal = id;
-      // The seal is the lead of the reason: a small dashed seal with its mark; its words are for assistive technology.
+      // The seal is the lead of the reason: a small blind impression of the seal with its mark; its words are for assistive technology.
       const mini = el(doc, 'span', 'seal-word');
-      mini.innerHTML = SEAL_ICONS[id];
+      mini.innerHTML = waxSeal(seedOf(`wax ${this.level.id} ${id}`), SEAL_ICONS[id], 'blind');
       line.append(mini, el(doc, 'span', 'sr-only', `${SEAL_LABEL[id]} seal missed. `), doc.createTextNode(report[id].why));
       box.append(line);
     }

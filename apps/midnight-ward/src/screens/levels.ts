@@ -5,6 +5,8 @@ import { minimumPieces } from '../pieces';
 import { challengeSeal, el, inkSeal, hintedMark, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
 import { GLYPH } from './glyphs';
 import { PAGE_MARKS } from './icons';
+import { seedOf } from './hand';
+import { waxSeal } from './wax';
 
 /** The level select: one folio for each night. None is locked, and a cleared night says so in words as well as in gold. */
 export const mountLevels: Mount = (root, services, go) => {
@@ -35,7 +37,7 @@ export const mountLevels: Mount = (root, services, go) => {
     const stamp = el(doc, 'span', `folio-stamp${cleared ? '' : ' empty'}`);
     stamp.dataset.tip = cleared ? 'Cleared' : 'Not yet cleared';
     stamp.dataset.tipPos = 'down end';
-    stamp.innerHTML = cleared ? GLYPH.tick : '';
+    stamp.innerHTML = waxSeal(seedOf(`wax stamp ${level.id}`), GLYPH.tick, cleared ? 'earned' : 'blind');
     const mark = el(doc, 'span', 'folio-mark');
     mark.setAttribute('aria-hidden', 'true');
     mark.innerHTML = PAGE_MARKS[level.id] ?? '';
@@ -54,7 +56,7 @@ export const mountLevels: Mount = (root, services, go) => {
     const foot = el(doc, 'span', 'folio-foot');
     const fewest = el(doc, 'span', 'folio-counts');
     fewest.append(piecesBadge(doc, minimumPieces(level), 'folio-pieces'), ...(services.progress.hinted(level.id) ? [hintedMark(doc)] : []));
-    foot.append(sealRow(doc, services.progress.sealsFor(level.id)), fewest);
+    foot.append(sealRow(doc, services.progress.sealsFor(level.id), '', false, level.id), fewest);
     folio.append(foot);
     item.append(folio);
     // The challenge of the night is a small seal beside the page, not inside the link of the page.

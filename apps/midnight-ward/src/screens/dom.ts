@@ -5,6 +5,8 @@ import { MANICULE, brush, seedOf, wobble } from './hand';
 import type { SealId } from '../seals';
 import { GLYPH, pieceRow } from './glyphs';
 import { SEAL_ICONS } from './icons';
+import { waxSeal } from './wax';
+import type { WaxState } from './wax';
 
 /** Creates an element with a class and optional text. */
 export function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
@@ -94,7 +96,7 @@ export const sealName = (id: SealId, earned: boolean): string => `${SEAL_LABEL[i
  * visually hidden text (`Lean seal, earned`), and the same words are the caption on hover (U12.1). Where the row is not inside a link
  * (`focusable`), the row takes the focus and its caption says how many were earned (`2 of 3 seals`); on a folio the focus of the page does.
  */
-export function sealRow(doc: Document, earned: readonly string[], className = '', focusable = false): HTMLElement {
+export function sealRow(doc: Document, earned: readonly string[], className = '', focusable = false, key = ''): HTMLElement {
   const list = el(doc, 'ul', `seals ${className}`.trim());
   list.setAttribute('aria-label', 'Seals');
   list.dataset.tip = `${SEAL_IDS.filter((id) => earned.includes(id)).length} of ${SEAL_IDS.length} seals`;
@@ -106,7 +108,8 @@ export function sealRow(doc: Document, earned: readonly string[], className = ''
     item.dataset.tip = sealName(id, has);
     const wax = el(doc, 'span', 'wax');
     wax.setAttribute('aria-hidden', 'true');
-    wax.innerHTML = SEAL_ICONS[id as SealId];
+    // Each seal has its own blob, from its night, its kind and its place (parchment PM4.3).
+    wax.innerHTML = waxSeal(seedOf(`wax ${key} ${id}`), SEAL_ICONS[id as SealId], has ? 'earned' : 'blind');
     item.append(wax, el(doc, 'span', 'sr-only', sealName(id, has)));
     list.append(item);
   }
@@ -114,6 +117,9 @@ export function sealRow(doc: Document, earned: readonly string[], className = ''
 }
 
 export type ChallengeState = 'locked' | 'open' | 'earned';
+
+/** Earned is wax; open is a deep impression in the paper; locked is a faint one. */
+const waxState = (state: ChallengeState): WaxState => (state === 'earned' ? 'earned' : state === 'open' ? 'open' : 'blind');
 
 /** What a challenge seal is called, for a reader who cannot see the wax: the same words are its caption on hover and focus. */
 export function challengeName(state: ChallengeState, nightName: string): string {
@@ -128,7 +134,7 @@ export function challengeName(state: ChallengeState, nightName: string): string 
 export function challengeSeal(doc: Document, state: ChallengeState, nightName: string, href: string): HTMLElement {
   const name = challengeName(state, nightName);
   const seal = el(doc, state === 'locked' ? 'span' : 'a', `challenge-seal ${state}`);
-  seal.innerHTML = state === 'locked' ? GLYPH.lock : GLYPH.challenge;
+  seal.innerHTML = waxSeal(seedOf(`wax challenge ${href}`), state === 'locked' ? GLYPH.lock : GLYPH.challenge, waxState(state));
   seal.setAttribute('aria-label', name);
   seal.dataset.tip = name;
   seal.dataset.tipPos = 'end';
@@ -153,7 +159,7 @@ export function inkName(state: ChallengeState, base: string): string {
 export function inkSeal(doc: Document, state: ChallengeState, base: string, href: string): HTMLElement {
   const name = inkName(state, base);
   const seal = el(doc, state === 'locked' ? 'span' : 'a', `ink-seal ${state}`);
-  seal.innerHTML = state === 'locked' ? GLYPH.lock : GLYPH.quill;
+  seal.innerHTML = waxSeal(seedOf(`wax ink ${href}`), state === 'locked' ? GLYPH.lock : GLYPH.quill, waxState(state));
   seal.setAttribute('aria-label', name);
   seal.dataset.tip = name;
   seal.dataset.tipPos = 'end';

@@ -70,7 +70,7 @@ export const mountEnding: Mount = (root, services, go) => {
     const numeral = level ? (id === 'prologue' ? 'Prologue' : `Night ${levelInfo(level).numeral}`) : id;
     const head = el(doc, 'div', 'idea-head');
     head.append(el(doc, 'h3', '', idea), el(doc, 'span', 'idea-night', numeral));
-    item.append(head, el(doc, 'p', 'idea-line', line), sealRow(doc, progress.sealsFor(id), 'small', true));
+    item.append(head, el(doc, 'p', 'idea-line', line), sealRow(doc, progress.sealsFor(id), 'small', true, id));
     list.append(item);
   });
   stage.append(intro, list);

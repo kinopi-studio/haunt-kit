@@ -21,7 +21,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `parchment-ink.test.ts` (ink hue and luminance, contrast against the darkest painted pixel of every variant, no ruling off the ledger, one margin line, blood red only on a loss).
   - _Requirements: PM2.1, PM2.2, PM2.3, PM3.1, PM3.2, P3.3_
 
-- [ ] 5.1 Wax seals
+- [x] 5.1 Wax seals
   - `src/screens/wax.ts`, `dom.ts` (`sealRow`, `challengeSeal`, `inkSeal`), `levels.ts` (the stamp), `styles.css`.
   - Tests: `parchment-wax.test.ts` (blob differs by seed, relief copies on opposite sides, no gradient, blind impression has no fill and no dash, names and captions kept, shapes differ between earned and not).
   - _Requirements: PM4.1, PM4.2, PM4.3, PM4.4, PM4.5, P4.6_
