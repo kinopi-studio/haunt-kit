@@ -44,7 +44,7 @@ describe('level-editor: the way in', () => {
     expect(link.className).toBe('ink');
     expect(link.getAttribute('href')).toBe('#/draw');
     // The ending still has one primary object: the way on to Scare Cue.
-    expect(root.querySelectorAll('.btn.primary')).toHaveLength(1);
+    expect(root.querySelectorAll('.page-action')).toHaveLength(1);
     expect(root.textContent).not.toContain('\u00b7');
   });
 

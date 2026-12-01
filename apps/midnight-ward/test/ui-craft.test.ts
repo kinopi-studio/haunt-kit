@@ -215,7 +215,6 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
   });
 
   it('U5.3: pressing the bell moves it down 1 px and rocks it (object-ui O2.3)', () => {
-    expect(css).toMatch(/\.btn:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
     expect(css).toMatch(/\.bell-object:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
     expect(css).toMatch(/\.bell-object:active:not\(:disabled\) \.bell-art \{ animation: bell-ring/);
   });
@@ -423,11 +422,13 @@ describe('ui-craft: slips, the hint and the tray', () => {
   });
 
   it('U5.4: the only controls with a plate are the primary actions: Ring midnight, Try again, the way on, the ending\'s action and the diary\'s Turn the page', () => {
-    const sources = ['play.ts', 'ending.ts', 'levels.ts', 'title.ts'].map((f) => read(`apps/midnight-ward/src/screens/${f}`)).join('\n');
-    const plated = [...sources.matchAll(/'(btn[^']*)'/g)].map((m) => m[1]!);
-    expect(new Set(plated)).toEqual(new Set(['btn primary journal-turn', 'btn primary', 'btn primary big']));
-    expect(sources).not.toMatch(/'btn (?!primary)/);
-    expect(css).toMatch(/\.btn\.primary \{/);
+    // object-ui: there is no plate at all any more. The primary actions are page actions, written on the page, and the bell is an object.
+    const sources = ['play.ts', 'ending.ts', 'levels.ts', 'title.ts', 'editor.ts', 'dom.ts'].map((f) => read(`apps/midnight-ward/src/screens/${f}`)).join('\n');
+    expect(sources).not.toMatch(/'btn[ '`]/);
+    const written = [...sources.matchAll(/pageAction\(doc, '(?:button|a)', ([^,)]+)/g)].map((m) => m[1]!.trim());
+    expect(new Set(written)).toEqual(new Set(["'Turn the page'", "'Try again'", 'words', "'Play it'", "'Now check a real haunted house'"]));
+    expect(css).toMatch(/\.page-action \{/);
+    expect(css).not.toMatch(/\.btn\b/);
   });
 
   it('U5.5: an item is an icon (and pips, U13.4) with no border; the one in hand has an amber line under it and a glow', () => {
@@ -514,7 +515,7 @@ describe('ui-craft: ledger entries and the diary', () => {
     expect(rule('.journal-label')).toContain('font-family: var(--font-label)');
     expect(rule('.journal-label')).not.toMatch(/uppercase|letter-spacing|font-mono/);
     expect(page.querySelector('.journal-skip')!.className).toBe('ink journal-skip');
-    expect(page.querySelector('.journal-turn')!.className).toContain('btn primary');
+    expect(page.querySelector('.journal-turn')!.className).toBe('page-action journal-turn');
   });
 });
 
@@ -563,8 +564,8 @@ describe('ui-craft: the level select and the ending', () => {
     expect(rule('.idea-night')).toContain('font-family: var(--font-label)');
     expect(rule('.idea-night')).not.toMatch(/uppercase|letter-spacing|font-mono/);
     const actions = [...host.querySelectorAll('.ending-actions a')].map((a) => a.className);
-    expect(actions).toEqual(['btn primary big', 'ink']);
-    expect(host.querySelectorAll('a.btn')).toHaveLength(1);
+    expect(actions).toEqual(['page-action big', 'ink']);
+    expect(host.querySelectorAll('a.page-action')).toHaveLength(1);
   });
 });
 
@@ -623,7 +624,7 @@ describe('ui-craft: rhythm and craft', () => {
   });
 
   it('U5.3: pressing an ink, a wax, a menu or a tray control moves it down 1 px', () => {
-    for (const selector of ['.ink:active:not(:disabled)', '.btn:active:not(:disabled)', '.menu-item:active', '.toggle:active', '.tool:active:not(:disabled)', '.coach .fold:active', '.dock .hk-replay button:active:not(:disabled)']) {
+    for (const selector of ['.ink:active:not(:disabled)', '.page-action:active', '.bell-object:active:not(:disabled)', '.menu-item:active', '.toggle:active', '.tool:active:not(:disabled)', '.coach .fold:active', '.dock .hk-replay button:active:not(:disabled)']) {
       expect(rule(selector), selector).toContain('translateY(1px)');
     }
   });
@@ -645,7 +646,7 @@ describe('ui-craft: rhythm and craft', () => {
   });
 
   it('U8.2: every control keeps a target of at least 36 px, and 44 px for a coarse pointer', () => {
-    for (const selector of ['.ink', '.btn']) expect(rule(selector), selector).toMatch(/min-height: 36px/);
+    for (const selector of ['.ink', '.page-action']) expect(rule(selector), selector).toMatch(/min-height: (36|40)px/);
     expect(rule('.toggle')).toMatch(/width: 40px; height: 40px/);
     expect(rule('.tool')).toMatch(/min-height: 44px/);
     expect(rule('.menu-item')).toMatch(/min-height: 40px/);
@@ -741,7 +742,7 @@ describe('ui-craft: the banned tells', () => {
   });
 
   it('U5.1: no secondary action is a plate: every button of the play, nights and ending screens that is not a primary is an ink button, a toggle, a tool, a card or a folio', () => {
-    const allowed = /['`](?:ink|ink back|ink ask|ink journal-skip|toggle|tool|tile|card|nib|fold|menu-item|btn primary|btn primary big|btn primary journal-turn|bell-object)[^'`]*['`]/;
+    const allowed = /['`](?:ink|ink back|ink ask|ink journal-skip|toggle|tool|tile|card|nib|fold|menu-item|page-action|bell-object)[^'`]*['`]/;
     for (const { file, text } of visible.filter((v) => v.file.includes('screens/'))) {
       for (const [, cls] of text.matchAll(/el\([a-z.]+, '(?:button|a)', ('[^']*'|`[^`]*`)/g)) {
         expect(cls, `${file}: ${cls}`).toMatch(new RegExp(allowed.source + '|`(?:folio|menu-item)'));

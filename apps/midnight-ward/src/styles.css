@@ -89,25 +89,27 @@ button { font: inherit; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Buttons */
-.btn {
-  font: inherit; color: var(--parchment); border: 1px solid #6b4f26; border-radius: 3px;
-  padding: 6px 14px; min-height: 36px; min-width: 36px; cursor: pointer; text-decoration: none;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative;
-  /* A leather plate with a thin brass edge: dark, a little grain, a lit lip along the top and a shadow under it. */
-  background: var(--paper-noise), linear-gradient(180deg, #2c231a, #17110d);
-  box-shadow: inset 0 1px 0 rgba(255, 226, 170, .16), inset 0 0 0 1px rgba(232, 184, 90, .14), 0 2px 0 #0a0705, 0 6px 12px rgba(0, 0, 0, .45);
-  transition: border-color .2s, color .2s, background .2s, transform .1s, box-shadow .1s;
+/* Page actions (object-ui O1): the main action of a page is written on it, in ink, with a small pointing hand at its left and a hand-drawn stroke
+   under the words. No plate, no border, no gradient, no shadow. Hover darkens the ink on paper (brightens it on the desk) and the stroke runs out
+   to its full length; a press sets it 1 px down. */
+.page-action {
+  position: relative; display: inline-flex; align-items: center; gap: var(--s2); margin: 0; padding: 4px 6px 4px 0; min-height: 40px; border: 0; background: none; cursor: pointer; text-decoration: none;
+  font: inherit; font-size: 24px; line-height: 1.1; color: var(--ink-bright); -webkit-tap-highlight-color: transparent; transition: color .15s;
 }
-.btn:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 226, 170, .1), 0 1px 0 #0a0705, 0 2px 5px rgba(0, 0, 0, .4); }
-.btn:hover:not(:disabled) { border-color: var(--amber); color: var(--amber); }
-.btn:disabled { opacity: .4; cursor: default; }
-.btn.primary {
-  /* Brass: the primary action on every screen. */
-  background: linear-gradient(180deg, #f7cf7a, #e0a040 52%, #b97b25); color: #1a1209; border-color: #7a531a; font-weight: 600; text-shadow: 0 1px 0 rgba(255, 240, 200, .45);
-  box-shadow: inset 0 1px 0 rgba(255, 244, 210, .7), inset 0 -2px 0 rgba(90, 50, 10, .35), 0 2px 0 #4a2f0c, 0 7px 14px rgba(0, 0, 0, .5);
-}
-.btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #fbdc92, #ebb04e 52%, #c68630); color: #1a1209; border-color: #a06c22; }
+.page-action.big { font-size: 28px; }
+.page-action .manicule { flex: none; width: 32px; height: 20px; display: block; }
+.page-action .written { position: relative; display: block; padding-bottom: 9px; }
+.page-action .words { display: block; white-space: nowrap; }
+.page-action .stroke { position: absolute; left: -2px; bottom: 0; width: calc(100% + 4px); height: 10px; display: block; transform: scaleX(.8); transform-origin: left center; transition: transform .22s ease-out; }
+.page-action:hover, .page-action:focus-visible { color: #fff3d2; }
+.page-action:hover .stroke, .page-action:focus-visible .stroke { transform: scaleX(1); }
+.page-action:active { transform: translateY(1px); }
+/* On paper (a ledger entry, the diary, a slip) the ink is dark, and it darkens. */
+.verdict .page-action, .journal-page .page-action { color: var(--ink-label); }
+.verdict .page-action:hover, .verdict .page-action:focus-visible, .journal-page .page-action:hover, .journal-page .page-action:focus-visible { color: #14100b; }
+.verdict.lost .page-action { color: var(--ink-blood-paper); }
+.verdict.lost .page-action:hover, .verdict.lost .page-action:focus-visible { color: #3d0a05; }
+
 /* Ring midnight is a brass hand bell standing on the desk (object-ui O2). Its words are on a small paper label beside it. It has no plate, no
    gradient and no glow: only a dark shadow on the wood under it. Hover tilts it, a press rocks it, disabled it lies on its side. */
 .bell-object {
@@ -127,8 +129,6 @@ button { font: inherit; }
 .bell-object:disabled { cursor: default; }
 .bell-object:disabled .bell-art { transform: translate(-4px, 7px) rotate(84deg); transform-origin: 50% 62%; opacity: .62; }
 .bell-object:disabled .bell-label { opacity: .62; }
-.btn.big { font-size: 20px; padding: 10px 28px; min-height: 48px; }
-.btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 /* Settings: two small glyphs in the corner, crossed through in ink when off. They have no box. A caption in the serif names the state on hover and focus. */
 .toggle {
   position: relative; font: inherit; background: none; border: 0; border-radius: 50%; margin: 0; padding: 0; width: 40px; height: 40px; flex: none;
@@ -166,8 +166,6 @@ button { font: inherit; }
 [data-tip][data-tip-fit~="start"]::after { left: 0; right: auto; translate: 0 0; }
 [data-tip][data-tip-fit~="end"]::after { left: auto; right: 0; translate: 0 0; }
 .toggle .caption { top: calc(100% + 2px); right: 2px; transform: translateY(-2px); }
-.btn.danger { background: var(--blood); border-color: var(--blood); color: var(--parchment); }
-.btn.small { font-size: 14px; padding: 4px 10px; }
 /* Ink buttons: the secondary actions have no box. The word is the control. An underline grows from the left on hover and focus
    (the ink bleeds in), a faint plate shows on keyboard focus, and a press darkens the ink and sets it 1 px down. */
 .ink {
@@ -676,10 +674,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 
 @media (pointer: coarse) {
   .nib { min-height: 44px; }
-  .btn, .tool, .card { min-height: 44px; }
+  .page-action, .tool, .card { min-height: 44px; }
   .toggle { width: 44px; height: 44px; }
   .ink { min-height: 44px; }
-  .btn { min-width: 44px; }
   .hk-replay button { min-height: 44px; min-width: 44px; }
   .hk-slot { min-height: 44px; }
   .folios .challenge-seal { width: 44px; height: 44px; }
@@ -765,7 +762,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .pip.now svg { animation: none; }
   .dawn-card { animation: none; opacity: 1; }
   .journal { animation: none; }
-  .folio, .btn, .pip, .ink, .toggle, .toggle .caption, .menu-item, [data-tip]::after { transition: none; }
+  .folio, .page-action, .page-action .stroke, .pip, .ink, .toggle, .toggle .caption, .menu-item, [data-tip]::after { transition: none; }
   .menu-item:hover::before, .menu-item:focus-visible::before { animation: none; }
   .dock .hk-replay button, .coach .fold, .tool, .tool svg, .menu-item::before { transition: none; }
   .tool.pulse { animation: none; }

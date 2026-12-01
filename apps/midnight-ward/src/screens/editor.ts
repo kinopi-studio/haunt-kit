@@ -30,7 +30,7 @@ import type { Route } from '../route';
 import { decodeDrawing, editHash, encodeDrawing, shareLink } from '../share';
 import { createRegistry } from '../vocab';
 import type { PlacedItem } from '../vocab';
-import { appendNumbered, el, piecesBadge, setIcon, soundButtons } from './dom';
+import { appendNumbered, el, pageAction, piecesBadge, setIcon, soundButtons } from './dom';
 import { brokenLinkNote } from './drawn';
 import { GLYPH, tallyMarks } from './glyphs';
 import type { GlyphName } from './glyphs';
@@ -196,8 +196,7 @@ class EditorScreen implements Screen {
     share.type = 'button';
     share.id = 'share';
     share.addEventListener('click', () => this.share());
-    const play = el(doc, 'button', 'btn primary big', 'Play it');
-    play.type = 'button';
+    const play = pageAction(doc, 'button', 'Play it', 'big');
     play.id = 'play-it';
     play.addEventListener('click', () => this.play());
     els.play = play;

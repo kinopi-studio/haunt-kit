@@ -1,6 +1,7 @@
 import type { Services } from '../app';
 import { SEAL_IDS, SEAL_LABEL } from '../seals';
 import { BELL_ART } from './bell';
+import { MANICULE, brush, seedOf, wobble } from './hand';
 import type { SealId } from '../seals';
 import { GLYPH, pieceRow } from './glyphs';
 import { SEAL_ICONS } from './icons';
@@ -39,6 +40,37 @@ export function bellObject(doc: Document): HTMLButtonElement {
   button.innerHTML = BELL_ART;
   button.append(el(doc, 'span', 'bell-label', 'Ring midnight'));
   return button;
+}
+
+/** The pointing hand at the left of a page action: a thick contour and a thin inner line, moved a little by the hand. */
+const MANICULE_SVG =
+  `<svg class="manicule" viewBox="0 0 32 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">` +
+  `<path d="${wobble(MANICULE.contour, seedOf('manicule'), 0.2)}" stroke-width="1.7"/><path d="${wobble(MANICULE.fine, seedOf('manicule fine'), 0.15)}" stroke-width=".9"/></svg>`;
+
+/** The hand-drawn underline of a page action: a brush stroke that is thick where it starts and thin where it ends, the same for the same words. */
+const underline = (text: string): string =>
+  `<svg class="stroke" viewBox="0 0 160 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="${brush(seedOf(text), 160, 10, 0.25)}" fill="currentColor"/></svg>`;
+
+/**
+ * A page action (object-ui O1): the primary action of a page written as a line of ink, with a small pointing hand at its left and a hand-drawn
+ * stroke under it. It is a button, or a link for a way out of the page. Its name is its words; the hand and the stroke are decoration.
+ */
+export function pageAction<K extends 'button' | 'a'>(doc: Document, tag: K, text: string, className = ''): HTMLElementTagNameMap[K] {
+  const action = el(doc, tag, `page-action ${className}`.trim());
+  if (tag === 'button') (action as unknown as HTMLButtonElement).type = 'button';
+  const written = el(doc, 'span', 'written');
+  written.append(el(doc, 'span', 'words'));
+  action.innerHTML = MANICULE_SVG;
+  action.append(written);
+  writeAction(action, text);
+  return action;
+}
+
+/** Writes new words on a page action: its words and its stroke, which comes from the words. */
+export function writeAction(action: HTMLElement, text: string): void {
+  action.querySelector('.words')!.textContent = text;
+  action.querySelector('.stroke')?.remove();
+  action.querySelector('.written')!.insertAdjacentHTML('beforeend', underline(text));
 }
 
 /**

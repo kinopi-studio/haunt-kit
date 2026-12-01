@@ -82,7 +82,7 @@ describe('the ending', () => {
     expect(link.className).toBe('ink');
     expect(link.textContent).toBe('Lint a spec of your own');
     expect(link.closest('.ending-actions')).toBeNull();
-    expect([...root.querySelectorAll('.ending-actions a')].map((a) => a.className)).toEqual(['btn primary big', 'ink']);
+    expect([...root.querySelectorAll('.ending-actions a')].map((a) => a.className)).toEqual(['page-action big', 'ink']);
   });
 
   it('G7.3: before Night V has been cleared the ending sends the player to the level select, and shows nothing', () => {

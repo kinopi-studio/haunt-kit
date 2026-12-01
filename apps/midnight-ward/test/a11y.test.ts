@@ -47,10 +47,10 @@ describe('accessibility and small screens', () => {
   });
 
   it('M11.2: buttons are at least 36 px tall, and 44 px on a coarse pointer', () => {
-    expect(css).toMatch(/\.btn \{[^}]*min-height: 36px/);
+    expect(css).toMatch(/\.page-action \{[^}]*min-height: 40px/);
     expect(css).toMatch(/\.coach \.fold \{[^}]*width: 36px; height: 36px/);
     const coarse = media('(pointer: coarse)');
-    expect(coarse).toMatch(/\.btn, \.tool, \.card \{ min-height: 44px; \}/);
+    expect(coarse).toMatch(/\.page-action, \.tool, \.card \{ min-height: 44px; \}/);
     expect(coarse).toContain('.hk-replay button { min-height: 44px; min-width: 44px; }');
     expect(coarse).toContain('.hk-slot { min-height: 44px; }');
     expect(css).toMatch(/\.tool \{[^}]*min-height: 44px/);
@@ -95,6 +95,6 @@ describe('accessibility and small screens', () => {
 
   it('M9.5: the stylesheet turns off its own animations and transitions for reduced motion', () => {
     const calm = media('(prefers-reduced-motion: reduce)');
-    for (const part of ['.pulse { animation: none; }', '.dawn-card', '.folio, .btn, .pip, .ink, .toggle, .toggle .caption, .menu-item, [data-tip]::after { transition: none; }']) expect(calm).toContain(part);
+    for (const part of ['.pulse { animation: none; }', '.dawn-card', '.folio, .page-action, .page-action .stroke, .pip, .ink, .toggle, .toggle .caption, .menu-item, [data-tip]::after { transition: none; }']) expect(calm).toContain(part);
   });
 });

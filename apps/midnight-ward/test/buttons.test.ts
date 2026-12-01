@@ -44,8 +44,7 @@ describe('buttons', () => {
     expect(css).toMatch(/\.bell-object:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
   });
 
-  it('A7.1: the primary buttons are brass on the play screen, in the ledger and on the ending: Ring midnight, Try again and the way on share one look (the title\'s primary is the first menu word, U2.2)', () => {
-    expect(rule('.btn.primary')).toMatch(/linear-gradient\(180deg, #f7cf7a/);
+  it('A7.1: the primary objects are the bell on the play screen and a written line in the ledger and on the ending: Ring midnight is the bell, Try again and the way on are page actions (the title\'s primary is the first menu word, U2.2)', () => {
     const title = testServices();
     screen = mountTitle(root, title.services, () => {}, { screen: 'title' });
     expect(root.querySelector('button.primary')!.className).toContain('menu-item primary');
@@ -55,16 +54,13 @@ describe('buttons', () => {
     screen = mountPlay(root, play.services, () => {}, { screen: 'night', id: 'night1' });
     expect(root.querySelector('#ring')!.className).toBe('bell-object');
     const play2 = readFileSync(join(import.meta.dirname, '../src/screens/play.ts'), 'utf8');
-    expect(play2).toContain("el(doc, 'button', 'btn primary', 'Try again')");
-    expect(play2).toContain("'btn primary', next ?");
+    expect(play2).toContain("pageAction(doc, 'button', 'Try again')");
+    expect(play2).toContain("pageAction(doc, 'button', words)");
   });
 
-  it('A7.2: the other buttons are leather plates with a thin brass edge, and keep the amber focus ring', () => {
-    const btn = rule('.btn');
-    expect(btn).toMatch(/border: 1px solid #6b4f26/);
-    expect(btn).toContain('var(--paper-noise)');
-    expect(btn).toContain('linear-gradient(180deg, #2c231a, #17110d)');
-    expect(btn).toContain('inset 0 0 0 1px rgba(232, 184, 90');
+  it('A7.2: no button is a plate: the secondary ones are ink, the primary ones are written or an object, and the amber focus ring stays', () => {
+    expect(css).not.toMatch(/\.btn\b/);
+    expect(rule('.page-action')).not.toMatch(/border: [1-9]|background: [^n]|box-shadow|gradient/);
     expect(css).toMatch(/button:focus-visible, a:focus-visible, canvas:focus-visible[^{]*\{[^}]*outline: 2px solid var\(--amber\)/);
     expect(css).not.toMatch(/outline: none/);
     expect(css).toContain('.dock .hk-replay button {');
@@ -72,15 +68,15 @@ describe('buttons', () => {
   });
 
   it('A7.4: the buttons keep their size: 36 px, 44 px on a coarse pointer, and every one still says what it does in words (an icon button in its name)', () => {
-    expect(css).toMatch(/\.btn \{[^}]*min-height: 36px/);
+    expect(css).toMatch(/\.page-action \{[^}]*min-height: 40px/);
     expect(css).toMatch(/\.ink \{[^}]*min-height: 36px/);
-    expect(css).toContain('.btn, .tool, .card { min-height: 44px; }');
+    expect(css).toContain('.page-action, .tool, .card { min-height: 44px; }');
     expect(css).toContain('.ink { min-height: 44px; }');
     const { services } = testServices();
     screen = mountPlay(root, services, () => {}, { screen: 'night', id: 'night1' });
     const words = [...root.querySelectorAll('.dock .bell-object, .dock .ink')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
     expect(words).toEqual(['Ask the ghost', 'Clear board', 'Ring midnight', 'Back to planning']);
-    for (const button of root.querySelectorAll('.btn')) expect((button.getAttribute('aria-label') ?? button.textContent ?? '').trim().length, button.className).toBeGreaterThan(0);
+    for (const button of root.querySelectorAll('.bell-object, .page-action')) expect((button.getAttribute('aria-label') ?? button.textContent ?? '').trim().length, button.className).toBeGreaterThan(0);
   });
 
   it('A8.5: the sound button is the same on the title, the level select and the play screen', () => {

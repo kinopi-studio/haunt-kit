@@ -17,7 +17,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: name, role, size, no gradient or shadow glow, hover tilt, press swing, disabled on its side, reduced motion, the guide still aims at `#ring`.
   - _Requirements: O2.1, O2.2, O2.3, O2.4, O2.5, O2.6, O2.7_
 
-- [ ] 4.1 Page actions
+- [x] 4.1 Page actions
   - `screens/dom.ts` (`pageAction`), `play.ts` (Try again, the way on, Turn the page), `editor.ts` (Play it), `ending.ts`, `styles.css`.
   - Tests: ids, names, one primary per screen, ink and stroke contrast, hover, press, focus, target size, no plate.
   - _Requirements: O1.1, O1.2, O1.3, O1.4, O1.6_

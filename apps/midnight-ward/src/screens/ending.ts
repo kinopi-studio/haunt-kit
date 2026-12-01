@@ -1,7 +1,7 @@
 import { IDEAS, levelInfo } from '../content';
 import type { Mount } from '../app';
 import { hashFor } from '../route';
-import { el, sealRow, setIcon, soundButtons } from './dom';
+import { el, pageAction, sealRow, setIcon, soundButtons } from './dom';
 import { GLYPH } from './glyphs';
 
 /** Where the ending sends the player: the other app on the same site (a relative link works under any path), and the code. */
@@ -39,7 +39,7 @@ export const mountEnding: Mount = (root, services, go) => {
     el(doc, 'p', 'ending-sub', 'Six nights, six things you can now see in any spec, however long, and however sure of itself. The last night needed all of them at once.'),
   );
   const actions = el(doc, 'div', 'ending-actions');
-  const scare = el(doc, 'a', 'btn primary big', 'Now check a real haunted house');
+  const scare = pageAction(doc, 'a', 'Now check a real haunted house', 'big');
   scare.setAttribute('href', SCARE_CUE_URL);
   scare.dataset.link = 'scare-cue';
   const lint = el(doc, 'a', 'ink', 'Lint a spec of your own');

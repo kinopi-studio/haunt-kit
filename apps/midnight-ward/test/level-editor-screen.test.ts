@@ -348,8 +348,8 @@ describe('level-editor: the editor screen', () => {
     expect(visible).not.toMatch(/[A-Za-z]+: [A-Za-z0-9]/);
     expect(visible).not.toContain('\u00b7');
     // The primary object is Play it, and the only box button of the screen.
-    expect(qa('.btn.primary').map((b) => b.textContent)).toEqual(['Play it']);
-    expect(qa('.btn:not(.primary)')).toHaveLength(0);
+    expect(qa('.page-action').map((b) => b.textContent)).toEqual(['Play it']);
+    expect(qa('.btn')).toHaveLength(0);
     expect(qa('.toggle')).toHaveLength(2);
   });
 

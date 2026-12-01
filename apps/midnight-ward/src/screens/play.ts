@@ -49,7 +49,7 @@ import type { Hint } from '../hint';
 import { minimumPieces } from '../pieces';
 import { editHash } from '../share';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
-import { appendNumbered, bellObject, el, numbered, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
+import { appendNumbered, bellObject, el, pageAction, numbered, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
 import { GLYPH, pips, tallyMarks } from './glyphs';
 import { makeDraggable } from './drag';
 import { Spotlight } from './spotlight';
@@ -1053,8 +1053,7 @@ class PlayScreen implements Screen {
     const label = el(doc, 'p', 'journal-label', `Her diary, Night ${levelInfo(this.level).numeral}`);
     paper.append(label);
     for (const line of lines) paper.append(el(doc, 'p', 'journal-line', line));
-    const turn = el(doc, 'button', 'btn primary journal-turn', 'Turn the page');
-    turn.type = 'button';
+    const turn = pageAction(doc, 'button', 'Turn the page', 'journal-turn');
     const skip = setIcon(el(doc, 'button', 'ink journal-skip'), GLYPH.close, 'Skip');
     skip.type = 'button';
     const actions = el(doc, 'div', 'journal-actions');
@@ -1534,7 +1533,7 @@ class PlayScreen implements Screen {
       box.classList.add('lost');
       box.append(el(doc, 'p', 'head', text.headline));
       for (const sentence of text.sentences) box.append(el(doc, 'p', '', sentence));
-      primary = el(doc, 'button', 'btn primary', 'Try again');
+      primary = pageAction(doc, 'button', 'Try again');
       primary.id = 'retry';
       primary.addEventListener('click', () => this.backToPlan());
       this.els.dawn.hidden = true;
@@ -1552,15 +1551,14 @@ class PlayScreen implements Screen {
       // A challenge leads back to the nights. A night leads to the next night, and the last night to the last page.
       const index = this.services.levels.findIndex((l) => l.id === this.level.id);
       const next = this.level.challenge ? undefined : this.services.levels[index + 1];
-      primary = el(doc, 'button', 'btn primary', next ? `Go to ${next.id === 'prologue' ? next.name : `Night ${levelInfo(next).numeral}`}` : this.level.challenge ? 'Back to the nights' : 'Read the last page');
+      const words = this.level.drawn ? 'Back to the drawing' : next ? `Go to ${next.id === 'prologue' ? next.name : `Night ${levelInfo(next).numeral}`}` : this.level.challenge ? 'Back to the nights' : 'Read the last page';
+      primary = pageAction(doc, 'button', words);
       primary.id = 'next';
-      if (this.level.drawn) primary.textContent = 'Back to the drawing';
       primary.addEventListener('click', () => {
         window.location.hash = this.level.drawn ? editHash(this.level.drawn.code) : this.level.challenge ? '#/nights' : next ? `#/night/${next.id}` : '#/ending';
       });
       if (!forward) this.els.dawn.hidden = true;
     }
-    primary.type = 'button';
     actions.append(primary);
     box.append(actions);
     if (forward) {
