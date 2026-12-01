@@ -6,7 +6,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `.kiro/specs/parchment/` (requirements, design, tasks); `game-feel.md`: the new Interface rules and the extended banned tells.
   - _Requirements: P9.1_
 
-- [ ] 2.1 The parchment painter
+- [x] 2.1 The parchment painter
   - `src/render/parchment.ts` (pure, seeded): mottle, fibres, grain, foxing, burnt edge, wavy silhouette with chips; the two classes and six variants.
   - Tests: `parchment-texture.test.ts`: deterministic, variants differ, under 5 ms, the edge darker than the middle, the interior luminance floor, the silhouette is soft (alpha steps) and has chips, no `Math.random`.
   - _Requirements: P1.1, P1.2, P1.4, P1.6, P1.8, P3.3_
