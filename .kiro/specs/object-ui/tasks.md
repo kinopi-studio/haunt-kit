@@ -7,7 +7,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: none yet; the spec's coverage test comes with task 11.1.
   - _Requirements: O9.3_
 
-- [ ] 2.1 The hand
+- [x] 2.1 The hand
   - `src/screens/hand.ts` (seeded brush, pen circle, pen arrow, edges, wobble, chalk square, manicule), `scripts/gen-edges.mjs`, the six edges in `styles.css`.
   - Tests: `object-ui-hand.test.ts`: deterministic, thick to thin, edges equal the stylesheet, `wobble` bounded, no `Math.random` or clock.
   - _Requirements: O1.5, O3.1, O3.5_
