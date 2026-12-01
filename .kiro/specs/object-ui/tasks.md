@@ -56,6 +56,6 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `test/object-ui.test.ts` (and `ui-craft.test.ts`): reads the stylesheet and the sources and fails on a gradient in a control, a dashed slot, a warm glow, a uniform radius, a gradient pill and an even-stroke icon. The coverage test of this spec.
   - _Requirements: O9.1, O9.2_
 
-- [ ] 12.1 Look at it, fix it, look again
+- [x] 12.1 Look at it, fix it, look again
   - `pnpm build`, `pnpm screenshots` for every Midnight Ward and first-night shot; for each control ask whether a player would say it was generated; list every remaining box, gradient, glow or even-stroke icon and fix it; at least twice; save the shots and update `manifest.json`; fill the before and after table of the design; `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/new-player.mjs` pass.
   - _Requirements: O9.4, O9.5, O9.6_
