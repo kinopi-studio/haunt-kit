@@ -29,7 +29,7 @@ Six variants of each (seeds `class + index`). Layers, in the order painted into 
 6. **Burnt edge**: from the distance `d` to the wavy edge, a darkening of `0.62 * exp(-d / 4.2)` toward `#7a5228`, a handled band of `0.12 * exp(-d / 14)` varied by a noise, and a thin ridge at `d = 2`.
 7. **Silhouette**: each side has an edge position of 1.2 px plus a wave (1.3 px amplitude, about 40 px long, and a finer 0.6 px one), the corners are rounded by 2 to 4 px, and one to three chips of radius 2.5 to 5 px are bitten out. The alpha is the antialiased result. The polygon `clip-path` is gone.
 
-The darkest interior pixel (8 px from the edge) has a luminance of at least 0.30, so ink at 0.012 has a ratio of at least 5.5 to 1. A test paints all twelve variants and measures it (P3.3).
+The darkest interior pixel (8 px from the edge) has a luminance of at least 0.30, so ink at 0.012 has a ratio of at least 5.5 to 1. A test paints all twelve variants and measures it (PM3.3).
 
 Cost: the `page` class is 77k pixels, the coarse noise is sampled from a lattice and the grain is one hash, so a texture takes about 2 to 4 ms. The test takes the median of the twelve and asserts under 5 ms.
 

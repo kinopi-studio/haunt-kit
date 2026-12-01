@@ -24,7 +24,7 @@ const all: { kind: ParchmentKind; index: number; painted: Painted }[] = KINDS.fl
 );
 
 describe('parchment texture (render/parchment.ts)', () => {
-  it('P1.2: the same seed gives the same picture, byte for byte', () => {
+  it('PM1.2: the same seed gives the same picture, byte for byte', () => {
     for (const kind of KINDS) {
       const a = paintParchment(parchmentSeed(kind, 2), kind);
       const b = paintParchment(parchmentSeed(kind, 2), kind);
@@ -33,20 +33,20 @@ describe('parchment texture (render/parchment.ts)', () => {
     }
   });
 
-  it('P1.2: the painter reads no clock, no Math.random and no DOM', () => {
+  it('PM1.2: the painter reads no clock, no Math.random and no DOM', () => {
     const source = readFileSync(join(import.meta.dirname, '../src/render/parchment.ts'), 'utf8');
     const code = source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(code).not.toMatch(/Math\.random|Date\.|performance\.|document\.|window\.|new Image|canvas/i);
   });
 
-  it('P1.3: the six variants of a class are six different pictures', () => {
+  it('PM1.3: the six variants of a class are six different pictures', () => {
     for (const kind of KINDS) {
       const seen = new Set(all.filter((a) => a.kind === kind).map((a) => Buffer.from(a.painted.data).toString('base64').slice(0, 4000) + Buffer.from(a.painted.data.slice(-4000)).toString('base64')));
       expect(seen.size).toBe(PARCHMENT_VARIANTS);
     }
   });
 
-  it('P1.1: the picture is uneven: the middle varies in tone, with foxing and fibres, and is not one cream', () => {
+  it('PM1.1: the picture is uneven: the middle varies in tone, with foxing and fibres, and is not one cream', () => {
     for (const { painted, kind, index } of all) {
       const values: number[] = [];
       for (let i = 0; i < painted.width * painted.height; i++) if (depth(painted, i) > 12) values.push(lum(painted, i));
@@ -60,7 +60,7 @@ describe('parchment texture (render/parchment.ts)', () => {
     }
   });
 
-  it('P1.4: painting one texture takes under 5 ms (median of the twelve)', () => {
+  it('PM1.4: painting one texture takes under 5 ms (median of the twelve)', () => {
     // Warm the JIT as a page would have after its first picture, then time every variant.
     paintParchment(parchmentSeed('page', 99), 'page');
     const times = all.map(({ kind, index }) => {
@@ -71,7 +71,7 @@ describe('parchment texture (render/parchment.ts)', () => {
     expect(times[Math.floor(times.length / 2)]!).toBeLessThan(5);
   });
 
-  it('P1.8: the edge darkens toward the border: the outer 4 px are at least 15 percent darker than the middle', () => {
+  it('PM1.8: the edge darkens toward the border: the outer 4 px are at least 15 percent darker than the middle', () => {
     for (const { painted, kind, index } of all) {
       let edge = 0;
       let edges = 0;
@@ -88,7 +88,7 @@ describe('parchment texture (render/parchment.ts)', () => {
     }
   });
 
-  it('P1.6: the silhouette is a soft wavy edge with chips: the edge line moves by 1 to 6 px along a side, and it is antialiased, not a zig-zag', () => {
+  it('PM1.6: the silhouette is a soft wavy edge with chips: the edge line moves by 1 to 6 px along a side, and it is antialiased, not a zig-zag', () => {
     for (const { painted, kind, index } of all) {
       const { width: w, height: h, data } = painted;
       // The depth at which each column of the top side becomes opaque.
@@ -114,7 +114,7 @@ describe('parchment texture (render/parchment.ts)', () => {
     }
   });
 
-  it('P1.6: a chip is bitten out of the edge on at least one side of every picture', () => {
+  it('PM1.6: a chip is bitten out of the edge on at least one side of every picture', () => {
     for (const { painted, kind, index } of all) {
       const { width: w, height: h, data } = painted;
       let deepest = 0;
@@ -129,7 +129,7 @@ describe('parchment texture (render/parchment.ts)', () => {
     }
   });
 
-  it('P3.3: the darkest interior pixel (8 px or more from the edge) is light enough for ink of 0.012 to have 5 to 1', () => {
+  it('PM3.3: the darkest interior pixel (8 px or more from the edge) is light enough for ink of 0.012 to have 5 to 1', () => {
     for (const { painted, kind, index } of all) {
       let darkest = 1;
       for (let i = 0; i < painted.width * painted.height; i++) if (depth(painted, i) >= 8) darkest = Math.min(darkest, lum(painted, i));

@@ -16,7 +16,7 @@ describe('the art-pass spec and the steering file', () => {
   });
 
   it('A9.8: game-feel.md has the art rules: layers, light, materials, silhouettes, paper, motion, reduced motion', () => {
-    for (const phrase of ['## Art rules', 'light map', 'post layer', 'one stroke weight', 'feTurbulence', 'prefers-reduced-motion', 'Wisp I', 'Math.random']) {
+    for (const phrase of ['## Art rules', 'light map', 'post layer', 'one stroke weight', 'parchment', 'prefers-reduced-motion', 'Wisp I', 'Math.random']) {
       expect(steering, phrase).toContain(phrase);
     }
   });
