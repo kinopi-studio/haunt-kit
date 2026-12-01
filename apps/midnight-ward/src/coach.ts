@@ -182,7 +182,7 @@ export function coachStep(level: LevelDef, input: CoachInput): CoachStep | null 
     const wanted = hint.items.find((i) => i.type === selection.type && !pieceAt(plan, i.x, i.y));
     return wanted
       ? step(`tile-${wanted.type}`, wanted.text, { kind: 'tile', x: wanted.x, y: wanted.y })
-      : step('tile', 'Tap a floor tile. The dotted diamond shows how far it reaches.', null);
+      : step('tile', 'Tap a floor tile. The chalk loops show how far it reaches.', null);
   }
 
   for (const type of itemTypes(level)) {

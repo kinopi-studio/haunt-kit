@@ -166,7 +166,7 @@ describe('first-night: affordances', () => {
     // The salt in hand, a wall.
     q('[data-tool="salt"]').click();
     tapTile(0, 0);
-    expect(whisper().textContent).toBe('Salt goes on bare floor. Tap a glowing tile.');
+    expect(whisper().textContent).toBe('Salt goes on bare floor. Tap a chalked tile.');
     // The salt in hand, a spec page.
     q('.hk-spec[data-actor="wisp"] .hk-txt').click();
     expect(whisper().textContent).toBe('That page takes cards. Tap a tile on the board.');

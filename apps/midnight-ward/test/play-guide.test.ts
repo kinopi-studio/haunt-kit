@@ -114,7 +114,7 @@ describe('first-night: the guided Prologue', () => {
     ]);
     expect(SAY.ring).toBe('Ring midnight with nothing placed, and watch.');
     expect(SAY.salt).toBe('Salt blocks a ghost. Tap the salt.');
-    expect(SAY.tile).toBe('Now tap a glowing tile.');
+    expect(SAY.tile).toBe('Now tap a chalked tile.');
     expect(SAY.again).toBe('Ring midnight again.');
   });
 

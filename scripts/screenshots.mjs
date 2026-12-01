@@ -804,7 +804,7 @@ async function fullGame(browser, base, view) {
     for (const e of errors) fail(`${view.name}: console error: ${e}`);
     await context.close();
   }
-  // The third hint on an empty Night II board: a glowing tile, with the ghost's words above the tray.
+  // The third hint on an empty Night II board: a chalked tile, with the ghost's words above the tray.
   if (view.desktop) {
     const { page, context, errors } = await open(browser, view, `${base}/#/night/night2`);
     await page.waitForSelector('canvas#room');

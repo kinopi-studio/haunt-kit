@@ -32,7 +32,7 @@ describe('coach', () => {
     expect(LEVELS.filter(hasCoach).map((l) => l.id)).toEqual(['prologue', 'night1', 'night2', 'night3']);
   });
 
-  it('M7.2: the Prologue steps point at the salt, then the glowing tile, then the ring button', () => {
+  it('M7.2: the Prologue steps point at the salt, then the chalked tile, then the ring bell', () => {
     const empty = freshPlan(PROLOGUE);
     expect(target(PROLOGUE, plan({ plan: empty }))).toEqual({ kind: 'tool', type: 'salt' });
     const salt: Selection = { kind: 'item', type: 'salt' };
@@ -41,7 +41,7 @@ describe('coach', () => {
     expect(target(PROLOGUE, plan({ plan: placed }))).toEqual({ kind: 'ring' });
   });
 
-  it('M7.2: Night I steps point at the bell, its tile, a card, its slot, the second card, its slot, then the ring button', () => {
+  it('M7.2: Night I steps point at the bell, its tile, a card, its slot, the second card, its slot, then the ring bell', () => {
     let p = freshPlan(NIGHT_1);
     const steps: unknown[] = [];
     steps.push(target(NIGHT_1, plan({ plan: p })));

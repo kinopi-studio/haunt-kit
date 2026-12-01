@@ -109,13 +109,18 @@ describe('object-ui: Ring midnight is a real object', () => {
     expect(body).not.toMatch(/grayscale/);
   });
 
-  it('O2.5: it is the strongest object of the screen: a drawing of at least 56 by 64 px, a target of at least 44 px, and the amber focus outline', () => {
+  it('O2.5: it is the strongest object of the screen: a drawing 72 to 88 px tall on a desk and at least 56 px on a phone, a target of at least 44 px, and the amber focus outline', () => {
     const art = rule('.bell-art');
-    expect(Number(/width: (\d+)px/.exec(art)![1])).toBeGreaterThanOrEqual(56);
-    expect(Number(/height: (\d+)px/.exec(art)![1])).toBeGreaterThanOrEqual(64);
+    expect(Number(/height: (\d+)px/.exec(art)![1])).toBeGreaterThanOrEqual(72);
+    expect(Number(/height: (\d+)px/.exec(art)![1])).toBeLessThanOrEqual(88);
+    expect(Number(/width: (\d+)px/.exec(art)![1])).toBeGreaterThanOrEqual(64);
+    const phone = css.slice(css.indexOf('@media (max-width: 860px) {'));
+    const phoneArt = /\n  \.bell-art \{ width: (\d+)px; height: (\d+)px; \}/.exec(phone)!;
+    expect(Number(phoneArt[2])).toBeGreaterThanOrEqual(56);
+    expect(Number(/font-size: (\d+)px/.exec(rule('.bell-label'))![1])).toBeGreaterThanOrEqual(20);
     const body = rule('.bell-object');
     expect(body).toMatch(/min-width: 44px/);
-    expect(Number(/min-height: (\d+)px/.exec(body)![1])).toBeGreaterThanOrEqual(44);
+    expect(Number(/min-height: (\d+)px/.exec(body)![1])).toBeGreaterThanOrEqual(72);
     expect(css).toMatch(/button:focus-visible, a:focus-visible[^{]*\{ outline: 2px solid var\(--amber\); outline-offset: 2px/);
     // No other drawing of a control on the play screen is as large: the icons are 18 to 28 px.
     for (const selector of ['.ink svg', '.tool svg', '.toggle .icon, .toggle .icon svg']) expect(Number(/width: (\d+)px/.exec(rule(selector))![1]), selector).toBeLessThan(56);

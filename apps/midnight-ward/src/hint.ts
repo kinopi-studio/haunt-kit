@@ -14,7 +14,7 @@ import type { PlacedItem } from './vocab';
 /** The most hints a night gives. */
 export const MAX_HINTS = 3;
 
-/** Where the hint points. The screen turns it into a glowing tile, a pulsing card or button. */
+/** Where the hint points. The screen turns it into a chalked tile, a pulsing card or the bell. */
 export type HintTarget =
   /** A tile of the board. `take` is true when the item on it should be picked up; otherwise `item` is the item to put there. */
   | { kind: 'tile'; x: number; y: number; item: PlacedItem; take: boolean }
@@ -133,7 +133,7 @@ export function hintFor(level: LevelDef, plan: Plan, step: number, registry: Reg
     const moved = mine.items.some((p) => p.type === missingItem.type && !best.items.some((s) => same(p, s)));
     return {
       step: 3,
-      text: `${moved ? 'Move the' : 'Put the'} ${label} on the glowing tile: column ${missingItem.x + 1}, row ${missingItem.y + 1}. A surviving setup has it there.`,
+      text: `${moved ? 'Move the' : 'Put the'} ${label} on the chalked tile: column ${missingItem.x + 1}, row ${missingItem.y + 1}. A surviving setup has it there.`,
       target: { kind: 'tile', x: missingItem.x, y: missingItem.y, item: missingItem.type, take: false },
     };
   }

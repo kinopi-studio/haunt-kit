@@ -72,7 +72,7 @@ export interface Hit {
   /** Id of the actor under the point. */
   actor: string | null;
   /**
-   * The floor tile under the point, whatever stands there: a tall sprite hides the floor behind it, but the glowing tile that the player
+   * The floor tile under the point, whatever stands there: a tall sprite hides the floor behind it, but the chalked tile that the player
    * taps is the floor they see. An item is put down on this tile (first-night F5.1). Left out, it is `tile`.
    */
   floor?: Tile | null;

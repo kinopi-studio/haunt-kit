@@ -50,7 +50,7 @@ describe('coach', () => {
     expect(pulsing()).toEqual([]);
   });
 
-  it('M7.2: the Prologue coach points at the salt, then at the glowing tile, then at the Ring button', () => {
+  it('M7.2: the Prologue coach points at the salt, then at the chalked tile, then at the Ring bell', () => {
     open('prologue');
     expect(q('.coach .text').textContent).toContain('Pick up the salt');
     expect(pulsing()).toEqual(['salt']);

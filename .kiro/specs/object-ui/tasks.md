@@ -59,3 +59,9 @@ Run the tests and the build after each task, fix failures, tick the box, and com
 - [x] 12.1 Look at it, fix it, look again
   - `pnpm build`, `pnpm screenshots` for every Midnight Ward and first-night shot; for each control ask whether a player would say it was generated; list every remaining box, gradient, glow or even-stroke icon and fix it; at least twice; save the shots and update `manifest.json`; fill the before and after table of the design; `pnpm build`, `pnpm test`, `pnpm verify`, `pnpm perf` and `node scripts/new-player.mjs` pass.
   - _Requirements: O9.4, O9.5, O9.6_
+
+- [x] 13.1 Words that match the look, and a bell that leads
+  - `guide.ts`, `coach.ts`, `hint.ts`, `screens/play.ts`: the sentences say `chalked tile` and `chalk loops` instead of `glowing tile` and `dotted diamond`; the sentence tests follow.
+  - `styles.css`: Ring midnight is 80 px of bell on a desk (71 px wide, label at 21 px) and 64 px on a phone, beside its paper label; hover tilt, press swing, disabled lying down, the name and the focus are as they were.
+  - Tests: the guide, coach, plan and first-night tests that pin the sentence; `object-ui.test.ts` O2.5 for the sizes.
+  - _Requirements: O2.5, O5.1, O8.1_

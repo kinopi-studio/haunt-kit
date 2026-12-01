@@ -50,7 +50,7 @@ describe('first-night: the guide', () => {
     expect(at({ read: true })).toMatchObject({ text: 'Ring midnight with nothing placed, and watch.', aim: { kind: 'ring' }, spot: 'aim' });
     expect(at({ phase: 'lost', losses: 1 })).toMatchObject({ aim: { kind: 'retry' }, spot: 'verdict' });
     expect(at({ read: true, losses: 1 })).toMatchObject({ text: 'Salt blocks a ghost. Tap the salt.', aim: { kind: 'tool', type: 'salt' }, spot: 'aim' });
-    expect(at({ read: true, losses: 1, selection: salt })).toMatchObject({ text: 'Now tap a glowing tile.', aim: { kind: 'tile', x: 4, y: 3 }, spot: 'board' });
+    expect(at({ read: true, losses: 1, selection: salt })).toMatchObject({ text: 'Now tap a chalked tile.', aim: { kind: 'tile', x: 4, y: 3 }, spot: 'board' });
     expect(at({ read: true, losses: 1, plan: withSalt(4, 3) })).toMatchObject({ text: 'Ring midnight again.', aim: { kind: 'ring' }, spot: 'aim' });
     expect(at({ phase: 'won', losses: 1 })).toMatchObject({ aim: { kind: 'next' }, spot: 'verdict' });
   });

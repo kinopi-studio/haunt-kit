@@ -847,7 +847,7 @@ class PlayScreen implements Screen {
     if (sel?.kind !== 'item') return false;
     const next = placeItem(this.level, this.plan, sel.type, x, y);
     if (!next) {
-      this.whisper(pieceAt(this.plan, x, y) ? 'That tile is taken. Tap a glowing tile.' : `${ITEM_LABEL[sel.type] ?? sel.type} goes on bare floor. Tap a glowing tile.`);
+      this.whisper(pieceAt(this.plan, x, y) ? 'That tile is taken. Tap a chalked tile.' : `${ITEM_LABEL[sel.type] ?? sel.type} goes on bare floor. Tap a chalked tile.`);
       return false;
     }
     this.plan = next;

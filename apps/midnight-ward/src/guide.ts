@@ -63,7 +63,7 @@ export const SAY = {
   lost: 'The note names the line that did it. Fix the plan, then ring again.',
   lostAgain: 'Not there. Follow the footprints, and put the salt where they pass through the gap.',
   salt: 'Salt blocks a ghost. Tap the salt.',
-  tile: 'Now tap a glowing tile.',
+  tile: 'Now tap a chalked tile.',
   again: 'Ring midnight again.',
   ringFirst: 'Ring midnight and watch.',
   dawn: `Dawn. The three seals, left to right: ${joinSeals()}.`,
