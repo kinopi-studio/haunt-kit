@@ -309,7 +309,7 @@ describe('object-ui: marks, ink circles and no glow', () => {
       const irregular = /\//.test(radius) || /^var\(--blob-[a-d]\)$/.test(radius);
       expect(radius === '0' || irregular, `border-radius: ${radius}`).toBe(true);
     }
-    expect(css).toMatch(/--blob-a: 46% 54% 50% 50% \/ 54% 46% 52% 48%;/);
+    expect(css).toMatch(/--blob-a: 40% 60% 55% 45% \/ 58% 42% 56% 44%;/);
     // The guide's ring is the one exception that this task does not touch (object-ui task 7 draws it by hand).
   });
 
@@ -658,5 +658,52 @@ describe('object-ui: engraved icons', () => {
       expect(toggle.button.getAttribute('aria-pressed')).toBe('false');
     }
     expect([sound.button.getAttribute('aria-label'), music.button.getAttribute('aria-label')]).toEqual(['Sound', 'Music']);
+  });
+});
+
+describe('object-ui: paper has hand-made edges', () => {
+  const rules = (): { selector: string; body: string }[] => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim(), body: m[2]! }));
+
+  it('O3.2: every paper uses one of the six edges, and no paper is clipped by the old single deckle', () => {
+    expect(css).not.toMatch(/--deckle/);
+    const clipped = rules().filter((r) => /clip-path:\s*var\(--edge/.test(r.body)).map((r) => r.selector);
+    for (const paper of ['.slip::before', '.folio', '.card', '.verdict', '.journal-page', '.idea', '.draw-ledger', '.play .hk-spec', '.bell-label::before']) {
+      expect(clipped, paper).toContain(paper);
+    }
+    // Every `--edge` that a rule sets is one of the six.
+    for (const m of css.matchAll(/--edge: var\(--edge-(\d)\)/g)) expect(Number(m[1])).toBeLessThanOrEqual(5);
+    for (const m of css.matchAll(/clip-path:\s*var\(--edge-(\d)\)/g)) expect(Number(m[1])).toBeLessThanOrEqual(5);
+  });
+
+  it('O3.2: the pages, the cards and the slips take their edge from their position, so that it is fixed and no two neighbours are cut alike', () => {
+    const folioEdges = [...css.matchAll(/\.folios li:nth-child\((\d)\) \.folio \{ --tilt: (-?[\d.]+)deg; --edge: var\(--edge-(\d)\); \}/g)].map((m) => m[3]);
+    expect(folioEdges).toHaveLength(6);
+    folioEdges.forEach((edge, i) => expect(edge, `folio ${i + 1}`).not.toBe(folioEdges[i - 1]));
+    const cardEdges = [...css.matchAll(/\.card\[data-card="(\d)"\] \{ --tilt: (-?[\d.]+)deg; --edge: var\(--edge-(\d)\); \}/g)].map((m) => m[3]);
+    expect(new Set(cardEdges).size).toBe(4);
+    expect(css).toContain('.play .hk-spec:nth-child(3n+2) { --edge: var(--edge-2); }');
+    // The torn edges are for the notes in the margin: the hint, the whisper and the note.
+    expect(css).toMatch(/\.hint \{[^}]*--edge: var\(--edge-4\)/);
+    expect(css).toMatch(/\.whisper \.slip \{[^}]*--edge: var\(--edge-5\)/);
+  });
+
+  it('O3.2: every paper is tilted by at most 1.2 degrees, and by a fixed angle', () => {
+    const tilts = [...css.matchAll(/--tilt:\s*(-?[\d.]+)deg/g)].map((m) => Math.abs(Number(m[1])));
+    expect(tilts.length).toBeGreaterThan(12);
+    for (const tilt of tilts) expect(tilt).toBeLessThanOrEqual(1.2);
+    // Papers that are tilted by a rule of their own (not --tilt): the diary page, the idea strips and the label of the bell.
+    for (const selector of ['.journal-page', '.idea:nth-child(odd)', '.idea:nth-child(even)', '.bell-label']) {
+      const body = rules().find((r) => r.selector === selector)!.body;
+      expect(Math.abs(Number(/rotate\((-?[\d.]+)deg\)/.exec(body)![1])), selector).toBeLessThanOrEqual(1.2);
+    }
+    // No paper takes its tilt from a random number.
+    expect(read('apps/midnight-ward/src/styles.css')).not.toMatch(/random/);
+  });
+
+  it('O3.5: the edges and the tilts are the same on every visit: the page does not set them with a script', () => {
+    for (const file of ['play.ts', 'levels.ts', 'ending.ts', 'title.ts', 'dom.ts', 'editor.ts', 'drawn.ts']) {
+      const source = read(`apps/midnight-ward/src/screens/${file}`);
+      expect(source, file).not.toMatch(/Math\.random|--tilt|--edge/);
+    }
   });
 });

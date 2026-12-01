@@ -42,7 +42,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: two weights, hatching on the big icons, seeded wobble within 0.3, pips as candles and ticks that differ by shape, the bells of the clock.
   - _Requirements: O6.1, O6.2, O6.3, O6.4, O6.5, O6.6_
 
-- [ ] 9.1 Paper edges and tilts
+- [x] 9.1 Paper edges and tilts
   - `styles.css`: `--edge-N` picked by position, every tilt within 1.2 degrees, every paper uses an edge, no uniform radius.
   - Tests: edges per paper, tilts, radii.
   - _Requirements: O3.1, O3.2, O3.3_

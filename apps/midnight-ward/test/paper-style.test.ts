@@ -58,17 +58,19 @@ describe('paper', () => {
     expect(stain.svg).toContain('feTurbulence');
     expect(noise.svg).toMatch(/baseFrequency='0\.8'/);
     expect(stain.svg).toMatch(/baseFrequency='0\.011'/);
-    const surface = css.slice(css.indexOf('--paper-surface:'), css.indexOf('--deckle:'));
+    const surface = css.slice(css.indexOf('--paper-surface:'), css.indexOf('/* The six edges of the paper'));
     expect(surface).toContain('var(--paper-noise)');
     expect(surface).toContain('var(--paper-stain)');
     expect(surface).toContain('repeating-linear-gradient(to bottom');
     // An uneven edge: a polygon of many points, a few pixels off the straight line.
-    const deckle = variable('--deckle');
-    expect(deckle.startsWith('polygon(')).toBe(true);
-    expect(deckle.split(',').length).toBeGreaterThan(40);
+    for (const edge of ['--edge-0', '--edge-1', '--edge-2', '--edge-3', '--edge-4', '--edge-5']) {
+      const polygon = variable(edge);
+      expect(polygon.startsWith('polygon('), edge).toBe(true);
+      expect(polygon.split(',').length, edge).toBeGreaterThan(40);
+    }
     // Cards and pages use all of it.
-    expect(css).toMatch(/\.card \{[^}]*background: var\(--paper-surface\)[^}]*clip-path: var\(--deckle\)/);
-    expect(css).toMatch(/\.play \.hk-spec \{[^}]*clip-path: var\(--deckle\)[^}]*background: var\(--paper-surface\)/);
+    expect(css).toMatch(/\.card \{[^}]*background: var\(--paper-surface\)[^}]*clip-path: var\(--edge, var\(--edge-0\)\)/);
+    expect(css).toMatch(/\.play \.hk-spec \{[^}]*clip-path: var\(--edge, var\(--edge-1\)\)[^}]*background: var\(--paper-surface\)/);
     // The curled page corner: the kit's corner triangle, restyled as a folded corner with a shadow.
     expect(css).toMatch(/\.play \.hk-spec::after \{[^}]*drop-shadow/);
     // The shadow is on the container, because a clip-path would cut the paper's own.
@@ -83,10 +85,10 @@ describe('paper', () => {
 
   it('A6.3: a card is tilted a little, a different way for each, and lifts on hover and on keyboard focus, then settles', () => {
     expect(css).toMatch(/\.card \{[^}]*transform: rotate\(var\(--tilt, 0deg\)\)[^}]*transition: transform \.16s/);
-    const tilts = [...css.matchAll(/\.card\[data-card="\d"\] \{ --tilt: (-?[\d.]+)deg; \}/g)].map((m) => Number(m[1]));
+    const tilts = [...css.matchAll(/\.card\[data-card="\d"\] \{ --tilt: (-?[\d.]+)deg; --edge: var\(--edge-\d\); \}/g)].map((m) => Number(m[1]));
     expect(tilts.length).toBeGreaterThanOrEqual(3);
     expect(new Set(tilts).size).toBe(tilts.length);
-    for (const t of tilts) expect(Math.abs(t)).toBeLessThanOrEqual(2);
+    for (const t of tilts) expect(Math.abs(t)).toBeLessThanOrEqual(1.2);
     expect(css).toMatch(/\.card:hover:not\(:disabled\), \.card:focus-visible \{ transform: translateY\(-4px\) rotate\(0deg\) scale\(1\.025\)/);
     expect(css).toMatch(/\.card:active:not\(:disabled\) \{ transform: translateY\(0\)/);
     expect(css).toMatch(/\.play \.hk-spec:hover \{ transform: translateY\(-2px\)/);

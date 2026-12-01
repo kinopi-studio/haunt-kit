@@ -338,7 +338,7 @@ describe('ui-craft: slips, the hint and the tray', () => {
     expect(block).toMatch(/width: min\(var\(--board-w, 100%\), 640px, 100%\)/);
     expect(Math.abs(Number(/--tilt: (-?[\d.]+)deg/.exec(block)![1]))).toBeLessThanOrEqual(1.2);
     expect(rule('.slip::before')).toMatch(/var\(--paper-surface\)/);
-    expect(rule('.slip::before')).toMatch(/clip-path: var\(--deckle\)/);
+    expect(rule('.slip::before')).toMatch(/clip-path: var\(--edge, var\(--edge-0\)\)/);
     screen.destroy();
   });
 
@@ -475,7 +475,7 @@ describe('ui-craft: ledger entries and the diary', () => {
   it('U4.6: the outcome is ruled paper written in ink: the paper surface, a 23 px line height that sits on the ruled lines, no left border', () => {
     const verdict = rule('.verdict');
     expect(verdict).toContain('background: var(--paper-surface)');
-    expect(verdict).toContain('clip-path: var(--deckle)');
+    expect(verdict).toContain('clip-path: var(--edge-2)');
     expect(verdict).toMatch(/line-height: 23px/);
     expect(verdict).not.toMatch(/border/);
     expect(rule('.verdict .head')).toMatch(/line-height: 46px/);

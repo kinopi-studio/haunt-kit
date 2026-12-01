@@ -30,7 +30,6 @@
     radial-gradient(140% 90% at 18% 0%, rgba(255, 252, 235, .55), transparent 62%),
     radial-gradient(90% 80% at 100% 100%, rgba(150, 105, 45, .16), transparent 70%),
     var(--paper);
-  --deckle: polygon(0% 3px, 5% 3px, 10% 3px, 15% 1px, 20% 1px, 25% 3px, 30% 1px, 35% 0px, 40% 3px, 45% 2px, 50% 1px, 55% 0px, 60% 0px, 65% 3px, 70% 3px, 75% 1px, 80% 0px, 85% 0px, 90% 0px, 95% 0px, 100% 1px, calc(100% - 1px) 8%, calc(100% - 0px) 21%, calc(100% - 3px) 34%, calc(100% - 2px) 47%, calc(100% - 3px) 60%, calc(100% - 1px) 73%, calc(100% - 1px) 86%, calc(100% - 2px) 99%, 100% calc(100% - 3px), 95% calc(100% - 0px), 90% calc(100% - 0px), 85% calc(100% - 3px), 80% calc(100% - 2px), 75% calc(100% - 3px), 70% calc(100% - 0px), 65% calc(100% - 2px), 60% calc(100% - 2px), 55% calc(100% - 1px), 50% calc(100% - 2px), 45% calc(100% - 0px), 40% calc(100% - 0px), 35% calc(100% - 0px), 30% calc(100% - 3px), 25% calc(100% - 0px), 20% calc(100% - 2px), 15% calc(100% - 3px), 10% calc(100% - 0px), 5% calc(100% - 0px), 0% calc(100% - 0px), 1px 92%, 1px 79%, 0px 66%, 3px 53%, 3px 40%, 3px 27%, 3px 14%, 0px 1%);
   /* The six edges of the paper (object-ui O3.1): four deckled and two torn, from the seeds of screens/hand.ts. `node scripts/gen-marks.mjs --write` makes them, and a test makes them again. */
   /* edges:begin */
   --edge-0: polygon(0% 2px, 5% 2px, 10% 2px, 15% 2px, 20% 3px, 25% 2px, 30% 0px, 35% 2px, 40% 2px, 45% 1px, 50% 1px, 55% 3px, 60% 1px, 65% 2px, 70% 2px, 75% 0px, 80% 0px, 85% 1px, 90% 1px, 95% 1px, 100% 2px, 100% 7%, calc(100% - 2px) 21%, calc(100% - 2px) 36%, calc(100% - 1px) 50%, calc(100% - 3px) 64%, calc(100% - 3px) 79%, calc(100% - 3px) 93%, 95% calc(100% - 1px), 90% calc(100% - 2px), 85% calc(100% - 1px), 80% 100%, 75% calc(100% - 2px), 70% calc(100% - 3px), 65% calc(100% - 1px), 60% 100%, 55% calc(100% - 2px), 50% calc(100% - 1px), 45% calc(100% - 2px), 40% calc(100% - 2px), 35% calc(100% - 3px), 30% 100%, 25% calc(100% - 3px), 20% calc(100% - 3px), 15% calc(100% - 1px), 10% 100%, 5% 100%, 0% calc(100% - 3px), 0% calc(100% - 1px), 2px 93%, 1px 79%, 2px 64%, 2px 50%, 0px 36%, 2px 21%, 0px 7%);
@@ -78,7 +77,7 @@
   /* The spacing scale: inside a group, between neighbours, between groups, between regions. */
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 32px;
   /* The only rounded shapes (object-ui O3.3): irregular ellipses, like the wax of a seal. Nothing has one radius. */
-  --blob-a: 46% 54% 50% 50% / 54% 46% 52% 48%; --blob-b: 52% 48% 54% 46% / 46% 54% 48% 52%; --blob-c: 48% 52% 46% 54% / 52% 48% 55% 45%; --blob-d: 54% 46% 50% 50% / 48% 52% 46% 54%;
+  --blob-a: 40% 60% 55% 45% / 58% 42% 56% 44%; --blob-b: 58% 42% 44% 56% / 44% 56% 60% 40%; --blob-c: 46% 54% 38% 62% / 55% 45% 58% 42%; --blob-d: 60% 40% 52% 48% / 42% 58% 46% 54%;
   color-scheme: dark;
 }
 
@@ -205,7 +204,7 @@ button { font: inherit; }
 .num { font-family: var(--font-mono); font-size: .86em; letter-spacing: 0; }
 /* A slip of paper: the paper is a layer behind, so that the shadow of the slip is not cut by the paper's uneven edge. */
 .slip { position: relative; isolation: isolate; color: var(--ink-paper); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); transform: rotate(var(--tilt, -.6deg)); }
-.slip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper-surface); clip-path: var(--deckle); }
+.slip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper-surface); clip-path: var(--edge, var(--edge-0)); }
 
 button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:focus-visible, .ink-seal:focus-visible, .folio:focus-visible, .seals:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
@@ -263,18 +262,18 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .nights-sub { text-align: center; font-style: italic; font-size: clamp(16px, 1.6vw, 20px); color: var(--parchment); opacity: .86; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
 .folios { list-style: none; margin: 8px 0 0; padding: 14px 6px 20px; display: grid; gap: 34px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .6)); }
 .folios li { display: block; }
-.folios li:nth-child(1) .folio { --tilt: -1.8deg; }
-.folios li:nth-child(2) .folio { --tilt: 1.1deg; }
-.folios li:nth-child(3) .folio { --tilt: -0.7deg; }
-.folios li:nth-child(4) .folio { --tilt: 1.5deg; }
-.folios li:nth-child(5) .folio { --tilt: -1.2deg; }
-.folios li:nth-child(6) .folio { --tilt: 0.8deg; }
+.folios li:nth-child(1) .folio { --tilt: -1.2deg; --edge: var(--edge-0); }
+.folios li:nth-child(2) .folio { --tilt: 1deg; --edge: var(--edge-2); }
+.folios li:nth-child(3) .folio { --tilt: -0.7deg; --edge: var(--edge-1); }
+.folios li:nth-child(4) .folio { --tilt: 1.2deg; --edge: var(--edge-3); }
+.folios li:nth-child(5) .folio { --tilt: -1deg; --edge: var(--edge-4); }
+.folios li:nth-child(6) .folio { --tilt: 0.8deg; --edge: var(--edge-5); }
 .folio {
   /* Six rows: the label, the numeral, the idea, the lesson, a drawing area of its own (at least 88 px tall), and the state. The drawing
      is in its row, so that it can never lie over the text. */
   position: relative; display: grid; grid-template-rows: auto auto auto auto minmax(88px, 1fr) auto auto; align-content: start; gap: 10px; height: 100%; min-height: clamp(320px, 46vh, 440px); padding: 26px 26px 22px;
   color: var(--ink-paper); text-decoration: none; border-radius: 0;
-  background: var(--paper-surface); clip-path: var(--deckle);
+  background: var(--paper-surface); clip-path: var(--edge, var(--edge-0));
   transform: rotate(var(--tilt, 0deg)); transition: transform .2s ease-out, filter .2s ease-out;
 }
 .folio:hover, .folio:focus-visible { transform: translateY(-8px) rotate(0deg) scale(1.03); }
@@ -300,7 +299,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
    The two differ in shape and not only in colour. The words are in the page for assistive technology (.folio-state). */
 .folio-stamp {
   position: absolute; top: 14px; right: 16px; width: 46px; height: 46px; display: grid; place-items: center; transform: rotate(8deg);
-  color: #3c2008; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
+  color: #3c2008; border-radius: var(--blob-a);
   background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
   box-shadow: inset 0 0 0 3px rgba(80, 44, 12, .5), inset 2px 3px 4px rgba(255, 232, 190, .45), 0 3px 4px rgba(0, 0, 0, .45);
 }
@@ -311,7 +310,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
    Locked is a dashed ring with a padlock, open a solid ring with a star, beaten lit wax with the star. 36 px, 44 px for a touch. */
 .folios > li { position: relative; }
 .folios .challenge-seal {
-  position: absolute; right: 22px; bottom: 50px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; box-sizing: border-box; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
+  position: absolute; right: 22px; bottom: 50px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; box-sizing: border-box; border-radius: var(--blob-a);
   color: #3d2900; text-decoration: none; transform: rotate(6deg); transition: transform .15s ease-out;
 }
 .folios .challenge-seal svg { width: 20px; height: 20px; }
@@ -324,7 +323,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .folios .challenge-seal.open:hover, .folios .challenge-seal.earned:hover { transform: rotate(0deg) scale(1.08); }
 /* The ink seal of a night, the quill beside the challenge seal: the same three shapes (dashed with a padlock, a ring, lit wax). */
 .folios .ink-seal {
-  position: absolute; left: 16px; bottom: 92px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; box-sizing: border-box; border-radius: 52% 48% 54% 46% / 46% 54% 48% 52%;
+  position: absolute; left: 16px; bottom: 92px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; box-sizing: border-box; border-radius: var(--blob-b);
   color: #3d2900; text-decoration: none; transform: rotate(-5deg); transition: transform .15s ease-out;
 }
 .folios .ink-seal svg { width: 20px; height: 20px; }
@@ -356,7 +355,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
    so that it lines up with the row's left edge and cannot run out of the page it sits on. */
 .seals { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .seals .seal { position: static; display: grid; place-items: center; }
-.seal .wax { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%; }
+.seal .wax { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--blob-a); }
 .seal .wax svg { width: 18px; height: 18px; }
 .seal.earned .wax {
   color: #3c2008; background: radial-gradient(circle at 34% 28%, #f0c27a 0 7%, #c98a36 40%, #86521a 80%, #5b3410);
@@ -390,7 +389,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 
 /* The tutorial: a slip of paper tucked under the board, in italic ink, with a small cross to fold it away. As wide as the frame of the
    board (--board-w, set by fit()), never wider than 640 px, and tall enough for two lines so that the board does not jump when a step is shorter. */
-.coach { --tilt: -.5deg; position: relative; z-index: 2; display: block; width: min(var(--board-w, 100%), 640px, 100%); margin: -4px auto 0; padding: 12px 44px 12px 22px; min-height: calc(2.6em + 24px); font-style: italic; font-size: 16px; line-height: 1.3; }
+.coach { --tilt: -.5deg; --edge: var(--edge-1); position: relative; z-index: 2; display: block; width: min(var(--board-w, 100%), 640px, 100%); margin: -4px auto 0; padding: 12px 44px 12px 22px; min-height: calc(2.6em + 24px); font-style: italic; font-size: 16px; line-height: 1.3; }
 .coach[hidden] { display: none; }
 .coach .text { margin: 0; text-wrap: pretty; }
 .coach .fold svg { width: 18px; height: 18px; display: block; }
@@ -413,9 +412,13 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .nights-more { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; margin: 0; }
 .nights-more a { text-decoration: none; font-style: italic; font-size: 18px; }
 .ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .55)); counter-reset: idea; }
-.idea { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 18px; row-gap: 2px; padding: 12px 20px 12px 18px; color: var(--ink-paper); background: var(--paper-surface); clip-path: var(--deckle); }
+.idea { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 18px; row-gap: 2px; padding: 12px 20px 12px 18px; color: var(--ink-paper); background: var(--paper-surface); clip-path: var(--edge, var(--edge-2)); }
 .idea:nth-child(odd) { transform: rotate(-.35deg); }
 .idea:nth-child(even) { transform: rotate(.3deg); }
+.idea:nth-child(4n+1) { --edge: var(--edge-0); }
+.idea:nth-child(4n+2) { --edge: var(--edge-3); }
+.idea:nth-child(4n+3) { --edge: var(--edge-1); }
+.idea:nth-child(4n) { --edge: var(--edge-4); }
 .idea-head { grid-column: 1; display: flex; align-items: baseline; gap: 10px; }
 .idea h3 { margin: 0; font-weight: 400; font-size: 22px; line-height: 1.1; }
 .idea-night { margin-left: auto; white-space: nowrap; font-family: var(--font-label); font-size: 16px; color: var(--ink-label); }
@@ -434,7 +437,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .journal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at center, rgba(13, 11, 10, .78), rgba(13, 11, 10, .94)); cursor: pointer; animation: journal-in .35s ease-out both; }
 .journal-page {
   position: relative; width: min(520px, 100%); display: grid; gap: 14px; padding: 34px 38px 26px; color: var(--ink-paper); cursor: default;
-  background: var(--paper-surface); clip-path: var(--deckle); transform: rotate(-1deg); filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .7));
+  background: var(--paper-surface); clip-path: var(--edge-3); transform: rotate(-1deg); filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .7));
 }
 .journal-label { margin: 0; font-family: var(--font-label); font-size: 17px; color: var(--ink-label); }
 .journal-line { margin: 0; font-size: 21px; line-height: 1.4; font-style: italic; }
@@ -444,7 +447,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 
 /* The ghost's hint: a small box over the tray, teal because it is the ghost that speaks. It is the only text of it. */
 /* The ghost's hint: a slip like the tutorial's, written in teal ink, because it is the ghost that speaks. It is the only text of it. */
-.hint { --tilt: .5deg; display: grid; gap: 2px; padding: 10px 18px 12px; color: var(--ink-teal-paper); font-style: italic; }
+.hint { --tilt: .5deg; --edge: var(--edge-4); display: grid; gap: 2px; padding: 10px 18px 12px; color: var(--ink-teal-paper); font-style: italic; }
 .hint[hidden] { display: none; }
 .hint .tag { display: inline-flex; align-items: center; gap: var(--s2); color: var(--ink-teal-paper); }
 .hint .tag svg { width: 22px; height: 22px; display: block; }
@@ -512,7 +515,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 /* A whisper: one gentle line on a slip at the foot of the board, for a tap that did nothing (F5.3). It does not take a click. */
 .whisper { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 3; display: flex; justify-content: center; pointer-events: none; padding-inline: var(--s3); }
 .whisper[hidden] { display: none; }
-.whisper .slip { --tilt: .4deg; padding: 8px 20px; font-style: italic; font-size: 16px; line-height: 1.3; text-align: center; text-wrap: balance; max-width: 100%; }
+.whisper .slip { --tilt: .4deg; --edge: var(--edge-5); padding: 8px 20px; font-style: italic; font-size: 16px; line-height: 1.3; text-align: center; text-wrap: balance; max-width: 100%; }
 /* The item in hand, carried by the pointer over the board (F5.1). */
 .carry { position: fixed; left: 0; top: 0; z-index: 60; width: 40px; height: 40px; margin: -34px 0 0 -20px; pointer-events: none; color: var(--parchment); opacity: .9; }
 .carry[hidden] { display: none; }
@@ -567,13 +570,13 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   padding: 8px 12px; font-size: 15px; line-height: 1.3; flex: 1 0 100%; min-height: 44px; cursor: grab; position: relative;
   touch-action: none; user-select: none; -webkit-user-select: none;
   /* Paper: grain, stains and ruled lines over parchment, an uneven edge, and a small tilt that is different for each card. */
-  background: var(--paper-surface); clip-path: var(--deckle);
+  background: var(--paper-surface); clip-path: var(--edge, var(--edge-0));
   transform: rotate(var(--tilt, 0deg)); transition: transform .16s ease-out, filter .16s ease-out;
 }
-.card[data-card="0"] { --tilt: -1.3deg; }
-.card[data-card="1"] { --tilt: 0.9deg; }
-.card[data-card="2"] { --tilt: -0.6deg; }
-.card[data-card="3"] { --tilt: 1.2deg; }
+.card[data-card="0"] { --tilt: -1.2deg; --edge: var(--edge-0); }
+.card[data-card="1"] { --tilt: 0.9deg; --edge: var(--edge-2); }
+.card[data-card="2"] { --tilt: -0.6deg; --edge: var(--edge-1); }
+.card[data-card="3"] { --tilt: 1.1deg; --edge: var(--edge-3); }
 .card:hover:not(:disabled), .card:focus-visible { transform: translateY(-4px) rotate(0deg) scale(1.025); filter: brightness(1.06); }
 .card:active:not(:disabled) { transform: translateY(0) rotate(0deg) scale(.99); transition-duration: .08s; }
 .card .tag { position: absolute; top: 50%; right: 10px; width: 20px; height: 20px; margin-top: -10px; color: var(--ink-label); }
@@ -600,7 +603,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .card.blank.used .word { cursor: pointer; }
 .quill { flex: 0 0 auto; align-self: center; min-width: 44px; min-height: 44px; justify-content: center; }
 .quill svg { width: 24px; height: 24px; }
-.ink-slip { flex: 1 0 100%; --tilt: .3deg; padding: 10px 14px 12px; margin-top: 2px; z-index: 3; }
+.ink-slip { flex: 1 0 100%; --tilt: .3deg; --edge: var(--edge-2); padding: 10px 14px 12px; margin-top: 2px; z-index: 3; }
 .ink-slip .slip-part + .slip-part { margin-top: var(--s1); }
 .ink-slip .slip-title { display: block; font-style: italic; font-size: 14px; color: var(--ink-label); }
 .ink-slip .slip-words { display: flex; flex-wrap: wrap; gap: 0 var(--s2); }
@@ -618,7 +621,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 /* The outcome of a night is an entry in a ledger: ruled paper, written in ink. The text sits on the ruled lines of the paper (23 px apart). */
 .verdict {
   display: grid; font-size: 16px; line-height: 23px; padding: 25px 20px 14px; color: var(--ink-paper); scroll-margin-bottom: 96px;
-  background: var(--paper-surface); clip-path: var(--deckle);
+  background: var(--paper-surface); clip-path: var(--edge-2);
 }
 .verdict:empty { display: none; }
 .verdict p { margin: 0; text-wrap: pretty; }
@@ -773,9 +776,11 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 /* Paper on the desk: the pages of the spec book are cut paper with the same grain, stains, ruled lines and uneven edge as the cards.
    The kit's own styles stay as they are (Scare Cue uses them); these rules are more specific and only change the look. */
 .play .hk-spec {
-  color: var(--ink-paper); border-radius: 0; box-shadow: none; clip-path: var(--deckle); background: var(--paper-surface);
+  color: var(--ink-paper); border-radius: 0; box-shadow: none; clip-path: var(--edge, var(--edge-1)); background: var(--paper-surface);
   transition: transform .18s ease-out, filter .18s ease-out;
 }
+.play .hk-spec:nth-child(3n+2) { --edge: var(--edge-2); }
+.play .hk-spec:nth-child(3n) { --edge: var(--edge-3); }
 .play .hk-spec:hover { transform: translateY(-2px); filter: brightness(1.05); }
 .play .hk-spec.hk-focus .hk-head { background: var(--ink-line-teal) 0 100% / 100% 5px no-repeat; padding-bottom: 6px; }
 .play .hk-spec::after { background: linear-gradient(135deg, #cdb98a 0 46%, #8a7448 49%, rgba(13, 11, 10, .85) 53%); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
@@ -846,7 +851,7 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 
 /* A link that cannot be opened (level-editor): one slip on the desk, a sentence and a way on. */
 .note-screen { max-width: 760px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 22px 20px 58px; display: grid; grid-template-rows: auto 1fr; gap: var(--s3); }
-.note { --tilt: -.4deg; align-self: center; display: grid; gap: var(--s2); padding: 28px 32px 22px; }
+.note { --tilt: -.4deg; --edge: var(--edge-4); align-self: center; display: grid; gap: var(--s2); padding: 28px 32px 22px; }
 .note h2 { font-weight: 400; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; text-wrap: balance; }
 .note-text { font-size: 18px; line-height: 1.4; text-wrap: pretty; }
 .note-ways { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin: var(--s2) 0 0 -6px; }
@@ -877,7 +882,7 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .draw-whisper { min-height: 22px; margin: 0; font-style: italic; font-size: 15px; line-height: 22px; color: var(--ink-quiet); text-wrap: pretty; }
 .draw-side { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
 /* The count is a ledger entry: ruled paper, written in ink. */
-.draw-ledger { display: grid; gap: var(--s1); align-content: start; padding: 24px 20px 14px; font-size: 16px; line-height: 23px; color: var(--ink-paper); background: var(--paper-surface); clip-path: var(--deckle); }
+.draw-ledger { display: grid; gap: var(--s1); align-content: start; padding: 24px 20px 14px; font-size: 16px; line-height: 23px; color: var(--ink-paper); background: var(--paper-surface); clip-path: var(--edge-1); }
 .draw-ledger p { margin: 0; text-wrap: pretty; }
 .draw-ledger .ink { color: var(--ink-label); }
 .draw-ledger .ink:hover:not(:disabled), .draw-ledger .ink:focus-visible { color: var(--ink-paper); }
@@ -901,7 +906,7 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .draw-ledger[aria-busy="true"] .draw-targets, .draw-ledger[aria-busy="true"] .draw-fewest { opacity: .5; }
 .draw-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
 .draw-actions .ink { margin-left: -6px; }
-.draw-link { --tilt: .3deg; padding: 8px 14px; }
+.draw-link { --tilt: .3deg; --edge: var(--edge-3); padding: 8px 14px; }
 .draw-link[hidden] { display: none; }
 .draw-link-field { width: 100%; font: inherit; font-size: 15px; color: var(--ink-paper); background: transparent; border: 0; background: var(--ink-line-label) 0 100% / 100% 4px no-repeat; padding: 4px 0 6px; min-height: 36px; text-overflow: ellipsis; }
 select:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
