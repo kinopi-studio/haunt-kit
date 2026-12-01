@@ -1,8 +1,9 @@
 import type { Services } from '../app';
 import { SEAL_IDS, SEAL_LABEL } from '../seals';
+import { BELL_ART } from './bell';
 import type { SealId } from '../seals';
 import { GLYPH, pieceRow } from './glyphs';
-import { SEAL_ICONS, SEAL_MARK } from './icons';
+import { SEAL_ICONS } from './icons';
 
 /** Creates an element with a class and optional text. */
 export function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
@@ -28,12 +29,16 @@ export function numbered<K extends keyof HTMLElementTagNameMap>(doc: Document, t
   return appendNumbered(el(doc, tag, className), text) as HTMLElementTagNameMap[K];
 }
 
-/** The wax of the seal button, with a bell pressed into it. */
-export function sealWax(doc: Document): HTMLElement {
-  const wax = el(doc, 'span', 'seal-wax');
-  wax.setAttribute('aria-hidden', 'true');
-  wax.innerHTML = SEAL_MARK;
-  return wax;
+/**
+ * `Ring midnight`: a brass hand bell with its words on a small paper label (object-ui O2.1). The drawing is decoration; the name of the
+ * button is the words of the label.
+ */
+export function bellObject(doc: Document): HTMLButtonElement {
+  const button = el(doc, 'button', 'bell-object');
+  button.type = 'button';
+  button.innerHTML = BELL_ART;
+  button.append(el(doc, 'span', 'bell-label', 'Ring midnight'));
+  return button;
 }
 
 /**

@@ -12,7 +12,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `object-ui-hand.test.ts`: deterministic, thick to thin, edges equal the stylesheet, `wobble` bounded, no `Math.random` or clock.
   - _Requirements: O1.5, O3.1, O3.5_
 
-- [ ] 3.1 Ring midnight is a bell
+- [x] 3.1 Ring midnight is a bell
   - `screens/dom.ts` (`bellObject`), `screens/play.ts`, `styles.css`, `audio.ts` (the click sound), the tests that pinned `btn primary ring-seal`.
   - Tests: name, role, size, no gradient or shadow glow, hover tilt, press swing, disabled on its side, reduced motion, the guide still aims at `#ring`.
   - _Requirements: O2.1, O2.2, O2.3, O2.4, O2.5, O2.6, O2.7_

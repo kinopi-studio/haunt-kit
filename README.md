@@ -88,7 +88,7 @@ midnight-ward  Night IV challenge in ink  solutions       5 of 3,726    empty bo
 midnight-ward  Night IV challenge in ink  fewest pieces   2             5 surviving setups, 2 of 8 written lines survive
 scare-cue      Default rules              counterexample  unsafe        S2 at bell 2, S1 at bell 5
 scare-cue      Both fixes at line 1       counterexample  safe          4,008,562 paths, 92% still scared, 163 states
-spec-lint      .kiro/specs                findings        1             582 criteria read in 18 specs, 261 items not read
+spec-lint      .kiro/specs                findings        1             606 criteria read in 19 specs, 284 items not read
 ```
 
 ## Screenshots

@@ -10,7 +10,7 @@ import { mountLevels } from '../src/screens/levels';
 import { mountPlay } from '../src/screens/play';
 import { mountTitle } from '../src/screens/title';
 import { GLYPH, STROKE, glyph, pieceRow, pips, tallyMarks } from '../src/screens/glyphs';
-import { ICONS, SEAL_ICONS, SEAL_MARK } from '../src/screens/icons';
+import { ICONS, SEAL_ICONS } from '../src/screens/icons';
 import { musicButton, muteButton } from '../src/screens/dom';
 import { testServices } from './fixtures/services';
 import type { Screen } from '../src/app';
@@ -55,7 +55,7 @@ describe('ui-craft icons: one set, one weight', () => {
       expect(text, file).not.toMatch(/\.(png|jpe?g|gif|webp|svg|woff2?)['"`]/);
     }
     expect(css).not.toMatch(/font-family:[^;]*(icon|awesome|material|symbols)/i);
-    for (const svg of [...Object.values(ICONS), SEAL_MARK]) expect(svg).toContain('<svg');
+    for (const svg of Object.values(ICONS)) expect(svg).toContain('<svg');
   });
 
   it('U11.2: every icon is decoration: aria-hidden, and not a tab stop', () => {
@@ -492,11 +492,13 @@ describe('ui-craft icons: the dock, the hint, the replay bar, the book, the diar
     expect(ask.querySelectorAll('circle.on')).toHaveLength(3);
   });
 
-  it('U13.6: Ring midnight keeps its words: the bell on its seal would be read as the bell item of the tray', () => {
+  it('U13.6: Ring midnight keeps its words: they are on the paper label of the brass bell, so the bell is not read as the bell item of the tray', () => {
     play();
     const ring = host.querySelector('#ring')!;
     expect(ring.textContent).toBe('Ring midnight');
-    expect(ring.className).toContain('btn primary');
+    expect(ring.className).toBe('bell-object');
+    expect(ring.querySelector('.bell-label')!.textContent).toBe('Ring midnight');
+    expect(ring.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('U13.7: the heading of a hint is the ghost and a pip for each hint given, named Hint 2 of 3, and the hint\'s own words stay', () => {

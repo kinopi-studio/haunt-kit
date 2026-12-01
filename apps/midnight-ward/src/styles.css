@@ -108,19 +108,25 @@ button { font: inherit; }
   box-shadow: inset 0 1px 0 rgba(255, 244, 210, .7), inset 0 -2px 0 rgba(90, 50, 10, .35), 0 2px 0 #4a2f0c, 0 7px 14px rgba(0, 0, 0, .5);
 }
 .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #fbdc92, #ebb04e 52%, #c68630); color: #1a1209; border-color: #a06c22; }
-/* The seal: Ring midnight is a lump of wax pressed with a bell, set into a brass plate. Its class is not `seal`: that is the
-   name of a seal in a row of wax seals (font, size, grid), and the button took those on (G13.2). It is the same on every night. */
-.btn.ring-seal { padding: 4px 18px 4px 6px; min-height: 48px; gap: 10px; font-size: 17px; line-height: 1.1; white-space: nowrap; }
-.seal-wax {
-  display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: -4px 0; text-shadow: none;
-  border-radius: 46% 54% 50% 50% / 54% 46% 52% 48%;
-  background: radial-gradient(circle at 34% 28%, #e0a468 0 7%, #b0702f 38%, #6e3f18 78%, #4b2a10);
-  box-shadow: inset 0 0 0 3px rgba(62, 32, 10, .55), inset 2px 3px 4px rgba(255, 224, 176, .35), 0 3px 5px rgba(0, 0, 0, .5);
-  transition: transform .1s, box-shadow .1s;
+/* Ring midnight is a brass hand bell standing on the desk (object-ui O2). Its words are on a small paper label beside it. It has no plate, no
+   gradient and no glow: only a dark shadow on the wood under it. Hover tilts it, a press rocks it, disabled it lies on its side. */
+.bell-object {
+  position: relative; display: inline-flex; align-items: flex-end; margin: 0; padding: 0 4px 0 0; min-width: 44px; min-height: 70px; border: 0; background: none; color: var(--ink-paper);
+  font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .55));
 }
-.seal-wax svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 rgba(255, 224, 176, .3)); }
-.btn.ring-seal:active:not(:disabled) .seal-wax { transform: scale(.94); box-shadow: inset 0 0 0 3px rgba(62, 32, 10, .6), inset 1px 2px 3px rgba(0, 0, 0, .35), 0 1px 2px rgba(0, 0, 0, .5); }
-.btn.ring-seal:disabled .seal-wax { filter: grayscale(.6); }
+.bell-art { display: block; flex: none; width: 63px; height: 71px; transform-origin: 50% 8%; transition: transform .18s ease-out, opacity .18s; }
+.bell-label {
+  position: relative; isolation: isolate; margin: 0 0 6px -8px; padding: 5px 12px 6px 14px; font-size: 17px; line-height: 1.1; white-space: nowrap; transform: rotate(-1deg); transition: opacity .18s;
+}
+.bell-label::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper-surface); clip-path: var(--edge-3); }
+@media (hover: hover) { .bell-object:hover:not(:disabled) .bell-art { transform: rotate(5deg); } }
+.bell-object:focus-visible .bell-art { transform: rotate(5deg); }
+.bell-object:active:not(:disabled) { transform: translateY(1px); }
+.bell-object:active:not(:disabled) .bell-art { animation: bell-ring .55s ease-out 1; }
+@keyframes bell-ring { 0% { transform: rotate(0); } 20% { transform: rotate(-18deg); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-6deg); } 100% { transform: rotate(0); } }
+.bell-object:disabled { cursor: default; }
+.bell-object:disabled .bell-art { transform: translate(-4px, 7px) rotate(84deg); transform-origin: 50% 62%; opacity: .62; }
+.bell-object:disabled .bell-label { opacity: .62; }
 .btn.big { font-size: 20px; padding: 10px 28px; min-height: 48px; }
 .btn[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 /* Settings: two small glyphs in the corner, crossed through in ink when off. They have no box. A caption in the serif names the state on hover and focus. */
@@ -594,7 +600,6 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .dock { position: sticky; bottom: 0; z-index: 20; margin: 0 -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, rgba(13, 11, 10, 0), var(--ink) 22%); }
 .dock-inner { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; justify-content: flex-end; }
 .dock .hk-replay { flex: 1 1 320px; }
-.dock .btn.primary { min-width: 160px; }
 /* The replay controls are ink: glyphs and words, no boxes. Replay and Pause is the word with the amber underline. */
 .dock .hk-replay { gap: var(--s1); color: var(--ink-bright); }
 .dock .hk-replay button {
@@ -686,7 +691,6 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .verdict { scroll-margin-bottom: 230px; }
   .lesson { font-size: 16px; }
   .dock-plan, .dock-night { justify-content: stretch; }
-  .dock .btn.primary { flex: 1 1 160px; }
   .bar-tools { flex: none; flex-wrap: nowrap; }
 }
 @media (max-width: 420px) {
@@ -697,7 +701,6 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .dock .hk-replay .hk-scrub { min-width: 56px; flex-basis: 56px; }
   .dock .hk-replay button.hk-play { min-width: 44px; }
   .dock-night { gap: 6px; }
-  .dock-night > .btn { flex: 1 1 100%; }
   .play { padding-inline: 12px; }
   .dock { margin: 0 -12px; padding-inline: 12px; }
   .folios { grid-template-columns: minmax(0, 1fr); }
@@ -766,7 +769,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .menu-item:hover::before, .menu-item:focus-visible::before { animation: none; }
   .dock .hk-replay button, .coach .fold, .tool, .tool svg, .menu-item::before { transition: none; }
   .tool.pulse { animation: none; }
-  .seal-wax { transition: none; }
+  .bell-object .bell-art, .bell-art, .bell-label { transition: none; }
+  .bell-object:active:not(:disabled) .bell-art { animation: none; }
+  .bell-object:hover:not(:disabled) .bell-art, .bell-object:focus-visible .bell-art { transform: none; }
   .folio:hover, .folio:focus-visible { transform: none; }
   .folios .challenge-seal { transition: none; }
   .folios .ink-seal { transition: none; }

@@ -188,7 +188,7 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
       expect(root.querySelector(selector)!.classList.contains('ink'), selector).toBe(true);
       expect(root.querySelector(selector)!.classList.contains('btn'), selector).toBe(false);
     }
-    expect(root.querySelector('#ring')!.classList.contains('primary')).toBe(true);
+    expect(root.querySelector('#ring')!.classList.contains('bell-object')).toBe(true);
     screen.destroy();
     for (const [mount, screenId] of [[mountLevels, 'nights'], [mountEnding, 'ending']] as const) {
       document.body.innerHTML = '<div id="app"></div>';
@@ -214,9 +214,10 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
     expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-thumb \{[^}]*background: var\(--amber\)/);
   });
 
-  it('U5.3: pressing a wax or brass button moves it down 1 px', () => {
+  it('U5.3: pressing the bell moves it down 1 px and rocks it (object-ui O2.3)', () => {
     expect(css).toMatch(/\.btn:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
-    expect(css).toMatch(/\.btn\.ring-seal:active:not\(:disabled\) \.seal-wax \{ transform: scale\(\.94\)/);
+    expect(css).toMatch(/\.bell-object:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
+    expect(css).toMatch(/\.bell-object:active:not\(:disabled\) \.bell-art \{ animation: bell-ring/);
   });
 
   it('U1.5: a spec page is titled by the name of its character, with her spec or its spec beside it', () => {
@@ -424,7 +425,7 @@ describe('ui-craft: slips, the hint and the tray', () => {
   it('U5.4: the only controls with a plate are the primary actions: Ring midnight, Try again, the way on, the ending\'s action and the diary\'s Turn the page', () => {
     const sources = ['play.ts', 'ending.ts', 'levels.ts', 'title.ts'].map((f) => read(`apps/midnight-ward/src/screens/${f}`)).join('\n');
     const plated = [...sources.matchAll(/'(btn[^']*)'/g)].map((m) => m[1]!);
-    expect(new Set(plated)).toEqual(new Set(['btn primary ring-seal', 'btn primary journal-turn', 'btn primary', 'btn primary big']));
+    expect(new Set(plated)).toEqual(new Set(['btn primary journal-turn', 'btn primary', 'btn primary big']));
     expect(sources).not.toMatch(/'btn (?!primary)/);
     expect(css).toMatch(/\.btn\.primary \{/);
   });
@@ -740,7 +741,7 @@ describe('ui-craft: the banned tells', () => {
   });
 
   it('U5.1: no secondary action is a plate: every button of the play, nights and ending screens that is not a primary is an ink button, a toggle, a tool, a card or a folio', () => {
-    const allowed = /['`](?:ink|ink back|ink ask|ink journal-skip|toggle|tool|tile|card|nib|fold|menu-item|btn primary|btn primary big|btn primary ring-seal|btn primary journal-turn)[^'`]*['`]/;
+    const allowed = /['`](?:ink|ink back|ink ask|ink journal-skip|toggle|tool|tile|card|nib|fold|menu-item|btn primary|btn primary big|btn primary journal-turn|bell-object)[^'`]*['`]/;
     for (const { file, text } of visible.filter((v) => v.file.includes('screens/'))) {
       for (const [, cls] of text.matchAll(/el\([a-z.]+, '(?:button|a)', ('[^']*'|`[^`]*`)/g)) {
         expect(cls, `${file}: ${cls}`).toMatch(new RegExp(allowed.source + '|`(?:folio|menu-item)'));

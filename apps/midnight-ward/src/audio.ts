@@ -385,10 +385,10 @@ export function installGestureUnlock(doc: Document, sfx: Pick<Sfx, 'unlock'>): (
   };
 }
 
-/** Makes the subtle click of a button for every press of a button on the page (`.btn`). Returns a function that stops it. */
+/** Makes the subtle click of a button for every press of a primary object on the page (a page action or the bell). Returns a function that stops it. */
 export function installButtonClicks(doc: Document, sfx: Pick<Sfx, 'click'>): () => void {
   const onClick = (event: Event): void => {
-    const button = event.target instanceof Element ? event.target.closest('button.btn, a.btn') : null;
+    const button = event.target instanceof Element ? event.target.closest('button.btn, a.btn, button.page-action, a.page-action, button.bell-object') : null;
     if (button && !(button as HTMLButtonElement).disabled) sfx.click();
   };
   doc.addEventListener('click', onClick, { capture: true, passive: true });

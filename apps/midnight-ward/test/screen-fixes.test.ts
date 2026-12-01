@@ -102,7 +102,7 @@ describe('G13.1: the spec book says when pages lie below its edge', () => {
   });
 });
 
-describe('G13.2: the wax-seal button is the same on every night', () => {
+describe('G13.2: the bell is the same on every night', () => {
   const NIGHTS = ['prologue', 'night1', 'night2', 'night3', 'night4'];
 
   it('G13.2: Ring midnight has the same class, words and parts on all five nights, and Ask the ghost is the first button of the bar', () => {
@@ -112,11 +112,11 @@ describe('G13.2: the wax-seal button is the same on every night', () => {
       screen?.destroy();
       open(id);
       const ring = q<HTMLButtonElement>('#ring');
-      seen.add(`${ring.className}|${ring.textContent}|${ring.querySelectorAll('.seal-wax').length}`);
+      seen.add(`${ring.className}|${ring.textContent}|${ring.querySelectorAll('svg.bell-art').length}`);
       const bar = [...q('.dock-plan').children].map((b) => b.id);
       expect(bar, `${id}: Ask the ghost, Clear board, Ring midnight`).toEqual(['ask', 'clear', 'ring']);
     }
-    expect([...seen], 'one button, five nights').toEqual(['btn primary ring-seal|Ring midnight|1']);
+    expect([...seen], 'one button, five nights').toEqual(['bell-object|Ring midnight|1']);
   });
 
   it('G13.2: the button is not a `.seal`, so the rules of a row of wax seals (13 px, grid) do not reach it', () => {
@@ -129,11 +129,11 @@ describe('G13.2: the wax-seal button is the same on every night', () => {
   });
 
   it('G13.2: it sets its own font, at least the size of the other buttons (the buttons take the 16 px of the page)', () => {
-    const own = rule('.btn.ring-seal');
+    const own = rule('.bell-label');
     const size = Number(/font-size:\s*(\d+(?:\.\d+)?)px/.exec(own)?.[1]);
     expect(size).toBeGreaterThanOrEqual(16);
     expect(own).toContain('white-space: nowrap');
-    expect(rule('.btn')).toContain('font: inherit');
+    expect(rule('.bell-object')).toContain('font: inherit');
   });
 
   it('G13.2: Ask the ghost sits at the left of the bar, apart from the two buttons that act on the board', () => {

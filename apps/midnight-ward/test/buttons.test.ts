@@ -28,26 +28,20 @@ const rule = (selector: string): string => {
 };
 
 describe('buttons', () => {
-  it('A7.1: Ring midnight is a wax seal with a bell pressed in it, next to its words, in a brass plate', () => {
+  it('A7.1: Ring midnight is a brass hand bell on the desk with its words on a paper label, and it rocks when it is pressed (object-ui O2)', () => {
     const { services } = testServices();
     screen = mountPlay(root, services, () => {}, { screen: 'night', id: 'night1' });
     const ring = root.querySelector<HTMLButtonElement>('#ring')!;
-    expect(ring.className).toBe('btn primary ring-seal');
+    expect(ring.className).toBe('bell-object');
     expect(ring.textContent).toBe('Ring midnight');
-    const wax = ring.querySelector('.seal-wax')!;
-    expect(wax.getAttribute('aria-hidden')).toBe('true');
-    expect(wax.querySelector('svg')).not.toBeNull();
-    expect(wax.textContent).toBe('');
-    // The wax is a lump, not a circle: an uneven radius, lit from the top left, with a pressed ring and a shadow.
-    const style = css.slice(css.indexOf('.seal-wax {'), css.indexOf('.seal-wax svg'));
-    expect(style).toMatch(/border-radius: 46% 54% 50% 50% \/ 54% 46% 52% 48%/);
-    expect(style).toMatch(/radial-gradient\(circle at 34% 28%/);
-    expect(style).toContain('inset 0 0 0 3px');
-    // It is not blood red: wax is a dark amber-brown.
-    expect(style).not.toMatch(/blood|8c1c13/);
-    // It sinks when pressed.
-    expect(css).toMatch(/\.btn\.ring-seal:active:not\(:disabled\) \.seal-wax \{ transform: scale\(\.94\)/);
-    expect(css).toMatch(/\.btn:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
+    const art = ring.querySelector('svg.bell-art')!;
+    expect(art.getAttribute('aria-hidden')).toBe('true');
+    expect(art.textContent).toBe('');
+    // It is not blood red: brass is a dark amber, and the clapper is brass too.
+    expect(art.outerHTML).not.toMatch(/8c1c13|blood/);
+    // It rocks when pressed, and sinks 1 px.
+    expect(css).toMatch(/\.bell-object:active:not\(:disabled\) \.bell-art \{ animation: bell-ring \.55s/);
+    expect(css).toMatch(/\.bell-object:active:not\(:disabled\) \{ transform: translateY\(1px\)/);
   });
 
   it('A7.1: the primary buttons are brass on the play screen, in the ledger and on the ending: Ring midnight, Try again and the way on share one look (the title\'s primary is the first menu word, U2.2)', () => {
@@ -59,7 +53,7 @@ describe('buttons', () => {
     root.replaceChildren();
     const play = testServices();
     screen = mountPlay(root, play.services, () => {}, { screen: 'night', id: 'night1' });
-    expect(root.querySelector('#ring')!.className).toContain('btn primary');
+    expect(root.querySelector('#ring')!.className).toBe('bell-object');
     const play2 = readFileSync(join(import.meta.dirname, '../src/screens/play.ts'), 'utf8');
     expect(play2).toContain("el(doc, 'button', 'btn primary', 'Try again')");
     expect(play2).toContain("'btn primary', next ?");
@@ -84,7 +78,7 @@ describe('buttons', () => {
     expect(css).toContain('.ink { min-height: 44px; }');
     const { services } = testServices();
     screen = mountPlay(root, services, () => {}, { screen: 'night', id: 'night1' });
-    const words = [...root.querySelectorAll('.dock .btn, .dock .ink')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
+    const words = [...root.querySelectorAll('.dock .bell-object, .dock .ink')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
     expect(words).toEqual(['Ask the ghost', 'Clear board', 'Ring midnight', 'Back to planning']);
     for (const button of root.querySelectorAll('.btn')) expect((button.getAttribute('aria-label') ?? button.textContent ?? '').trim().length, button.className).toBeGreaterThan(0);
   });
