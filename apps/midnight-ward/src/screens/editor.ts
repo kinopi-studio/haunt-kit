@@ -1,5 +1,6 @@
 import { printRule } from 'haunt-kit';
 import type { Mount, Screen, Services } from '../app';
+import { InkChoice } from 'haunt-kit';
 import { Analyst, OVER_LINE, countLine, overNote, verdictOf } from '../analysis';
 import type { Analysis } from '../analysis';
 import {
@@ -514,20 +515,22 @@ class EditorScreen implements Screen {
       const row = el(doc, 'div', 'page-pick');
       row.dataset.kind = kind;
       const label = el(doc, 'label', 'page-kind', KIND_TITLE[kind][count > 1 ? 1 : 0]);
-      const select = el(doc, 'select', 'page-select');
-      select.dataset.key = `page-${kind}`;
-      select.dataset.kind = kind;
-      TEMPLATES[kind].forEach((t, i) => {
-        const o = el(doc, 'option', '', t.name);
-        o.value = String(i);
-        select.append(o);
+      // The template of a page is chosen from an ink word that opens a slip of the choices, a listbox made of paper (parchment-everywhere PE6.1: no native select).
+      const title = KIND_TITLE[kind][count > 1 ? 1 : 0];
+      const choice = new InkChoice(doc, {
+        label: `${title} spec page`,
+        field: 'page',
+        options: TEMPLATES[kind].map((t, i) => ({ value: String(i), label: t.name })),
+        value: String(d.templates[kind]),
+        onChange: (value) => {
+          this.drawing = setTemplate(this.drawing, kind, Number(value));
+          this.changed();
+        },
       });
-      select.value = String(d.templates[kind]);
-      select.addEventListener('change', () => {
-        this.drawing = setTemplate(this.drawing, kind, Number(select.value));
-        this.changed();
-      });
-      label.append(select);
+      choice.button.dataset.key = `page-${kind}`;
+      choice.button.dataset.kind = kind;
+      choice.button.classList.add('page-select');
+      label.append(choice.element);
       const template = TEMPLATES[kind][d.templates[kind]]!;
       const lines = el(doc, 'ul', 'page-lines');
       for (const line of template.lines) lines.append(el(doc, 'li', '', line));

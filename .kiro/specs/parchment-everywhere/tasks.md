@@ -21,22 +21,22 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `parchment-everywhere-editor`.
   - _Requirements: PE3.1, PE3.2, PE3.3_
 
-- [ ] 5.1 Ink words and the paper theme in the kit
+- [x] 5.1 Ink words and the paper theme in the kit
   - `ui/paper/ink-choice.ts`, `ui/paper/theme.ts` (the theme, the stamp, the ledger, the book on paper), `SpecBook` subtitle and slots for the apps.
   - Tests: `parchment-everywhere-choice` (listbox roles, keyboard, Escape, tap, flip).
   - _Requirements: PE1.4, PE4.3_
 
-- [ ] 6.1 Scare Cue: the notebook
+- [x] 6.1 Scare Cue: the notebook
   - `app.ts`, `view/*`, `styles.css`, `index.html`: the bench, the bezel, the card with ink words, the caret in the margin, the preset cards, the stamp, the ink actions, the ledger entries, the report sheet, the tutorial slip, the titles of the pages.
   - Tests: the old tests check behaviour by name and role (words in place of selects); `parchment-everywhere-scare-cue`.
   - _Requirements: PE4.1, PE4.2, PE4.3, PE4.4, PE4.5, PE4.6, PE4.7, PE4.8, PE4.9, PE4.10, PE4.11_
 
-- [ ] 7.1 Spec Lint: the clerk's desk
+- [x] 7.1 Spec Lint: the clerk's desk
   - `app.ts`, `view.ts`, `styles.css`: the sheet, the marginal notes, the legend, the summary line, the ink actions.
   - Tests: `parchment-everywhere-spec-lint`.
   - _Requirements: PE5.1, PE5.2, PE5.3, PE5.4, PE5.5_
 
-- [ ] 8.1 The tells cannot come back
+- [x] 8.1 The tells cannot come back
   - `apps/midnight-ward/test/parchment-everywhere-tells.test.ts`: the seven tells over the three apps and the theme, with fixtures that prove it bites.
   - _Requirements: PE6.1, PE6.2, PE6.3_
 

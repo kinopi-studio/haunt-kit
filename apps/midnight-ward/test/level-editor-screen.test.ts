@@ -44,6 +44,12 @@ afterEach(() => {
 });
 
 const q = <T extends Element = HTMLElement>(selector: string): T => root.querySelector<T>(selector)!;
+/** Taps the ink word of a page and then another word in the slip it opens (a listbox made of paper, not a native select). */
+const pick = (kind: string, value: string): void => {
+  const word = q<HTMLButtonElement>(`[data-key="page-${kind}"]`);
+  word.click();
+  word.parentElement!.querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)!.click();
+};
 const qa = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
 const pen = (name: Pen) => q<HTMLButtonElement>(`[data-pen="${name}"]`);
 const tile = (x: number, y: number) => q<HTMLButtonElement>(`.tile[data-x="${x}"][data-y="${y}"]`);
@@ -194,8 +200,7 @@ describe('level-editor: the editor screen', () => {
     expect(q<HTMLButtonElement>('#play-it').disabled).toBe(false);
     expect(q<HTMLButtonElement>('#share').disabled).toBe(false);
     // The girl's page that leaves needs the window.
-    q<HTMLSelectElement>('[data-key="page-girl"]').value = '1';
-    q('[data-key="page-girl"]').dispatchEvent(new Event('change'));
+    pick('girl', '1');
     expect(q('.draw-count').textContent).toBe('Her page leaves for the window: draw the window.');
     expect(q('.page-pick[data-kind="girl"] .page-note').textContent).toBe('Draw the window she walks to.');
   });
@@ -247,7 +252,7 @@ describe('level-editor: the editor screen', () => {
     expect(q('.draw-count').textContent).toMatch(/setups survive/);
     expect(q<HTMLButtonElement>('#play-it').disabled).toBe(false);
     expect(qa('.page-pick').map((r) => r.dataset.kind)).toEqual(['girl', 'wisp']);
-    expect(q<HTMLSelectElement>('[data-key="page-wisp"]').value).toBe('2');
+    expect(q<HTMLButtonElement>('[data-key="page-wisp"]').value).toBe('2');
     expect(q('.page-pick[data-kind="wisp"] .page-lines').children).toHaveLength(TEMPLATES.wisp[2]!.lines.length);
     open('v1.garbage');
     expect(q('.draw-whisper').textContent).toMatch(/^That link could not be read\. .* Here is a fresh room\.$/);
@@ -266,15 +271,13 @@ describe('level-editor: the editor screen', () => {
     expect(qa('.page-pick').map((r) => r.dataset.kind)).toEqual(['girl', 'wisp', 'shade']);
     expect(q('.page-pick[data-kind="wisp"] .page-kind').textContent).toContain('The wisps');
     expect(q('.page-pick[data-kind="wisp"] .page-note').textContent).toBe('All wisps read this page.');
-    expect(qa('[data-key="page-wisp"] option').map((o) => o.textContent)).toEqual(TEMPLATES.wisp.map((t) => t.name));
-    const select = q<HTMLSelectElement>('[data-key="page-wisp"]');
-    select.value = '3';
-    select.dispatchEvent(new Event('change'));
+    expect(qa('[data-key="page-wisp"] ~ [role="option"], [data-key="page-wisp"] ~ .hk-slip [role="option"]').map((o) => o.textContent)).toEqual(TEMPLATES.wisp.map((t) => t.name));
+    pick('wisp', '3');
     expect(q('.page-pick[data-kind="wisp"] .page-lines').textContent).toContain('WHEN the clock has struck 3, THE wisp SHALL move toward the girl.');
     // A page of a kind with no ghost is gone with its last ghost.
     draw('floor', 3, 4);
     expect(qa('.page-pick').map((r) => r.dataset.kind)).toEqual(['girl', 'wisp']);
-    expect(q<HTMLSelectElement>('[data-key="page-wisp"]').value).toBe('3');
+    expect(q<HTMLButtonElement>('[data-key="page-wisp"]').value).toBe('3');
   });
 
   it('E1.4: the player chooses how many bells, salt and candles with small controls: three in all, each at most three', () => {

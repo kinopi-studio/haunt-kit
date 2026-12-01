@@ -959,15 +959,23 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .draw-link { --tilt: .3deg; --tex: var(--parch-wide-3); padding: 8px 14px; }
 .draw-link[hidden] { display: none; }
 .draw-link-field { width: 100%; font: inherit; font-size: 15px; color: var(--ink-paper); background: transparent; border: 0; background: var(--ink-line-label) 0 100% / 100% 4px no-repeat; padding: 4px 0 6px; min-height: 36px; text-overflow: ellipsis; }
-select:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 /* The pieces are on the desk, in the ink of the desk. */
 .draw-pieces { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
 .draw-group { display: grid; gap: var(--s2); }
 .draw-group h3 { font-family: var(--font-label); font-weight: 400; font-size: 18px; line-height: 1.2; color: var(--ink-quiet); }
 .page-pick { display: grid; gap: 2px; }
 .page-kind { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); color: var(--ink-bright); font-size: 17px; }
-.page-select { font: inherit; font-size: 17px; font-style: italic; color: var(--amber); background: transparent; border: 0; background: var(--ink-line-quiet) 0 100% / 100% 4px no-repeat; border-radius: 0; padding: 4px 4px 6px 0; min-height: 36px; max-width: 100%; cursor: pointer; }
-.page-select option { color: #1a1209; background: #e8d9b5; font-style: normal; }
+/* The template of a page is an ink word that opens a slip with the other pages on it (parchment-everywhere PE6.1: a listbox made of paper, not a native select). */
+.hk-choice { position: relative; display: inline-block; }
+.page-select { font: inherit; font-size: 17px; font-style: italic; color: var(--ink-bright); background: var(--ink-line-quiet) 0 100% / 100% 4px no-repeat; border: 0; border-radius: 0; padding: 4px 4px 6px 0; min-height: 36px; max-width: 100%; cursor: pointer; text-align: left; }
+.page-select:hover, .page-select[aria-expanded="true"] { color: #fff3d2; }
+.hk-slip { --tilt: -.4deg; position: absolute; z-index: 40; left: -6px; top: calc(100% + 4px); margin: 0; padding: 8px 6px 10px; list-style: none; min-width: max(100%, 11rem); max-width: min(24rem, 86vw); max-height: min(60vh, 20rem); overflow-y: auto; font-size: 16px; line-height: 1.25; font-style: normal; color: var(--ink-paper); background: var(--parch-wide-3) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .55)); transform: rotate(var(--tilt)); }
+.hk-slip[hidden] { display: none; }
+.hk-choice[data-flip="up"] .hk-slip { top: auto; bottom: calc(100% + 4px); }
+.hk-option { position: relative; display: flex; align-items: center; min-height: 36px; padding: 4px 16px; cursor: pointer; }
+.hk-option:hover, .hk-option.hk-active { background: rgba(42, 29, 18, .12); }
+.hk-option[aria-selected="true"]::after { content: ""; position: absolute; inset: 1px 4px; pointer-events: none; background: var(--ink-paper); -webkit-mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; }
 .page-lines { list-style: none; margin: 0; padding: 0 0 0 2px; font-style: italic; font-size: 14px; line-height: 1.3; color: var(--ink-quiet); }
 .page-note { margin: 0; font-style: italic; font-size: 14px; color: var(--ink-quiet); text-wrap: pretty; }
 .draw-item { display: flex; align-items: center; gap: var(--s2); min-height: 40px; }
