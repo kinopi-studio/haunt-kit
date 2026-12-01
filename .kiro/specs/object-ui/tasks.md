@@ -27,10 +27,10 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: no gradient in a control, no warm blur shadow, selection marks, the thumb.
   - _Requirements: O3.3, O3.4, O4.4, O4.5, O7.1, O7.2, O7.3, O7.4, O7.5_
 
-- [ ] 6.1 Proofreader's marks and the editor's steps
-  - `packages/haunt-kit/src/ui/styles.ts` (three variables), `styles.css` (the caret and the ink line), `play.ts` (the slot picture), `editor.ts` (tick and strike).
+- [x] 6.1 Proofreader's marks and the editor's steps
+  - `packages/haunt-kit/src/ui/styles.ts` (three variables), `styles.css` (the caret and the ink line).
   - Tests: `object-ui-slot.test.ts` in the kit, the slot has no border or fill, `insert here` shows on hover and focus only, the open lines show with a card in hand.
-  - _Requirements: O4.1, O4.2, O4.3, O6.4_
+  - _Requirements: O4.1, O4.2, O4.3_
 
 - [ ] 7.1 The guide points like a hand
   - `screens/spotlight.ts`, `styles.css`, the guide tests.
@@ -38,9 +38,9 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - _Requirements: O5.1, O5.2, O5.3, O5.4_
 
 - [ ] 8.1 Engraved icons, candles and tallies
-  - `screens/glyphs.ts`, `icons.ts`, `dom.ts` (the toggles), `play.ts` (the pips), `styles.css`.
+  - `screens/glyphs.ts`, `icons.ts`, `dom.ts` (the toggles), `play.ts` (the pips), `editor.ts` (the tick and the strike), `styles.css`.
   - Tests: two weights, hatching on the big icons, seeded wobble within 0.3, pips as candles and ticks that differ by shape, the bells of the clock.
-  - _Requirements: O6.1, O6.2, O6.3, O6.5, O6.6_
+  - _Requirements: O6.1, O6.2, O6.3, O6.4, O6.5, O6.6_
 
 - [ ] 9.1 Paper edges and tilts
   - `styles.css`: `--edge-N` picked by position, every tilt within 1.2 degrees, every paper uses an edge, no uniform radius.

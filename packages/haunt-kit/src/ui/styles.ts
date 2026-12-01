@@ -25,6 +25,11 @@ const LABEL_SIZE = v('label-size', '11px');
 const LABEL_STYLE = v('label-style', 'normal');
 const NOTE_FONT = v('note-font', FONT_MONO);
 const UI_FONT = v('ui-font', FONT_MONO);
+// Theming hooks for the open line of a spec page (a slot): its border, its fill and its fill while it is the target of a drag. An app that does not set
+// them keeps the dashed amber box. Midnight Ward draws a proofreader's caret and an ink line instead.
+const SLOT_BORDER = v('slot-border', '1px dashed #a0703a');
+const SLOT_BG = v('slot-bg', 'rgba(242, 165, 65, .12)');
+const SLOT_BG_HOT = v('slot-bg-hot', 'rgba(242, 165, 65, .42)');
 
 export const SPEC_BOOK_STYLE_ID = 'hk-book-styles';
 
@@ -99,10 +104,10 @@ export const SPEC_BOOK_CSS = `
 }
 .hk-slot-row { display: block; }
 .hk-slot {
-  display: block; width: 100%; min-height: 36px; border: 1px dashed #a0703a; background: rgba(242, 165, 65, .12); color: #7a4a10;
+  display: block; width: 100%; min-height: 36px; border: ${SLOT_BORDER}; background: ${SLOT_BG}; color: #7a4a10;
   font-family: ${LABEL_FONT}; font-size: ${LABEL_SIZE}; font-style: ${LABEL_STYLE}; letter-spacing: ${v('label-track', '.08em')}; text-transform: ${LABEL_CASE}; padding: 4px; cursor: pointer; border-radius: 2px;
 }
-.hk-slot:hover, .hk-slot.hk-hot { background: rgba(242, 165, 65, .42); border-style: solid; }
+.hk-slot:hover, .hk-slot.hk-hot { background: ${SLOT_BG_HOT}; border-style: solid; }
 .hk-notes { list-style: none; margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid rgba(42, 33, 24, .2); display: grid; gap: 4px; }
 .hk-notes:empty { display: none; }
 .hk-note { font-size: 14px; font-style: italic; color: #5c4a2e; }

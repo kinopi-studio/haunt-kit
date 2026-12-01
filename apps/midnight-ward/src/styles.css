@@ -740,14 +740,24 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 }
 
 /* The kit's labels (page badge, slots, notes, the replay bar) are set in the serif here. Scare Cue does not set these variables. */
-.play { --hk-label-font: var(--font-rule); --hk-label-case: none; --hk-label-track: 0; --hk-label-size: 16px; --hk-label-style: italic; --hk-note-font: var(--font-rule); --hk-ui-font: var(--font-rule); }
+.play { --hk-label-font: var(--font-rule); --hk-label-case: none; --hk-label-track: 0; --hk-label-size: 16px; --hk-label-style: italic; --hk-note-font: var(--font-rule); --hk-ui-font: var(--font-rule); --hk-slot-border: 0; --hk-slot-bg: none; --hk-slot-bg-hot: none; }
 .play .hk-head { gap: var(--s2); }
 .play .hk-badge { margin-left: 0; }
 /* The page is a spec page by its look (ruled paper, SHALL lines): `her spec` and `its spec` are read, not drawn. */
 .play .hk-badge { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.play .hk-slot { font-size: 15px; color: #47290a; display: flex; align-items: center; justify-content: center; }
+.play .hk-slot { position: relative; font-size: 15px; color: #47290a; display: flex; align-items: center; justify-content: flex-start; gap: var(--s2); padding: 0 4px; text-align: left; }
+/* An open line is a proofreader's mark (object-ui O4.1): a caret in the margin and a short ink line where the card would go. No box, no fill, no dash.
+   Its name is Insert at line N; the italic words `insert here` show on hover and focus only, and the caption of the picture gives way to them. */
+.play .hk-slot svg { flex: none; margin-left: -2px; }
+.play .hk-slot::after, .play .hk-slot[data-tip]::after {
+  content: ""; position: static; translate: none; flex: 0 0 110px; height: 6px; margin-top: 12px; padding: 0; z-index: auto; box-shadow: none; border-radius: 0; opacity: 1; pointer-events: none;
+  background: currentColor; -webkit-mask: var(--caret-line) 0 0 / 100% 100% no-repeat; mask: var(--caret-line) 0 0 / 100% 100% no-repeat; transform: scaleY(1); transform-origin: left center; transition: transform .15s;
+}
+.play .hk-slot.hk-hot::after { transform: scaleY(1.8); }
 .play .hk-slot svg, .play .hk-rm svg { width: 18px; height: 18px; display: block; }
-.play .hk-slot-text { font-style: italic; margin-left: var(--s2); }
+.play .hk-slot-text { font-style: italic; margin-left: var(--s1); opacity: 0; transition: opacity .15s; }
+.play .hk-slot:focus-visible .hk-slot-text, .play .hk-slot.hk-hot .hk-slot-text { opacity: 1; }
+@media (hover: hover) { .play .hk-slot:hover .hk-slot-text { opacity: 1; } }
 .play .hk-term { text-decoration-color: var(--ink-label); }
 /* The caption of the remove cross lines up with its right edge: the cross is at the right edge of the page, and a caption centred on it was wider than the window. */
 .play .hk-rm[data-tip]::after { left: auto; right: 0; translate: 0 0; }
@@ -765,7 +775,6 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .play .hk-spec::after { background: linear-gradient(135deg, #cdb98a 0 46%, #8a7448 49%, rgba(13, 11, 10, .85) 53%); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
 .play .hk-title { color: var(--ink-paper); }
 .play .hk-head, .play .hk-ln, .play .hk-tally { color: var(--ink-label); }
-.play .hk-slot { color: #47290a; border-color: #7a4f1a; }
 .play .hk-notes { border-top-color: rgba(42, 33, 24, .3); }
 .play .hk-note { color: var(--ink-label); }
 .play .hk-note-rewrite { color: #7a160e; }
@@ -801,6 +810,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .menu-item:hover::before, .menu-item:focus-visible::before { animation: none; }
   .dock .hk-replay button, .coach .fold, .tool, .tool svg, .menu-item::before { transition: none; }
   .ink::before, .dock .hk-replay button::before { transition: none; }
+  .play .hk-slot::after, .play .hk-slot[data-tip]::after, .play .hk-slot-text { transition: none; }
   .tool.pulse { animation: none; }
   .bell-object .bell-art, .bell-art, .bell-label { transition: none; }
   .bell-object:active:not(:disabled) .bell-art { animation: none; }

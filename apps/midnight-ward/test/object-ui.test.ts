@@ -374,3 +374,47 @@ describe('object-ui: marks, ink circles and no glow', () => {
     }
   });
 });
+
+describe('object-ui: proofreader\'s marks', () => {
+  it('O4.1: an open line has no border, no fill and no shadow: a caret in the margin and a short ink line, with the name Insert at line N', () => {
+    const { host } = play();
+    host.querySelector<HTMLButtonElement>('.card')!.click();
+    const slots = [...host.querySelectorAll<HTMLButtonElement>('.hk-slot')];
+    expect(slots.length).toBeGreaterThan(0);
+    for (const slot of slots) {
+      expect(slot.getAttribute('aria-label')).toMatch(/^Insert at line \d+$/);
+      expect(slot.querySelector('svg')).not.toBeNull();
+      expect(slot.querySelector('.hk-slot-text')!.textContent).toBe('insert here');
+    }
+    const kit = css.slice(css.indexOf('.play { --hk-label-font'));
+    expect(kit.slice(0, kit.indexOf('}'))).toMatch(/--hk-slot-border: 0; --hk-slot-bg: none; --hk-slot-bg-hot: none;/);
+    const body = rule('.play .hk-slot');
+    expect(body).not.toMatch(/border:\s*[1-9]|box-shadow|background:\s*[^n;]|dashed/);
+    expect(rule('.play .hk-slot::after, .play .hk-slot[data-tip]::after')).toMatch(/mask: var\(--caret-line\)/);
+    expect(rule('.play .hk-slot::after, .play .hk-slot[data-tip]::after')).toMatch(/content: ""/);
+  });
+
+  it('O4.1: the words insert here are italic and show on hover and on keyboard focus only', () => {
+    expect(rule('.play .hk-slot-text')).toMatch(/font-style: italic; margin-left: var\(--s1\); opacity: 0/);
+    expect(css).toContain('.play .hk-slot:focus-visible .hk-slot-text, .play .hk-slot.hk-hot .hk-slot-text { opacity: 1; }');
+    expect(css).toMatch(/@media \(hover: hover\) \{ \.play \.hk-slot:hover \.hk-slot-text \{ opacity: 1; \} \}/);
+    expect(calm).toContain('.play .hk-slot::after, .play .hk-slot[data-tip]::after, .play .hk-slot-text { transition: none; }');
+  });
+
+  it('O4.2: while a card is in hand every open line of every page shows its caret and its line, and with none in hand there are none', () => {
+    const { host } = play();
+    expect(host.querySelectorAll('.hk-slot')).toHaveLength(0);
+    host.querySelector<HTMLButtonElement>('[data-card="0"]')!.click();
+    const slots = [...host.querySelectorAll<HTMLElement>('.hk-slot')];
+    expect(slots).toHaveLength(6);
+    expect(new Set(slots.map((s) => s.dataset.actor)).size).toBe(3);
+    // Nothing hides the caret and the line: only the words wait for a hover.
+    expect(rule('.play .hk-slot')).not.toMatch(/opacity|display: none/);
+    expect(rule('.play .hk-slot::after, .play .hk-slot[data-tip]::after')).toMatch(/opacity: 1/);
+  });
+
+  it('O4.2: the slot that is the target of a drag has a thicker line and no fill', () => {
+    expect(rule('.play .hk-slot.hk-hot::after')).toMatch(/transform: scaleY\(1\.8\)/);
+    expect(rule('.play .hk-slot')).not.toMatch(/background/);
+  });
+});
