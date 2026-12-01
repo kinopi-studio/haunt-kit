@@ -51,7 +51,7 @@ describe('paper', () => {
   });
 
   it('A6.2: the ink on paper is the ink of the palette', () => {
-    expect(variable('--ink-paper')).toBe('#2a2118');
+    expect(variable('--ink-paper')).toBe('#2a1d12');
     expect(css).toMatch(/\.card \{[^}]*color: var\(--ink-paper\)/);
     expect(css).toMatch(/\.play \.hk-spec \{[^}]*color: var\(--ink-paper\)/);
   });

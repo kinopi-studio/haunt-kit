@@ -7,7 +7,7 @@
   --ink-3: #231c17;
   --parchment: #e8d9b5;
   --parchment-dim: #b7a782;
-  --parchment-ink: #2a2118;
+  --parchment-ink: #2a1d12;
   --amber: #f2a541;
   --teal: #7fd1c7;
   --blood: #8c1c13;
@@ -20,8 +20,10 @@
   /* Paper. The text on it is ink; the paper is never darker than --paper-lo, which a test works out from the drawings below. */
   --paper: #e8d9b5;
   --paper-hi: #f1e6c8;
-  --ink-paper: #2a2118;
-  --ink-label: #3d2d19;
+  /* Iron-gall ink (parchment PM3.1): a brown-black, a little stronger for headings. */
+  --ink-paper: #2a1d12;
+  --ink-head: #1d130a;
+  --ink-label: #38281a;
   /* Parchment (parchment P1): the pictures of the paper are painted once at load from seeded noise (render/parchment.ts, screens/parchment.ts) and set
      here as --parch-wide-N and --parch-page-N. Until they are, each is this static fallback: a warm tone with two soft mottles. */
   --parch-fallback: radial-gradient(ellipse 80% 70% at 18% 8%, rgba(250, 240, 210, .55), transparent 65%), radial-gradient(ellipse 70% 80% at 92% 100%, rgba(150, 110, 55, .22), transparent 70%), linear-gradient(#e6d5ab, #e6d5ab);
@@ -38,16 +40,18 @@
   --ink-ring-tool: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%2056%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M69.66%206.21Q82.29%2010.41%2086.82%2013.14Q91.34%2015.87%2093.58%2019.82Q95.82%2023.78%2095.9%2028.08Q95.99%2032.38%2093.7%2036.03Q91.41%2039.67%2087.21%2043.16Q83.02%2046.65%2077.5%2048.92Q71.99%2051.2%2064.91%2052.5Q57.84%2053.79%2050.11%2053.87Q42.38%2053.96%2035.09%2053.11Q27.8%2052.27%2021.71%2049.31Q15.62%2046.35%2011.35%2042.77Q7.08%2039.18%204.74%2035.64Q2.39%2032.1%201.47%2027.99Q0.55%2023.88%202.82%2020.32Q5.08%2016.77%209.18%2012.98Q13.29%209.19%2020.03%206.11Q26.76%203.04%2033.57%201.57Q40.38%200.09%2048.76%200.45Q57.15%200.82%2064.13%201.7Q71.11%202.59%2077.68%204.95Q84.25%207.31%2089.32%2010.74L94.38%2014.18%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M82.35%2010.57Q91.22%2017.88%2093.02%2020.87Q94.82%2023.85%2094.17%2028.22Q93.52%2032.59%2091.32%2035.86Q89.12%2039.13%2085.27%2041.68Q81.43%2044.22%2075.92%2046.84Q70.41%2049.46%2064.78%2049.88Q59.15%2050.3%2052.34%2051.01Q45.53%2051.73%2039.45%2050.91Q33.37%2050.09%2028.09%2048.13Q22.8%2046.16%2018.11%2043.73Q13.42%2041.3%2011.6%2037.53Q9.78%2033.76%209.66%2030.07Q9.55%2026.38%2010.15%2023.54Q10.75%2020.7%2014.08%2018.14Q17.41%2015.58%2022.08%2012.47Q26.75%209.37%2032.79%208.45Q38.83%207.54%2044.51%206.42Q50.2%205.3%2056.65%205.96Q63.1%206.62%2068.52%207.77Q73.94%208.91%2078.15%2011.91Q82.35%2014.91%2085.23%2017.98L88.1%2021.05%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M93.08%2032.32Q88.46%2038.86%2084.21%2042.11Q79.96%2045.36%2073.52%2047.35Q67.07%2049.35%2059.89%2050.05Q52.71%2050.76%2046.45%2050.37Q40.19%2049.98%2033.09%2049.2Q26%2048.41%2020.12%2046.51Q14.24%2044.6%2010.91%2041.28Q7.57%2037.95%205.41%2034.52Q3.25%2031.09%203.39%2027.39Q3.52%2023.69%206.71%2020.45Q9.9%2017.21%2014.21%2014.72Q18.52%2012.23%2024.77%209.74Q31.02%207.25%2038.34%206.58Q45.66%205.9%2052.08%205.67Q58.5%205.43%2065.59%205.9Q72.68%206.38%2078.5%208.65Q84.33%2010.93%2088.7%2014.25Q93.08%2017.58%2095.7%2021.5Q98.31%2025.42%2097.99%2028.62Q97.66%2031.83%2095.79%2035.07Q93.91%2038.3%2089.37%2041.35L84.83%2044.4%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
   --ink-ring-wide: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%2048%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M111.12%203.32Q148.71%202.69%20165.45%204.44Q182.19%206.2%20196.19%208.38Q210.19%2010.56%20220.76%2013.75Q231.33%2016.95%20235.9%2019.96Q240.48%2022.97%20238.75%2026.14Q237.01%2029.3%20230.79%2032.18Q224.57%2035.06%20212.83%2038.25Q201.1%2041.44%20184.16%2042.83Q167.23%2044.21%20148.1%2045.37Q128.97%2046.53%20109.81%2046.2Q90.64%2045.86%2072.72%2044.94Q54.81%2044.01%2039.38%2042Q23.96%2039.99%2013.15%2037Q2.33%2034.01%20-2.66%2029.81Q-7.66%2025.6%20-6.5%2022.38Q-5.33%2019.15%201.5%2015.76Q8.33%2012.37%2021.7%209.11Q35.07%205.86%2052.25%204.33Q69.44%202.81%2088.57%202.32Q107.71%201.84%20128.36%201.56Q149.01%201.29%20167.76%202.08L186.51%202.86%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M145.05%205.72Q179.37%207.03%20193.11%208.78Q206.85%2010.54%20216.3%2012.87Q225.74%2015.21%20230.26%2018.34Q234.78%2021.47%20233.35%2024.75Q231.91%2028.03%20224.56%2030.72Q217.21%2033.41%20206.08%2035.87Q194.94%2038.33%20180.67%2039.94Q166.4%2041.56%20149.95%2042.05Q133.5%2042.54%20116.01%2042.58Q98.52%2042.63%2082.06%2041.1Q65.61%2039.57%2052.87%2038.32Q40.13%2037.07%2030.38%2034.87Q20.63%2032.67%2016.04%2030.21Q11.45%2027.76%2012.78%2024.73Q14.1%2021.7%2020.32%2018.34Q26.54%2014.99%2036.64%2013.23Q46.73%2011.48%2060.22%209.31Q73.7%207.14%2089.99%206.42Q106.27%205.7%20122.52%206.57Q138.77%207.43%20153.51%208.58Q168.26%209.73%20181.19%2011.49L194.12%2013.25%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M228.8%2017.44Q234.64%2022.58%20233.37%2025.07Q232.1%2027.57%20225.5%2030.27Q218.9%2032.97%20206.88%2035.56Q194.85%2038.16%20179.68%2038.98Q164.51%2039.8%20147.3%2040.92Q130.09%2042.04%20112.42%2042.32Q94.75%2042.6%2078.19%2040.96Q61.62%2039.31%2046.6%2037.99Q31.58%2036.66%2021.54%2034.81Q11.5%2032.95%205.63%2029.72Q-0.25%2026.48%20-0.93%2023.74Q-1.61%2021.01%203.16%2018.79Q7.93%2016.58%2017.69%2014.58Q27.45%2012.58%2041.88%2010.12Q56.3%207.65%2074.34%206.21Q92.38%204.77%20111.42%204.81Q130.46%204.85%20149.36%205.63Q168.26%206.4%20184.16%207.77Q200.06%209.14%20213.32%2011.13Q226.58%2013.12%20234.5%2016.28Q242.42%2019.45%20245.48%2022.47L248.54%2025.49%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
   --ink-ring-square: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2060%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M21.84%204.08Q28.84%203.43%2033.69%203.73Q38.53%204.03%2042.69%206.08Q46.86%208.12%2050.17%2010.82Q53.49%2013.52%2054.74%2018.03Q55.99%2022.54%2056.89%2026.47Q57.8%2030.4%2056.94%2034.38Q56.07%2038.36%2054.59%2042.46Q53.12%2046.55%2049.24%2049.48Q45.37%2052.41%2041.34%2055.17Q37.32%2057.93%2033.53%2058.89Q29.74%2059.84%2024.63%2059.26Q19.52%2058.67%2015.41%2056.01Q11.3%2053.34%208.49%2050.29Q5.68%2047.23%203.49%2042.17Q1.31%2037.1%201.23%2032.55Q1.14%2028.01%201.71%2023.28Q2.28%2018.55%204.3%2014.2Q6.32%209.85%2010.64%206.47Q14.97%203.08%2019.44%201.62Q23.92%200.16%2028.36%20-0.24Q32.81%20-0.64%2036.86%200.33L40.92%201.31%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M48.14%2013.08Q52.42%2018.84%2053.67%2022.56Q54.93%2026.28%2054.97%2030.29Q55.01%2034.29%2053.25%2038.42Q51.49%2042.54%2049.45%2045.39Q47.41%2048.23%2044.16%2049.93Q40.92%2051.62%2037.17%2053.1Q33.43%2054.57%2029.7%2053.91Q25.98%2053.25%2021.84%2052.22Q17.7%2051.19%2014.79%2049.51Q11.89%2047.83%209.23%2044.85Q6.57%2041.87%206.19%2038.59Q5.81%2035.31%205.28%2030.97Q4.75%2026.63%206.45%2023.34Q8.16%2020.05%2010.78%2016.56Q13.41%2013.08%2016.19%2010.98Q18.97%208.88%2022.2%208.4Q25.43%207.92%2029.62%207.35Q33.81%206.78%2037.32%208.14Q40.83%209.5%2043.17%2011.08Q45.5%2012.65%2047.51%2015.47Q49.52%2018.29%2051.18%2022.05L52.85%2025.82%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M44.8%2011.07Q49.53%2016.38%2051.68%2019.87Q53.83%2023.36%2054.68%2027.84Q55.52%2032.32%2054.93%2036.09Q54.34%2039.86%2052.18%2042.96Q50.03%2046.06%2047.04%2048.16Q44.05%2050.27%2040.14%2051.45Q36.23%2052.64%2031.89%2052.91Q27.56%2053.19%2023.49%2053.15Q19.43%2053.11%2015.81%2050.58Q12.2%2048.06%2010.17%2045.33Q8.13%2042.6%207.01%2039.45Q5.89%2036.31%205.76%2032.64Q5.64%2028.97%205.87%2024.71Q6.11%2020.45%207.97%2017.13Q9.83%2013.81%2012.63%2010.76Q15.42%207.71%2019.32%205.77Q23.22%203.84%2027.04%204.03Q30.86%204.23%2035.28%204.74Q39.71%205.25%2043.27%207.44Q46.83%209.64%2049.78%2013.35Q52.73%2017.06%2053.99%2020.21L55.26%2023.36%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E");
+  --drypoint: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20256%2092%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%2021.5L16%2021.27L32%2021.4L48%2021.34L64%2021.77L80%2021.54L96%2021.25L112%2021.55L128%2021.2L144%2021.53L160%2021.26L176%2021.73L192%2021.22L208%2021.79L224%2021.73L240%2021.33L256%2021.5%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.19%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2044.5L16%2044.26L32%2044.26L48%2044.49L64%2044.47L80%2044.79L96%2044.77L112%2044.71L128%2044.66L144%2044.78L160%2044.25L176%2044.27L192%2044.25L208%2044.52L224%2044.6L240%2044.41L256%2044.5%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.22%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2067.5L16%2067.36L32%2067.48L48%2067.6L64%2067.58L80%2067.53L96%2067.56L112%2067.78L128%2067.85L144%2067.53L160%2067.85L176%2067.84L192%2067.67L208%2067.81L224%2067.49L240%2067.35L256%2067.5%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.19%22%20stroke-width%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M0%2090.5L16%2090.69L32%2090.54L48%2090.82L64%2090.25L80%2090.68L96%2090.85L112%2090.26L128%2090.2L144%2090.45L160%2090.33L176%2090.19L192%2090.41L208%2090.75L224%2090.21L240%2090.3L256%2090.5%22%20fill%3D%22none%22%20stroke%3D%22%236e4c24%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%22.9%22%2F%3E%3C%2Fsvg%3E");
+  --margin-line: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%203%20256%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M1.5%200L1.72%2016L1.35%2032L1.64%2048L1.57%2064L1.53%2080L1.56%2096L1.63%20112L1.46%20128L1.68%20144L1.7%20160L1.51%20176L1.27%20192L1.63%20208L1.25%20224L1.74%20240L1.5%20256%22%20fill%3D%22none%22%20stroke%3D%22%238a3b28%22%20stroke-opacity%3D%22.6%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fsvg%3E");
   --wall-hatch: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%208%208%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M-1%207.6L7.4%20-1M1.4%209L9%201.4%22%20fill%3D%22none%22%20stroke%3D%22rgba(232%2C217%2C181%2C.16)%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
   /* marks:end */
   /* The text colours of the marks of a line on paper, and their backgrounds. Checked for contrast by a test. */
-  --mk-false: #2a2118;
-  --mk-skipped: #2f261b;
+  --mk-false: #2a1d12;
+  --mk-skipped: #31231a;
   --mk-shadowed: #232b0d;
   --mk-shadowed-bg: rgba(111, 127, 69, .26);
   --mk-gold: #3d2900;
   --mk-gold-bg: rgba(232, 184, 90, .38);
-  --mk-ash: #261f18;
+  --mk-ash: #21170e;
   --mk-ash-bg: rgba(60, 50, 40, .12);
   --mk-struck: #7a160e;
   --mk-struck-bg: rgba(246, 238, 216, .82);
@@ -389,7 +393,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .coach .fold svg { width: 18px; height: 18px; display: block; }
 .coach .fold { position: absolute; top: 2px; right: 4px; width: 36px; height: 36px; display: grid; place-items: center; font: inherit; font-style: normal; font-size: 22px; line-height: 1; color: var(--ink-label); background: none; border: 0; border-radius: var(--blob-d); cursor: pointer; transition: color .15s, background-color .15s; }
 .coach .fold:hover, .coach .fold:focus-visible { color: var(--ink-paper); background-color: rgba(42, 33, 24, .1); }
-.coach .fold:active { color: #000; transform: translateY(1px); }
+.coach .fold:active { color: #120a04; transform: translateY(1px); }
 .coach.done .text { color: var(--mk-gold); }
 /* The last page: the five ideas on strips of paper, and the way on. One screen, no scrolling at 1280 by 720. */
 .ending-screen { max-width: 1320px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 22px 24px 28px; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
@@ -511,7 +515,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .coach.guided .fold { display: none; }
 .coach .guide-skip { flex: none; margin-right: -22px; font-size: 15px; font-style: italic; color: var(--ink-label); }
 .coach .guide-skip:hover, .coach .guide-skip:focus-visible { color: var(--ink-paper); }
-.coach .guide-skip:active { color: #000; }
+.coach .guide-skip:active { color: #120a04; }
 .play .hk-spec[tabindex] { cursor: pointer; }
 
 /* A whisper: one gentle line on a slip at the foot of the board, for a tap that did nothing (F5.3). It does not take a click. */
@@ -621,7 +625,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .nib .num { font-size: 15px; display: inline-block; min-width: 28px; text-align: center; }
 
 /* Verdict */
-/* The outcome of a night is an entry in a ledger: ruled paper, written in ink. The text sits on the ruled lines of the paper (23 px apart). */
+/* The outcome of a night is an entry in a ledger: drypoint ruling, written in iron-gall ink. The text sits on the ruled lines of the paper (23 px apart). */
 .verdict {
   display: grid; font-size: 16px; line-height: 23px; padding: 25px 20px 14px; color: var(--ink-paper); scroll-margin-bottom: 96px;
   background: var(--parch-page-2) 0 0 / 100% 100% no-repeat;
@@ -632,6 +636,17 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .verdict.lost .head { color: var(--ink-blood-paper); }
 .verdict.won .head { color: var(--mk-gold); }
 .verdict .actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+/* Headings are written with a heavier hand: a stronger ink and a hair of stroke (parchment PM3.1). */
+.verdict .head, .folio-numeral, .play .hk-title, .idea h3, .note h2, .draw-count { color: var(--ink-head); -webkit-text-stroke: .25px currentColor; }
+
+/* The ledger is ruled with drypoint: faint wavering lines in the paper's own dark tone, and one thin red-brown margin line (parchment PM2). It is the only paper that is. */
+.verdict, .draw-ledger { position: relative; isolation: isolate; --rule-y: 18px; }
+.draw-ledger { --rule-y: 17px; }
+.verdict::before, .draw-ledger::before {
+  content: ""; position: absolute; inset: 7px 8px 7px 6px; z-index: -1; pointer-events: none;
+  background: var(--margin-line) 6px 0 / 3px 256px repeat-y, var(--drypoint) 0 var(--rule-y) / 256px 92px repeat;
+}
+
 
 .side { display: grid; gap: var(--s2); min-width: 0; align-content: start; }
 .book { min-width: 0; }
@@ -880,7 +895,7 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .note-ways { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin: var(--s2) 0 0 -6px; }
 .note .ink { color: var(--ink-label); }
 .note .ink:hover:not(:disabled), .note .ink:focus-visible { color: var(--ink-paper); }
-.note .ink:active:not(:disabled) { color: #000; }
+.note .ink:active:not(:disabled) { color: #120a04; }
 
 /* The editor (level-editor): a room to draw, the count beside it, the pieces to choose, and the tools in the dock. */
 .draw { --tile: clamp(40px, calc((100vw - 64px) / 7), 56px); max-width: 1560px; margin: 0 auto; padding: var(--s3) var(--s3) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-content: start; }
@@ -909,7 +924,7 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .draw-ledger p { margin: 0; text-wrap: pretty; }
 .draw-ledger .ink { color: var(--ink-label); }
 .draw-ledger .ink:hover:not(:disabled), .draw-ledger .ink:focus-visible { color: var(--ink-paper); }
-.draw-ledger .ink:active:not(:disabled) { color: #000; }
+.draw-ledger .ink:active:not(:disabled) { color: #120a04; }
 .draw-count { font-size: 26px; line-height: 34px; text-wrap: balance; min-height: 34px; }
 .draw-count.waiting { font-style: italic; color: var(--ink-label); }
 .draw-note { font-style: italic; font-size: 15px; color: var(--ink-label); }

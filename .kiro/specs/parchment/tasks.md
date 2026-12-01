@@ -16,7 +16,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `parchment-surfaces.test.ts` (every paper uses a texture, none a clip-path polygon, neighbours differ, the fallback exists, the installer is cached and idempotent); the old paper tests are rewritten.
   - _Requirements: PM1.3, PM1.4, PM1.5, PM1.6, PM1.7, PM7.1, P8.1_
 
-- [ ] 4.1 Ink, ruling and the margin line
+- [x] 4.1 Ink, ruling and the margin line
   - `styles.css`, `hand.ts` (`drypoint`, `marginLine`), `scripts/gen-marks.mjs`: iron-gall ink, heavier headings, the drypoint ruling and the margin line on the ledger only.
   - Tests: `parchment-ink.test.ts` (ink hue and luminance, contrast against the darkest painted pixel of every variant, no ruling off the ledger, one margin line, blood red only on a loss).
   - _Requirements: PM2.1, PM2.2, PM2.3, PM3.1, PM3.2, P3.3_

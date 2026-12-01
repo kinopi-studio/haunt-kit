@@ -229,6 +229,36 @@ function ringSvg(seed: number, w: number, h: number): string {
 const lineSvg = (seed: number, width: number, height: number, fill = '#000', taper = 0.3): string => svgUrl(width, height, `<path d="${brush(seed, width, height, taper)}" fill="${fill}"/>`);
 
 /**
+ * A tile of drypoint ruling (parchment PM2.2): four lines, 23 px apart, that waver a little and are not all equally faint, in the dark tone of the
+ * paper itself and never above 0.25 opaque. The first and the last point of a line are at the same height, so that the tile joins itself.
+ */
+export function drypoint(seed: number): { width: number; height: number; lines: string[]; opacity: number[] } {
+  const rnd = mulberry32(seed);
+  const width = 256;
+  const lines: string[] = [];
+  const opacity: number[] = [];
+  for (let k = 0; k < 4; k++) {
+    const y = 21.5 + 23 * k;
+    const pts: string[] = [];
+    for (let x = 0; x <= width; x += 16) {
+      const dy = x === 0 || x === width ? 0 : (rnd() - 0.5) * 0.7;
+      pts.push(`${x === 0 ? 'M' : 'L'}${x} ${n(y + dy)}`);
+    }
+    lines.push(pts.join(''));
+    opacity.push(Math.round((0.15 + rnd() * 0.09) * 100) / 100);
+  }
+  return { width, height: 92, lines, opacity };
+}
+
+/** The single thin red-brown margin line of the ledger (parchment PM2.3): a vertical line that wanders by a third of a pixel, as a tile 3 px wide and 256 px tall. */
+export function marginLine(seed: number): string {
+  const rnd = mulberry32(seed);
+  const pts: string[] = [];
+  for (let y = 0; y <= 256; y += 16) pts.push(`${y === 0 ? 'M' : 'L'}${n(y === 0 || y === 256 ? 1.5 : 1.5 + (rnd() - 0.5) * 0.6)} ${y}`);
+  return pts.join('');
+}
+
+/**
  * The marks of the stylesheet as `--name: url(...)` declarations: the underline of an ink button, the ink circles for a tool, a card and a
  * tile, the ink line of an open slot, the hatching of a wall tile, and the underline of a field in the ink of the surface it is on.
  * `node scripts/gen-marks.mjs --write` puts them between `marks:begin` and `marks:end`, and a test makes them again.
@@ -239,6 +269,8 @@ export function markDeclarations(): string[] {
     8,
     `<path d="M-1 7.6L7.4 -1M1.4 9L9 1.4" fill="none" stroke="rgba(232,217,181,.16)" stroke-width="1" stroke-linecap="round"/>`,
   );
+  const rule = drypoint(seedOf('drypoint'));
+  const ruling = rule.lines.map((d, i) => `<path d="${d}" fill="none" stroke="#6e4c24" stroke-opacity="${rule.opacity[i]}" stroke-width=".9"/>`).join('');
   return [
     `--ink-line: ${lineSvg(seedOf('ink line'), 200, 8)};`,
     `--ink-line-blue: ${lineSvg(seedOf('ink line blue'), 200, 6, '#27407a')};`,
@@ -249,6 +281,8 @@ export function markDeclarations(): string[] {
     `--ink-ring-tool: ${ringSvg(seedOf('ring tool'), 100, 56)};`,
     `--ink-ring-wide: ${ringSvg(seedOf('ring wide'), 240, 48)};`,
     `--ink-ring-square: ${ringSvg(seedOf('ring square'), 60, 60)};`,
+    `--drypoint: ${svgUrl(256, 92, ruling)};`,
+    `--margin-line: ${svgUrl(3, 256, `<path d="${marginLine(seedOf('margin line'))}" fill="none" stroke="#8a3b28" stroke-opacity=".6" stroke-width="1.1"/>`)};`,
     `--wall-hatch: ${hatch};`,
   ];
 }
