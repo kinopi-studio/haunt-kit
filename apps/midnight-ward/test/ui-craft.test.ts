@@ -39,8 +39,10 @@ describe('ui-craft: shared pieces', () => {
   it('U5.2: an ink button has no border and no plate at rest, grows an underline on hover and focus, and keeps the amber ring', () => {
     const block = css.slice(css.indexOf('\n.ink {'), css.indexOf('}', css.indexOf('\n.ink {')));
     expect(block).toMatch(/border: 0/);
-    expect(block).toMatch(/background-size: 0 1px/);
-    expect(css).toMatch(/\.ink:hover:not\(:disabled\), \.ink:focus-visible \{ background-size: calc\(100% - 12px\) 1px/);
+    // The underline is a hand-drawn stroke (a mask, not a gradient) that is out of sight at rest and runs out from the left.
+    expect(block).not.toMatch(/gradient/);
+    expect(css).toMatch(/\.ink::before \{[^}]*mask: var\(--ink-line\)[^}]*transform: scaleX\(0\); transform-origin: left center/);
+    expect(css).toContain('.ink:hover:not(:disabled)::before, .ink:focus-visible::before { transform: scaleX(1); }');
     expect(css).toMatch(/button:focus-visible, a:focus-visible[^{]*\{ outline: 2px solid var\(--amber\); outline-offset: 2px/);
   });
 
@@ -119,7 +121,8 @@ describe('ui-craft: the title menu', () => {
     expect(Number(size(rule('.menu-item.primary')))).toBeGreaterThan(Number(size(rule('.menu-item'))));
     expect(rule('.menu-item.primary')).toContain('color: #f7ecd0');
     expect(rule('.menu-item')).toContain('color: #d3c4a0');
-    expect(rule('.menu-item.primary')).toMatch(/text-shadow:[^;]*rgba\(242, 165, 65/);
+    // Begin is bigger and brighter, and has no halo (object-ui O7.3): only a dark shadow for the picture behind it.
+    expect(rule('.menu-item.primary')).not.toMatch(/rgba\((242, 165, 65|232, 184, 90)/);
   });
 
   it('U2.3: a flame shows beside the word under the pointer or the focus, flickers, and stands still under reduced motion', () => {
@@ -205,13 +208,13 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
     expect(buttons).toMatch(/border: 0/);
     expect(buttons).toMatch(/box-shadow: none/);
     expect(buttons).toMatch(/background-color: transparent/);
-    expect(css).toContain('.dock .hk-replay button:hover:not(:disabled), .dock .hk-replay button:focus-visible { background-size: calc(100% - 12px) 1px');
+    expect(css).toContain('.dock .hk-replay button:hover:not(:disabled)::before, .dock .hk-replay button:focus-visible::before { transform: scaleX(1); }');
   });
 
   it('U5.6: Replay and Pause is an ink word with an amber underline, and the scrubber is a 2 px line with an amber thumb', () => {
-    expect(rule('.dock .hk-replay .hk-play')).toMatch(/background-image: linear-gradient\(var\(--amber\), var\(--amber\)\); background-size: calc\(100% - 12px\) 2px/);
+    expect(rule('.dock .hk-replay .hk-play::before')).toMatch(/background: var\(--amber\); transform: scaleX\(1\)/);
     expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-runnable-track \{ height: 2px/);
-    expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-thumb \{[^}]*background: var\(--amber\)/);
+    expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-thumb \{[^}]*background: var\(--ink-bright\)/);
   });
 
   it('U5.3: pressing the bell moves it down 1 px and rocks it (object-ui O2.3)', () => {
@@ -436,8 +439,9 @@ describe('ui-craft: slips, the hint and the tray', () => {
     const tool = rule('.tool');
     expect(tool).toMatch(/border: 0/);
     expect(tool).not.toMatch(/border: 1px|box-shadow/);
-    expect(css).toMatch(/\.tool\[aria-pressed="true"\] \{ background-size: calc\(100% - 20px\) 2px/);
-    expect(css).toMatch(/\.tool\[aria-pressed="true"\] svg \{ filter: drop-shadow\(0 0 7px rgba\(242, 165, 65/);
+    // The one in hand is circled in ink (object-ui O4.4), with no amber line and no glow.
+    expect(css).toMatch(/\.tool\[aria-pressed="true"\]::before, \.tool\.pulse::before[^{]*\{[^}]*-webkit-mask: var\(--ink-ring-tool\)/);
+    expect(css).not.toMatch(/\.tool\[aria-pressed="true"\] svg \{ filter: drop-shadow\(0 0 7px/);
     const bell = root.querySelector<HTMLButtonElement>('.tool')!;
     expect(bell.classList.contains('tool')).toBe(true);
     expect(bell.getAttribute('aria-label')).toBe('Bell, 1 left');
@@ -490,7 +494,7 @@ describe('ui-craft: ledger entries and the diary', () => {
   it('U4.6: the seals in the ledger are wax in ink colours, and the missed ones say so in a sentence led by the dashed seal (no key: value)', () => {
     expect(rule('.verdict .seal')).toContain('color: var(--ink-paper)');
     expect(rule('.seals .seal')).not.toMatch(/font-mono|letter-spacing|uppercase/);
-    expect(rule('.verdict .seal-line .seal-word')).toMatch(/border: 1\.5px dashed/);
+    expect(rule('.verdict .seal-line .seal-word')).toMatch(/border: 1\.5px solid currentColor/);
   });
 
   it('U7.2: the fewest pieces are said as small piece icons, with the caption as few as 3 pieces, in the ledger and in a folio (U12.3 draws them)', () => {
@@ -545,7 +549,7 @@ describe('ui-craft: the level select and the ending', () => {
   });
 
   it('U7.3: a seal not earned keeps its dashed outline and its words for assistive technology (the visible names are gone, U12.1)', () => {
-    expect(rule('.seal.missed .wax')).toContain('dashed');
+    expect(rule('.seal.missed .wax')).toMatch(/border: 1\.5px solid currentColor/);
     document.body.innerHTML = '<div id="app"></div>';
     const host = document.getElementById('app')!;
     mountLevels(host, testServices().services, () => {}, { screen: 'nights' });

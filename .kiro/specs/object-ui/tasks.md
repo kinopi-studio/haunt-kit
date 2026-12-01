@@ -22,7 +22,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: ids, names, one primary per screen, ink and stroke contrast, hover, press, focus, target size, no plate.
   - _Requirements: O1.1, O1.2, O1.3, O1.4, O1.6_
 
-- [ ] 5.1 Ink buttons, ink circles, and no glow
+- [x] 5.1 Ink buttons, ink circles, and no glow
   - `styles.css`: the ink underline as a mask, the tool and card selection as an ink circle, the replay buttons and the scrubber, the toggles, the glow table of the design, the radii and the dashed borders.
   - Tests: no gradient in a control, no warm blur shadow, selection marks, the thumb.
   - _Requirements: O3.3, O3.4, O4.4, O4.5, O7.1, O7.2, O7.3, O7.4, O7.5_

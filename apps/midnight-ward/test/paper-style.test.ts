@@ -112,7 +112,7 @@ describe('paper', () => {
     for (const mark of ['lit', 'false', 'shadowed', 'gold', 'ash', 'struck']) expect(SPEC_BOOK_CSS, mark).toContain(`.hk-mark-${mark}`);
     expect(css).toMatch(/@keyframes art-burn/);
     // The burn ends where the text is still readable.
-    expect(css).toMatch(/100% \{ color: var\(--mk-ash\); text-shadow: none; opacity: \.96; \}/);
+    expect(css).toMatch(/100% \{ color: var\(--mk-ash\); opacity: \.96; \}/);
   });
 
   it('A6.5: the text on paper has a contrast of at least 4.5 to 1 against the lightest and the darkest paper (WCAG AA)', () => {

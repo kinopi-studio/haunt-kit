@@ -141,7 +141,7 @@ describe('rule-forge: where the ink levels are', () => {
       expect(seal.closest('a.folio')).toBeNull();
     }
     const rule = (selector: string): string => must(new RegExp(`^${selector.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`, 'm').exec(css))[1]!;
-    expect(rule('.folios .ink-seal.locked')).toContain('dashed');
+    expect(rule('.folios .ink-seal.locked')).toMatch(/border: 1\.2px solid currentColor; opacity: \.55/);
     expect(rule('.folios .ink-seal.open')).toMatch(/border: 2px solid/);
     expect(rule('.folios .ink-seal.earned')).toContain('radial-gradient');
     expect(rule('.folios .ink-seal')).toMatch(/width: 36px; height: 36px/);

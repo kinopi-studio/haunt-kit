@@ -46,7 +46,7 @@ describe('the challenge seal on the level select', () => {
       expect(seal.querySelector('svg')).not.toBeNull();
       expect(seal.closest('a.folio'), 'not inside the link of the page').toBeNull();
     }
-    expect(rule('.folios .challenge-seal.locked')).toContain('dashed');
+    expect(rule('.folios .challenge-seal.locked')).toMatch(/border: 1\.2px solid currentColor; opacity: \.55/);
     expect(rule('.folios .challenge-seal.open')).toMatch(/border: 2px solid/);
     expect(rule('.folios .challenge-seal.earned')).toContain('radial-gradient');
     expect(rule('.folios .challenge-seal')).not.toMatch(/8c1c13|blood/);

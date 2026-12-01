@@ -51,7 +51,7 @@ describe('the level select', () => {
     const at = css.indexOf('@media (prefers-reduced-motion: reduce)');
     expect(css.slice(at, css.indexOf('\n}\n', at))).toContain('.folio:hover, .folio:focus-visible { transform: none; }');
     // Focus is shown inside the page, because the edge is clipped.
-    expect(css).toContain('.folio:focus-visible { box-shadow: inset 0 0 0 3px var(--amber); }');
+    expect(css).toContain('.folio:focus-visible::before { content: ""; position: absolute; inset: 6px;');
   });
 
   it('A8.4: a cleared night has a wax stamp with a tick, and the others an empty dashed seal; both say their state in words for assistive technology', () => {
@@ -66,7 +66,7 @@ describe('the level select', () => {
     expect(stamp.getAttribute('data-tip')).toBe('Cleared');
     expect(pages[1]!.querySelector('.folio-state')!.textContent).toBe('Cleared');
     expect(pages[0]!.querySelector('.folio-state')!.textContent).toBe('Not yet cleared');
-    expect(rule('.folio-stamp.empty')).toContain('dashed');
+    expect(rule('.folio-stamp.empty')).toMatch(/background: none;[^}]*border: 1\.5px solid currentColor/);
     // The stamp is wax of the seal's colours, not blood red.
     expect(rule('.folio-stamp')).not.toMatch(/blood|8c1c13/);
     expect(rule('.folio-stamp')).toContain('radial-gradient(circle at 34% 28%');

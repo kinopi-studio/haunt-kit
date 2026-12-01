@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEVELS } from '../src/levels';
 import { levelSetups, planOfSetup } from '../src/pieces';
 import { mountEnding } from '../src/screens/ending';
+import { markDeclarations } from '../src/screens/hand';
 import { mountPlay } from '../src/screens/play';
 import type { Screen } from '../src/app';
 import { testServices } from './fixtures/services';
@@ -287,5 +288,89 @@ describe('object-ui: page actions are written on the page', () => {
     expect(contrast(variable('--ink-bright'), DESK)).toBeGreaterThanOrEqual(4.5);
     expect(css).toMatch(/\.verdict \.page-action, \.journal-page \.page-action \{ color: var\(--ink-label\); \}/);
     expect(css).toMatch(/\.verdict\.lost \.page-action \{ color: var\(--ink-blood-paper\); \}/);
+  });
+});
+
+describe('object-ui: marks, ink circles and no glow', () => {
+  /** Every rule of the stylesheet, with its selector and its declarations. */
+  const rules = (): { selector: string; body: string }[] => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim(), body: m[2]! }));
+  /** The selectors of the controls: what a player can operate. A gradient or a glow on one of these is a tell. */
+  const CONTROLS = /^(?:\.page-action|\.bell-object|\.ink|\.tool|\.toggle|\.menu-item|\.nib|\.card|\.pen|\.tile|\.hk-slot|\.hk-rm|\.folio|\.coach \.fold|\.quill|\.dock \.hk-replay button|\.dock \.hk-scrub)(?![\w-])/;
+
+  it('O3.3: every border-radius in the stylesheet is 0 or an irregular ellipse in the eight-value form, or one of the blob variables', () => {
+    // The ring of the guide is drawn by hand in task 7, and this test then covers it too.
+    const radii = rules().filter((r) => !/^\.guide-aim$/.test(r.selector)).flatMap((r) => [...r.body.matchAll(/border-radius:\s*([^;}]+)[;}]?/g)].map((m) => m[1]!.trim()));
+    expect(radii.length).toBeGreaterThan(10);
+    for (const radius of radii) {
+      const irregular = /\//.test(radius) || /^var\(--blob-[a-d]\)$/.test(radius);
+      expect(radius === '0' || irregular, `border-radius: ${radius}`).toBe(true);
+    }
+    expect(css).toMatch(/--blob-a: 46% 54% 50% 50% \/ 54% 46% 52% 48%;/);
+    // The guide's ring is the one exception that this task does not touch (object-ui task 7 draws it by hand).
+  });
+
+  it('O3.4: no dashed or dotted line is left in the stylesheet: an empty seal is a thin ring, not a dashed one', () => {
+    expect(css).not.toMatch(/\b(?:dashed|dotted)\b/);
+    expect(rule('.folio-stamp.empty')).toMatch(/border: 1\.5px solid currentColor/);
+    expect(rule('.seal.missed .wax')).toMatch(/border: 1\.5px solid currentColor/);
+  });
+
+  it('O4.4: a selected tool, a selected card and what the coach points at are circled in ink, with no coloured border, box shadow or amber fill', () => {
+    expect(css).toMatch(/\.tool\[aria-pressed="true"\]::before, \.tool\.pulse::before[^{]*\{[^}]*mask: var\(--ink-ring-tool\)/);
+    expect(css).toMatch(/\.card\[aria-pressed="true"\]::before, \.card:focus-visible::before, \.card\.pulse::before \{[^}]*mask-image: var\(--ink-ring-wide\)/);
+    expect(css).toMatch(/\.pulse::before \{[^}]*-webkit-mask: var\(--ink-ring-tool\)/);
+    for (const selector of ['.tool[aria-pressed="true"]', '.card.pulse', '.pulse']) expect(rule(selector), selector).not.toMatch(/box-shadow|border:\s*[1-9]|amber/);
+    expect(css).not.toMatch(/\.card\[aria-pressed="true"\], \.card:focus-visible \{ box-shadow/);
+    const { host } = play();
+    host.querySelector<HTMLButtonElement>('.tool')!.click();
+    expect(host.querySelector('.tool')!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('O4.5: the ink circle is at least two overlapping strokes of the hand, and it does not move: no animation on a circle, whatever the motion setting', () => {
+    const marks = markDeclarations();
+    for (const name of ['--ink-ring-tool', '--ink-ring-wide', '--ink-ring-square']) {
+      const line = marks.find((m) => m.startsWith(`${name}:`))!;
+      expect(decodeURIComponent(line).match(/<path /g)!.length, name).toBeGreaterThanOrEqual(2);
+      expect(css, name).toContain(line);
+    }
+    for (const { selector, body } of rules()) if (/::before/.test(selector) && /--ink-ring/.test(body)) expect(body, selector).not.toMatch(/animation/);
+    expect(css).not.toMatch(/@keyframes pulse/);
+    expect(rule('.pulse')).not.toMatch(/animation/);
+    // The ink is dark on paper and light on the desk, 3 to 1 at least (paper test: --ink-paper on the darkest paper, --ink-bright on the desk).
+    expect(css).toMatch(/\.pulse\.hk-spec::before, \.pulse\.hk-slot::before[^{]*\{ background: var\(--ink-paper\); \}/);
+  });
+
+  it('O7.2: no control has a gradient of its own: the underline of an ink button and of a replay button is a mask, and a field has a drawn line', () => {
+    for (const { selector, body } of rules()) {
+      for (const part of selector.split(',').map((p) => p.trim())) {
+        if (CONTROLS.test(part)) expect(body, part).not.toMatch(/(?:linear|radial|conic)-gradient\(/);
+      }
+    }
+    expect(rule('.ink::before')).toMatch(/mask: var\(--ink-line\)/);
+    expect(rule('.dock .hk-replay button::before')).toMatch(/mask: var\(--ink-line\)/);
+  });
+
+  it('O7.3: Begin is the largest and brightest word of the title and has no halo: its shadow is dark', () => {
+    const begin = rule('.menu-item.primary');
+    expect(begin).toMatch(/color: #f7ecd0/);
+    expect(begin).not.toMatch(/rgba\((242, 165, 65|232, 184, 90)/);
+    expect(begin).toMatch(/text-shadow: 0 2px 0 rgba\(0, 0, 0, \.6\)/);
+  });
+
+  it('O7.4: every control keeps a focus indicator that is not a glow: an amber outline of 2 px at an offset of 2 px, or a circle of ink on a clipped paper', () => {
+    expect(css).toMatch(/button:focus-visible, a:focus-visible[^{]*\{ outline: 2px solid var\(--amber\); outline-offset: 2px/);
+    expect(css).not.toMatch(/outline:\s*none/);
+    expect(css).toMatch(/\.card\[aria-pressed="true"\]::before, \.card:focus-visible::before/);
+    expect(css).toMatch(/\.folio:focus-visible::before \{[^}]*mask: var\(--ink-ring-wide\)/);
+  });
+
+  it('O7.5: the thumb of the scrubber is a small irregular drop of ink: no glow, no ring of shadow', () => {
+    for (const selector of ['.dock .hk-scrub::-webkit-slider-thumb', '.dock .hk-scrub::-moz-range-thumb']) {
+      const body = rule(selector);
+      expect(body, selector).toMatch(/border-radius: 50% 50% 50% 50% \/ 36% 36% 64% 64%/);
+      expect(body, selector).toMatch(/box-shadow: none/);
+      expect(body, selector).toContain('var(--ink-bright)');
+      expect(body, selector).not.toMatch(/amber/);
+    }
   });
 });

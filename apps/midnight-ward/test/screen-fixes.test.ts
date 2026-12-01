@@ -165,7 +165,7 @@ describe('G13.3: the seals of the level select', () => {
   });
 
   it('G13.3: the state is shown by the wax: earned and missed wax differ by more than colour, filled and lit, or a dashed outline', () => {
-    expect(rule('.seal.missed .wax')).toContain('dashed');
+    expect(rule('.seal.missed .wax')).toMatch(/border: 1\.5px solid currentColor; background: transparent/);
     expect(rule('.seal.earned .wax')).toContain('radial-gradient');
   });
 

@@ -295,3 +295,44 @@ export const MANICULE: { contour: string; fine: string } = {
     'M1.6 5.6L5.6 5.2L6.4 15L2.4 15.5ZM6.2 6.4C9.2 5.4 12 5.6 14.6 6.4L23.4 6.3C26 6.3 27.8 7.4 29.6 8.7C30.5 9.4 30.2 10.5 29.1 10.8C26.8 11.3 24.4 11.1 22.2 11.1C22.4 12.5 21 13.3 19.4 13C19.6 14.6 18 15.3 16.6 14.6C16.4 16 14.6 16.5 13.2 15.6C11.4 16.6 8.6 15.9 6.4 14.6',
   fine: 'M14.8 6.7C15.6 8.2 15.8 9.7 15.2 11M18.2 11.1C19 12 19.3 12.6 19.3 13M15.2 11.2C16.4 11.6 17.5 11.4 18.3 11.1M22.6 8.4L27 8.6',
 };
+
+/** A data URI for `css`: an SVG drawn once and used as a mask or a background (nothing is a file). */
+const svgUrl = (width: number, height: number, inner: string): string =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${inner}</svg>`)}")`;
+
+/** The strokes of an ink circle in a box of `w` by `h`, as an SVG that is used as a mask: three loops, the first the thickest. */
+function ringSvg(seed: number, w: number, h: number): string {
+  const widths = [2.6, 2, 1.5];
+  const loops = penCircle(seed, w, h, 3)
+    .map((d, i) => `<path d="${d}" fill="none" stroke="#000" stroke-width="${widths[i]}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`)
+    .join('');
+  return svgUrl(w, h, loops);
+}
+
+/** The hand-drawn underline as a mask (`fill` is only its shape) or, with a colour, as an image of its own. */
+const lineSvg = (seed: number, width: number, height: number, fill = '#000', taper = 0.3): string => svgUrl(width, height, `<path d="${brush(seed, width, height, taper)}" fill="${fill}"/>`);
+
+/**
+ * The marks of the stylesheet as `--name: url(...)` declarations: the underline of an ink button, the ink circles for a tool, a card and a
+ * tile, the ink line of an open slot, the hatching of a wall tile, and the underline of a field in the ink of the surface it is on.
+ * `node scripts/gen-marks.mjs --write` puts them between `marks:begin` and `marks:end`, and a test makes them again.
+ */
+export function markDeclarations(): string[] {
+  const hatch = svgUrl(
+    8,
+    8,
+    `<path d="M-1 7.6L7.4 -1M1.4 9L9 1.4" fill="none" stroke="rgba(232,217,181,.16)" stroke-width="1" stroke-linecap="round"/>`,
+  );
+  return [
+    `--ink-line: ${lineSvg(seedOf('ink line'), 200, 8)};`,
+    `--ink-line-blue: ${lineSvg(seedOf('ink line blue'), 200, 6, '#27407a')};`,
+    `--ink-line-quiet: ${lineSvg(seedOf('ink line quiet'), 200, 5, '#c9b88f', 0.5)};`,
+    `--ink-line-label: ${lineSvg(seedOf('ink line label'), 200, 5, '#3d2d19', 0.5)};`,
+    `--ink-line-teal: ${lineSvg(seedOf('ink line teal'), 200, 5, '#0a5c52', 0.5)};`,
+    `--caret-line: ${lineSvg(seedOf('caret line'), 120, 6, '#000', 0.35)};`,
+    `--ink-ring-tool: ${ringSvg(seedOf('ring tool'), 100, 56)};`,
+    `--ink-ring-wide: ${ringSvg(seedOf('ring wide'), 240, 48)};`,
+    `--ink-ring-square: ${ringSvg(seedOf('ring square'), 60, 60)};`,
+    `--wall-hatch: ${hatch};`,
+  ];
+}

@@ -193,7 +193,7 @@ describe('ui-craft icons: seals, stamps, pieces and hints without words', () => 
     expect(stamps.map((s) => s.classList.contains('empty'))).toEqual([true, false, true, true, true, true]);
     expect(stamps[1]!.querySelector('svg')).not.toBeNull();
     expect(stamps[0]!.querySelector('svg')).toBeNull();
-    expect(rule('.folio-stamp.empty')).toMatch(/border: 2px dashed/);
+    expect(rule('.folio-stamp.empty')).toMatch(/border: 1\.5px solid currentColor/);
     expect([...host.querySelectorAll('.folio-state')].map((s) => s.textContent)).toEqual(['Not yet cleared', 'Cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared', 'Not yet cleared']);
     for (const state of host.querySelectorAll('.folio-state')) expect(state.classList.contains('sr-only')).toBe(true);
   });
