@@ -110,7 +110,7 @@ A test (`test/ui-craft.test.ts`) fails on any of these in Midnight Ward:
 - a marker-blob underline (an underline over 5 px high);
 - a flat grey overlay on the spec pages (a veil or an `rgba` grey layer over them).
 
-`test/object-ui.test.ts` fails the build on the first five of these, and `test/parchment-tells.test.ts` on the last six.
+`test/object-ui.test.ts` fails the build on the five from the gradient pill to the even-stroke icon, and `test/parchment-tells.test.ts` on the six after them.
 
 ## Sound (Midnight Ward)
 Everything is procedural Web Audio: no audio file, no existing tune. These come from well-reviewed indie horror and puzzle games. Use the principles only; the music is original (a small music-box motif in D minor that belongs to the girl, resolved to D major at dawn).
