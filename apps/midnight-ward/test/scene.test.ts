@@ -367,7 +367,9 @@ describe('Scene: chips and hit testing', () => {
     const count = () => {
       surfaces[2]!.calls.length = 0;
       scene.draw(100);
-      return surfaces[2]!.calls.filter((c) => c[0] === 'setLineDash' && (c[1] as number[]).length > 0).length;
+      // Each tile of the range is one rough loop of ink: one path, and no dash (object-ui O8.1).
+      expect(surfaces[2]!.calls.some((c) => c[0] === 'setLineDash')).toBe(false);
+      return surfaces[2]!.calls.filter((c) => c[0] === 'beginPath').length;
     };
     expect(count()).toBe(13);
     scene.setMarks({ preview: { type: 'bell', x: 2, y: 2 } });

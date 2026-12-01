@@ -1,4 +1,7 @@
 import { project } from './camera';
+import { chalkLoop } from './chalk';
+import type { Pt } from './chalk';
+import { hash2 } from './rng';
 import { interiorSlab } from './geometry';
 import type { SlabRect } from './geometry';
 import type { Trail } from '../intent';
@@ -80,30 +83,51 @@ export function drawTrails(ctx: CanvasRenderingContext2D, trails: readonly Trail
   }
 }
 
-/** A tile an item may go to: a soft amber fill and a thin ink-amber ring. The strongest tile is filled and ringed more, and pulses. */
-export function drawGlow(ctx: CanvasRenderingContext2D, glow: readonly Tile[], strong: Tile | null, pulse: number, T: number): void {
-  for (const { x, y } of glow) {
-    if (strong && strong.x === x && strong.y === y) continue;
-    ctx.fillStyle = 'rgba(242, 165, 65, .09)';
-    ctx.fillRect(x * T + 14, y * T + 14, T - 28, T - 28);
-    ctx.strokeStyle = 'rgba(255, 205, 130, .38)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x * T + 14, y * T + 14, T - 28, T - 28);
+/** A seed for the mark of a tile: the same tile, and the same kind of mark, always gets the same wobble. */
+const seedAt = (x: number, y: number, kind: number): number => (hash2(x, y, kind) * 4294967296) >>> 0;
+
+/** Strokes a polyline by hand: quadratic curves from midpoint to midpoint, so that the line bends and does not run in straight sides. */
+function strokeLine(ctx: CanvasRenderingContext2D, pts: readonly Pt[], ox: number, oy: number): void {
+  ctx.beginPath();
+  ctx.moveTo(ox + pts[0]!.x, oy + pts[0]!.y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i]!;
+    const q = pts[i + 1]!;
+    ctx.quadraticCurveTo(ox + p.x, oy + p.y, ox + (p.x + q.x) / 2, oy + (p.y + q.y) / 2);
   }
-  if (strong) {
-    const { x, y } = strong;
-    ctx.fillStyle = `rgba(255, 190, 90, ${0.34 + 0.2 * pulse})`;
-    ctx.fillRect(x * T + 3, y * T + 3, T - 6, T - 6);
-    ctx.strokeStyle = `rgba(255, 226, 160, ${0.8 + 0.2 * pulse})`;
-    ctx.lineWidth = 6;
-    ctx.strokeRect(x * T + 6, y * T + 6, T - 12, T - 12);
-  }
+  const last = pts[pts.length - 1]!;
+  ctx.lineTo(ox + last.x, oy + last.y);
+  ctx.stroke();
 }
 
-const RANGE_TONE: Record<RangeMark['tone'], { fill: string; line: string }> = {
-  bell: { fill: 'rgba(232, 184, 90, .10)', line: 'rgba(232, 184, 90, .55)' },
-  candle: { fill: 'rgba(242, 165, 69, .10)', line: 'rgba(242, 165, 65, .5)' },
-  ghost: { fill: 'rgba(127, 209, 199, .08)', line: 'rgba(127, 209, 199, .6)' },
+/** A tile marked with a rough loop of chalk or ink (a loop does not close and does not run straight). `loops` of them lie one inside another. */
+function chalkSquare(ctx: CanvasRenderingContext2D, tile: Tile, T: number, kind: number, color: string, width: number, inset: number, loops = 1): void {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (let l = 0; l < loops; l++) strokeLine(ctx, chalkLoop(seedAt(tile.x, tile.y, kind + l), T, inset + l * T * 0.06)[0]!, tile.x * T, tile.y * T);
+}
+
+/** The ink of the marks on the floor: a pale chalk, so that the dark of the room never hides it. */
+const CHALK = (alpha: number): string => `rgba(243, 230, 196, ${alpha.toFixed(2)})`;
+
+/**
+ * A tile an item may go to (F5.1): a rough loop of chalk in the tile. The strongest tile has two loops and a heavier line, and breathes
+ * with `pulse` (the line is heavier, not brighter in a halo). The marks are made from the tile, so they do not move from frame to frame.
+ */
+export function drawGlow(ctx: CanvasRenderingContext2D, glow: readonly Tile[], strong: Tile | null, pulse: number, T: number): void {
+  for (const tile of glow) {
+    if (strong && strong.x === tile.x && strong.y === tile.y) continue;
+    chalkSquare(ctx, tile, T, 11, CHALK(0.5), 2, T * 0.2);
+  }
+  if (strong) chalkSquare(ctx, strong, T, 31, CHALK(0.92), 4 + 1.5 * pulse, T * 0.12, 2);
+}
+
+const RANGE_TONE: Record<RangeMark['tone'], { line: string }> = {
+  bell: { line: 'rgba(232, 184, 90, .6)' },
+  candle: { line: 'rgba(242, 165, 65, .55)' },
+  ghost: { line: 'rgba(127, 209, 199, .65)' },
 };
 
 /**
@@ -176,13 +200,8 @@ function diamond(ctx: CanvasRenderingContext2D, map: MapInfo, mark: RangeMark): 
   for (let y = 0; y < map.h; y++) {
     for (let x = 0; x < map.w; x++) {
       if (isWall(map, x, y) || Math.abs(x - mark.x) + Math.abs(y - mark.y) > mark.r) continue;
-      ctx.fillStyle = tone.fill;
-      ctx.fillRect(x * T + 2, y * T + 2, T - 4, T - 4);
-      ctx.strokeStyle = tone.line;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 5]);
-      ctx.strokeRect(x * T + 6, y * T + 6, T - 12, T - 12);
-      ctx.setLineDash([]);
+      // One rough loop of ink in each tile of the range, in the tone of what it reaches from; no fill and no dash.
+      chalkSquare(ctx, { x, y }, T, 5, tone.line, 1.8, T * 0.16);
     }
   }
 }
@@ -245,29 +264,17 @@ export class FloorLayer {
     drawTrails(ctx, trails, T);
 
     if (input.coach) {
-      const { x, y } = input.coach;
-      ctx.fillStyle = `rgba(242, 165, 65, ${0.14 + 0.18 * input.pulse})`;
-      ctx.fillRect(x * T + 4, y * T + 4, T - 8, T - 8);
-      ctx.strokeStyle = `rgba(255, 205, 130, ${0.55 + 0.45 * input.pulse})`;
-      ctx.lineWidth = 4;
-      ctx.strokeRect(x * T + 6, y * T + 6, T - 12, T - 12);
+      // The tile the coach points at: two loops, heavier than the rest, in a warm ink.
+      chalkSquare(ctx, input.coach, T, 51, `rgba(255, 214, 150, ${(0.7 + 0.3 * input.pulse).toFixed(2)})`, 4.5, T * 0.1, 2);
     }
     if (input.hover) {
       const { x, y, ok } = input.hover;
-      ctx.strokeStyle = ok ? 'rgba(242, 165, 65, .85)' : 'rgba(232, 217, 181, .35)';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([8, 7]);
-      ctx.strokeRect(x * T + 8, y * T + 8, T - 16, T - 16);
-      ctx.setLineDash([]);
+      chalkSquare(ctx, { x, y }, T, 71, ok ? 'rgba(255, 214, 150, .9)' : 'rgba(232, 217, 181, .4)', 3, T * 0.12);
     }
     if (input.cursor) {
-      const { x, y } = input.cursor;
-      ctx.strokeStyle = TEAL;
-      ctx.lineWidth = 3;
-      ctx.strokeRect(x * T + 3, y * T + 3, T - 6, T - 6);
-      ctx.strokeStyle = AMBER;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x * T + 8, y * T + 8, T - 16, T - 16);
+      // The keyboard cursor: a loop of teal and a thinner loop of amber inside it, as before, but by hand.
+      chalkSquare(ctx, input.cursor, T, 91, TEAL, 3, T * 0.05);
+      chalkSquare(ctx, input.cursor, T, 93, AMBER, 1.2, T * 0.13);
     }
   }
 }

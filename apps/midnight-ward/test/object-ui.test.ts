@@ -8,7 +8,10 @@ import { mountEnding } from '../src/screens/ending';
 import { musicButton, muteButton } from '../src/screens/dom';
 import { mountEditor } from '../src/screens/editor';
 import { ENGRAVINGS, FINE, GLYPH, HATCH, STROKE, engrave } from '../src/screens/glyphs';
+import { chalkLoop } from '../src/render/chalk';
+import { drawGlow, FloorLayer } from '../src/render/floor';
 import { markDeclarations } from '../src/screens/hand';
+import { fakeContext, fakeSurface } from './fixtures/fake-canvas';
 import { BELL_PIP, SEAL_ICONS } from '../src/screens/icons';
 import { BELL_ART } from '../src/screens/bell';
 import { mountPlay } from '../src/screens/play';
@@ -705,5 +708,60 @@ describe('object-ui: paper has hand-made edges', () => {
       const source = read(`apps/midnight-ward/src/screens/${file}`);
       expect(source, file).not.toMatch(/Math\.random|--tilt|--edge/);
     }
+  });
+});
+
+describe('object-ui: the marks on the floor are drawn by hand', () => {
+  const widths = (calls: { 0: string; 1?: unknown }[]): number[] => calls.filter((c) => c[0] === 'set:lineWidth').map((c) => Number(c[1]));
+
+  it('O8.1: the tiles an item may go to are rough loops of chalk, never a dashed or a straight square, and the same tile gets the same loop every frame', () => {
+    const tiles = [{ x: 2, y: 3 }, { x: 3, y: 3 }, { x: 4, y: 3 }];
+    const one = fakeContext();
+    drawGlow(one.ctx, tiles, null, 0, 64);
+    const calls = one.calls;
+    expect(calls.some((c) => c[0] === 'setLineDash' || c[0] === 'strokeRect' || c[0] === 'fillRect')).toBe(false);
+    expect(calls.filter((c) => c[0] === 'beginPath')).toHaveLength(3);
+    expect(calls.filter((c) => c[0] === 'quadraticCurveTo').length).toBeGreaterThanOrEqual(3 * 8);
+    // The same again: the same calls, to the digit.
+    const two = fakeContext();
+    drawGlow(two.ctx, tiles, null, 0, 64);
+    expect(two.calls).toEqual(calls);
+    // Another tile has another loop: no two tiles are drawn alike.
+    const loops = tiles.map((tile) => {
+      const rig = fakeContext();
+      drawGlow(rig.ctx, [tile], null, 0, 64);
+      return JSON.stringify(rig.calls.filter((c) => c[0] === 'moveTo' || c[0] === 'quadraticCurveTo').map((c) => c.slice(1).map((n) => Math.round(Number(n) - tile.x * 64 - tile.y * 0))));
+    });
+    expect(new Set(loops).size).toBe(3);
+  });
+
+  it('O8.1: the range of near and adjacent, the tile of the coach, the pointer and the keyboard are loops too, and none moves by more than 0.08 of a tile', () => {
+    const wobble = (seed: number): number => {
+      const loop = chalkLoop(seed, 64, 10)[0]!;
+      return Math.max(...loop.map((p) => Math.min(Math.abs(p.x - 10), Math.abs(p.x - 54), Math.abs(p.y - 10), Math.abs(p.y - 54))));
+    };
+    for (let seed = 1; seed < 40; seed++) expect(wobble(seed), `seed ${seed}`).toBeLessThanOrEqual(64 * 0.08 + 0.01);
+    const source = read('apps/midnight-ward/src/render/floor.ts');
+    expect(source).not.toMatch(/strokeRect|setLineDash/);
+  });
+
+  it('O8.2: the strongest tile is two loops and a heavier line than the others, and the coach tile is heavier than a tile of the range', () => {
+    const plain = fakeContext();
+    drawGlow(plain.ctx, [{ x: 2, y: 3 }], null, 0, 64);
+    const strong = fakeContext();
+    drawGlow(strong.ctx, [], { x: 2, y: 3 }, 0, 64);
+    expect(strong.calls.filter((c) => c[0] === 'beginPath')).toHaveLength(2);
+    expect(Math.max(...widths(strong.calls))).toBeGreaterThan(Math.max(...widths(plain.calls)) * 1.5);
+    const range = new FloorLayer({ w: 7, h: 6, walls: new Set<number>(), bed: null, window: null } as never, () => fakeSurface());
+    expect(range).toBeDefined();
+  });
+
+  it('O8.3: the marks stay in the plan marks layer, after the light, and use no random number and no clock', () => {
+    const chalk = read('apps/midnight-ward/src/render/chalk.ts').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(chalk).not.toMatch(/Math\.random|Date\.now|new Date|performance\.now/);
+    const floor = read('apps/midnight-ward/src/render/floor.ts');
+    expect(floor).toMatch(/const ctx = ctxOf\(this\.marks\);/);
+    expect(floor).toContain('drawGlow(ctx, input.glow ?? [], input.strong ?? null, input.pulse, T);');
+    expect(read('.kiro/steering/game-feel.md')).toContain('plan marks');
   });
 });

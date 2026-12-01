@@ -47,7 +47,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: edges per paper, tilts, radii.
   - _Requirements: O3.1, O3.2, O3.3_
 
-- [ ] 10.1 The marks on the floor
+- [x] 10.1 The marks on the floor
   - `render/floor.ts`, `render/rng.ts` (use only), `screens/hand.ts` (`chalkSquare`).
   - Tests: no dashed square, deterministic per tile, heavier strokes for the coach and the strongest tile, no `Math.random`.
   - _Requirements: O8.1, O8.2, O8.3_

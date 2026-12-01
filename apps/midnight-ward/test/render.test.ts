@@ -92,13 +92,16 @@ describe('floor texture', () => {
       made.push(s);
       return s;
     });
-    floor.draw(input({ ranges: [{ x: 4, y: 3, r: 2, tone: 'bell' }], coach: { x: 4, y: 3 }, cursor: { x: 2, y: 2 }, hover: { x: 3, y: 3, ok: true } }));
-    const calls = made[2]!.calls;
-    // 13 tiles lie within 2 steps of (4, 3) on an open floor, and the hover mark is dashed too.
-    const dashed = calls.filter((c) => c[0] === 'setLineDash' && (c[1] as number[]).length > 0).length;
-    expect(dashed).toBe(13 + 1);
-    const coachFill = calls.findIndex((c) => c[0] === 'set:fillStyle' && String(c[1]).startsWith('rgba(242, 165, 65, 0.'));
-    expect(coachFill).toBeGreaterThan(-1);
+    const paths = (): number => made[2]!.calls.filter((c) => c[0] === 'beginPath').length;
+    floor.draw(input({ ranges: [{ x: 4, y: 3, r: 2, tone: 'bell' }] }));
+    // 13 tiles lie within 2 steps of (4, 3) on an open floor, and each is one rough loop of ink.
+    expect(paths()).toBe(13);
+    expect(made[2]!.calls.some((c) => c[0] === 'setLineDash')).toBe(false);
+    made[2]!.calls.length = 0;
+    // The tile of the coach is two heavier loops, the pointer one, and the keyboard cursor two (teal and amber): by hand, with no dash.
+    floor.draw(input({ coach: { x: 4, y: 3 }, hover: { x: 3, y: 3, ok: true }, cursor: { x: 2, y: 2 } }));
+    expect(paths()).toBe(2 + 1 + 2);
+    expect(made[2]!.calls.some((c) => c[0] === 'setLineDash' || c[0] === 'strokeRect' || c[0] === 'fillRect')).toBe(false);
   });
 
   it('M8.2: the texture is drawn on the canvas in horizontal strips, each wider and lower than the one above', () => {
