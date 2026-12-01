@@ -65,3 +65,9 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - `styles.css`: Ring midnight is 80 px of bell on a desk (71 px wide, label at 21 px) and 64 px on a phone, beside its paper label; hover tilt, press swing, disabled lying down, the name and the focus are as they were.
   - Tests: the guide, coach, plan and first-night tests that pin the sentence; `object-ui.test.ts` O2.5 for the sizes.
   - _Requirements: O2.5, O5.1, O8.1_
+
+- [x] 14.1 The pen goes round the bell, and the bell stays in the window
+  - `styles.css`: the dock leaves 12 px under the bell on a desk, the label sits 8 px from the bell's drawing. `screens/spotlight.ts` (`around`, the arrow's gap from the edge of a larger circle), `screens/hand.ts` (`penCircle` takes a `shape`), `screens/play.ts` (`layoutGuide`: the circle goes round the bell for Ring midnight, round the whole action for Try again and the dawn's next page, round the card where its words reach its edge).
+  - `scripts/screenshots.mjs`: `bellInsideWindow` (8 px of margin for the bell and the label on every night and every guided step) and `guideStaysOffTheWords` (no point of the pen strokes and no part of the arrow lies on a line box of the target's words) at the three sizes; `--only first-night` runs the guided first night alone.
+  - Tests: `object-ui-aim.test.ts`.
+  - _Requirements: O2.8, O5.5_

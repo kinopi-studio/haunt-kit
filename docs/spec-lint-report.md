@@ -6,7 +6,7 @@
 
 ## The run
 
-19 specs, 606 criteria read, 284 items with SHALL that follow no EARS form and were not read, 1 finding.
+19 specs, 608 criteria read, 284 items with SHALL that follow no EARS form and were not read, 1 finding.
 
 | spec | criteria read | not read | findings |
 |---|---:|---:|---:|
@@ -19,7 +19,7 @@
 | `mcp-server` | 15 | 12 | 0 |
 | `midnight-ward` | 58 | 16 | 0 |
 | `night-five` | 18 | 20 | 0 |
-| `object-ui` | 24 | 23 | 0 |
+| `object-ui` | 26 | 23 | 0 |
 | `rule-engine` | 53 | 1 | 0 |
 | `rule-forge` | 13 | 25 | 0 |
 | `scare-cue` | 45 | 7 | 1 |

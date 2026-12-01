@@ -136,7 +136,7 @@ button { font: inherit; }
 }
 .bell-art { display: block; flex: none; width: 71px; height: 80px; transform-origin: 50% 8%; transition: transform .18s ease-out, opacity .18s; }
 .bell-label {
-  position: relative; isolation: isolate; margin: 0 0 8px -10px; padding: 6px 14px 7px 16px; font-size: 21px; line-height: 1.1; white-space: nowrap; transform: rotate(-1deg); transition: opacity .18s;
+  position: relative; isolation: isolate; margin: 0 0 8px -4px; padding: 6px 14px 7px 16px; font-size: 21px; line-height: 1.1; white-space: nowrap; transform: rotate(-1deg); transition: opacity .18s;
 }
 .bell-label::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper-surface); clip-path: var(--edge-3); }
 @media (hover: hover) { .bell-object:hover:not(:disabled) .bell-art { transform: rotate(5deg); } }
@@ -685,7 +685,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .dock-plan, .dock-night { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; width: 100%; justify-content: flex-end; }
 /* Ask the ghost is the left of the bar, apart from the two buttons that act on the board (G13.2). */
 .dock-plan .ask { margin: 0 auto 0 -6px; color: var(--ink-teal); }
-.dock-plan .bell-object { margin-block: -2px; }
+.dock-plan .bell-object { margin-block: -2px 0; }
 .dock-plan { gap: var(--s3); }
 .ink.ask:hover:not(:disabled), .ink.ask:focus-visible { color: #cdf3ec; }
 .ink.ask svg { width: 28px; height: 28px; }
@@ -729,7 +729,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .verdict .head { font-size: 26px; }
   .verdict .actions { margin-top: var(--s1); }
   .play[data-phase="night"] .tray { display: none; }
-  .dock { position: static; margin: 0 -16px; padding: 2px 16px 4px; background: none; }
+  .dock { position: static; margin: 0 -16px; padding: 2px 16px 12px; background: none; }
   .dock-inner { justify-content: flex-end; }
 }
 
@@ -748,7 +748,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   /* On a phone the bell is a little smaller (64 px of drawing, never less than 56) so that its label fits beside it in the dock. */
   .bell-object { min-height: 64px; }
   .bell-art { width: 57px; height: 64px; }
-  .bell-label { margin-bottom: 6px; padding: 5px 12px 6px 14px; font-size: 18px; }
+  .bell-label { margin: 0 0 6px -2px; padding: 5px 12px 6px 14px; font-size: 18px; }
   .stage { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
   .verdict { scroll-margin-bottom: 230px; }
   .lesson { font-size: 16px; }

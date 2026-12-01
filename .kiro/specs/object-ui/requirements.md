@@ -63,6 +63,7 @@ These requirements of earlier specs are replaced here, and their tests are updat
 - **O2.5** THE bell object SHALL be the strongest object on the play screen: its drawing SHALL be the largest control drawing on the page (at least 56 px wide and 64 px tall) and its target SHALL be at least 44 px in both directions. It SHALL keep a visible amber focus outline of at least 2 px.
 - **O2.6** UNDER `prefers-reduced-motion: reduce` THE tilt and the swing SHALL be off, and the state (lying, standing) SHALL still be shown.
 - **O2.7** THE bell object SHALL be the same on every night, and the guide, the coach and the hint SHALL still be able to point at it (`#ring`).
+- **O2.8** THE bell and its label SHALL lie wholly inside the window with at least 8 px of margin at 1280x720, 1920x1080 and 375x812.
 
 ### Requirement 3: Hand-made shapes
 
@@ -98,6 +99,7 @@ These requirements of earlier specs are replaced here, and their tests are updat
 - **O5.2** THE arrow SHALL be a hand-drawn curved arrow with a brush weight (thick at the tail, thin at the head), in ink, drawn from a seed. It SHALL come from above, or from below when there is no room above (`arrowSide`), as before.
 - **O5.3** THE guide layer SHALL keep taking no pointer event, SHALL keep its soft holes in a dim of at most 0.6 opaque ink, and SHALL keep `data-guide-aim` on exactly one element, so that `scripts/new-player.mjs` still finds it.
 - **O5.4** THE pen circle and the arrow SHALL be visible on the dark desk and on paper: a thin dark under-stroke SHALL sit below the ink stroke.
+- **O5.5** THE pen circle SHALL NOT lie on the words of the control it points at, and nor SHALL the arrow. It goes round the bell for Ring midnight, and round the whole action (hand and words) for a page action; for a card whose words run to its edge it goes round the card. `scripts/screenshots.mjs` SHALL check this at every guided step at the three window sizes.
 
 ### Requirement 6: Engraved icons
 

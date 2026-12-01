@@ -96,7 +96,7 @@ describe('links, site and verify', () => {
     ]);
     const lint = rows[30]!;
     expect(lint.slice(0, 4)).toEqual(['spec-lint', '.kiro/specs', 'findings', '1']);
-    expect(lint[4]).toMatch(/^606 criteria read in 19 specs, 284 items not read$/);
+    expect(lint[4]).toMatch(/^608 criteria read in 19 specs, 284 items not read$/);
     expect(out).toMatch(/verify: ok, 31 checks in \d+\.\d\d s/);
   }, 30_000);
 

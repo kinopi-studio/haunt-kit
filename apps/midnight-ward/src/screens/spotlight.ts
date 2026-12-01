@@ -20,6 +20,11 @@ export interface SpotModel {
   aim: { x: number; y: number } | null;
   /** The side the arrow comes from, when the default (above) would cover words. */
   side?: Side;
+  /**
+   * The size of the pen circle, when the thing to circle is not a spot of 56 px: it goes round the thing, so that no stroke of it lies on the thing's words.
+   * `shape` 2 is an ellipse (a bell), 4 a rounded rectangle (a line of words).
+   */
+  around?: { width: number; height: number; shape?: number };
 }
 
 export type Side = 'above' | 'below';
@@ -29,6 +34,8 @@ export const ARROW_ROOM = 110;
 /** The distance from the aim to the tip of the arrow. */
 export const ARROW_GAP = 26;
 const ARROW = 72;
+/** The size of the standard pen circle. */
+const AIM = 56;
 /** How far a lit region reaches beyond its rectangle, and how rounded it is. */
 const PAD = 8;
 
@@ -36,20 +43,22 @@ const PAD = 8;
 export const arrowSide = (aim: { y: number }): Side => (aim.y >= ARROW_ROOM ? 'above' : 'below');
 
 /** Where the arrow's box goes so that its tip is `ARROW_GAP` from the aim. The arrow is drawn pointing down and turned for `below`. */
-export function arrowBox(aim: { x: number; y: number }, prefer?: Side): { left: number; top: number; side: Side } {
+export function arrowBox(aim: { x: number; y: number }, prefer?: Side, halfHeight = AIM / 2): { left: number; top: number; side: Side } {
   const side = prefer ?? arrowSide(aim);
-  const top = side === 'above' ? aim.y - ARROW_GAP - ARROW : aim.y + ARROW_GAP;
+  // The tip stays ARROW_GAP from the aim's centre for the standard circle, and the same distance from the edge of a larger one.
+  const gap = ARROW_GAP + (halfHeight - AIM / 2);
+  const top = side === 'above' ? aim.y - gap - ARROW : aim.y + gap;
   return { left: aim.x - ARROW / 2, top, side };
 }
 
 let counter = 0;
 
 /** The ink circle round the place to tap: three loops of a pen, thick strokes first, over a thin dark under-stroke so that it reads on the desk and on paper (object-ui O5.1). */
-function aimSvg(seed: number): string {
-  const loops = penCircle(seed, 60, 60, 3);
+function aimSvg(seed: number, w: number, h: number, shape: number): string {
+  const loops = penCircle(seed, w, h, 3, shape);
   const under = loops.map((d, i) => `<path class="under" d="${d}" stroke-width="${[7, 6, 5][i]}" pathLength="1"/>`).join('');
   const ink = loops.map((d, i) => `<path class="pen" d="${d}" stroke-width="${[3.2, 2.6, 2][i]}" pathLength="1"/>`).join('');
-  return `<svg viewBox="0 0 60 60" focusable="false">${under}${ink}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${h}" focusable="false">${under}${ink}</svg>`;
 }
 
 /** The arrow of the guide: a brush shaft, thick at the tail and thin at the head, and a head of two strokes, drawn from a seed (object-ui O5.2). */
@@ -123,15 +132,21 @@ export class Spotlight {
     this.arrow.hidden = !aim;
     if (!aim) return;
     // The pen draws a circle once for a step and a place; moving a little (a scroll, a resize) does not draw it again.
-    const seed = seedOf(`${model.id}:${Math.round(aim.x / 24)}:${Math.round(aim.y / 24)}`);
+    const around = model.around;
+    const w = around ? Math.round(around.width) : 60;
+    const h = around ? Math.round(around.height) : 60;
+    const seed = seedOf(`${model.id}:${Math.round(aim.x / 24)}:${Math.round(aim.y / 24)}:${w}x${h}`);
+    this.aim.style.width = around ? `${w}px` : '';
+    this.aim.style.height = around ? `${h}px` : '';
+    this.aim.style.margin = around ? `${-h / 2}px 0 0 ${-w / 2}px` : '';
     if (seed !== this.aimSeed) {
       this.aimSeed = seed;
-      this.aim.innerHTML = aimSvg(seed);
+      this.aim.innerHTML = aimSvg(seed, w, h, around?.shape ?? 2);
       this.arrow.innerHTML = arrowSvg(seedOf(`${model.id} arrow`));
     }
     this.aim.style.left = `${Math.round(aim.x)}px`;
     this.aim.style.top = `${Math.round(aim.y)}px`;
-    const box = arrowBox(aim, model.side);
+    const box = arrowBox(aim, model.side, around ? around.height / 2 : undefined);
     this.arrow.dataset.side = box.side;
     this.arrow.style.left = `${Math.round(box.left)}px`;
     this.arrow.style.top = `${Math.round(box.top)}px`;

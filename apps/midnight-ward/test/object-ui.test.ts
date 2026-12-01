@@ -963,7 +963,7 @@ describe('object-ui: the banned tells cannot come back', () => {
 describe('object-ui: the spec is covered', () => {
   const spec = '.kiro/specs/object-ui';
   const ids = [...read(`${spec}/requirements.md`).matchAll(/\*\*(O\d+\.\d+)\*\*/g)].map((m) => m[1]!);
-  const tests = (): string => ['apps/midnight-ward/test/object-ui.test.ts', 'apps/midnight-ward/test/object-ui-hand.test.ts', 'packages/haunt-kit/test/object-ui-slot.test.ts'].map(read).join('\n');
+  const tests = (): string => ['apps/midnight-ward/test/object-ui.test.ts', 'apps/midnight-ward/test/object-ui-hand.test.ts', 'apps/midnight-ward/test/object-ui-aim.test.ts', 'packages/haunt-kit/test/object-ui-slot.test.ts'].map(read).join('\n');
 
   it('O9.1: every requirement id has a test whose name starts with it, and every test id is a requirement', () => {
     const named = new Set([...tests().matchAll(/\bit\(\s*[`'"](O\d+\.\d+):/g)].map((m) => m[1]!));

@@ -53,12 +53,15 @@ export function brush(seed: number, width: number, height: number, taper = 0.3):
 /**
  * A pen circle in a box of `w` by `h`: `loops` open ellipses that overlap and do not quite close. Each loop starts at another place,
  * drifts in radius as the hand tires and leaves a small gap where the pen lifts. Draw them as strokes, the first one thickest.
+ * `shape` is the exponent of the curve: 2 is an ellipse, 4 a rounded rectangle, which goes round a wide thing (a line of words) with less room.
  */
-export function penCircle(seed: number, w: number, h: number, loops = 3): string[] {
+export function penCircle(seed: number, w: number, h: number, loops = 3, shape = 2): string[] {
   const rnd = mulberry32(seed);
   const out: string[] = [];
   const cx = w / 2;
   const cy = h / 2;
+  // The pen drifts by 12 % of the radius. Round a rounded rectangle (`shape` over 2) it drifts by no more than 7 px, so that a loop does not wander onto what it surrounds.
+  const drift = shape > 2 ? Math.min(0.12, 7 / (Math.max(w, h) / 2)) : 0.12;
   for (let k = 0; k < loops; k++) {
     const rx = w / 2 - 3 - k * 1.2 + (rnd() - 0.5) * 2;
     const ry = h / 2 - 3 - k * 1.2 + (rnd() - 0.5) * 2;
@@ -74,8 +77,12 @@ export function penCircle(seed: number, w: number, h: number, loops = 3): string
       wobbleX = wobbleX * 0.5 + (rnd() - 0.5) * 2.2;
       wobbleY = wobbleY * 0.5 + (rnd() - 0.5) * 2.2;
       // The loop spirals a little outward, as a hand does, so the end does not meet the start.
-      const spiral = 1 + 0.12 * t * (k % 2 === 0 ? 1 : -1);
-      pts.push({ x: cx + Math.cos(a) * rx * spiral + wobbleX, y: cy + Math.sin(a) * ry * spiral + wobbleY });
+      const spiral = 1 + drift * t * (k % 2 === 0 ? 1 : -1);
+      const c = Math.cos(a);
+      const sn = Math.sin(a);
+      const cu = shape === 2 ? c : Math.sign(c) * Math.abs(c) ** (2 / shape);
+      const su = shape === 2 ? sn : Math.sign(sn) * Math.abs(sn) ** (2 / shape);
+      pts.push({ x: cx + cu * rx * spiral + wobbleX, y: cy + su * ry * spiral + wobbleY });
     }
     out.push(smooth(pts));
   }

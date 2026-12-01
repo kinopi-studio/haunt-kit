@@ -53,7 +53,7 @@ import { appendNumbered, bellObject, el, pageAction, numbered, piecesBadge, seal
 import { GLYPH, candles, tallyMarks, ticks } from './glyphs';
 import { makeDraggable } from './drag';
 import { Spotlight } from './spotlight';
-import type { Rect } from './spotlight';
+import type { Rect, SpotModel } from './spotlight';
 import { BELL_PIP, ICONS, ITEM_LABEL, SEAL_ICONS } from './icons';
 
 const BELLS = 12;
@@ -1343,6 +1343,21 @@ class PlayScreen implements Screen {
     if (by !== 0) win.scrollBy({ top: by, behavior: this.services.reduced() ? 'auto' : 'smooth' });
   }
 
+  /** The line boxes of the words inside an element, in window pixels. Empty where the page has no layout. */
+  private wordBoxes(element: Element | null): { left: number; top: number; right: number; bottom: number }[] {
+    const out: { left: number; top: number; right: number; bottom: number }[] = [];
+    if (!element) return out;
+    const walker = this.doc.createTreeWalker(element, 4);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent?.trim() || node.parentElement?.closest('.sr-only, [hidden]')) continue;
+      const range = this.doc.createRange();
+      range.selectNodeContents(node);
+      if (typeof range.getClientRects !== 'function') continue;
+      for (const r of Array.from(range.getClientRects())) if (r.width > 1 && r.height > 1) out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    }
+    return out;
+  }
+
   /** The window rectangle of an element, or `null` when it is not drawn. */
   private rectOf(element: Element | null): Rect | null {
     if (!element) return null;
@@ -1363,6 +1378,7 @@ class PlayScreen implements Screen {
     const aimEl = selector ? this.root.querySelector<HTMLElement>(selector) : null;
     const aimRect = this.rectOf(aimEl);
     let point: { x: number; y: number } | null = null;
+    let around: SpotModel['around'];
     if (step.aim?.kind === 'tile') point = this.scene.tilePoint(step.aim.x, step.aim.y);
     // A page is aimed at on its title row, at the right end where there is only paper: the ring never sits on the rule it points at.
     else if (aimRect && step.aim?.kind === 'page') point = { x: aimRect.left + aimRect.width - 40, y: aimRect.top + 26 };
@@ -1371,10 +1387,30 @@ class PlayScreen implements Screen {
       // The first word of the blank card: the arrow points at what to tap.
       const word = this.rectOf(aimEl?.querySelector('.word') ?? null);
       point = word ? { x: word.left + word.width / 2, y: word.top + word.height / 2 } : { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
-    } else if (aimRect && step.aim?.kind === 'card') point = { x: aimRect.left + aimRect.width - 36, y: aimRect.top + aimRect.height / 2 };
-    // A page action is circled at its pointing hand, so that the ring does not cover the words (object-ui O5.1).
-    else if (aimRect && (step.aim?.kind === 'retry' || step.aim?.kind === 'next')) point = { x: aimRect.left + 16, y: aimRect.top + aimRect.height / 2 };
-    else if (aimRect) point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
+    } else if (aimRect && step.aim?.kind === 'card') {
+      point = { x: aimRect.left + aimRect.width - 36, y: aimRect.top + aimRect.height / 2 };
+      // Where the words of the card run to its right edge (a phone), the pen goes round the whole card instead of over its words.
+      const spot = { left: point.x - 30, top: point.y - 30, right: point.x + 30, bottom: point.y + 30 };
+      if (this.wordBoxes(aimEl).some((w) => w.left < spot.right && spot.left < w.right && w.top < spot.bottom && spot.top < w.bottom)) {
+        point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
+        around = { width: Math.min(aimRect.width + 16, win.innerWidth - 8), height: aimRect.height + 24, shape: 8 };
+      }
+    }
+    // Ring midnight is circled round the bell, never over the words on its label (object-ui O5.1).
+    else if (aimRect && step.aim?.kind === 'ring') {
+      const bell = this.rectOf(aimEl?.querySelector('.bell-art') ?? null) ?? aimRect;
+      point = { x: bell.left + bell.width / 2, y: bell.top + bell.height / 2 };
+      around = { width: bell.width + 10, height: bell.height + 14, shape: 2 };
+    }
+    // A page action is circled all round, hand and words, so that no stroke of the pen lies on the words (object-ui O5.1).
+    else if (aimRect && (step.aim?.kind === 'retry' || step.aim?.kind === 'next')) {
+      point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
+      // On a narrow window the pen circle is no wider than the window, and keeps inside it.
+      const room = win.innerWidth - 8;
+      const width = Math.min(aimRect.width * 1.3 + 30, room);
+      point.x = Math.min(Math.max(point.x, 4 + width / 2), win.innerWidth - 4 - width / 2);
+      around = { width, height: aimRect.height * 1.5 + 16, shape: 4 };
+    } else if (aimRect) point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
     const spots: Record<NonNullable<GuideSpot>, Rect | null> = {
       aim: aimRect,
       board: this.rectOf(this.els.canvas.parentElement),
@@ -1385,7 +1421,7 @@ class PlayScreen implements Screen {
     // Under happy-dom nothing has a size: the layer still says which step it is.
     // The buttons of the ledger sit under the words of the outcome: their arrow comes from below, so that it does not cover the note.
     const side = step.aim?.kind === 'retry' || step.aim?.kind === 'next' ? 'below' : undefined;
-    this.spotlight.render({ id: step.id, dim: step.dim, holes, aim: point, side }, { width: win.innerWidth, height: win.innerHeight });
+    this.spotlight.render({ id: step.id, dim: step.dim, holes, aim: point, side, around }, { width: win.innerWidth, height: win.innerHeight });
   }
 
   // ---- the night ----

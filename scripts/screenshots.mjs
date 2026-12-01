@@ -2,7 +2,7 @@
 // 1920x1080, 1280x720 and 375x812, saves screenshots under docs/screenshots/ and checks the layout rules of the
 // ui-polish spec (what must be visible without scrolling). Run `pnpm build` first.
 //
-//   node scripts/screenshots.mjs [--out docs/screenshots] [--only midnight-ward|scare-cue|spec-lint]
+//   node scripts/screenshots.mjs [--out docs/screenshots] [--only midnight-ward|scare-cue|spec-lint|first-night]
 //
 // Playwright finds its own browser. To use another Chromium (for example one that is already on the machine), set
 // PLAYWRIGHT_CHROMIUM_PATH to its executable.
@@ -20,7 +20,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const argValue = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const outDir = resolve(root, argValue('--out', 'docs/screenshots'));
-const only = argValue('--only', '');
+// `--only first-night` runs the guided first night alone (the quick loop for the guide); it is the Midnight Ward site with nothing else.
+const firstNightOnly = argValue('--only', '') === 'first-night';
+const only = firstNightOnly ? 'midnight-ward' : argValue('--only', '');
 mkdirSync(outDir, { recursive: true });
 
 const VIEWPORTS = [
@@ -252,6 +254,10 @@ async function winningSetup(page) {
 async function midnightWard(browser, base) {
   console.log('Midnight Ward');
   for (const view of VIEWPORTS) {
+    if (firstNightOnly) {
+      await firstNight(base, view);
+      continue;
+    }
     // Planning: Night I with the tutorial.
     {
       const { page, context, errors } = await open(browser, view, `${base}/#/night/night1`);
@@ -419,6 +425,57 @@ async function captionStaysClear(page, label, view) {
   if (!(m.sideZ > m.slipZ)) fail(`${view.name}: ${label}: the side column (z ${m.sideZ}) is not above the slip (z ${m.slipZ})`);
 }
 
+/** object-ui O2.5: the bell and its label lie wholly inside the window with at least 8 px to spare, at every size. */
+async function bellInsideWindow(page, label, view) {
+  const m = await page.evaluate(() => {
+    const ring = document.querySelector('#ring');
+    if (!ring || ring.getClientRects().length === 0) return null;
+    const box = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
+    return { art: box(ring.querySelector('.bell-art')), label: box(ring.querySelector('.bell-label')), iw: innerWidth, ih: innerHeight };
+  });
+  if (!m) return;
+  for (const [what, r] of [['bell', m.art], ['label', m.label]]) {
+    const gap = Math.min(r.left, r.top, m.iw - r.right, m.ih - r.bottom);
+    if (gap < 8) fail(`${view.name}: ${label}: the ${what} of Ring midnight has ${gap.toFixed(1)} px of margin in the window, expected 8 (${r.left | 0},${r.top | 0} to ${r.right | 0},${r.bottom | 0} in ${m.iw}x${m.ih})`);
+  }
+}
+
+/**
+ * object-ui O5.1: the guide's pen circle never lies on the words of the control it points at, and nor does its arrow. The words are the line boxes of the
+ * control's text; the circle is its pen strokes, sampled along their length; the arrow is the boxes of its two drawn parts.
+ */
+async function guideStaysOffTheWords(page, label, view) {
+  const m = await page.evaluate(() => {
+    const aim = document.querySelector('[data-guide-aim]');
+    if (!aim || aim.hidden) return null;
+    const a = aim.getBoundingClientRect();
+    const target = document.elementsFromPoint(a.left + a.width / 2, a.top + a.height / 2).find((e) => e.matches('button, a, [data-tool], [data-card], .hk-spec, .hk-slot'));
+    if (!target) return null;
+    const words = [];
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.textContent.trim() || n.parentElement.closest('.sr-only, [hidden]')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) words.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    }
+    const points = [];
+    for (const path of aim.querySelectorAll('path.pen')) {
+      const m = path.getScreenCTM();
+      const length = path.getTotalLength();
+      for (let i = 0; i <= 160; i++) { const p = path.getPointAtLength((length * i) / 160); points.push({ x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f }); }
+    }
+    const arrow = [...document.querySelectorAll('.guide-arrow .shaft, .guide-arrow .head-ink')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
+    return { name: target.id || target.className.toString().split(' ')[0] || target.tagName, words, points, arrow };
+  });
+  if (!m || m.words.length === 0) return;
+  const reach = 1.6; // half the pen's line
+  const onWords = m.points.filter((p) => m.words.some((w) => p.x > w.left - reach && p.x < w.right + reach && p.y > w.top - reach && p.y < w.bottom + reach));
+  if (onWords.length > 0) fail(`${view.name}: ${label}: the pen circle lies on the words of ${m.name} (${onWords.length} of ${m.points.length} points of its strokes)`);
+  const hit = m.arrow.some((r) => m.words.some((w) => r.left < w.right && w.left < r.right && r.top < w.bottom && w.top < r.bottom));
+  if (hit) fail(`${view.name}: ${label}: the arrow crosses the words of ${m.name}`);
+}
+
 /**
  * first-night F8.3: a stranger plays through the guide at this size, and at each step the screen is checked: the thing it points at is
  * in the window and not under the sticky dock, the sentence is in the window, the page does not scroll sideways (or down on desktop), and
@@ -448,6 +505,8 @@ async function firstNight(base, view) {
     if (m.aim && m.dock && m.dock.height > 0 && m.aim.bottom > m.dock.top + 2 && m.aim.top < m.dock.bottom - 2 && step !== 'ring' && step !== 'again') {
       fail(`${view.name}: ${label}: the dock covers the aim`);
     }
+    await bellInsideWindow(page, label, view);
+    await guideStaysOffTheWords(page, label, view);
     if (level === 'prologue' && step === 'salt') await captionStaysClear(page, label, view);
     if (level === 'prologue' && step === 'tile') await selectedToolHasNoCaption(page, label, view);
     if (view.desktop) {
@@ -487,6 +546,7 @@ async function bookReachable(page, label, view) {
 /** G13.2: the Ring midnight button has the same box and the same font on every night, and its font is not smaller than the other buttons'. */
 const ringSeen = [];
 async function ringSameOnEveryNight(page, id, view) {
+  await bellInsideWindow(page, `${id} plan`, view);
   const ring = await page.$eval('#ring', (b) => { const r = b.getBoundingClientRect(); const c = getComputedStyle(b); return { w: Math.round(r.width), h: Math.round(r.height), font: c.fontSize, family: c.fontFamily }; });
   const clear = await page.$eval('#clear', (b) => getComputedStyle(b).fontSize);
   if (parseFloat(ring.font) < parseFloat(clear)) fail(`${view.name}: ${id}: Ring midnight (${ring.font}) is set smaller than Clear board (${clear})`);
