@@ -83,9 +83,10 @@ export function guideStep(level: LevelDef, input: GuideInput): GuideStep | null 
     case 'night':
       return step('watch', SAY.watch, null, null, false);
     case 'lost':
-      return input.losses >= 2 ? step('lost-again', SAY.lostAgain, { kind: 'retry' }, 'verdict') : step('lost', SAY.lost, { kind: 'retry' }, 'verdict');
+      return input.losses >= 2 ? step('lost-again', SAY.lostAgain, { kind: 'retry' }, 'verdict', false) : step('lost', SAY.lost, { kind: 'retry' }, 'verdict', false);
     case 'won':
-      return step('dawn', SAY.dawn, { kind: 'next' }, 'verdict');
+      // The steps that point at the ledger do not dim the page: the pages under the ledger recede by lying lower, with a softer shadow and paler ink (parchment PM6).
+      return step('dawn', SAY.dawn, { kind: 'next' }, 'verdict', false);
     case 'plan':
       break;
   }

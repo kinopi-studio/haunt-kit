@@ -142,7 +142,8 @@ describe('first-night: the guided Prologue', () => {
     expect(aim().hidden).toBe(true);
     night();
     expect(step()).toBe('lost');
-    expect(layer().querySelector<HTMLElement>('.guide-dim')!.style.display).toBe('');
+    // The loss points at the ledger and draws no veil: the pages under it recede instead (parchment PM6.2).
+    expect(layer().querySelector<HTMLElement>('.guide-dim')!.style.display).toBe('none');
     q<HTMLButtonElement>('#retry').click();
     expect(lastMark('strong')).toBeNull();
     q('[data-tool="salt"]').click();

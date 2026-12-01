@@ -472,7 +472,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .guide { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 .guide[hidden] { display: none; }
 .guide-dim { position: absolute; left: 0; top: 0; }
-.guide-veil { fill: rgba(10, 8, 7, .56); }
+.guide-veil { fill: rgba(18, 11, 6, .52); }
 /* The aim is one thin pen loop that overlaps itself once, and the arrow a thin quill stroke. Both are drawn from a seed in the ink of the surface they lie on: iron-gall ink
    on paper, pale chalk on the dark desk (parchment PM5). No under-stroke, no ring of shadow, no white double outline. */
 .guide { --guide-ink: #e9dfc4; }
@@ -817,6 +817,12 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   30% { color: var(--amber); opacity: 1; }
   100% { color: var(--mk-ash); opacity: .96; }
 }
+/* Under an open ledger the spec pages recede (parchment PM6.1): they lie lower in the stack, the ledger shades them with a soft shadow of its own, and their ink
+   is a little paler. Nothing lies over them: no veil, no grey layer. */
+.play[data-phase="won"] .hk-spec, .play[data-phase="lost"] .hk-spec { transform: translateY(4px) scale(.985); filter: saturate(.78); transition: transform .3s ease-out, filter .3s ease-out; }
+.play[data-phase="won"] .hk-spec .hk-line, .play[data-phase="lost"] .hk-spec .hk-line { filter: saturate(.7); }
+.play[data-phase="won"] .verdict, .play[data-phase="lost"] .verdict { filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .42)); position: relative; z-index: 2; }
+
 /* The cards and the pages cast a shadow on the desk. The shadow is on the container, because a clip-path would cut one on the paper itself. */
 /* The side's shadow makes it a layer of its own: it is set above the tutorial slip (z-index 2), so that a caption of a tool never sits under the slip. */
 .side { position: relative; z-index: 3; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .55)); }
@@ -853,6 +859,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   .card.pulse, .tool.pulse { animation: none; }
   .tile:active { transform: none; }
   .play .hk-spec, .play .hk-spec:hover { transition: none; transform: none; }
+  .play[data-phase="won"] .hk-spec, .play[data-phase="lost"] .hk-spec { transition: none; }
   .play .hk-animate .hk-mark-ash { animation: none; }
   .card.blank .word, .nib { transition: none; }
 }

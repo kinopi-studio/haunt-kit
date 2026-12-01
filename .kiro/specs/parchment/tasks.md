@@ -36,7 +36,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `parchment-route.test.ts` (a free side is taken, a blocked side is skipped, a long arrow is shortened, none free hides it).
   - _Requirements: PM5.4, P5.5_
 
-- [ ] 8.1 Pages that recede
+- [x] 8.1 Pages that recede
   - `guide.ts` (`dim: false` for the ledger steps), `styles.css` (the receding spec pages, the warm veil).
   - Tests: `parchment-recede.test.ts`; the first-night tests that pinned `dim`.
   - _Requirements: PM6.1, P6.2_

@@ -487,7 +487,7 @@ describe('object-ui: the tutorial points like a hand', () => {
   it('O5.3: the layer takes no pointer event, keeps its dim at 0.6 or less and exactly one data-guide-aim', () => {
     const { layer } = guided();
     expect(rule('.guide')).toMatch(/pointer-events: none/);
-    expect(Number(/rgba\(10, 8, 7, (\.\d+)\)/.exec(rule('.guide-veil'))![1])).toBeLessThanOrEqual(0.6);
+    expect(Number(/rgba\(18, 11, 6, (\.\d+)\)/.exec(rule('.guide-veil'))![1])).toBeLessThanOrEqual(0.6);
     expect(layer.querySelectorAll('[data-guide-aim]')).toHaveLength(1);
   });
 
