@@ -1,4 +1,5 @@
 import { el } from './dom';
+import { penArrow, penCircle, seedOf } from './hand';
 
 /** A rectangle in window pixels. */
 export interface Rect {
@@ -43,9 +44,23 @@ export function arrowBox(aim: { x: number; y: number }, prefer?: Side): { left: 
 
 let counter = 0;
 
+/** The ink circle round the place to tap: three loops of a pen, thick strokes first, over a thin dark under-stroke so that it reads on the desk and on paper (object-ui O5.1). */
+function aimSvg(seed: number): string {
+  const loops = penCircle(seed, 60, 60, 3);
+  const under = loops.map((d, i) => `<path class="under" d="${d}" stroke-width="${[7, 6, 5][i]}" pathLength="1"/>`).join('');
+  const ink = loops.map((d, i) => `<path class="pen" d="${d}" stroke-width="${[3.2, 2.6, 2][i]}" pathLength="1"/>`).join('');
+  return `<svg viewBox="0 0 60 60" focusable="false">${under}${ink}</svg>`;
+}
+
+/** The arrow of the guide: a brush shaft, thick at the tail and thin at the head, and a head of two strokes, drawn from a seed (object-ui O5.2). */
+function arrowSvg(seed: number): string {
+  const { shaft, head } = penArrow(seed);
+  return `<svg viewBox="0 0 72 72" focusable="false"><path class="shaft" d="${shaft}"/><path class="head-under" d="${head}"/><path class="head-ink" d="${head}"/></svg>`;
+}
+
 /**
- * The layer of a guided step (first-night F3): a dim over the window with soft holes where the lit things are, a glow ring at the place
- * to tap and an ink arrow that points at it. It takes no pointer event, so nothing under it is blocked; it is not in the accessibility
+ * The layer of a guided step (first-night F3): a dim over the window with soft holes where the lit things are, a pen circle round the place
+ * to tap and a hand-drawn arrow that points at it. Both are drawn once, from a seed made of the step and the place, and have no glow. It takes no pointer event, so nothing under it is blocked; it is not in the accessibility
  * tree, because the slip says the step in words. It draws what it is given and reads nothing from the page.
  */
 export class Spotlight {
@@ -56,6 +71,7 @@ export class Spotlight {
   private readonly mask: SVGGElement;
   private readonly veil: SVGRectElement;
   private readonly white: SVGRectElement;
+  private aimSeed = -1;
 
   constructor(private readonly doc: Document) {
     const ns = 'http://www.w3.org/2000/svg';
@@ -74,8 +90,6 @@ export class Spotlight {
     this.aim = el(doc, 'div', 'guide-aim');
     this.aim.dataset.guideAim = '';
     this.arrow = el(doc, 'div', 'guide-arrow');
-    this.arrow.innerHTML =
-      '<svg viewBox="0 0 72 72" focusable="false"><path class="under" d="M36 6C29 22 43 38 36 62M25 50l11 13 11-13"/><path class="ink" d="M36 6C29 22 43 38 36 62M25 50l11 13 11-13"/></svg>';
     this.element.append(this.svg, this.arrow, this.aim);
   }
 
@@ -108,6 +122,13 @@ export class Spotlight {
     this.aim.hidden = !aim;
     this.arrow.hidden = !aim;
     if (!aim) return;
+    // The pen draws a circle once for a step and a place; moving a little (a scroll, a resize) does not draw it again.
+    const seed = seedOf(`${model.id}:${Math.round(aim.x / 24)}:${Math.round(aim.y / 24)}`);
+    if (seed !== this.aimSeed) {
+      this.aimSeed = seed;
+      this.aim.innerHTML = aimSvg(seed);
+      this.arrow.innerHTML = arrowSvg(seedOf(`${model.id} arrow`));
+    }
     this.aim.style.left = `${Math.round(aim.x)}px`;
     this.aim.style.top = `${Math.round(aim.y)}px`;
     const box = arrowBox(aim, model.side);

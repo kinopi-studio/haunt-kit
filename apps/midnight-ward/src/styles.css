@@ -485,14 +485,20 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .guide[hidden] { display: none; }
 .guide-dim { position: absolute; left: 0; top: 0; }
 .guide-veil { fill: rgba(10, 8, 7, .56); }
-.guide-aim { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 2px solid rgba(255, 214, 150, .95); box-shadow: 0 0 0 5px rgba(242, 165, 65, .28), 0 0 24px 8px rgba(242, 165, 65, .5); animation: guide-ring 1.6s ease-in-out infinite; }
+/* The aim is a rough pen circle (three loops) and the arrow a curved brush stroke, both drawn from a seed in ink over a thin dark under-stroke. No glow, no ring of shadow. */
+.guide-aim { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 .guide-aim[hidden], .guide-arrow[hidden] { display: none; }
+.guide-aim svg, .guide-arrow svg { width: 100%; height: 100%; display: block; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.guide-aim .under { stroke: rgba(13, 11, 10, .85); }
+.guide-aim .pen { stroke: #f3e6c4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: guide-draw .5s ease-out forwards; }
+.guide-aim .under { stroke-dasharray: 1; stroke-dashoffset: 1; animation: guide-draw .5s ease-out forwards; }
+@keyframes guide-draw { to { stroke-dashoffset: 0; } }
 .guide-arrow { position: absolute; width: 72px; height: 72px; }
 .guide-arrow[data-side="below"] { transform: rotate(180deg); }
-.guide-arrow svg { width: 100%; height: 100%; display: block; fill: none; stroke-linecap: round; stroke-linejoin: round; animation: guide-bob 1.4s ease-in-out infinite; }
-.guide-arrow .under { stroke: rgba(13, 11, 10, .85); stroke-width: 8; }
-.guide-arrow .ink { stroke: #f3e6c4; stroke-width: 4; }
-@keyframes guide-ring { 50% { box-shadow: 0 0 0 9px rgba(242, 165, 65, .14), 0 0 30px 12px rgba(242, 165, 65, .34); } }
+.guide-arrow svg { animation: guide-bob 1.4s ease-in-out infinite; }
+.guide-arrow .shaft { fill: #f3e6c4; stroke: rgba(13, 11, 10, .85); stroke-width: 3; paint-order: stroke; }
+.guide-arrow .head-under { stroke: rgba(13, 11, 10, .85); stroke-width: 7; }
+.guide-arrow .head-ink { stroke: #f3e6c4; stroke-width: 3.4; }
 @keyframes guide-bob { 50% { transform: translateY(7px); } }
 /* The slip of a guided step: the sentence and, at its right, an ink button that ends the guide. The fold-away cross is not drawn. */
 .coach.guided { display: flex; align-items: center; gap: var(--s3); }
@@ -803,6 +809,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 @media (prefers-reduced-motion: reduce) {
   .pulse { animation: none; }
   .guide-aim, .guide-arrow svg { animation: none; }
+  .guide-aim .pen, .guide-aim .under { animation: none; stroke-dashoffset: 0; }
   .pip.now svg { animation: none; }
   .dawn-card { animation: none; opacity: 1; }
   .journal { animation: none; }

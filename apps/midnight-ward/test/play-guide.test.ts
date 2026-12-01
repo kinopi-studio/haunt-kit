@@ -335,7 +335,9 @@ describe('first-night: the spotlight layer', () => {
   it('F3.4: under reduced motion the arrow and the ring do not move', () => {
     const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     expect(block).toMatch(/\.guide-aim, \.guide-arrow svg \{ animation: none; \}/);
-    expect(/\n\.guide-aim \{([^}]*)\}/.exec(css)![1]).toContain('animation: guide-ring');
+    // The ring is a pen circle drawn once (object-ui O5.1): it does not pulse, and under reduced motion it is drawn at once.
+    expect(/\n\.guide-aim \{([^}]*)\}/.exec(css)![1]).not.toMatch(/animation|box-shadow/);
+    expect(block).toMatch(/\.guide-aim \.pen, \.guide-aim \.under \{ animation: none; stroke-dashoffset: 0; \}/);
   });
 
   it('F3.5: the sentence is on the tutorial slip, which is a live region, with `I know how to play` as an ink button', () => {

@@ -1371,6 +1371,8 @@ class PlayScreen implements Screen {
       const word = this.rectOf(aimEl?.querySelector('.word') ?? null);
       point = word ? { x: word.left + word.width / 2, y: word.top + word.height / 2 } : { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
     } else if (aimRect && step.aim?.kind === 'card') point = { x: aimRect.left + aimRect.width - 36, y: aimRect.top + aimRect.height / 2 };
+    // A page action is circled at its pointing hand, so that the ring does not cover the words (object-ui O5.1).
+    else if (aimRect && (step.aim?.kind === 'retry' || step.aim?.kind === 'next')) point = { x: aimRect.left + 16, y: aimRect.top + aimRect.height / 2 };
     else if (aimRect) point = { x: aimRect.left + aimRect.width / 2, y: aimRect.top + aimRect.height / 2 };
     const spots: Record<NonNullable<GuideSpot>, Rect | null> = {
       aim: aimRect,

@@ -298,8 +298,7 @@ describe('object-ui: marks, ink circles and no glow', () => {
   const CONTROLS = /^(?:\.page-action|\.bell-object|\.ink|\.tool|\.toggle|\.menu-item|\.nib|\.card|\.pen|\.tile|\.hk-slot|\.hk-rm|\.folio|\.coach \.fold|\.quill|\.dock \.hk-replay button|\.dock \.hk-scrub)(?![\w-])/;
 
   it('O3.3: every border-radius in the stylesheet is 0 or an irregular ellipse in the eight-value form, or one of the blob variables', () => {
-    // The ring of the guide is drawn by hand in task 7, and this test then covers it too.
-    const radii = rules().filter((r) => !/^\.guide-aim$/.test(r.selector)).flatMap((r) => [...r.body.matchAll(/border-radius:\s*([^;}]+)[;}]?/g)].map((m) => m[1]!.trim()));
+    const radii = rules().flatMap((r) => [...r.body.matchAll(/border-radius:\s*([^;}]+)[;}]?/g)].map((m) => m[1]!.trim()));
     expect(radii.length).toBeGreaterThan(10);
     for (const radius of radii) {
       const irregular = /\//.test(radius) || /^var\(--blob-[a-d]\)$/.test(radius);
@@ -416,5 +415,69 @@ describe('object-ui: proofreader\'s marks', () => {
   it('O4.2: the slot that is the target of a drag has a thicker line and no fill', () => {
     expect(rule('.play .hk-slot.hk-hot::after')).toMatch(/transform: scaleY\(1\.8\)/);
     expect(rule('.play .hk-slot')).not.toMatch(/background/);
+  });
+});
+
+describe('object-ui: the tutorial points like a hand', () => {
+  const guided = (id = 'prologue') => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const host = document.getElementById('app')!;
+    vi.useFakeTimers();
+    const rig = testServices({ guide: true });
+    screen = mountPlay(host, rig.services, () => {}, { screen: 'night', id });
+    return { host, layer: host.querySelector<HTMLElement>('.guide')! };
+  };
+  beforeEach(() => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ left: 50, top: 160, width: 200, height: 40, right: 250, bottom: 200, x: 50, y: 160, toJSON: () => ({}) }) as DOMRect,
+    );
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('O5.1: the aim is a pen circle of three overlapping strokes with an under-stroke, drawn once from a seed, in ink', () => {
+    const { layer } = guided();
+    const aim = layer.querySelector<HTMLElement>('[data-guide-aim]')!;
+    expect(aim.querySelectorAll('path.pen')).toHaveLength(3);
+    expect(aim.querySelectorAll('path.under')).toHaveLength(3);
+    const first = aim.innerHTML;
+    window.dispatchEvent(new Event('resize'));
+    expect(layer.querySelector('[data-guide-aim]')!.innerHTML, 'it is not drawn again when the window moves a little').toBe(first);
+    expect(css).toMatch(/\.guide-aim \.pen \{ stroke: #f3e6c4;/);
+    const body = rule('.guide-aim');
+    expect(body).not.toMatch(/box-shadow|border|animation|filter|radius/);
+  });
+
+  it('O5.1: no glow: the guide has no warm shadow, ring or pulse, and under reduced motion the circle is drawn at once', () => {
+    expect(css).not.toMatch(/guide-ring/);
+    for (const { selector, body } of [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1]!.trim(), body: m[2]! })).filter((r) => /guide/.test(r.selector))) {
+      expect(body, selector).not.toMatch(/box-shadow|rgba\((242, 165, 65|232, 184, 90)/);
+    }
+    expect(calm).toMatch(/\.guide-aim \.pen, \.guide-aim \.under \{ animation: none; stroke-dashoffset: 0; \}/);
+    expect(calm).toMatch(/\.guide-aim, \.guide-arrow svg \{ animation: none; \}/);
+  });
+
+  it('O5.2: the arrow is a brush shaft and a head of two strokes, in ink with a dark under-stroke, and it comes from above or below as before', () => {
+    const { layer } = guided();
+    const arrow = layer.querySelector<HTMLElement>('.guide-arrow')!;
+    expect(arrow.querySelector('path.shaft')!.getAttribute('d')).toMatch(/^M.*Z$/);
+    expect(arrow.querySelector('path.head-ink')!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
+    expect(arrow.querySelector('path.head-under')).not.toBeNull();
+    expect(['above', 'below']).toContain(arrow.dataset.side);
+    expect(rule('.guide-arrow .shaft')).toMatch(/fill: #f3e6c4; stroke: rgba\(13, 11, 10, \.85\)/);
+  });
+
+  it('O5.3: the layer takes no pointer event, keeps its dim at 0.6 or less and exactly one data-guide-aim', () => {
+    const { layer } = guided();
+    expect(rule('.guide')).toMatch(/pointer-events: none/);
+    expect(Number(/rgba\(10, 8, 7, (\.\d+)\)/.exec(rule('.guide-veil'))![1])).toBeLessThanOrEqual(0.6);
+    expect(layer.querySelectorAll('[data-guide-aim]')).toHaveLength(1);
+  });
+
+  it('O5.4: both marks have a dark under-stroke, so that the light ink reads on the desk and the dark under-stroke on paper', () => {
+    expect(rule('.guide-aim .under')).toMatch(/stroke: rgba\(13, 11, 10, \.85\)/);
+    expect(rule('.guide-arrow .head-under')).toMatch(/stroke: rgba\(13, 11, 10, \.85\); stroke-width: 7/);
   });
 });

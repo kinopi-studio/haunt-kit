@@ -32,7 +32,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: `object-ui-slot.test.ts` in the kit, the slot has no border or fill, `insert here` shows on hover and focus only, the open lines show with a card in hand.
   - _Requirements: O4.1, O4.2, O4.3_
 
-- [ ] 7.1 The guide points like a hand
+- [x] 7.1 The guide points like a hand
   - `screens/spotlight.ts`, `styles.css`, the guide tests.
   - Tests: the aim is a pen circle of three strokes with no glow, the arrow is a brush arrow, still one `data-guide-aim`, nothing animates under reduced motion.
   - _Requirements: O5.1, O5.2, O5.3, O5.4_
