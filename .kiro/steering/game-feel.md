@@ -26,8 +26,8 @@ These come from well-reviewed indie horror and puzzle games. Use the principles 
 - **Light:** the girl's candle is the main light. Ambient never drops under 0.12 per channel. Candle light is warm and flickers by a sum of sines of time; moonlight is cool; ghosts glow a faint teal. Sprites are lit by their distance to the nearest candle.
 - **Materials:** back wall = skirting, wainscot, dado rail, faded damask, stains and cracks. Side walls = cracked plaster. Floor = worn boards with grain, gaps, a worn path and a rug under the bed. Front ledge = dark cutaway with a lit top edge. Ambient occlusion where walls meet the floor and in corners.
 - **Silhouettes:** the girl is cream with an amber flame, sitting up in an iron bed, at least 1.3 times as tall as a ghost. Ghosts are translucent teal with hollow eyes. Wisp I (hooded) and Wisp II (tattered) differ in outline. Items are small brass, wax or salt props. No two characters share a silhouette and a colour.
-- **Line weight:** one stroke weight for outlines (0.018 tile on sprites, 1 px on UI). Detail comes from shading, not from more lines.
-- **Paper:** an inline SVG `feTurbulence` data URI under ink-coloured text (`#2a2118` on parchment, at least WCAG AA), a deckled edge, faint ruled lines, a curled corner, a drop shadow. Cards tilt a little and lift on hover. The desk is dark wood with one pool of lamp light. Primary buttons are wax or brass. Secondary actions are ink (see Interface). Every control has the amber focus ring.
+- **Line weight:** one stroke weight for outlines on sprites (0.018 tile). Detail comes from shading, not from more lines. The icons of the interface are engraved instead: a thick contour, a fine inner line and hatching (see Interface 9).
+- **Paper:** an inline SVG `feTurbulence` data URI under ink-coloured text (`#2a2118` on parchment, at least WCAG AA), a deckled edge, faint ruled lines, a curled corner, a drop shadow. Cards tilt a little and lift on hover. The desk is dark wood with one pool of lamp light. The one primary object is a brass bell (play) or a line written on the page (everything else). Secondary actions are ink (see Interface). Every control has the amber focus ring.
 - **Motion:** ease between tiles with a short afterimage. Capture: the room darkens, a red vignette pulses once, the ghost lunges. Dawn: warm light sweeps in from the window and the ghosts dissolve into motes. Under reduced motion every state is shown at once and nothing loops.
 - **Blood red** stays failure-only: the capture pulse, the struck line, `Try again` headings. The wax of the seal button is a dark amber-brown, not blood red.
 
@@ -50,7 +50,7 @@ Respect `prefers-reduced-motion`: no ash, no ink-thread animation. Every state s
 ## Interface (Midnight Ward)
 The chrome around the room must not read as generated UI. These come from well-reviewed indie games with an object-based interface. Use the principles only; copy no layout or asset. Scare Cue is exempt: its CCTV monospace is diegetic.
 1. **The UI belongs to the world.** A menu is a short list of words set in IM Fell, like lines in a book, with a small candle flame beside the item under the pointer or focus. A tutorial is a slip of paper. A hint is a slip in teal ink. A loss or a dawn is a ledger entry written on ruled paper.
-2. **Hierarchy from type size, ink colour and position, not from borders.** Exactly one strong primary object per screen: the first menu word on the title, the wax-seal `Ring midnight` on the play screen (`Try again` or the next night, in the ledger, once the night is over).
+2. **Hierarchy from type size, ink colour and position, not from borders.** Exactly one strong primary object per screen: the first menu word on the title, the brass bell `Ring midnight` on the play screen (`Try again` or the next night, written on the ledger, once the night is over).
 3. **Settings recede.** Sound and Music are two small glyph toggles in the top right corner, crossed through in ink when off, with a serif caption on hover and focus (`sound off`). They keep `aria-pressed` and the names `Sound` and `Music`.
    A caption shows on keyboard focus, and on hover only where the pointer can hover (`@media (hover: hover)`), so a tap never leaves one on the page. A tool in hand shows none. A caption never sits under the slip or the dock and never leaves the window (`screens/tips.ts` flips it; the side column is above the slip).
 4. **Secondary actions are ink.** Back links, `Clear board`, `Back to planning`, `Skip`, `Ask the ghost` and the replay controls are icons with no box: an ink underline grows from the left on hover, a faint plate shows on focus, the amber focus ring always stays (WCAG 2.2 focus appearance). Pressed: the ink darkens and the control moves 1 px down.
@@ -58,6 +58,16 @@ The chrome around the room must not read as generated UI. These come from well-r
 6. **Rhythm.** `text-wrap: balance` on titles and sublines, `pretty` on body text. A spacing scale of 4, 8, 16 and 32 px: tight inside a group, generous between groups. Few left edges.
 7. **A picture says it, so the label goes.** Wherever an icon can say what a word said, the word is removed: seals show a sunrise, a feather and a tick with no names; `1 left` is a pip; `Cleared` is a stamped seal and `Not yet cleared` an empty dashed one; `as few as 3 pieces` is three piece icons; `hinted` is a small ghost; `×5` is tally marks; the replay controls are icons. A word stays only where the meaning would be lost without it: rule text, story text, a loss explanation, the dawn message, the name of a night, the primary actions. Every icon is drawn in `screens/glyphs.ts` (inline SVG, one line weight, `currentColor` ink, no emoji and no icon font). Every icon-only control or status keeps an accessible name (`Lean seal, earned`, `fewest pieces: 3`, `Bell, 1 left`), shows its meaning as a small serif caption on hover and focus (`data-tip`), and never relies on colour alone (filled wax against a dashed outline, a solid pip against an outline).
 8. **Motion and access.** Hover and flame motion are off under `prefers-reduced-motion`. Text is 4.5:1 and glyphs and rings 3:1 against their surface. Targets are at least 36 px (44 px for touch).
+
+9. **Every action is an object in the room or a mark made by a hand** (`.kiro/specs/object-ui`). No control is a box with a gradient.
+   - `Ring midnight` is a real brass hand bell, drawn as an engraving, standing at the edge of the desk beside the book, with its words on a small paper label. Hover tilts it a few degrees, a press swings it, disabled it lies on its side. It is the single strongest object on the play screen.
+   - A page action (`Try again`, the way on, `Turn the page`, `Play it`) is a line of serif ink with a hand-drawn underline and a small manicule. Hover darkens the ink and extends the stroke, a press moves it 1 px. One per screen.
+   - Paper has a torn or deckled edge from a small seeded set (`--edge-0` to `--edge-5`) and a fixed tilt of at most 1.2 degrees. No border-radius is a single length: a radius is `0` or an irregular ellipse.
+   - A place where a card can go is a proofreader's caret `‸` in the margin with a short ink line. An item or card in hand, and the thing a guide points at, is circled in ink, not given a coloured border.
+   - The tutorial points like a hand: a rough pen circle (three overlapping strokes, drawn once) and a curved brush arrow, in ink with a dark under-stroke.
+   - Icons are engraved: a thick contour, a fine inner line, slightly imperfect curves, small cross-hatching for shade. Hints given are tiny candles, pieces left are tally strokes.
+   - The marks on the floor are drawn by hand too: a rough loop or corner ticks with a seeded wobble, never a dashed square.
+10. **No glow except light.** Light comes only from the candle, the moon and the lamp of the desk. A control or a highlight has no amber `box-shadow`, `text-shadow` or `drop-shadow`. Emphasis comes from ink weight, size, position and the one bell. The focus ring stays: an amber outline, not a glow.
 
 ### The guided first night (first-night)
 The first minute teaches by itself, in the world's own hand. These rules hold for the Prologue's guide and Night I's card step, and for anything added to them.
@@ -78,7 +88,14 @@ A test (`test/ui-craft.test.ts`) fails on any of these in Midnight Ward:
 - a `key: value` label (`Sound: on`, `fewest pieces: 2`);
 - a file path as a heading (`SPECS/WISP.MD`);
 - an instruction written as microcopy on every card (`TAP, THEN PICK A LINE`);
-- a caption word under or beside an icon that already says it (`Survive` under a sun, `1 left` beside a bell, `Bell` before twelve bells), which `test/ui-craft-icons.test.ts` reads from the visible text of every screen.
+- a caption word under or beside an icon that already says it (`Survive` under a sun, `1 left` beside a bell, `Bell` before twelve bells), which `test/ui-craft-icons.test.ts` reads from the visible text of every screen;
+- a gradient pill button (a rounded rectangle with a `linear-gradient`, an inset highlight and a hard shadow);
+- a uniform border-radius box (any `border-radius` that is not `0` or an irregular eight-value ellipse);
+- a dashed or dotted rectangle as a drop target, a slot or a tile mark;
+- a glow halo as emphasis (a warm blur `box-shadow`, `text-shadow` or `drop-shadow` on a control or a highlight);
+- an even-stroke icon pack (an icon of `glyphs.ts` drawn with one line weight and no hatching).
+
+`test/object-ui.test.ts` fails the build on the last five.
 
 ## Sound (Midnight Ward)
 Everything is procedural Web Audio: no audio file, no existing tune. These come from well-reviewed indie horror and puzzle games. Use the principles only; the music is original (a small music-box motif in D minor that belongs to the girl, resolved to D major at dawn).
