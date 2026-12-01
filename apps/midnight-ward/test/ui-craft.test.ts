@@ -212,7 +212,8 @@ describe('ui-craft: ink buttons, the bar, the dock and the replay bar', () => {
   });
 
   it('U5.6: Replay and Pause is an ink word with an ink underline, and the scrubber is a brass rule with a wax thumb (parchment-everywhere PE2.3)', () => {
-    expect(rule('.dock .hk-replay .hk-play::before')).toMatch(/background: currentColor; transform: scaleX\(1\)/);
+    // The play button has no underline of its own: it grows one on hover and focus like every ink button, in the ink of the button.
+    expect(css).not.toMatch(/\.hk-play::before/);
     expect(rule('.dock .hk-scrub')).toContain('var(--replay-ticks)');
     expect(css).toMatch(/\.dock \.hk-scrub::-webkit-slider-thumb \{[^}]*background: var\(--wax-thumb\)/);
   });

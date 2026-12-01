@@ -88,7 +88,7 @@ a:focus-visible, button:focus-visible, textarea:focus-visible, [tabindex]:focus-
 .sc-preset .sc-preset-tag { display: block; font-style: italic; font-size: 14px; color: var(--ink-label); margin-bottom: 2px; }
 @media (hover: hover) { .sc-preset:hover:not(:disabled) { transform: translateY(-2px) rotate(0deg); } }
 .sc-preset:active { transform: translateY(1px); }
-.sc-preset[aria-pressed="true"]::after { content: ""; position: absolute; inset: -3px -4px; pointer-events: none; background: var(--ink-paper); -webkit-mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; }
+.sc-preset[aria-pressed="true"]::after { content: ""; position: absolute; inset: -9px -10px; pointer-events: none; background: var(--ink-paper); -webkit-mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; }
 
 /* The spec book: pages of vellum. The line a rule goes at is a caret in the margin of the page of the prop being written. */
 .sc-book .hk-slot:not(.hk-hot) { opacity: .62; }

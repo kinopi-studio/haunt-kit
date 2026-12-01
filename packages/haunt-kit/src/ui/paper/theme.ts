@@ -58,7 +58,7 @@ export function paperThemeCss(): string {
   --wax-thumb: #7a4a14;
   --mk-fault-bg: rgba(200, 130, 40, .24);
   --mk-lit: #2a1d12;
-  --mk-lit-bg: rgba(238, 170, 66, .58);
+  --mk-lit-bg: rgba(238, 172, 70, .48);
   --mk-lit-glow: rgba(255, 205, 110, .55);
   --mk-gold: #3d2900;
   --mk-gold-bg: rgba(232, 184, 90, .38);
@@ -117,10 +117,10 @@ export function paperThemeCss(): string {
    Its name is Insert at line N; the italic words "insert here" show on hover and focus only, and the caption of the picture gives way to them. */
 .hk-paper .hk-slot svg { flex: none; margin-left: -2px; }
 .hk-paper .hk-slot::after, .hk-paper .hk-slot[data-tip]::after {
-  content: ""; position: static; translate: none; flex: 0 0 110px; height: 6px; margin-top: 12px; padding: 0; z-index: auto; box-shadow: none; border-radius: 0; opacity: 1; pointer-events: none;
+  content: ""; position: static; translate: none; flex: 0 0 110px; height: 4px; margin-top: 12px; padding: 0; z-index: auto; box-shadow: none; border-radius: 0; opacity: 1; pointer-events: none;
   background: currentColor; -webkit-mask: var(--caret-line) 0 0 / 100% 100% no-repeat; mask: var(--caret-line) 0 0 / 100% 100% no-repeat; transform: scaleY(1); transform-origin: left center; transition: transform .15s;
 }
-.hk-paper .hk-slot.hk-hot::after { transform: scaleY(1.25); }
+.hk-paper .hk-slot.hk-hot::after { transform: scaleY(1.2); }
 .hk-paper .hk-slot svg, .hk-paper .hk-rm svg { width: 18px; height: 18px; display: block; }
 .hk-paper .hk-slot-text { font-style: italic; margin-left: var(--s1); opacity: 0; transition: opacity .15s; }
 .hk-paper .hk-slot:focus-visible .hk-slot-text, .hk-paper .hk-slot.hk-hot .hk-slot-text { opacity: 1; }
@@ -309,7 +309,6 @@ ${variants}
 .hk-paper .hk-replay button:disabled { opacity: 1; cursor: default; }
 .hk-paper .hk-replay button:disabled > * { opacity: .4; }
 .hk-paper .hk-replay .hk-play { padding-inline: 10px; color: #fff3d2; }
-.hk-paper .hk-replay .hk-play::before { background: currentColor; transform: scaleX(1); }
 .hk-paper .hk-replay .hk-speed { font-family: var(--font-mono); font-size: 13px; }
 .hk-paper .hk-replay .hk-speed[aria-pressed="true"] { color: #fff3d2; }
 .hk-paper .hk-replay button svg { width: 20px; height: 20px; display: block; }

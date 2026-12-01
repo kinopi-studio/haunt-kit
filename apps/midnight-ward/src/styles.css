@@ -54,7 +54,7 @@
   --mk-shadowed-bg: rgba(111, 127, 69, .26);
   --wax-thumb: #7a4a14;
   --mk-lit: #2a1d12;
-  --mk-lit-bg: rgba(238, 170, 66, .58);
+  --mk-lit-bg: rgba(238, 172, 70, .48);
   --mk-lit-glow: rgba(255, 205, 110, .55);
   --mk-gold: #3d2900;
   --mk-gold-bg: rgba(232, 184, 90, .38);
@@ -665,7 +665,7 @@ body:has(.guide:not([hidden]) [data-guide-aim]:not([hidden])) .pulse::before { d
 .dock .hk-replay button:disabled { opacity: 1; }
 .dock .hk-replay button:disabled > * { opacity: .4; }
 .dock .hk-replay .hk-play { font-size: 20px; padding-inline: 10px; color: #fff3d2; }
-.dock .hk-replay .hk-play::before { background: currentColor; transform: scaleX(1); }
+
 .dock .hk-replay .hk-speed { font-family: var(--font-mono); font-size: 13px; }
 .dock .hk-replay .hk-speed[aria-pressed="true"] { color: #fff3d2; }
 /* The replay controls are icons: 20 px, in the ink of the button. The position (Bell 4 of 12) is read, not drawn: the bells above the board say it. */
@@ -991,8 +991,9 @@ input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 /* The tools: eight pictures in the dock. The pen in hand has the amber line under it, as an item in the tray has. */
 .draw-dock .dock-inner { flex-wrap: nowrap; justify-content: flex-start; gap: 2px; }
 /* The tools lie on a strip of parchment, written on in ink (parchment-everywhere PE3.3). */
-.draw-dock .dock-inner { --tilt: -.4deg; position: relative; width: max-content; max-width: 100%; padding: 6px 16px; color: var(--ink-label); background: var(--parch-wide-2) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); transform: rotate(var(--tilt)); }
+.draw-dock .dock-inner { --tilt: -.4deg; position: relative; width: max-content; max-width: 100%; gap: 0; padding: 6px 8px; color: var(--ink-label); background: var(--parch-wide-2) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); transform: rotate(var(--tilt)); }
 .draw-dock .tool { color: var(--ink-label); }
+.draw-dock .pen { min-width: 36px; }
 .draw-dock .tool:hover:not(:disabled), .draw-dock .tool[aria-pressed="true"] { color: var(--ink-head); background-color: transparent; }
 .draw-dock .tool[aria-pressed="true"]::before, .draw-dock .tool.pulse::before { background: var(--ink-paper); }
 .pen { flex: 0 1 48px; min-width: 0; justify-content: center; padding: var(--s1) 0; }

@@ -63,7 +63,8 @@ describe('parchment-everywhere: the replay on the page', () => {
     const bar = rule('.dock .hk-scrub');
     expect(bar).toContain('var(--replay-ticks)');
     expect(bar).toContain('var(--replay-bar)');
-    expect(rule('.dock .hk-replay .hk-play::before')).not.toMatch(/amber/);
+    expect(sheet).not.toMatch(/\.hk-play::before/);
+    expect(rule('.dock .hk-replay button::before')).not.toMatch(/amber/);
     for (const selector of ['.dock .hk-scrub::-webkit-slider-thumb', '.dock .hk-scrub::-moz-range-thumb']) {
       expect(rule(selector), selector).toContain('var(--wax-thumb)');
       expect(rule(selector), selector).toMatch(/border-radius: 50% 50% 50% 50% \/ 36% 36% 64% 64%/);
