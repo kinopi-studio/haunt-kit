@@ -10,7 +10,7 @@ fileMatchPattern: "apps/*/src/{render,sound,screens}/**"
 - Scare Cue reuses the same spec book and adds a CCTV layer: phosphor green `#8cf0a8`, scanlines, noise, a timecode and a REC dot.
 
 ## Type
-IM Fell English for rules, headings and every label (roman, italic, and IM Fell English SC for small caps). IBM Plex Mono only where a number is the content: line numbers, `×5` counts, the bell count, `10 of 1,599`. All load from Google Fonts. Scare Cue keeps monospace labels on purpose: there it is the CCTV's own type.
+IM Fell English for rules, headings and every label (roman, italic, and IM Fell English SC for small caps). IBM Plex Mono only where a number is the content: line numbers, `×5` counts, the bell count, `10 of 1,599`. All load from Google Fonts. Scare Cue keeps monospace and scanlines inside its CCTV monitor only: there they are the monitor's own type. Everything around the monitor is parchment and ink (`.kiro/specs/parchment-everywhere`).
 
 ## Art principles (Midnight Ward)
 These come from well-reviewed indie horror and puzzle games. Use the principles only. Never copy a game's characters, art, layout or text.
@@ -48,7 +48,7 @@ These come from well-reviewed indie horror and puzzle games. Use the principles 
 Respect `prefers-reduced-motion`: no ash, no ink-thread animation. Every state shown by colour also has a text mark (✓ ✗ ◐).
 
 ## Interface (Midnight Ward)
-The chrome around the room must not read as generated UI. These come from well-reviewed indie games with an object-based interface. Use the principles only; copy no layout or asset. Scare Cue is exempt: its CCTV monospace is diegetic.
+The chrome around the room must not read as generated UI. These come from well-reviewed indie games with an object-based interface. Use the principles only; copy no layout or asset. All three apps (Midnight Ward, Scare Cue, Spec Lint) follow this section; the only exemption is the inside of Scare Cue's CCTV monitor, whose monospace and scanlines are diegetic.
 1. **The UI belongs to the world.** A menu is a short list of words set in IM Fell, like lines in a book, with a small candle flame beside the item under the pointer or focus. A tutorial is a slip of paper. A hint is a slip in teal ink. A loss or a dawn is a ledger entry written on ruled paper.
 2. **Hierarchy from type size, ink colour and position, not from borders.** Exactly one strong primary object per screen: the first menu word on the title, the brass bell `Ring midnight` on the play screen (`Try again` or the next night, written on the ledger, once the night is over).
 3. **Settings recede.** Sound and Music are two small glyph toggles in the top right corner, crossed through in ink when off, with a serif caption on hover and focus (`sound off`). They keep `aria-pressed` and the names `Sound` and `Music`.
@@ -110,7 +110,7 @@ A test (`test/ui-craft.test.ts`) fails on any of these in Midnight Ward:
 - a marker-blob underline (an underline over 5 px high);
 - a flat grey overlay on the spec pages (a veil or an `rgba` grey layer over them).
 
-`test/object-ui.test.ts` fails the build on the five from the gradient pill to the even-stroke icon, and `test/parchment-tells.test.ts` on the six after them.
+`test/object-ui.test.ts` fails the build on the five from the gradient pill to the even-stroke icon, and `test/parchment-tells.test.ts` on the six after them. `test/parchment-everywhere-tells.test.ts` fails the build on notebook ruling, zig-zag edges, glossy seals, gradient pills, native select boxes, uppercase mono labels and dashed drop boxes in all three apps and the kit's paper theme, except inside Scare Cue's monitor.
 
 ## Sound (Midnight Ward)
 Everything is procedural Web Audio: no audio file, no existing tune. These come from well-reviewed indie horror and puzzle games. Use the principles only; the music is original (a small music-box motif in D minor that belongs to the girl, resolved to D major at dawn).
