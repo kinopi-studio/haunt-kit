@@ -107,7 +107,7 @@ describe('the challenge seal on the level select', () => {
     expect(host.querySelector('.folios > li:nth-child(4) .challenge-seal')!.classList.contains('earned')).toBe(true);
   });
 
-  it('N4.8: the seal follows the Interface rules: no caption word on the page, no key: value, the star and the lock drawn in glyphs.ts with the one line weight', () => {
+  it('N4.8: the seal follows the Interface rules: no caption word on the page, no key: value, the star and the lock drawn in glyphs.ts, engraved', () => {
     const pages = nights((rig) => rig.services.progress.markCleared('night1'));
     for (const page of pages) {
       const visible = [...page.querySelectorAll<HTMLElement>('*')].filter((e) => !e.classList.contains('sr-only')).flatMap((e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? ''));
@@ -123,8 +123,8 @@ describe('the challenge seal on the level select', () => {
       expect(GLYPH[name]).toContain('currentColor');
     }
     const glyphs = readFileSync(join(import.meta.dirname, '../src/screens/glyphs.ts'), 'utf8');
-    expect(glyphs).toMatch(/challenge: glyph\(/);
-    expect(glyphs).toMatch(/lock: glyph\(/);
+    expect(glyphs).toMatch(/challenge: \{ contour:/);
+    expect(glyphs).toMatch(/lock: \{\s+contour:/);
     expect(readFileSync(join(import.meta.dirname, '../src/screens/dom.ts'), 'utf8')).not.toMatch(/<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3\.6l/);
   });
 });

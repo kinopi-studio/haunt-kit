@@ -37,7 +37,7 @@ Run the tests and the build after each task, fix failures, tick the box, and com
   - Tests: the aim is a pen circle of three strokes with no glow, the arrow is a brush arrow, still one `data-guide-aim`, nothing animates under reduced motion.
   - _Requirements: O5.1, O5.2, O5.3, O5.4_
 
-- [ ] 8.1 Engraved icons, candles and tallies
+- [x] 8.1 Engraved icons, candles and tallies
   - `screens/glyphs.ts`, `icons.ts`, `dom.ts` (the toggles), `play.ts` (the pips), `editor.ts` (the tick and the strike), `styles.css`.
   - Tests: two weights, hatching on the big icons, seeded wobble within 0.3, pips as candles and ticks that differ by shape, the bells of the clock.
   - _Requirements: O6.1, O6.2, O6.3, O6.4, O6.5, O6.6_

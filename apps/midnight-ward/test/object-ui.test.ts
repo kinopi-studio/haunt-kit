@@ -5,7 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LEVELS } from '../src/levels';
 import { levelSetups, planOfSetup } from '../src/pieces';
 import { mountEnding } from '../src/screens/ending';
+import { musicButton, muteButton } from '../src/screens/dom';
+import { mountEditor } from '../src/screens/editor';
+import { ENGRAVINGS, FINE, GLYPH, HATCH, STROKE, engrave } from '../src/screens/glyphs';
 import { markDeclarations } from '../src/screens/hand';
+import { BELL_PIP, SEAL_ICONS } from '../src/screens/icons';
+import { BELL_ART } from '../src/screens/bell';
 import { mountPlay } from '../src/screens/play';
 import type { Screen } from '../src/app';
 import { testServices } from './fixtures/services';
@@ -479,5 +484,179 @@ describe('object-ui: the tutorial points like a hand', () => {
   it('O5.4: both marks have a dark under-stroke, so that the light ink reads on the desk and the dark under-stroke on paper', () => {
     expect(rule('.guide-aim .under')).toMatch(/stroke: rgba\(13, 11, 10, \.85\)/);
     expect(rule('.guide-arrow .head-under')).toMatch(/stroke: rgba\(13, 11, 10, \.85\); stroke-width: 7/);
+  });
+});
+
+describe('object-ui: engraved icons', () => {
+  const drawn = (): Record<string, string> => ({ ...GLYPH, ...SEAL_ICONS });
+  const widthsOf = (svg: string): number[] => [...svg.matchAll(/stroke-width="([\d.]+)"/g)].map((m) => Number(m[1]));
+
+  /** The absolute points of a path: its end points and control points, whatever the commands are (relative or absolute). */
+  const points = (d: string): [number, number][] => {
+    const out: [number, number][] = [];
+    const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+/g)!;
+    const sizes: Record<string, number> = { m: 2, l: 2, t: 2, h: 1, v: 1, c: 6, s: 4, q: 4, a: 7, z: 0 };
+    let x = 0;
+    let y = 0;
+    let sx = 0;
+    let sy = 0;
+    let i = 0;
+    while (i < tokens.length) {
+      const cmd = tokens[i++]!;
+      const key = cmd.toLowerCase();
+      const rel = cmd === key;
+      if (key === 'z') {
+        x = sx;
+        y = sy;
+        continue;
+      }
+      while (i < tokens.length && !/[a-zA-Z]/.test(tokens[i]!)) {
+        const p = tokens.slice(i, i + sizes[key]!).map(Number);
+        i += sizes[key]!;
+        const ox = rel ? x : 0;
+        const oy = rel ? y : 0;
+        if (key === 'h') {
+          x = (rel ? x : 0) + p[0]!;
+          out.push([x, y]);
+        } else if (key === 'v') {
+          y = (rel ? y : 0) + p[0]!;
+          out.push([x, y]);
+        } else if (key === 'a') {
+          x = ox + p[5]!;
+          y = oy + p[6]!;
+          out.push([x, y]);
+        } else {
+          for (let k = 0; k < p.length; k += 2) out.push([ox + p[k]!, oy + p[k + 1]!]);
+          x = ox + p[p.length - 2]!;
+          y = oy + p[p.length - 1]!;
+        }
+        if (key === 'm') {
+          sx = x;
+          sy = y;
+        }
+      }
+    }
+    return out;
+  };
+  const dOf = (svg: string, kind: string): string => [...svg.matchAll(new RegExp(`<g class="${kind}"[^>]*><path d="([^"]+)"`, 'g'))].map((m) => m[1]!).join('');
+
+  it('O6.1: every icon has a thick contour and a thinner fine line, and the weights are three: the set is not one even stroke', () => {
+    const icons = Object.entries(drawn());
+    expect(icons.length).toBeGreaterThanOrEqual(30);
+    for (const [name, svg] of icons) {
+      expect(svg, name).toContain(`<g class="contour" stroke-width="${STROKE}">`);
+      expect(svg, name).toContain(`<g class="fine" stroke-width="${FINE}">`);
+    }
+    expect([STROKE, FINE, HATCH]).toEqual([2.1, 1.05, 0.85]);
+    // No icon is drawn at one weight, and none is drawn at the old even 1.8.
+    for (const [name, svg] of icons) {
+      expect(new Set(widthsOf(svg)).size, name).toBeGreaterThanOrEqual(2);
+      expect(widthsOf(svg), name).not.toContain(1.8);
+    }
+  });
+
+  it('O6.1: the larger icons are cross-hatched for shade: at least three short lines', () => {
+    for (const name of ['ghost', 'eraser', 'tutorial', 'piece', 'lock', 'quill', 'candle', 'bed', 'window'] as const) {
+      expect(dOf(GLYPH[name], 'hatch').split('M').length - 1, name).toBeGreaterThanOrEqual(3);
+    }
+    for (const name of ['survive', 'lean'] as const) expect(dOf(SEAL_ICONS[name], 'hatch').split('M').length - 1, name).toBeGreaterThanOrEqual(3);
+    expect(BELL_ART.match(/class="hatch"/g)).toHaveLength(1);
+    expect(/class="hatch"[^>]* d="([^"]+)"/.exec(BELL_ART)![1]!.split('M').length - 1).toBeGreaterThanOrEqual(3);
+  });
+
+  it('O6.2: the hand moves every point of an icon by at most 0.3 units, the same way each time, and every icon is still on the 24 grid, round-ended and aria-hidden', () => {
+    for (const [name, art] of Object.entries(ENGRAVINGS)) {
+      for (const kind of ['contour', 'fine', 'hatch'] as const) {
+        const before = art[kind];
+        if (!before) continue;
+        const after = dOf(GLYPH[name as keyof typeof GLYPH], kind);
+        const a = points(before);
+        const b = points(after);
+        expect(b.length, `${name} ${kind}`).toBe(a.length);
+        a.forEach(([x, y], i) => {
+          expect(Math.abs(b[i]![0] - x), `${name} ${kind} point ${i}`).toBeLessThanOrEqual(0.3);
+          expect(Math.abs(b[i]![1] - y), `${name} ${kind} point ${i}`).toBeLessThanOrEqual(0.3);
+        });
+        // Imperfect: some point is not where the drawing put it.
+        expect(b.some(([x, y], i) => x !== a[i]![0] || y !== a[i]![1]), `${name} ${kind} is moved`).toBe(true);
+      }
+    }
+    expect(engrave('ghost', ENGRAVINGS.ghost!)).toBe(GLYPH.ghost);
+    for (const [name, svg] of Object.entries(drawn())) {
+      expect(svg, name).toMatch(/^<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round"/);
+    }
+  });
+
+  it('O6.3: the hints given are tiny candles, the pieces left are tally strokes, and the names are the ones they had', () => {
+    const { host } = play('night2');
+    const ask = host.querySelector<HTMLButtonElement>('#ask')!;
+    expect(ask.querySelectorAll('.pips-row .pip-mark.off')).toHaveLength(3);
+    expect(ask.querySelectorAll('.pips-row circle')).toHaveLength(0);
+    ask.click();
+    expect(ask.getAttribute('aria-label')).toBe('Ask the ghost again, 1 of 3 hints given');
+    expect(ask.querySelectorAll('.pips-row .pip-mark.on')).toHaveLength(1);
+    // A lit candle has a flame and a filled body; an unlit one a bare stub: they differ by shape.
+    expect(ask.querySelector('.pip-mark.on')!.querySelectorAll('path')).toHaveLength(2);
+    expect(ask.querySelector('.pip-mark.on path')!.getAttribute('fill')).toBe('currentColor');
+    expect(ask.querySelector('.pip-mark.off path')!.getAttribute('fill')).toBe('none');
+    expect(host.querySelector('.hint .tag')!.getAttribute('aria-label')).toBe('Hint 1 of 3');
+    const tool = host.querySelector<HTMLButtonElement>('[data-tool="bell"]')!;
+    expect(tool.getAttribute('aria-label')).toBe('Bell, 1 left');
+    expect(tool.querySelector('svg.ticks')).not.toBeNull();
+    expect(tool.querySelectorAll('.pip-mark.on')).toHaveLength(1);
+    tool.click();
+    expect(tool.querySelectorAll('.pip-mark')).toHaveLength(1);
+  });
+
+  it('O6.4: the editor\'s more and less are an ink tick and a strike, named as before, keyboard operable and 36 px', () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const host = document.getElementById('app')!;
+    const rig = testServices();
+    screen = mountEditor(host, rig.services, () => {}, { screen: 'draw' });
+    const more = host.querySelector<HTMLButtonElement>('[data-key="item-bell-more"]')!;
+    const less = host.querySelector<HTMLButtonElement>('[data-key="item-bell-less"]')!;
+    expect(more.getAttribute('aria-label')).toBe('One bell more');
+    expect(less.getAttribute('aria-label')).toBe('One bell less');
+    const parsed = (svg: string): string => {
+      const t = document.createElement('div');
+      t.innerHTML = svg;
+      return t.innerHTML;
+    };
+    expect(more.querySelector('svg')!.outerHTML).toBe(parsed(GLYPH.more));
+    expect(less.querySelector('svg')!.outerHTML).toBe(parsed(GLYPH.less));
+    expect(more.tagName).toBe('BUTTON');
+    expect(more.disabled).toBe(false);
+    expect(rule('.ink')).toMatch(/min-height: 36px; min-width: 36px/);
+    expect(read('apps/midnight-ward/src/screens/editor.ts')).not.toMatch(/GLYPH\.(plus|minus)\b/);
+    // More adds one: the tally grows.
+    const before = host.querySelector('.item-tally')!.innerHTML;
+    more.click();
+    expect(host.querySelector('.item-tally')!.innerHTML).not.toBe(before);
+  });
+
+  it('O6.5: the bells of the clock are engraved, and a lit bell is filled gold without a glow', () => {
+    expect(widthsOf(BELL_PIP).length).toBeGreaterThanOrEqual(3);
+    expect(new Set(widthsOf(BELL_PIP)).size).toBeGreaterThanOrEqual(2);
+    expect(BELL_PIP.match(/ d="[^"]*M[^"]*M[^"]*M/g)!.length, 'hatching of at least three short lines').toBeGreaterThanOrEqual(1);
+    expect(rule('.pip.on svg')).toMatch(/fill: var\(--amber\)/);
+    expect(rule('.pip.on svg')).not.toMatch(/filter|shadow/);
+  });
+
+  it('O6.6: the speaker and the note are engraved, cross through in ink when off, and keep their names and aria-pressed', () => {
+    const { services } = testServices();
+    const sound = muteButton(document, services);
+    const music = musicButton(document, services);
+    for (const toggle of [sound, music]) {
+      expect(new Set(widthsOf(toggle.button.innerHTML)).size, 'more than one weight').toBeGreaterThanOrEqual(2);
+      expect(toggle.button.querySelector('svg')!.getAttribute('viewBox')).toBe('0 0 24 24');
+      expect(toggle.button.querySelector('.cross')).toBeNull();
+    }
+    services.setMuted(true);
+    services.setMusicMuted(true);
+    for (const toggle of [sound, music]) {
+      expect(toggle.button.querySelector('path.cross')!.getAttribute('stroke')).toBe('currentColor');
+      expect(toggle.button.getAttribute('aria-pressed')).toBe('false');
+    }
+    expect([sound.button.getAttribute('aria-label'), music.button.getAttribute('aria-label')]).toEqual(['Sound', 'Music']);
   });
 });

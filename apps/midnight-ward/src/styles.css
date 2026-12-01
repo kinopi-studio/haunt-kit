@@ -448,7 +448,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .hint[hidden] { display: none; }
 .hint .tag { display: inline-flex; align-items: center; gap: var(--s2); color: var(--ink-teal-paper); }
 .hint .tag svg { width: 22px; height: 22px; display: block; }
-.hint .tag .pips-row { width: auto; height: 8px; }
+.hint .tag .pips-row { width: auto; height: 14px; }
 .hint .text { margin: 0; font-size: 17px; line-height: 1.3; text-wrap: pretty; }
 .pulse { outline: 0 !important; position: relative; }
 /* What the coach points at is circled in ink, once, and does not move (object-ui O4.4). The ink circle of a tool and of a card is drawn above. */
@@ -545,7 +545,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
   transition: background-color .15s, color .15s;
 }
 .tool .count { display: inline-flex; align-items: center; color: var(--ink-quiet); }
-.tool .count svg { display: block; width: auto; height: 10px; filter: none; }
+.tool .count svg { display: block; width: auto; height: 14px; filter: none; }
 .tool svg { width: 28px; height: 28px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
 .tool:hover:not(:disabled) { background-color: rgba(232, 217, 181, .07); color: #fff3d2; }
 .tool:active:not(:disabled) { transform: translateY(1px); }
@@ -669,7 +669,7 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .dock-plan { gap: var(--s3); }
 .ink.ask:hover:not(:disabled), .ink.ask:focus-visible { color: #cdf3ec; }
 .ink.ask svg { width: 28px; height: 28px; }
-.ink.ask .pips-row { width: auto; height: 8px; }
+.ink.ask .pips-row { width: auto; height: 14px; }
 
 /* Desktop: the play screen is one page that fills the window. The board takes the height the other parts leave, the
    side column holds the tray, the outcome and the spec pages, and nothing needs the page to scroll. */

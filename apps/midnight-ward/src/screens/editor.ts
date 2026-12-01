@@ -573,7 +573,7 @@ class EditorScreen implements Screen {
         this.services.sfx.pickCard();
         this.changed();
       });
-      const less = setIcon(el(doc, 'button', 'ink step'), GLYPH.minus, `Take away the card ${text}`, 'down end');
+      const less = setIcon(el(doc, 'button', 'ink step'), GLYPH.less, `Take away the card ${text}`, 'down end');
       less.type = 'button';
       less.dataset.key = `card-less-${index}`;
       less.disabled = n === 0;
@@ -608,7 +608,7 @@ class EditorScreen implements Screen {
         this.services.sfx.pickCard();
         this.changed();
       });
-      const less = setIcon(el(doc, 'button', 'ink step'), GLYPH.minus, `Take away ${text.charAt(0).toLowerCase()}${text.slice(1)}`, 'down end');
+      const less = setIcon(el(doc, 'button', 'ink step'), GLYPH.less, `Take away ${text.charAt(0).toLowerCase()}${text.slice(1)}`, 'down end');
       less.type = 'button';
       less.dataset.key = `blank-less-${index}`;
       less.disabled = n === 0;
@@ -648,8 +648,8 @@ class EditorScreen implements Screen {
       });
       return b;
     };
-    const less = step(-1, GLYPH.minus, `One ${label} less`);
-    const more = step(1, GLYPH.plus, `One ${label} more`);
+    const less = step(-1, GLYPH.less, `One ${label} less`);
+    const more = step(1, GLYPH.more, `One ${label} more`);
     less.disabled = n <= 0;
     more.disabled = n >= LIMITS.perItem || itemTotal(this.drawing.items) >= LIMITS.items;
     row.append(icon, tally, less, more);

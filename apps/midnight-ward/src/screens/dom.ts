@@ -188,17 +188,25 @@ export function hintedMark(doc: Document, className = 'folio-hinted'): HTMLEleme
 
 /** The stroke that crosses a glyph through when its setting is off: ink on a dark halo, so that it reads on the desk and on the title picture. */
 const CROSS =
-  '<path class="cross-halo" d="M3.5 17.5L17.5 3" fill="none" stroke="#0d0b0a" stroke-opacity=".75" stroke-width="3.6" stroke-linecap="round"/><path class="cross" d="M3.5 17.5L17.5 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>';
-const glyph = (body: string): string => `<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">${body}</svg>`;
+  '<path class="cross-halo" d="M4 20.2 20.2 3.8" fill="none" stroke="#0d0b0a" stroke-opacity=".75" stroke-width="4.2" stroke-linecap="round"/><path class="cross" d="M4 20.2 20.2 3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+const glyph = (body: string): string => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const hand = (name: string, d: string, amount = 0.25): string => wobble(d, seedOf(`toggle ${name}`), amount);
 
-const SPEAKER = '<path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/>';
+/** The speaker, engraved: a cone with a thick contour, hatching on its shaded side and two thin waves. */
+const SPEAKER =
+  `<path d="${hand('speaker', 'M3.4 9.6h3.8l4.8-4.2v13.2l-4.8-4.2H3.4z')}" fill="currentColor" stroke="currentColor" stroke-width="1.6"/>` +
+  `<path d="${hand('speaker hatch', 'M5.2 11.2h5M5.2 12.8h4M8.8 9.6l0 4.8')}" stroke="#1a1209" stroke-opacity=".55" stroke-width=".8" fill="none"/>`;
 /** The speaker with waves while the sound is on, and the speaker crossed through in ink while it is off. */
 export const SOUND_ICON = {
-  on: glyph(`${SPEAKER}<path d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`),
+  on: glyph(`${SPEAKER}<path d="${hand('waves', 'M15.2 9a4.4 4.4 0 0 1 0 6M18 6.4a8.2 8.2 0 0 1 0 11.2')}" fill="none" stroke="currentColor" stroke-width="1.2"/>`),
   off: glyph(`${SPEAKER}${CROSS}`),
 } as const;
 
-const NOTE = '<path d="M7 14.5V4.5l8-1.5v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="5.2" cy="14.6" rx="2.2" ry="1.7" fill="currentColor"/><ellipse cx="13.2" cy="13.2" rx="2.2" ry="1.7" fill="currentColor"/>';
+/** A music note, engraved: a thick stem and beam, filled heads, a thin flag. */
+const NOTE =
+  `<path d="${hand('note', 'M9.2 17.4V5.6l9.2-1.8v12.2')}" fill="none" stroke="currentColor" stroke-width="1.9"/>` +
+  `<path d="${hand('note beam', 'M9.2 8.6l9.2-1.8')}" fill="none" stroke="currentColor" stroke-width="1"/>` +
+  `<path d="${hand('note heads', 'M9.2 17.4a2.7 2.1 -10 1 1-5.4 0 2.7 2.1 -10 0 1 5.4 0zM18.4 15.8a2.7 2.1 -10 1 1-5.4 0 2.7 2.1 -10 0 1 5.4 0z')}" fill="currentColor" stroke="currentColor" stroke-width="1"/>`;
 /** A note while the music is on, and the note crossed through in ink while it is off. */
 export const MUSIC_ICON = {
   on: glyph(NOTE),

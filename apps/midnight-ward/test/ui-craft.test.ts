@@ -378,8 +378,8 @@ describe('ui-craft: slips, the hint and the tray', () => {
     root.querySelector<HTMLButtonElement>('#ask')!.click();
     // The heading is the ghost and three pips (U13.7), named Hint 1 of 3.
     expect(root.querySelector('.hint .tag')!.getAttribute('aria-label')).toBe('Hint 1 of 3');
-    expect(root.querySelectorAll('.hint .tag circle.on')).toHaveLength(1);
-    expect(root.querySelectorAll('.hint .tag circle.off')).toHaveLength(2);
+    expect(root.querySelectorAll('.hint .tag .pip-mark.on')).toHaveLength(1);
+    expect(root.querySelectorAll('.hint .tag .pip-mark.off')).toHaveLength(2);
     const hint = rule('.hint');
     expect(hint).toContain('color: var(--ink-teal-paper)');
     expect(hint).toMatch(/font-style: italic/);
@@ -446,7 +446,7 @@ describe('ui-craft: slips, the hint and the tray', () => {
     expect(bell.classList.contains('tool')).toBe(true);
     expect(bell.getAttribute('aria-label')).toBe('Bell, 1 left');
     expect(bell.querySelector('.count')!.textContent).toBe('');
-    expect(bell.querySelectorAll('.count circle.on')).toHaveLength(1);
+    expect(bell.querySelectorAll('.count .pip-mark.on')).toHaveLength(1);
     bell.click();
     expect(root.querySelector('.tool')!.getAttribute('aria-pressed')).toBe('true');
     screen.destroy();

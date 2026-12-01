@@ -50,7 +50,7 @@ import { minimumPieces } from '../pieces';
 import { editHash } from '../share';
 import { SEAL_IDS, SEAL_LABEL, earnedSeals, sealsOf } from '../seals';
 import { appendNumbered, bellObject, el, pageAction, numbered, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
-import { GLYPH, pips, tallyMarks } from './glyphs';
+import { GLYPH, candles, tallyMarks, ticks } from './glyphs';
 import { makeDraggable } from './drag';
 import { Spotlight } from './spotlight';
 import type { Rect } from './spotlight';
@@ -589,7 +589,7 @@ class PlayScreen implements Screen {
       button.innerHTML = ICONS[type] ?? '';
       const count = el(doc, 'span', 'count');
       count.setAttribute('aria-hidden', 'true');
-      count.innerHTML = pips(total, left);
+      count.innerHTML = ticks(total, left);
       button.append(count);
       button.setAttribute('aria-label', `${name}, ${left} left`);
       button.dataset.tip = `${name}, ${left} left`;
@@ -1119,12 +1119,12 @@ class PlayScreen implements Screen {
     ask.hidden = false;
     const done = this.hintStep >= MAX_HINTS && !!given;
     ask.disabled = this.phase !== 'plan' || done;
-    // The ghost with a question, and three pips for the hints it has given: solid for a hint given, an outline for one still to come.
+    // The ghost with a question, and three candles for the hints it has given: lit for a hint given, a bare stub for one still to come.
     const name = done ? 'No more hints' : this.hintStep > 0 ? `Ask the ghost again, ${this.hintStep} of ${MAX_HINTS} hints given` : 'Ask the ghost';
-    setIcon(ask, `${GLYPH.ghostAsk}${pips(MAX_HINTS, this.hintStep)}`, name);
+    setIcon(ask, `${GLYPH.ghostAsk}${candles(MAX_HINTS, this.hintStep)}`, name);
     if (!given || this.phase !== 'plan') return;
     // The heading of the hint: the ghost and a pip for each hint given. Its name says which one it is.
-    this.els.hintTag.innerHTML = `${GLYPH.ghost}${pips(MAX_HINTS, given.step)}`;
+    this.els.hintTag.innerHTML = `${GLYPH.ghost}${candles(MAX_HINTS, given.step)}`;
     this.els.hintTag.setAttribute('role', 'img');
     this.els.hintTag.setAttribute('aria-label', `Hint ${given.step} of ${MAX_HINTS}`);
     this.els.hintText.textContent = given.text;

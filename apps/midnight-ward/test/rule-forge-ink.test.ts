@@ -217,8 +217,9 @@ describe('rule-forge: where the ink levels are', () => {
     expect(host.querySelector('.heading .concept')!.textContent).toBe('The second card is blank');
     const mark = host.querySelector<HTMLElement>('.heading .challenge-mark')!;
     expect(mark.getAttribute('aria-label')).toBe('Ink');
-    expect(mark.querySelectorAll('path')).toHaveLength(2);
-    expect(mark.innerHTML).toContain('M19.6 4.4');
+    // The quill is engraved: a contour, a fine line and hatching.
+    expect(mark.querySelectorAll('g.contour path, g.fine path, g.hatch path')).toHaveLength(3);
+    expect(mark.querySelector('g.contour')!.getAttribute('stroke-width')).toBe(String(STROKE));
     expect(host.querySelector('.lesson')!.textContent).toBe(NIGHT_5_INK.challenge!.rule);
     expect(host.querySelector('.journal')).toBeNull();
     expect(host.querySelector<HTMLElement>('.coach')!.hidden).toBe(true);

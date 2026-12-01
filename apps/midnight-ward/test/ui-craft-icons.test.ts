@@ -9,7 +9,7 @@ import { mountEnding } from '../src/screens/ending';
 import { mountLevels } from '../src/screens/levels';
 import { mountPlay } from '../src/screens/play';
 import { mountTitle } from '../src/screens/title';
-import { GLYPH, STROKE, glyph, pieceRow, pips, tallyMarks } from '../src/screens/glyphs';
+import { FINE, GLYPH, HATCH, STROKE, candles, glyph, pieceRow, tallyMarks, ticks } from '../src/screens/glyphs';
 import { ICONS, SEAL_ICONS } from '../src/screens/icons';
 import { musicButton, muteButton } from '../src/screens/dom';
 import { testServices } from './fixtures/services';
@@ -27,24 +27,28 @@ const rule = (selector: string): string => {
 describe('ui-craft icons: one set, one weight', () => {
   const drawn = { ...GLYPH, ...SEAL_ICONS } as Record<string, string>;
 
-  it('U11.1: every icon is inline SVG in currentColor with the one line weight, round ends and joins, on a 24 unit grid', () => {
+  it('U11.1: every icon is inline SVG in currentColor, round-ended, on a 24 unit grid, and engraved: a thick contour and thinner lines (object-ui O6.1)', () => {
     expect(Object.keys(drawn).length).toBeGreaterThanOrEqual(20);
     for (const [name, svg] of Object.entries(drawn)) {
       expect(svg, name).toMatch(/^<svg viewBox="0 0 24 24"/);
       expect(svg, name).toContain('stroke="currentColor"');
-      expect(svg, name).toContain(`stroke-width="${STROKE}"`);
       expect(svg, name).toContain('stroke-linecap="round"');
       expect(svg, name).toContain('stroke-linejoin="round"');
       expect(svg, name).toContain('fill="none"');
-      // Only one weight in the whole set: no other stroke-width inside an icon.
-      expect([...svg.matchAll(/stroke-width="([\d.]+)"/g)].map((m) => m[1]), name).toEqual([String(STROKE)]);
+      // The contour is the thick line, and every icon has at least one thinner line: the set is not one even weight.
+      const widths = [...svg.matchAll(/stroke-width="([\d.]+)"/g)].map((m) => Number(m[1]));
+      expect(widths, name).toContain(STROKE);
+      expect(Math.min(...widths), name).toBeLessThan(STROKE);
     }
+    expect(STROKE).toBeGreaterThan(FINE);
+    expect(FINE).toBeGreaterThan(HATCH);
     expect(glyph('<path d="M0 0"/>')).toContain(`stroke-width="${STROKE}"`);
   });
 
-  it('U11.1: the pips and the tally marks draw a 1.5 px line, which is what the set shows at 20 px', () => {
-    expect(STROKE * (20 / 24)).toBeCloseTo(1.5, 5);
-    for (const svg of [pips(3, 1), tallyMarks(7)]) expect([...svg.matchAll(/stroke-width="([\d.]+)"/g)].map((m) => m[1]).every((w) => w === '1.5')).toBe(true);
+  it('U11.1: the pips are tiny candles and tally strokes, and the tally marks draw a thick stroke and a thin slash', () => {
+    for (const svg of [candles(3, 1), ticks(2, 1), tallyMarks(7)]) expect(svg).toContain('stroke-width');
+    const tally = [...tallyMarks(7).matchAll(/stroke-width="([\d.]+)"/g)].map((m) => m[1]);
+    expect(new Set(tally).size).toBeGreaterThanOrEqual(2);
   });
 
   it('U11.1: no emoji, no icon font and no image file stands in for an icon anywhere in the screens', () => {
@@ -63,14 +67,26 @@ describe('ui-craft icons: one set, one weight', () => {
       expect(svg, name).toContain('aria-hidden="true"');
       expect(svg, name).toContain('focusable="false"');
     }
-    for (const svg of [pips(3, 1), tallyMarks(7), pieceRow(2)]) expect(svg).toContain('aria-hidden="true"');
+    for (const svg of [candles(3, 1), ticks(2, 1), tallyMarks(7), pieceRow(2)]) expect(svg).toContain('aria-hidden="true"');
   });
 
-  it('U11.4: pips differ by shape, not only by colour: a solid circle is there, an outline is not', () => {
-    const svg = pips(4, 3);
-    expect(svg.match(/fill="currentColor"/g)).toHaveLength(3);
-    expect(svg.match(/fill="none"/g)).toHaveLength(1);
-    expect(pips(0, 0)).not.toContain('NaN');
+  it('U11.4: the hints are candles that differ by shape, not only by colour: a lit one has a flame and a filled body, an unlit one a bare stub', () => {
+    const svg = candles(4, 3);
+    expect(svg.match(/class="pip-mark on"/g)).toHaveLength(3);
+    expect(svg.match(/class="pip-mark off"/g)).toHaveLength(1);
+    expect(svg.match(/fill="currentColor"/g)).toHaveLength(6);
+    // The svg itself is fill="none", and so is the body of the one unlit candle.
+    expect(svg.match(/fill="none"/g)).toHaveLength(2);
+    expect(candles(0, 0)).not.toContain('NaN');
+  });
+
+  it('U11.4: the pieces left in the tray are tally strokes: a solid stroke is a piece left, an outline struck through a piece placed', () => {
+    const svg = ticks(3, 2);
+    expect(svg.match(/class="pip-mark on"/g)).toHaveLength(2);
+    expect(svg.match(/class="pip-mark off"/g)).toHaveLength(1);
+    expect(svg.match(/fill="currentColor"/g)).toHaveLength(2);
+    expect(svg.match(/<g class="pip-mark off"><path[^>]*\/><path/g)).toHaveLength(1);
+    expect(ticks(0, 0)).not.toContain('NaN');
   });
 
   it('U11.4: tally marks are four strokes and a slash for five, and nothing for none', () => {
@@ -393,16 +409,16 @@ describe('ui-craft icons: the bar, the clock, the tray and the cards', () => {
     expect(bell.getAttribute('aria-label')).toBe('Bell, 1 left');
     expect(bell.dataset.tip).toBe('Bell, 1 left');
     expect(bell.querySelector('.count')!.getAttribute('aria-hidden')).toBe('true');
-    expect(bell.querySelectorAll('.count circle.on')).toHaveLength(1);
-    expect(bell.querySelectorAll('.count circle.off')).toHaveLength(0);
+    expect(bell.querySelectorAll('.count .pip-mark.on')).toHaveLength(1);
+    expect(bell.querySelectorAll('.count .pip-mark.off')).toHaveLength(0);
     bell.click();
     scene.hitResult = { tile: { x: 4, y: 3 }, item: null, actor: null };
     host.querySelector('canvas')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const after = host.querySelector<HTMLButtonElement>('[data-tool="bell"]')!;
     expect(after.getAttribute('aria-label')).toBe('Bell, 0 left');
     expect(after.disabled).toBe(true);
-    expect(after.querySelectorAll('.count circle.on')).toHaveLength(0);
-    expect(after.querySelectorAll('.count circle.off')).toHaveLength(1);
+    expect(after.querySelectorAll('.count .pip-mark.on')).toHaveLength(0);
+    expect(after.querySelectorAll('.count .pip-mark.off')).toHaveLength(1);
   });
 
   it('U13.4: the other items are named the same way', () => {
@@ -479,17 +495,17 @@ describe('ui-craft icons: the dock, the hint, the replay bar, the book, the diar
     const ask = host.querySelector<HTMLButtonElement>('#ask')!;
     expect(ask.textContent).toBe('');
     expect(ask.getAttribute('aria-label')).toBe('Ask the ghost');
-    expect(ask.querySelectorAll('circle.on')).toHaveLength(0);
-    expect(ask.querySelectorAll('circle.off')).toHaveLength(3);
+    expect(ask.querySelectorAll('.pip-mark.on')).toHaveLength(0);
+    expect(ask.querySelectorAll('.pip-mark.off')).toHaveLength(3);
     ask.click();
     expect(ask.getAttribute('aria-label')).toBe('Ask the ghost again, 1 of 3 hints given');
     expect(ask.dataset.tip).toBe(ask.getAttribute('aria-label'));
-    expect(ask.querySelectorAll('circle.on')).toHaveLength(1);
+    expect(ask.querySelectorAll('.pip-mark.on')).toHaveLength(1);
     ask.click();
     ask.click();
     expect(ask.getAttribute('aria-label')).toBe('No more hints');
     expect(ask.disabled).toBe(true);
-    expect(ask.querySelectorAll('circle.on')).toHaveLength(3);
+    expect(ask.querySelectorAll('.pip-mark.on')).toHaveLength(3);
   });
 
   it('U13.6: Ring midnight keeps its words: they are on the paper label of the brass bell, so the bell is not read as the bell item of the tray', () => {
@@ -509,8 +525,8 @@ describe('ui-craft icons: the dock, the hint, the replay bar, the book, the diar
     expect(tag.getAttribute('role')).toBe('img');
     expect(tag.getAttribute('aria-label')).toBe('Hint 2 of 3');
     expect(tag.textContent).toBe('');
-    expect(tag.querySelectorAll('circle.on')).toHaveLength(2);
-    expect(tag.querySelectorAll('circle.off')).toHaveLength(1);
+    expect(tag.querySelectorAll('.pip-mark.on')).toHaveLength(2);
+    expect(tag.querySelectorAll('.pip-mark.off')).toHaveLength(1);
     expect(host.querySelector('.hint .text')!.textContent!.length).toBeGreaterThan(20);
   });
 
