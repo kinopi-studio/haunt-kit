@@ -65,7 +65,7 @@ a:focus-visible, button:focus-visible, textarea:focus-visible, [tabindex]:focus-
 .sc-report { display: grid; gap: 8px; }
 .sc-report[hidden] { display: none; }
 .sc-report-title { font-size: 22px; font-style: italic; color: var(--ink-bright); }
-.sc-report-title .hk-subtitle { font-size: 16px; color: var(--ink-quiet); }
+.hk-paper .sc-report-title .hk-subtitle { font-size: 16px; color: var(--ink-quiet); }
 .sc-sheet { --tilt: .3deg; padding: 14px 16px; }
 .sc-report pre { margin: 0; background: none; border: 0; color: var(--ink-paper); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; padding: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .sc-report .sc-copy-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

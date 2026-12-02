@@ -20,30 +20,94 @@ export const INDEX_HTML = `<!doctype html>
     <meta name="theme-color" content="#0d0b0a" />
     <title>Haunt Kit</title>
     <style>
+      * { box-sizing: border-box; }
       html { background: #0d0b0a; }
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: #e8d9b5; font: 18px/1.4 "Iowan Old Style", Palatino, Georgia, serif; }
-      main { max-width: 36rem; padding: 2rem 1.25rem; display: grid; gap: 1.25rem; }
-      h1 { margin: 0; font-weight: 400; font-size: 2.6rem; }
-      .tagline { margin: 0; font-style: italic; color: #f2a541; }
-      ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
-      a { display: block; padding: 0.9rem 1rem; color: #2a2118; background: #e8d9b5; text-decoration: none; border-radius: 2px; min-height: 44px; box-sizing: border-box; }
-      a:hover, a:focus-visible { outline: 2px solid #f2a541; outline-offset: 2px; }
-      strong { display: block; font-size: 1.25rem; font-weight: 400; }
-      span { color: #5c3a14; font-size: 0.95rem; }
+      body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center; color: #e8d9b5;
+        background: radial-gradient(65rem 36rem at 50% 18%, rgba(242, 165, 65, 0.14), rgba(21, 16, 12, 0.96) 65%, #0d0b0a 100%);
+        font: 18px/1.45 "Iowan Old Style", Palatino, Georgia, serif;
+      }
+      main { width: min(68rem, 100%); padding: 2.5rem 1.5rem 3rem; display: grid; gap: 1.5rem; }
+      header { display: grid; gap: 0.45rem; max-width: 44rem; }
+      .kicker { font-style: italic; font-size: 0.98rem; color: #cbb994; }
+      h1 { margin: 0; font-weight: 400; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1.02; color: #f5e8c8; text-shadow: 0 2px 16px rgba(242, 165, 65, 0.22); }
+      .tagline { margin: 0; font-style: italic; font-size: clamp(1.15rem, 2.2vw, 1.45rem); color: #f2a541; }
+      .rule-sample {
+        margin: 0.25rem 0 0; padding: 0.65rem 0.95rem; max-width: 34rem; color: #2a1d12; background: #dfd0aa;
+        border-left: 3px solid #8c5319; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); font-size: 0.98rem; line-height: 1.45;
+      }
+      .rule-sample span { display: block; }
+      .rule-sample .dim { color: #5c4428; font-style: italic; font-size: 0.9rem; margin-top: 0.2rem; }
+      ul { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr)); gap: 1.15rem; }
+      li:nth-child(1) a { transform: rotate(-0.45deg); }
+      li:nth-child(2) a { transform: rotate(0.35deg); }
+      li:nth-child(3) a { transform: rotate(-0.3deg); }
+      a {
+        display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.55rem; height: 100%; padding: 1.25rem 1.3rem 1.15rem;
+        color: #2a1d12; background: linear-gradient(168deg, #efe2c1 0%, #e4d3ab 62%, #d8c394 100%);
+        text-decoration: none; min-height: 44px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(92, 58, 20, 0.28);
+        transition: transform 0.16s ease-out, box-shadow 0.16s ease-out;
+      }
+      a:hover, a:focus-visible { transform: translateY(-4px) rotate(0deg); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.68), 0 0 0 2px #f2a541; outline: none; }
+      .mark { display: flex; align-items: center; justify-content: space-between; color: #6e3f12; }
+      .mark svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .role { font-style: italic; font-size: 0.9rem; color: #6b4c28; }
+      strong { display: block; font-size: 1.45rem; font-weight: 400; color: #1f140b; line-height: 1.15; }
+      .desc { color: #473016; font-size: 0.98rem; line-height: 1.4; }
+      .cta { margin-top: 0.35rem; font-style: italic; font-size: 0.95rem; color: #6e3f12; text-decoration: underline; text-underline-offset: 3px; }
       p { margin: 0; }
-      .foot { font-size: 0.85rem; color: #b7a782; }
+      .foot { font-size: 0.92rem; color: #b7a782; font-style: italic; }
+      @media (prefers-reduced-motion: reduce) { li a, a:hover, a:focus-visible { transform: none; transition: none; } }
     </style>
   </head>
   <body>
     <main>
-      <h1>Haunt Kit</h1>
-      <p class="tagline">A ghost that obeys its spec. Write it wrong, it catches her.</p>
+      <header>
+        <p class="kicker">Haunt Kit - Kiroween Skeleton Crew</p>
+        <h1>Haunt Kit</h1>
+        <p class="tagline">A ghost that obeys its spec. Write it wrong, it catches her.</p>
+        <p class="rule-sample">
+          <span>WHEN the bell is near, THE wisp SHALL stay still.</span>
+          <span>THE wisp SHALL move toward the girl.</span>
+          <span class="dim">First true rule wins. Put the card on the wrong line, and it never fires.</span>
+        </p>
+      </header>
       <ul>
-        <li><a href="./midnight-ward/"><strong>Midnight Ward</strong><span>A horror puzzle that teaches you to spot shadowed and contradicting rules.</span></a></li>
-        <li><a href="./scare-cue/"><strong>Scare Cue</strong><span>A safety checker for home haunters. It tries every visitor path and replays the first unsafe one as CCTV footage.</span></a></li>
-        <li><a href="./spec-lint/"><strong>Spec Lint</strong><span>A linter for any Kiro requirements.md. It finds the criterion that can never take effect and the two that contradict.</span></a></li>
+        <li>
+          <a href="./midnight-ward/">
+            <span class="mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3.5 0-6 2.7-6 6.2V20l2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6V9.2C18 5.7 15.5 3 12 3z"/><circle cx="9.8" cy="10" r="1"/><circle cx="14.2" cy="10" r="1"/></svg>
+              <span class="role">The horror puzzle game</span>
+            </span>
+            <strong>Midnight Ward</strong>
+            <span class="desc">Survive six nights in a candlelit ward by placing items, inserting rule cards, writing blank EARS cards in ink, and drawing nights of your own.</span>
+            <span class="cta">Enter the ward</span>
+          </a>
+        </li>
+        <li>
+          <a href="./scare-cue/">
+            <span class="mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7.5 10.5l2.8 2.8 6.2-5.6"/></svg>
+              <span class="role">The safety verifier</span>
+            </span>
+            <strong>Scare Cue</strong>
+            <span class="desc">Check over four million visitor paths through a home haunt in milliseconds and replay the shortest unsafe walk on a green-phosphor CCTV monitor.</span>
+            <span class="cta">Open the workbench</span>
+          </a>
+        </li>
+        <li>
+          <a href="./spec-lint/">
+            <span class="mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7"/></svg>
+              <span class="role">The Kiro spec linter</span>
+            </span>
+            <strong>Spec Lint</strong>
+            <span class="desc">Paste any Kiro requirements.md to spot shadowed acceptance criteria that can never take effect and pairs of rules that contradict each other.</span>
+            <span class="cta">Lint a spec</span>
+          </a>
+        </li>
       </ul>
-      <p class="foot">Three apps on one skeleton: the same rule engine, solver and spec book.</p>
+      <p class="foot">Three distinct applications built on one lean skeleton: the same EARS grammar, rule engine, exhaustive solver, and spec book UI.</p>
     </main>
   </body>
 </html>

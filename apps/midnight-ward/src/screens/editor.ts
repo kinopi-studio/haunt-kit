@@ -93,6 +93,7 @@ class EditorScreen implements Screen {
     share: null as unknown as HTMLButtonElement,
     link: null as unknown as HTMLElement,
     linkField: null as unknown as HTMLInputElement,
+    linkNote: null as unknown as HTMLElement,
     pieces: null as unknown as HTMLElement,
   };
 
@@ -210,9 +211,11 @@ class EditorScreen implements Screen {
     field.readOnly = true;
     field.setAttribute('aria-label', 'Link to this night');
     field.addEventListener('focus', () => field.select());
-    link.append(field);
+    const linkNote = el(doc, 'p', 'draw-link-note');
+    link.append(field, linkNote);
     els.link = link;
     els.linkField = field;
+    els.linkNote = linkNote;
     ledger.append(els.count, els.note, els.fewest, els.targets, els.summary, actions, link);
 
     const pieces = el(doc, 'section', 'draw-pieces');
@@ -636,6 +639,8 @@ class EditorScreen implements Screen {
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', plural(n, label));
     const icon = el(doc, 'span', 'item-icon');
+    icon.dataset.tip = ITEM_LABEL[type] ?? type;
+    icon.dataset.tipPos = 'down start';
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML = ICONS[type] ?? '';
     const tally = el(doc, 'span', 'item-tally');
@@ -678,7 +683,11 @@ class EditorScreen implements Screen {
     this.els.linkField.focus({ preventScroll: true });
     this.els.linkField.select();
     const clipboard = win?.navigator?.clipboard;
-    const done = (copied: boolean): void => this.say(copied ? 'Link copied.' : 'The link is in the field: select it and copy.', true);
+    const done = (copied: boolean): void => {
+      const msg = copied ? 'Link copied.' : 'The link is in the field: select it and copy.';
+      this.els.linkNote.textContent = copied ? 'Copied to clipboard.' : 'Select the link above and copy.';
+      this.say(msg, true);
+    };
     if (clipboard?.writeText) clipboard.writeText(link).then(() => done(true), () => done(false));
     else done(false);
   }

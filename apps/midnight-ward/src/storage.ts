@@ -46,6 +46,7 @@ const HINTED = 'mw.hinted';
 const JOURNAL = 'mw.journal';
 const GUIDE = 'mw.guide';
 const CHALLENGES = 'mw.challenges';
+const SPEED = 'mw.speed';
 const SEAL_NAMES = ['survive', 'lean', 'clean'] as const;
 
 /** What the game remembers between visits: cleared levels, finished coaches, and the Sound and Music settings. */
@@ -181,5 +182,13 @@ export class Progress {
 
   setMusicMuted(muted: boolean): void {
     this.storage.setItem(MUSIC, muted ? '0' : '1');
+  }
+
+  speed(): 1 | 2 {
+    return this.storage.getItem(SPEED) === '2' ? 2 : 1;
+  }
+
+  setSpeed(speed: 1 | 2): void {
+    this.storage.setItem(SPEED, String(speed));
   }
 }

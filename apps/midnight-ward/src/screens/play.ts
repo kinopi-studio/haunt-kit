@@ -194,7 +194,9 @@ class PlayScreen implements Screen {
       glyphs: { start: GLYPH.toStart, back: GLYPH.stepBack, play: GLYPH.play, pause: GLYPH.pause, replay: GLYPH.replay, step: GLYPH.stepForward, end: GLYPH.toEnd },
       intervalMs: (speed) => stepSeconds(speed, services.reduced()) * 1000,
       onChange: (state, action) => this.onReplay(state, action),
+      onSpeed: (speed) => services.progress.setSpeed(speed),
     });
+    if (services.progress.speed() === 2) this.bar.setSpeed(2);
     this.spotlight = new Spotlight(this.doc);
     this.root.append(this.spotlight.element);
     this.wire();
@@ -878,7 +880,10 @@ class PlayScreen implements Screen {
     this.services.sfx.unlock();
     if (this.phase === 'plan' && this.selection?.kind === 'item') {
       const tile = hit.floor ?? hit.tile;
-      if (tile) this.placeAt(tile.x, tile.y);
+      if (tile) {
+        if (hit.item !== null && pieceAt(this.plan, tile.x, tile.y)?.type === this.selection.type && this.pickUp(tile.x, tile.y)) return;
+        this.placeAt(tile.x, tile.y);
+      }
       return;
     }
     if (this.phase === 'plan' && hit.item !== null && hit.tile && this.pickUp(hit.tile.x, hit.tile.y)) return;

@@ -174,8 +174,10 @@ button { font: inherit; }
 /* A caption shows on keyboard focus, and on hover only where there is a pointer that hovers: after a tap on a touch screen the control keeps
    :hover (and a script's focus), and its caption would stay on the page. A tool in hand needs no caption, however it got there. */
 [data-tip]:focus-visible::after, .toggle:focus-visible .caption { opacity: 1; transform: none; }
+.challenge-seal.locked:focus::after, .ink-seal.locked:focus::after { opacity: 1; transform: none; }
 @media (hover: hover) { [data-tip]:hover::after, .toggle:hover .caption { opacity: 1; transform: none; } }
 .tool[data-tip][aria-pressed="true"]::after { opacity: 0; }
+@media (hover: hover) { .draw-dock .pen[aria-pressed="true"]:hover::after { opacity: 1; } }
 /* data-tip-fit is set by screens/tips.ts when the caption would leave the window where data-tip-pos puts it: it wins over data-tip-pos. */
 [data-tip][data-tip-fit~="up"]::after { top: auto; bottom: calc(100% + 4px); }
 [data-tip][data-tip-fit~="down"]::after { bottom: auto; top: calc(100% + 4px); }
@@ -395,8 +397,9 @@ button:focus-visible, a:focus-visible, canvas:focus-visible, .challenge-seal:foc
 .ending-more a { text-decoration: none; display: inline-flex; vertical-align: middle; }
 .nights-screen { position: relative; }
 /* The link sits in the foot of the page (the page keeps 58 px of room under the pages for it), so that the six pages do not move. */
-.nights-more { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; margin: 0; }
+.nights-more { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin: 0; padding-inline: 16px; }
 .nights-more a { text-decoration: none; font-style: italic; font-size: 18px; }
+@media (max-width: 720px) { .nights-screen { padding-bottom: 92px; } .nights-more { gap: 2px 18px; } }
 .ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .55)); counter-reset: idea; }
 .idea { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 18px; row-gap: 2px; padding: 12px 20px 12px 18px; color: var(--ink-paper); background: var(--tex, var(--parch-wide-2)) 0 0 / 100% 100% no-repeat; }
 .idea:nth-child(odd) { transform: rotate(-.35deg); }
@@ -748,7 +751,8 @@ body:has(.guide:not([hidden]) [data-guide-aim]:not([hidden])) .pulse::before { d
   .bell-object { min-height: 64px; }
   .bell-art { width: 57px; height: 64px; }
   .bell-label { margin: 0 0 6px -2px; padding: 5px 12px 6px 14px; font-size: 18px; }
-  .stage { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .stage { grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding-bottom: var(--s2); }
+  .play > .bar { min-width: 0; }
   .verdict { scroll-margin-bottom: 230px; }
   .lesson { font-size: 16px; }
   .dock-plan, .dock-night { justify-content: stretch; }
@@ -807,7 +811,7 @@ body:has(.guide:not([hidden]) [data-guide-aim]:not([hidden])) .pulse::before { d
 .play .hk-spec[data-aimed] { padding-bottom: 32px; }
 .play .hk-spec[data-aimed] .hk-head { margin-bottom: 14px; }
 .play .hk-spec.hk-focus .hk-head { background: var(--ink-line-teal) 0 100% / 100% 5px no-repeat; padding-bottom: 6px; }
-.play .hk-spec::after { background: linear-gradient(135deg, #d8c690 0 44%, #a58d58 49%, rgba(30, 20, 10, .62) 55%, rgba(30, 20, 10, .4)); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
+.play .hk-spec::after { max-width: 22px; max-height: 22px; background: linear-gradient(135deg, #d8c690 0 44%, #a58d58 49%, rgba(30, 20, 10, .62) 55%, rgba(30, 20, 10, .4)); filter: drop-shadow(-1px -1px 1px rgba(0, 0, 0, .35)); }
 .play .hk-title { color: var(--ink-paper); }
 .play .hk-head, .play .hk-ln, .play .hk-tally { color: var(--ink-label); }
 .play .hk-notes { border-top-color: rgba(42, 33, 24, .3); }
@@ -956,13 +960,15 @@ h1, h2, h3, .tagline, .nights-sub, .ending-sub, .bar .heading, .verdict .head, .
 .draw-ledger[aria-busy="true"] .draw-targets, .draw-ledger[aria-busy="true"] .draw-fewest { opacity: .5; }
 .draw-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
 .draw-actions .ink { margin-left: -6px; }
-.draw-link { --tilt: .3deg; --tex: var(--parch-wide-3); padding: 8px 14px; }
+.draw-link { --tilt: .3deg; --tex: var(--parch-wide-3); padding: 8px 14px; display: grid; gap: 2px; }
 .draw-link[hidden] { display: none; }
 .draw-link-field { width: 100%; font: inherit; font-size: 15px; color: var(--ink-paper); background: transparent; border: 0; background: var(--ink-line-label) 0 100% / 100% 4px no-repeat; padding: 4px 0 6px; min-height: 36px; text-overflow: ellipsis; }
+.draw-link-note { margin: 0; font-style: italic; font-size: 14px; color: var(--ink-label); }
+.draw-link-note:empty { display: none; }
 input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 /* The pieces are on the desk, in the ink of the desk. */
 .draw-pieces { display: grid; gap: var(--s3); align-content: start; min-width: 0; }
-.draw-group { display: grid; gap: var(--s2); }
+.draw-group { display: grid; gap: var(--s2); min-width: 0; }
 .draw-group h3 { font-family: var(--font-label); font-weight: 400; font-size: 18px; line-height: 1.2; color: var(--ink-quiet); }
 .page-pick { display: grid; gap: 2px; }
 .page-kind { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); color: var(--ink-bright); font-size: 17px; }
@@ -978,13 +984,13 @@ input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .hk-option[aria-selected="true"]::after { content: ""; position: absolute; inset: 1px 4px; pointer-events: none; background: var(--ink-paper); -webkit-mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; mask: var(--ink-ring-wide) 0 0 / 100% 100% no-repeat; }
 .page-lines { list-style: none; margin: 0; padding: 0 0 0 2px; font-style: italic; font-size: 14px; line-height: 1.3; color: var(--ink-quiet); }
 .page-note { margin: 0; font-style: italic; font-size: 14px; color: var(--ink-quiet); text-wrap: pretty; }
-.draw-item { display: flex; align-items: center; gap: var(--s2); min-height: 40px; }
+.draw-item { display: flex; align-items: center; gap: var(--s2); min-height: 40px; min-width: 0; }
 .item-icon svg { width: 28px; height: 28px; display: block; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
-.item-tally { flex: 1 1 auto; min-width: 72px; color: var(--ink-bright); }
+.item-tally { flex: 0 1 92px; min-width: 52px; color: var(--ink-bright); }
 .item-tally svg { display: block; height: 16px; width: auto; }
 .draw-item .ink.step, .draw-card-row .ink.step, .draw-blank-row .ink.step { flex: none; padding: 0; }
-.draw-card-row, .draw-blank-row { display: flex; align-items: center; gap: var(--s1); }
-.draw-card-row .card, .draw-blank-row .card { flex: 1 1 auto; min-height: 36px; padding: 5px 44px 5px 10px; font-size: 14px; line-height: 1.25; }
+.draw-card-row, .draw-blank-row { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
+.draw-card-row .card, .draw-blank-row .card { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 5px 44px 5px 10px; font-size: 14px; line-height: 1.25; }
 .draw-card-row .card .tag, .draw-blank-row .card .tag { width: auto; height: 16px; margin-top: -8px; }
 .draw-card-row .card .tag svg, .draw-blank-row .card .tag svg { width: auto; height: 16px; }
 .draw-card-row .card:disabled:not([aria-pressed="true"]), .draw-blank-row .card:disabled:not([aria-pressed="true"]) { opacity: .5; }

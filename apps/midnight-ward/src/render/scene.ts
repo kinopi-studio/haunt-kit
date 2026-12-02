@@ -312,8 +312,10 @@ export class Scene {
       const p = project(this.cam, x + 0.5, y + 0.62, lift);
       return Math.abs(X - p.X) <= (p.scale * width) / 2 && Y <= p.Y + p.scale * 0.08 && Y >= p.Y - p.scale * height;
     };
+    const floor = tileAt(this.cam, X, Y);
     this.world?.items.forEach((item, index) => {
-      if (inside(item.pos.x, item.pos.y, 0, 0.7, item.type === 'salt' ? 0.4 : 0.7)) {
+      const onTile = floor !== null && floor.x === item.pos.x && floor.y === item.pos.y;
+      if (onTile || inside(item.pos.x, item.pos.y, 0, 0.7, item.type === 'salt' ? 0.4 : 0.7)) {
         candidates.push({ key: item.pos.y, item: index, actor: null, tile: { x: item.pos.x, y: item.pos.y } });
       }
     });
@@ -323,7 +325,6 @@ export class Scene {
       }
     }
     const front = candidates.sort((p, q) => q.key - p.key)[0];
-    const floor = tileAt(this.cam, X, Y);
     if (front) return { tile: front.tile, item: front.item, actor: front.actor, floor };
     return { tile: floor, item: null, actor: null, floor };
   }

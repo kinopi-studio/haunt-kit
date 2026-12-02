@@ -114,7 +114,7 @@ export const SPEC_BOOK_CSS = `
 .hk-note-rewrite { color: ${BLOOD}; }
 .hk-note-hint { font-family: ${NOTE_FONT}; font-style: normal; font-size: 11px; color: #7d6544; }
 
-.hk-replay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: ${PARCH}; font-family: ${UI_FONT}; }
+.hk-replay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: ${PARCH}; font-family: ${UI_FONT}; user-select: none; -webkit-user-select: none; }
 .hk-replay button {
   font: inherit; font-size: 14px; color: ${PARCH}; background: #171310; border: 1px solid #3a3027; border-radius: 3px;
   min-width: 36px; min-height: 36px; padding: 4px 10px; cursor: pointer;

@@ -125,7 +125,7 @@ export class SpecLintApp {
     this.book.update(view.book);
     const icon = view.summaryGlyph === '✗' ? UI_GLYPH.close : view.summaryGlyph === '◐' ? UI_GLYPH.half : UI_GLYPH.tick;
     this.glyph.innerHTML = `${icon}<span class="hk-sr">${view.summaryGlyph}</span>`;
-    this.sentence.textContent = report.summary;
+    this.sentence.textContent = report.summary.replace(/\b(repeated|empty|vague|lowercase|missing)-(trigger|keyword|system|id)\b/g, '$1 $2');
     this.summary.dataset.state = view.summaryGlyph === '✗' ? 'bad' : view.summaryGlyph === '◐' ? 'warn' : 'good';
   }
 

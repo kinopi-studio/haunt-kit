@@ -2,11 +2,22 @@ import { levelInfo, nightTitle } from '../content';
 import { hashFor } from '../route';
 import type { Mount } from '../app';
 import { minimumPieces } from '../pieces';
+import { encodeDrawing } from '../share';
+import { SCARE_CUE_URL, SPEC_LINT_URL } from './ending';
 import { challengeSeal, el, inkSeal, hintedMark, piecesBadge, sealRow, setIcon, soundButtons } from './dom';
 import { GLYPH } from './glyphs';
 import { PAGE_MARKS } from './icons';
 import { seedOf } from './hand';
 import { waxSeal } from './wax';
+
+/** A short room with one wisp, no bell on the floor, and a blank card whose initial words wait for a bell: you must tap the word to write a rule that fires. */
+export const INK_SAMPLE_CODE = encodeDrawing({
+  rows: ['#########', '#.......#', '#.#####.#', '#.B...w.#', '#.#####.#', '#.......#', '#########'],
+  templates: { girl: 0, wisp: 0, shade: 0, snuffer: 0 },
+  items: { bell: 0, salt: 0, candle: 0 },
+  cards: [],
+  blanks: [0],
+});
 
 /** The level select: one folio for each night. None is locked, and a cleared night says so in words as well as in gold. */
 export const mountLevels: Mount = (root, services, go) => {
@@ -63,7 +74,9 @@ export const mountLevels: Mount = (root, services, go) => {
     const challenge = services.challenges.find((c) => c.challenge?.of === level.id);
     if (challenge) {
       const state = services.progress.challengeBeaten(challenge.id) ? 'earned' : services.progress.challengeOpen(level.id) ? 'open' : 'locked';
-      item.append(challengeSeal(doc, state, nightTitle(level), hashFor({ screen: 'night', id: challenge.id })));
+      const seal = challengeSeal(doc, state, nightTitle(level), hashFor({ screen: 'night', id: challenge.id }));
+      if (state === 'locked') seal.addEventListener('click', () => seal.focus());
+      item.append(seal);
     }
     // A night that has a level written in ink gets a second small seal, a quill, beside the challenge seal: it opens once the night (or the
     // challenge it is written from) is done.
@@ -72,16 +85,25 @@ export const mountLevels: Mount = (root, services, go) => {
       const base = ink.challenge!.of;
       const state = services.progress.challengeBeaten(ink.id) ? 'earned' : services.progress.challengeOpen(base) ? 'open' : 'locked';
       const need = base === level.id ? `${nightTitle(level)} is survived` : `the ${nightTitle(level)} challenge is beaten`;
-      item.append(inkSeal(doc, state, need, hashFor({ screen: 'night', id: ink.id })));
+      const seal = inkSeal(doc, state, need, hashFor({ screen: 'night', id: ink.id }));
+      if (state === 'locked') seal.addEventListener('click', () => seal.focus());
+      item.append(seal);
     }
     list.append(item);
   }
-  // After the nights, a night of the player's own (level-editor E5.1): one ink link under the pages.
-  const draw = el(doc, 'a', 'ink', 'Draw a night');
-  draw.setAttribute('href', hashFor({ screen: 'draw' }));
-  draw.dataset.link = 'draw';
+  // After the nights, a night of the player's own (level-editor E5.1), a ready blank-card sample, and the two sibling Haunt Kit tools.
+  const footLink = (label: string, href: string, key: string): HTMLAnchorElement => {
+    const link = el(doc, 'a', 'ink', label);
+    link.setAttribute('href', href);
+    link.dataset.link = key;
+    return link;
+  };
+  const draw = footLink('Draw a night', hashFor({ screen: 'draw' }), 'draw');
+  const inkSample = footLink('Write a rule in ink', hashFor({ screen: 'drawn', code: INK_SAMPLE_CODE }), 'ink-sample');
+  const scare = footLink('Scare Cue', SCARE_CUE_URL, 'scare-cue');
+  const lint = footLink('Spec Lint', SPEC_LINT_URL, 'spec-lint');
   const more = el(doc, 'p', 'nights-more');
-  more.append(draw);
+  more.append(draw, inkSample, scare, lint);
   stage.append(title, sub, list);
   page.append(bar, stage, more);
   root.append(page);

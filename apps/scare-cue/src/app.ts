@@ -55,6 +55,7 @@ export class ScareCueApp {
   private readonly verdict: VerdictView;
   private readonly report: ReportView;
   private readonly coach: CoachView;
+  private readonly rightCol: HTMLElement;
   private readonly checkButton: HTMLButtonElement;
   private readonly clearButton: HTMLButtonElement;
 
@@ -97,6 +98,7 @@ export class ScareCueApp {
     const stage = el(this.doc, 'div', 'sc-stage');
     const left = el(this.doc, 'div', 'sc-left');
     const right = el(this.doc, 'div', 'sc-right');
+    this.rightCol = right;
 
     const monitorRoot = el(this.doc, 'section');
     const controls = el(this.doc, 'div', 'sc-controls');
@@ -235,6 +237,7 @@ export class ScareCueApp {
         // With reduced motion the footage does not play by itself: it stops on the last bell, and the user steps back.
         this.monitor.replay.dispatch({ type: this.services.reducedMotion() ? 'end' : 'play' });
         if (outcome.verdict === 'safe') this.progress.markCoachDone();
+        this.rightCol.scrollTop = 0;
         this.render();
       },
       this.services.reducedMotion() ? 0 : CHECK_BEAT_MS,
