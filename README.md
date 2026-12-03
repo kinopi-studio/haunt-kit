@@ -10,7 +10,7 @@ Haunt Kit is a skeleton for characters and props that are driven by EARS rules, 
 | **Scare Cue**, a safety checker for home haunters | https://kinopi-studio.github.io/haunt-kit/scare-cue/ | `apps/scare-cue` |
 | **Spec Lint**, a linter for any Kiro `requirements.md` (a command line and a page) | https://kinopi-studio.github.io/haunt-kit/spec-lint/ | `apps/spec-lint` |
 
-Demo video: TODO (link to the video once it is uploaded).
+Demo video: https://youtu.be/iNCZy0QrRV4
 
 ## What it is
 
