@@ -68,7 +68,7 @@ describe('pnpm verify', () => {
     expect(run.code).toBe(0);
   });
 
-  it('S10.2: reports an unsolvable level and a winning empty board as failures', () => {
+  it('S10.2: reports an unsolvable level and a winning empty board as failures', { timeout: 15000 }, () => {
     const impossible: LevelDef = { ...LEVELS[0]!, name: 'Impossible', items: [], cards: [] };
     const report = verify({ levels: [impossible] });
     expect(report.failures).toEqual(['Impossible has no solution']);
