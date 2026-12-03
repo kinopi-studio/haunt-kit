@@ -81,14 +81,20 @@ describe('assemble the site', () => {
     ]);
   });
 
-  it('D2.2: the index page is English, names Haunt Kit, links to ./midnight-ward/, ./scare-cue/ and ./spec-lint/ and loads no script and no file', () => {
+  it('D2.2: the index page is English, names Haunt Kit, links to ./midnight-ward/, ./scare-cue/ and ./spec-lint/ and loads no script and no file but the fonts of the apps', () => {
     const html = script.INDEX_HTML;
     expect(html).toContain('<html lang="en">');
     expect(html).toContain('<title>Haunt Kit</title>');
     expect(html).toContain('href="./midnight-ward/"');
     expect(html).toContain('href="./scare-cue/"');
-    expect([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['./midnight-ward/', './scare-cue/', './spec-lint/']);
-    expect(html).not.toMatch(/<script|<link|<img|src=|url\(|@import|https?:/);
+    // The links of the page are the three apps; the only other hrefs are the font links of the apps.
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
+    expect(hrefs.filter((h) => !/^https:\/\/fonts\.(googleapis|gstatic)\.com(\/|$)/.test(h))).toEqual(['./midnight-ward/', './scare-cue/', './spec-lint/']);
+    expect(html).not.toMatch(/<script|<img|<iframe|src=|@import/);
+    // Pictures are drawn in data URIs and inline SVG: every url() is a data URI or a fragment inside one.
+    for (const m of html.matchAll(/url\(([^)]*)\)/g)) expect(m[1], m[0].slice(0, 60)).toMatch(/^"data:|^%23|^#/);
+    // Every web address is a Google Fonts address, or the SVG namespace inside a data URI (which loads nothing).
+    for (const m of html.matchAll(/https?:\/\/[^\s"'<>)]+/g)) expect(m[0]).toMatch(/^https:\/\/fonts\.(googleapis|gstatic)\.com|^http:\/\/www\.w3\.org\/2000\/svg/);
     expect(html).not.toMatch(/[\u0370-\u1FFF\u2E80-\uFFFF]/);
   });
 

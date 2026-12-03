@@ -473,7 +473,8 @@ export class Scene {
     }
     ranges.push(...this.marks.ranges);
     const focus = this.actors.find((a) => a.id === this.marks.focus && a.kind !== 'girl');
-    if (focus) ranges.push({ x: Math.round(focus.x), y: Math.round(focus.y), r: NEAR.girl, tone: 'ghost' });
+    const usesGirlNear = focus && world.actors.find((a) => a.id === focus.id)?.lines.some((l) => l.rule.cond === 'girl_near');
+    if (focus && usesGirlNear) ranges.push({ x: Math.round(focus.x), y: Math.round(focus.y), r: NEAR.girl, tone: 'ghost' });
     return ranges;
   }
 

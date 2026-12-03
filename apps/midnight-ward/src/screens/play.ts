@@ -1529,6 +1529,7 @@ class PlayScreen implements Screen {
     this.run = null;
     this.cursor = 0;
     this.selection = null;
+    this.setFocus(null);
     this.els.verdict.replaceChildren();
     this.els.verdict.className = 'verdict';
     this.els.dawn.hidden = true;
